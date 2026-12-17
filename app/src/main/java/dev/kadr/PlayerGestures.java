@@ -10,63 +10,93 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener {
     private final GestureDetector detector;
     private final AudioManager audio;
     private float initial;
-    private int width,height;
-    private long start,target;
-    private enum Mode { NONE, SEEK, BRIGHTNESS, VOLUME }
-    private Mode mode=Mode.NONE;
+    private int width, height;
+    private long start, target;
 
-    PlayerGestures(PlayerActivity screen,View surface) {
-        this.surface=surface;
-        this.screen=screen;
-        detector=new GestureDetector(screen,this);
-        audio=screen.getSystemService(AudioManager.class);
+    private enum Mode {
+        NONE,
+        SEEK,
+        BRIGHTNESS,
+        VOLUME
     }
-    boolean handle(View view,MotionEvent event) {
-        width=Math.max(1,view.getWidth()); height=Math.max(1,view.getHeight());
+
+    private Mode mode = Mode.NONE;
+
+    PlayerGestures(PlayerActivity screen, View surface) {
+        this.surface = surface;
+        this.screen = screen;
+        detector = new GestureDetector(screen, this);
+        audio = screen.getSystemService(AudioManager.class);
+    }
+
+    boolean handle(View view, MotionEvent event) {
+        width = Math.max(1, view.getWidth());
+        height = Math.max(1, view.getHeight());
         detector.onTouchEvent(event);
-        if(event.getActionMasked()==MotionEvent.ACTION_UP && mode==Mode.SEEK && screen.ready())
+        if (event.getActionMasked() == MotionEvent.ACTION_UP && mode == Mode.SEEK && screen.ready())
             screen.service.session.seek(target);
         return true;
     }
+
     public boolean onDown(MotionEvent e) {
-        mode=Mode.NONE;
-        start=screen.ready()?screen.service.engine.position():0;
+        mode = Mode.NONE;
+        start = screen.ready() ? screen.service.engine.position() : 0;
         return true;
     }
-    public boolean onSingleTapConfirmed(MotionEvent e) { surface.performClick(); return true; }
+
+    public boolean onSingleTapConfirmed(MotionEvent e) {
+        surface.performClick();
+        return true;
+    }
+
     public boolean onDoubleTap(MotionEvent e) {
-        if(screen.locked() || !screen.ready()) return true;
-        if(e.getX()<width*.35) screen.jump(-10);
-        else if(e.getX()>width*.65) screen.jump(10);
+        if (screen.locked() || !screen.ready()) return true;
+        if (e.getX() < width * .35) screen.jump(-10);
+        else if (e.getX() > width * .65) screen.jump(10);
         else screen.service.toggle();
         return true;
     }
-    public boolean onScroll(MotionEvent down,MotionEvent next,float dx,float dy) {
-        if(down==null || !screen.ready() || screen.locked()) return false;
-        int stream=AudioManager.STREAM_MUSIC;
-        int max=Math.max(1,audio.getStreamMaxVolume(stream));
-        Window window=screen.getWindow();
-        WindowManager.LayoutParams lp=window.getAttributes();
-        if(mode==Mode.NONE) {
-            if(Math.abs(dx)>Math.abs(dy)) mode=Mode.SEEK;
-            else if(down.getX()<width/2f) {
-                mode=Mode.BRIGHTNESS;
-                initial=lp.screenBrightness<0 ? Settings.System.getInt(screen.getContentResolver(),
-                        Settings.System.SCREEN_BRIGHTNESS,128)/255f : lp.screenBrightness;
+
+    public boolean onScroll(MotionEvent down, MotionEvent next, float dx, float dy) {
+        if (down == null || !screen.ready() || screen.locked()) return false;
+        int stream = AudioManager.STREAM_MUSIC;
+        int max = Math.max(1, audio.getStreamMaxVolume(stream));
+        Window window = screen.getWindow();
+        WindowManager.LayoutParams lp = window.getAttributes();
+        if (mode == Mode.NONE) {
+            if (Math.abs(dx) > Math.abs(dy)) mode = Mode.SEEK;
+            else if (down.getX() < width / 2f) {
+                mode = Mode.BRIGHTNESS;
+                initial =
+                        lp.screenBrightness < 0
+                                ? Settings.System.getInt(
+                                                screen.getContentResolver(),
+                                                Settings.System.SCREEN_BRIGHTNESS,
+                                                128)
+                                        / 255f
+                                : lp.screenBrightness;
             } else {
-                mode=Mode.VOLUME;
-                initial=(float)audio.getStreamVolume(stream)/max;
+                mode = Mode.VOLUME;
+                initial = (float) audio.getStreamVolume(stream) / max;
             }
         }
-        if(mode==Mode.SEEK) {
-            target=Controls.scrub(start,(next.getX()-down.getX())/width,screen.service.engine.duration());
+        if (mode == Mode.SEEK) {
+            target =
+                    Controls.scrub(
+                            start,
+                            (next.getX() - down.getX()) / width,
+                            screen.service.engine.duration());
             screen.message(Playback.time(target));
         } else {
-            float value=Controls.level(initial,(down.getY()-next.getY())/height);
-            if(mode==Mode.BRIGHTNESS) {
-                lp.screenBrightness=Math.max(.02f,value); window.setAttributes(lp);
-            } else audio.setStreamVolume(stream,Math.round(value*max),0);
-            screen.message((mode==Mode.BRIGHTNESS?"Яркость  ":"Звук  ")+Math.round(value*100)+"%");
+            float value = Controls.level(initial, (down.getY() - next.getY()) / height);
+            if (mode == Mode.BRIGHTNESS) {
+                lp.screenBrightness = Math.max(.02f, value);
+                window.setAttributes(lp);
+            } else audio.setStreamVolume(stream, Math.round(value * max), 0);
+            screen.message(
+                    (mode == Mode.BRIGHTNESS ? "Яркость  " : "Звук  ")
+                            + Math.round(value * 100)
+                            + "%");
         }
         return true;
     }

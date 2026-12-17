@@ -1,6 +1,7 @@
 package dev.kadr;
 
 import android.app.Application;
+
 import java.util.*;
 
 public final class Kadr extends Application {

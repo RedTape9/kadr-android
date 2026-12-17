@@ -3,7 +3,12 @@ package dev.kadr;
 import java.util.*;
 
 public final class Playback {
-    public enum Repeat { OFF, ONE, ALL }
+    public enum Repeat {
+        OFF,
+        ONE,
+        ALL
+    }
+
     public Repeat repeat = Repeat.OFF;
     private final List<String> items;
     private int index;
@@ -15,8 +20,13 @@ public final class Playback {
         index = this.items.indexOf(first);
     }
 
-    public String current() { return items.get(index); }
-    public List<String> queue() { return Collections.unmodifiableList(items); }
+    public String current() {
+        return items.get(index);
+    }
+
+    public List<String> queue() {
+        return Collections.unmodifiableList(items);
+    }
 
     public String select(String uri) {
         int next = items.indexOf(uri);
@@ -46,14 +56,26 @@ public final class Playback {
         else if (position > start) end = position;
     }
 
-    public long a() { return start; }
-    public long b() { return end; }
-    public long loopTarget(long position) { return end >= 0 && position >= end ? start : -1; }
+    public long a() {
+        return start;
+    }
+
+    public long b() {
+        return end;
+    }
+
+    public long loopTarget(long position) {
+        return end >= 0 && position >= end ? start : -1;
+    }
 
     public void timer(long now, int minutes) {
         deadline = minutes <= 0 ? 0 : now + minutes * 60000L;
     }
-    public long remaining(long now) { return Math.max(0, deadline - now); }
+
+    public long remaining(long now) {
+        return Math.max(0, deadline - now);
+    }
+
     public boolean sleepDue(long now) {
         if (deadline == 0 || deadline > now) return false;
         deadline = 0;
@@ -61,14 +83,16 @@ public final class Playback {
     }
 
     public static long clamp(long value, long length) {
-        return Math.max(0, length > 0 ? Math.min(value,length) : value);
+        return Math.max(0, length > 0 ? Math.min(value, length) : value);
     }
+
     public static float speed(float value) {
-        return Float.isFinite(value) ? Math.min(4, Math.max(.25f,value)) : 1;
+        return Float.isFinite(value) ? Math.min(4, Math.max(.25f, value)) : 1;
     }
+
     public static String time(long millis) {
-        long seconds = Math.max(0,millis)/1000;
-        String minutes = String.format(Locale.ROOT,"%02d:%02d",seconds/60%60,seconds%60);
-        return seconds >= 3600 ? seconds/3600 + ":" + minutes : minutes;
+        long seconds = Math.max(0, millis) / 1000;
+        String minutes = String.format(Locale.ROOT, "%02d:%02d", seconds / 60 % 60, seconds % 60);
+        return seconds >= 3600 ? seconds / 3600 + ":" + minutes : minutes;
     }
 }
