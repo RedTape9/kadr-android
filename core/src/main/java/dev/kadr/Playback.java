@@ -1,20 +1,74 @@
 package dev.kadr;
+
 import java.util.*;
-public class Playback {
+
+public final class Playback {
     public enum Repeat { OFF, ONE, ALL }
-    public Repeat repeat;
-    public Playback(List<String> items, String first) {}
-    public String advance(int direction,boolean automatic) { return null; }
-    public List<String> queue() { return List.of("a"); }
-    public void shuffle(Random random) {}
-    public void loopPoint(long position) {}
-    public long a() { return 0; }
-    public long b() { return 0; }
-    public long loopTarget(long position) { return 0; }
-    public void timer(long now, int minutes) {}
-    public long remaining(long now) { return 0; }
-    public boolean sleepDue(long now) { return false; }
-    public static long clamp(long value,long length) { return value; }
-    public static float speed(float value) { return value; }
-    public static String time(long millis) { return ""; }
+    public Repeat repeat = Repeat.OFF;
+    private final List<String> items;
+    private int index;
+    private long start = -1, end = -1, deadline;
+
+    public Playback(List<String> items, String first) {
+        this.items = new ArrayList<>(new LinkedHashSet<>(items));
+        if (!this.items.contains(first)) this.items.add(first);
+        index = this.items.indexOf(first);
+    }
+
+    public String current() { return items.get(index); }
+    public List<String> queue() { return Collections.unmodifiableList(items); }
+
+    public String select(String uri) {
+        int next = items.indexOf(uri);
+        if (next < 0) return null;
+        start = end = -1;
+        index = next;
+        return current();
+    }
+
+    public String advance(int direction, boolean automatic) {
+        if (automatic && repeat == Repeat.ONE) return current();
+        int next = index + direction;
+        if (automatic && repeat == Repeat.OFF && next >= items.size()) return null;
+        return select(items.get(Math.floorMod(next, items.size())));
+    }
+
+    public void shuffle(Random random) {
+        String playing = items.remove(index);
+        Collections.shuffle(items, random);
+        items.add(0, playing);
+        index = 0;
+    }
+
+    public void loopPoint(long position) {
+        if (end >= 0) start = end = -1;
+        else if (start < 0) start = position;
+        else if (position > start) end = position;
+    }
+
+    public long a() { return start; }
+    public long b() { return end; }
+    public long loopTarget(long position) { return end >= 0 && position >= end ? start : -1; }
+
+    public void timer(long now, int minutes) {
+        deadline = minutes <= 0 ? 0 : now + minutes * 60000L;
+    }
+    public long remaining(long now) { return Math.max(0, deadline - now); }
+    public boolean sleepDue(long now) {
+        if (deadline == 0 || deadline > now) return false;
+        deadline = 0;
+        return true;
+    }
+
+    public static long clamp(long value, long length) {
+        return Math.max(0, length > 0 ? Math.min(value,length) : value);
+    }
+    public static float speed(float value) {
+        return Float.isFinite(value) ? Math.min(4, Math.max(.25f,value)) : 1;
+    }
+    public static String time(long millis) {
+        long seconds = Math.max(0,millis)/1000;
+        String minutes = String.format(Locale.ROOT,"%02d:%02d",seconds/60%60,seconds%60);
+        return seconds >= 3600 ? seconds/3600 + ":" + minutes : minutes;
+    }
 }
