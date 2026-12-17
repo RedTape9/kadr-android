@@ -54,4 +54,15 @@ public class LayoutTest {
         View root=layout(player,600,270,"player");
         assertTrue(bounds(root,"Пауза").bottom<=bounds(root,"Позиция видео").top);
     }
+    @Test public void accessibilityClickTogglesPlaybackControls() throws Exception {
+        Intent input=new Intent().setData(Uri.parse("content://test/film.mkv"));
+        PlayerActivity player=Robolectric.buildActivity(PlayerActivity.class,input).setup().get();
+        View root=layout(player,360,720,"portrait");
+        assertTrue(root.performClick());
+        ArrayList<View> buttons=new ArrayList<>();
+        root.findViewsWithText(buttons,"Пауза",View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        assertTrue(buttons.isEmpty() || !buttons.get(0).isShown());
+        root.performClick();
+        assertTrue(bounds(root,"Пауза").width()>=48);
+    }
 }
