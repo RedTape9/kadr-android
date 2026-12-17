@@ -36,7 +36,7 @@ public final class PlayerActivity extends Screen {
         super.onCreate(state);
         if(getIntent().getData()==null) { finish(); return; }
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
-        stage=new FrameLayout(this);
+        stage=new GestureSurface(this);
         stage.setBackgroundColor(0xff000000);
         surface=new VLCVideoLayout(this);
         stage.addView(surface);
@@ -53,7 +53,8 @@ public final class PlayerActivity extends Screen {
         unlock.setBackground(tile(PANEL,30)); unlock.setVisibility(View.GONE);
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(54),dp(54),Gravity.END|Gravity.CENTER_VERTICAL);
         lp.rightMargin=dp(18); stage.addView(unlock,lp);
-        stage.setOnTouchListener(new PlayerGestures(this));
+        stage.setOnClickListener(v->tap());
+        stage.setContentDescription("Показать или скрыть управление");
         setContentView(stage);
         immersive();
         bound=bindService(new Intent(this,PlaybackService.class),connection,BIND_AUTO_CREATE);
@@ -228,7 +229,7 @@ public final class PlayerActivity extends Screen {
         if(video!=null) title.setText(engine.failed?"Ошибка • Повторить":video.title());
         play.setImageResource(playing?R.drawable.ic_pause:R.drawable.ic_play);
         play.setContentDescription(playing?"Пауза":"Воспроизвести");
-        speed.setText(Float.toString(engine.speed).replace(".0","")+"×");
+        speed.setText(getString(R.string.playback_speed,new java.text.DecimalFormat("0.##").format(engine.speed)));
         long length=engine.duration(),time=Math.max(0,engine.position());
         if(!dragging) {
             position.setText(Playback.time(time));

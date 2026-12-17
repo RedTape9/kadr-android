@@ -4,8 +4,9 @@ import android.media.AudioManager;
 import android.provider.Settings;
 import android.view.*;
 
-final class PlayerGestures extends GestureDetector.SimpleOnGestureListener implements View.OnTouchListener {
+final class PlayerGestures extends GestureDetector.SimpleOnGestureListener {
     private final PlayerActivity screen;
+    private final View surface;
     private final GestureDetector detector;
     private final AudioManager audio;
     private float initial;
@@ -14,12 +15,13 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
     private enum Mode { NONE, SEEK, BRIGHTNESS, VOLUME }
     private Mode mode=Mode.NONE;
 
-    PlayerGestures(PlayerActivity screen) {
+    PlayerGestures(PlayerActivity screen,View surface) {
+        this.surface=surface;
         this.screen=screen;
         detector=new GestureDetector(screen,this);
         audio=screen.getSystemService(AudioManager.class);
     }
-    public boolean onTouch(View view,MotionEvent event) {
+    boolean handle(View view,MotionEvent event) {
         width=Math.max(1,view.getWidth()); height=Math.max(1,view.getHeight());
         detector.onTouchEvent(event);
         if(event.getActionMasked()==MotionEvent.ACTION_UP && mode==Mode.SEEK && screen.ready())
@@ -31,7 +33,7 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
         start=screen.ready()?screen.service.engine.position():0;
         return true;
     }
-    public boolean onSingleTapConfirmed(MotionEvent e) { screen.tap(); return true; }
+    public boolean onSingleTapConfirmed(MotionEvent e) { surface.performClick(); return true; }
     public boolean onDoubleTap(MotionEvent e) {
         if(screen.locked() || !screen.ready()) return true;
         if(e.getX()<width*.35) screen.jump(-10);
