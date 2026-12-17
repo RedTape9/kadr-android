@@ -1,2 +1,254 @@
 package dev.kadr;
-public class PlayerActivity extends Screen {}
+
+import android.app.*;
+import android.content.*;
+import android.content.pm.*;
+import android.content.res.Configuration;
+import android.media.AudioManager;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import org.videolan.libvlc.util.VLCVideoLayout;
+import static android.view.ViewGroup.LayoutParams.*;
+
+public final class PlayerActivity extends Screen {
+    private final Handler handler=new Handler(Looper.getMainLooper());
+    private VLCVideoLayout surface;
+    private FrameLayout stage,controls;
+    private ImageButton play,unlock;
+    private TextView title,position,duration,speed,feedback;
+    private SeekBar seek;
+    private boolean locked,bound,started,dragging,pending=true;
+    private PlayerMenus menus;
+    PlaybackService service;
+
+    private final ServiceConnection connection=new ServiceConnection(){
+        public void onServiceConnected(ComponentName name,IBinder binder) {
+            if(!(binder instanceof PlaybackService.Connection local) || isFinishing()) return;
+            service=local.service();
+            service.prepare();
+            if(started) connect();
+        }
+        public void onServiceDisconnected(ComponentName name) { service=null; finish(); }
+    };
+
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if(getIntent().getData()==null) { finish(); return; }
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        stage=new FrameLayout(this);
+        stage.setBackgroundColor(0xff000000);
+        surface=new VLCVideoLayout(this);
+        stage.addView(surface);
+        controls=new FrameLayout(this);
+        controls.setBackgroundColor(0x55000000);
+        safeArea(controls);
+        stage.addView(controls);
+        menus=new PlayerMenus(this);
+        buildControls();
+        feedback=heading("",16); pad(feedback,18,12); feedback.setBackground(tile(0xdf202527,15));
+        feedback.setVisibility(View.GONE);
+        stage.addView(feedback,new FrameLayout.LayoutParams(WRAP_CONTENT,WRAP_CONTENT,Gravity.CENTER));
+        unlock=icon(R.drawable.ic_unlock,"Разблокировать",()->lock(false));
+        unlock.setBackground(tile(PANEL,30)); unlock.setVisibility(View.GONE);
+        FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(54),dp(54),Gravity.END|Gravity.CENTER_VERTICAL);
+        lp.rightMargin=dp(18); stage.addView(unlock,lp);
+        stage.setOnTouchListener(new PlayerGestures(this));
+        setContentView(stage);
+        immersive();
+        bound=bindService(new Intent(this,PlaybackService.class),connection,BIND_AUTO_CREATE);
+    }
+
+    private void connect() {
+        service.engine.attach(surface);
+        if(!pending) return;
+        pending=false;
+        String uri=getIntent().getDataString();
+        Session session=service.session;
+        if(!"resume".equals(getIntent().getAction()) || session.current()==null) {
+            if(app().library.get(uri)==null) app().library.add(uri,"Видео");
+            session.start(app().queue,uri);
+        }
+        startForegroundService(new Intent(this,PlaybackService.class));
+        render();
+        hideLater();
+    }
+
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent); pending=true;
+        if(started && service!=null) connect();
+    }
+    protected void onStart() {
+        super.onStart(); started=true;
+        if(service!=null) connect();
+        handler.post(update);
+    }
+    protected void onStop() {
+        started=false;
+        handler.removeCallbacks(update);
+        if(service!=null) {
+            if(!service.background) service.pause();
+            service.engine.detach();
+            if(isFinishing() && (!service.background || !service.engine.playing())) service.stopPlayback();
+        }
+        super.onStop();
+    }
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        menus.close();
+        if(bound) unbindService(connection);
+        super.onDestroy();
+    }
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        if(ready()) service.engine.player.updateVideoSurfaces();
+    }
+    public void onPictureInPictureModeChanged(boolean pip,Configuration config) {
+        super.onPictureInPictureModeChanged(pip,config);
+        controls.setVisibility(pip ? View.GONE : View.VISIBLE);
+        unlock.setVisibility(View.GONE); locked=false;
+        if(!pip) { immersive(); hideLater(); }
+    }
+    private void pip() {
+        if(!getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE) ||
+                !enterPictureInPictureMode(new PictureInPictureParams.Builder().build()))
+            toast("Режим недоступен на устройстве");
+    }
+    private void immersive() {
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                |View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+    private void rotate() {
+        boolean portrait=getResources().getConfiguration().orientation==Configuration.ORIENTATION_PORTRAIT;
+        setRequestedOrientation(portrait ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE :
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+    }
+    boolean ready() { return service!=null && service.session.current()!=null; }
+    boolean locked() { return locked; }
+    private void lock(boolean value) {
+        locked=value;
+        unlock.setVisibility(value?View.VISIBLE:View.GONE);
+        controls.setVisibility(value?View.GONE:View.VISIBLE);
+        hideLater();
+    }
+    void tap() {
+        if(locked) unlock.setVisibility(unlock.isShown()?View.GONE:View.VISIBLE);
+        else controls.setVisibility(controls.isShown()?View.GONE:View.VISIBLE);
+        hideLater();
+    }
+    private final Runnable hide=()->{
+        if(!dragging && ready() && service.engine.playing()) {
+            controls.setVisibility(View.GONE);
+            unlock.setVisibility(View.GONE);
+        }
+    };
+    void hideLater() { handler.removeCallbacks(hide); handler.postDelayed(hide,4000); }
+    private final Runnable clear=()->feedback.setVisibility(View.GONE);
+    void message(String value) {
+        feedback.setText(value); feedback.setVisibility(View.VISIBLE);
+        handler.removeCallbacks(clear); handler.postDelayed(clear,1000);
+    }
+    void jump(int seconds) {
+        if(!ready()) return;
+        service.session.seek(service.engine.position()+seconds*1000L);
+        message(seconds>0?"+10 с":"−10 с");
+    }
+    private ImageButton tool(int icon,String description,Runnable action) {
+        return icon(icon,description,()->{ if(ready()) action.run(); hideLater(); });
+    }
+
+    private void buildControls() {
+        LinearLayout header=box(false); pad(header,6,6);
+        header.addView(icon(R.drawable.ic_back,"Назад",this::finish));
+        title=heading("Kadr",16); single(title); flex(header,title);
+        header.addView(tool(R.drawable.ic_queue,"Очередь",menus::queue));
+        header.addView(icon(R.drawable.ic_pip,"Картинка в картинке",this::pip));
+        header.addView(tool(R.drawable.ic_more,"Ещё",menus::more));
+        controls.addView(header,new FrameLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT,Gravity.TOP));
+
+        LinearLayout transport=box(false);
+        transport.addView(tool(R.drawable.ic_prev,"Предыдущее",()->service.step(-1)));
+        for(int seconds:new int[]{-10,10}) {
+            if(seconds>0) {
+                play=tool(R.drawable.ic_pause,"Пауза",()->service.toggle());
+                play.setColorFilter(INK); play.setBackground(tile(MINT,38));
+                pad(play,18,18); play.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                transport.addView(play,dp(66),dp(66));
+            }
+            TextView skip=heading(seconds<0?"−10":"+10",18);
+            skip.setContentDescription(seconds<0?"Назад на 10 секунд":"Вперёд на 10 секунд");
+            skip.setOnClickListener(v->{jump(seconds);hideLater();});
+            transport.addView(skip,dp(64),dp(52));
+        }
+        transport.addView(tool(R.drawable.ic_next,"Следующее",()->service.step(1)));
+        controls.addView(transport,new FrameLayout.LayoutParams(WRAP_CONTENT,WRAP_CONTENT,Gravity.CENTER));
+
+        LinearLayout footer=box(true); pad(footer,10,6);
+        LinearLayout timeline=box(false);
+        position=text("00:00",13,WHITE); duration=text("00:00",13,WHITE);
+        seek=new SeekBar(this); seek.setMax(10000); seek.setContentDescription("Позиция видео");
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onStartTrackingTouch(SeekBar s) { dragging=true; }
+            public void onProgressChanged(SeekBar s,int i,boolean user) {
+                if(user && ready()) position.setText(Playback.time(service.engine.duration()*i/10000));
+            }
+            public void onStopTrackingTouch(SeekBar s) {
+                if(ready()) service.session.seek(service.engine.duration()*s.getProgress()/10000);
+                dragging=false; hideLater();
+            }
+        });
+        timeline.addView(position); flex(timeline,seek); timeline.addView(duration);
+        footer.addView(timeline,MATCH_PARENT,dp(36));
+        LinearLayout options=box(false);
+        speed=heading("1×",15); speed.setContentDescription("Скорость");
+        speed.setMinHeight(dp(48)); speed.setOnClickListener(v->{if(ready()) menus.speed();});
+        flex(options,icon(R.drawable.ic_lock,"Блокировка",()->lock(true)));
+        flex(options,speed);
+        flex(options,tool(R.drawable.ic_sound,"Звук",()->menus.tracks(false)));
+        flex(options,tool(R.drawable.ic_cc,"Субтитры",()->menus.tracks(true)));
+        flex(options,tool(R.drawable.ic_scale,"Масштаб",menus::scale));
+        flex(options,icon(R.drawable.ic_rotate,"Повернуть экран",this::rotate));
+        footer.addView(options,MATCH_PARENT,WRAP_CONTENT);
+        controls.addView(footer,new FrameLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT,Gravity.BOTTOM));
+    }
+
+    private final Runnable update=new Runnable(){
+        public void run() { render(); handler.postDelayed(this,350); }
+    };
+    private void render() {
+        if(!ready()) return;
+        VlcEngine engine=service.engine;
+        Video video=service.current();
+        boolean playing=engine.playing();
+        stage.setKeepScreenOn(playing);
+        if((engine.failed || service.session.ended()) && !locked && !isInPictureInPictureMode())
+            controls.setVisibility(View.VISIBLE);
+        if(video!=null) title.setText(engine.failed?"Ошибка • Повторить":video.title());
+        play.setImageResource(playing?R.drawable.ic_pause:R.drawable.ic_play);
+        play.setContentDescription(playing?"Пауза":"Воспроизвести");
+        speed.setText(Float.toString(engine.speed).replace(".0","")+"×");
+        long length=engine.duration(),time=Math.max(0,engine.position());
+        if(!dragging) {
+            position.setText(Playback.time(time));
+            duration.setText(length>0?Playback.time(length):" — ");
+            seek.setEnabled(length>0 && engine.player.isSeekable());
+            seek.setProgress(length>0?(int)(time*10000/length):0);
+        }
+    }
+
+    public boolean onKeyDown(int key,KeyEvent e) {
+        if(!locked && ready()) {
+            if(key==KeyEvent.KEYCODE_SPACE) { service.toggle(); return true; }
+            if(key==KeyEvent.KEYCODE_DPAD_LEFT) { jump(-10); return true; }
+            if(key==KeyEvent.KEYCODE_DPAD_RIGHT) { jump(10); return true; }
+        }
+        return super.onKeyDown(key,e);
+    }
+    protected void onActivityResult(int request,int result,Intent data) {
+        super.onActivityResult(request,result,data);
+        if(request==PlayerMenus.SUBTITLE && result==RESULT_OK && data!=null && data.getData()!=null)
+            menus.importSubtitle(data.getData());
+    }
+}
