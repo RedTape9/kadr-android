@@ -119,7 +119,7 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
             getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         }
         updateState();
-        if(foreground) getSystemService(NotificationManager.class).notify(ID,notification());
+        if(foreground) startForeground(ID,notification());
     }
 
     private void updateState() {
