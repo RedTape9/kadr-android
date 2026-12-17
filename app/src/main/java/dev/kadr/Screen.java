@@ -1,0 +1,71 @@
+package dev.kadr;
+
+import android.app.Activity;
+import android.content.res.ColorStateList;
+import android.graphics.*;
+import android.graphics.drawable.*;
+import android.view.*;
+import android.widget.*;
+import android.text.TextUtils;
+import static android.view.ViewGroup.LayoutParams.*;
+
+abstract class Screen extends Activity {
+    static final int MINT=0xffacf7c5, INK=0xff101314, PANEL=0xff202527,
+            WHITE=0xfff4f6f5, MUTED=0xffa0abaa;
+    Kadr app() { return (Kadr)getApplication(); }
+    int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }
+    void toast(String message) { Toast.makeText(this,message,Toast.LENGTH_SHORT).show(); }
+    LinearLayout box(boolean vertical) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(vertical ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        return row;
+    }
+    void pad(View v,int x,int y) { v.setPadding(dp(x),dp(y),dp(x),dp(y)); }
+    void flex(LinearLayout row, View v) {
+        row.addView(v,row.getOrientation()==LinearLayout.HORIZONTAL ?
+            new LinearLayout.LayoutParams(0,WRAP_CONTENT,1) : new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+    }
+    TextView text(String title,int size,int color) {
+        TextView t = new TextView(this);
+        t.setText(title); t.setTextSize(size); t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+    TextView heading(String title,int size) {
+        TextView t=text(title,size,WHITE);
+        t.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        t.setLetterSpacing(-.025f);
+        return t;
+    }
+    void single(TextView t) {
+        t.setSingleLine();
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+    }
+    Drawable tile(int color,int radius) {
+        GradientDrawable shape=new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+        return new RippleDrawable(ColorStateList.valueOf(0x33ffffff),shape,null);
+    }
+    ImageButton icon(int res,String label,Runnable action) {
+        ImageButton button=new ImageButton(this);
+        button.setImageResource(res);
+        button.setContentDescription(label);
+        button.setBackground(tile(0x01000000,32));
+        pad(button,12,12);
+        button.setOnClickListener(v -> action.run());
+        return button;
+    }
+    void safeArea(View view) {
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            view.setOnApplyWindowInsetsListener((v,insets)->{
+                var area=insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                v.setPadding(area.left,area.top,area.right,area.bottom);
+                return insets;
+            });
+        }
+    }
+}

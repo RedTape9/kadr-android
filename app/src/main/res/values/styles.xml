@@ -1,0 +1,9 @@
+<resources>
+    <style name="Kadr" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101314</item>
+        <item name="android:colorAccent">#ACF7C5</item>
+        <item name="android:statusBarColor">#101314</item>
+        <item name="android:navigationBarColor">#101314</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>
