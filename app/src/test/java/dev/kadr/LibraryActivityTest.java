@@ -49,4 +49,8 @@ public class LibraryActivityTest {
         button("Добавить папку").performClick();
         assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE,shadowOf(activity).getNextStartedActivity().getAction());
     }
+    @Test public void playlistActionExplainsHowToStart() {
+        button("Плейлисты").performClick();
+        assertNotNull(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog());
+    }
 }
