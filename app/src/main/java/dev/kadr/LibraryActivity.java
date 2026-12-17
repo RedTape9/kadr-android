@@ -28,10 +28,12 @@ public final class LibraryActivity extends Screen {
     private boolean favorites;
     private int sort;
     private Documents documents;
+    private PlaylistDialogs playlists;
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         library=app().library;
+        playlists=new PlaylistDialogs(this);
         documents=new Documents(getContentResolver());
         LinearLayout root=box(true);
         safeArea(root);
@@ -42,6 +44,7 @@ public final class LibraryActivity extends Screen {
         header.addView(logo,dp(35),dp(35));
         TextView word=heading("Kadr",27);
         single(word); pad(word,10,0); flex(header,word);
+        header.addView(icon(R.drawable.ic_queue,"Плейлисты",playlists::browse));
         header.addView(icon(R.drawable.ic_search,"Поиск",this::toggleSearch));
         header.addView(icon(R.drawable.ic_sort,"Сортировка",this::sortDialog));
         root.addView(header,MATCH_PARENT,WRAP_CONTENT);
@@ -174,20 +177,21 @@ public final class LibraryActivity extends Screen {
         });
     }
 
-    private void play(String uri,List<String> queue) {
+    void play(String uri,List<String> queue) {
         app().queue=queue;
         startActivity(new Intent(this,PlayerActivity.class).setData(Uri.parse(uri)));
     }
 
     private void options(Video item) {
         new AlertDialog.Builder(this).setTitle(item.title())
-            .setItems(new String[]{item.favorite()?"Из избранного":"В избранное","Смотреть сначала","Убрать из медиатеки"},
+            .setItems(new String[]{item.favorite()?"Из избранного":"В избранное","Смотреть сначала","Добавить в плейлист","Убрать из медиатеки"},
                 (d,i)->{
                     if(i==0) library.star(item.uri());
                     else if(i==1) {
                         library.progress(item.uri(),0,item.duration());
                         play(item.uri(),Collections.singletonList(item.uri()));
-                    } else library.remove(item.uri());
+                    } else if(i==2) playlists.add(item.uri());
+                    else { playlists.forget(item.uri()); library.remove(item.uri()); }
                     refresh();
                 }).show();
     }
