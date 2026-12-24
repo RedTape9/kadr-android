@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view">Ansicht</string>
+    <string name="view_list">Liste</string>
+    <string name="view_grid">Raster</string>
+    <string name="view_folders">Ordner</string>
+    <string name="filter">Filter</string>
+    <string name="filter_active">Filter, aktiv</string>
+    <string name="filter_row">%1$s: %2$s</string>
+    <string name="filter_progress">Gesehen</string>
+    <string name="filter_quality">Auflösung</string>
+    <string name="filter_length">Länge</string>
+    <string name="filter_folder">Ordner</string>
+    <string name="filter_any">Alle</string>
+    <string name="filter_unseen">Ungesehen</string>
+    <string name="filter_started">Angefangen</string>
+    <string name="filter_finished">Zu Ende gesehen</string>
+    <string name="filter_under">Unter %1$s</string>
+    <string name="filter_from">Ab %1$s</string>
+    <string name="filter_reset">Zurücksetzen</string>
+    <string name="filter_empty">Keine passenden Videos</string>
+    <string name="filter_empty_hint">Filter ändern oder zurücksetzen</string>
+    <string name="done">Fertig</string>
+    <string name="shelf_started">Weiterschauen</string>
+    <string name="shelf_added">Neu hinzugefügt</string>
+    <string name="file_missing">Nicht gefunden</string>
+    <string name="file_missing_hint">Die Datei wurde gelöscht oder verschoben, oder der Speicher ist nicht verbunden. Position und Lesezeichen bleiben erhalten, bis sie aus der Mediathek entfernt wird.</string>
+    <string name="folder_up">Zurück zum übergeordneten Ordner</string>
+    <string name="folder_unavailable">Ordner nicht erreichbar</string>
+    <string name="folder_remove_confirm">Diesen Ordner und seine Videos aus der Mediathek entfernen? Positionen, Favoriten und Lesezeichen dieser Videos gehen verloren. Die Dateien bleiben auf dem Gerät.</string>
+    <string name="selection_end">Auswahl beenden</string>
+    <string name="select_all">Alle auswählen</string>
+    <string name="library_refresh">Mediathek aktualisieren</string>
+    <string name="library_refresh_summary">Sucht in den hinzugefügten Ordnern nach neuen und gelöschten Dateien. Geschieht auch bei jedem Start.</string>
+    <string name="library_refresh_started">Mediathek wird aktualisiert…</string>
+    <plurals name="videos">
+        <item quantity="one">%1$d Video</item>
+        <item quantity="other">%1$d Videos</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <plurals name="remove_confirm">
+        <item quantity="one">%1$d Video aus der Mediathek entfernen? Die Datei bleibt auf dem Gerät.</item>
+        <item quantity="other">%1$d Videos aus der Mediathek entfernen? Die Dateien bleiben auf dem Gerät.</item>
+    </plurals>
+</resources>

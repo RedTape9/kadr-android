@@ -37,6 +37,8 @@ androidComponents {
 dependencies {
     implementation project(':core')
     implementation project(':iptv')
+    implementation 'androidx.recyclerview:recyclerview:1.2.1'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'org.videolan.android:libvlc-all:3.7.8'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_only">Only</string>
+    <string name="filter_keep">As playlist</string>
+    <string name="save">Save</string>
+    <string name="playlist_dynamic">Dynamic playlist</string>
+    <string name="playlist_dynamic_row">%1$s · dynamic</string>
+    <string name="playlist_name_taken">This name is already used</string>
+    <string name="playlist_edit_rule">Edit rule</string>
+    <string name="playlist_rename">Rename</string>
+    <string name="playlist_duplicate">Duplicate</string>
+    <string name="playlist_copy_name">%1$s – copy</string>
+    <string name="playlist_delete">Delete</string>
+    <string name="playlist_delete_confirm">Delete this playlist? The videos stay in the library.</string>
+    <string name="playlist_import">Import</string>
+    <string name="playlist_import_nothing">None of the entries was found. Local videos must be in the library first, for example by adding their folder.</string>
+    <string name="playlist_unreadable">Couldn’t read the playlist</string>
+    <string name="playlist_export">Export</string>
+    <string name="playlist_exported">Playlist exported</string>
+    <string name="playlist_export_failed">Couldn’t save the file</string>
+    <string name="playlist_nothing_to_play">Nothing to play here</string>
+    <string name="move">Change position</string>
+    <string name="move_first">To the top</string>
+    <string name="move_up">Up</string>
+    <string name="move_down">Down</string>
+    <string name="move_last">To the bottom</string>
+    <plurals name="playlist_skipped">
+        <item quantity="one">%1$d entry was skipped because its video is not in the library or its address cannot be played.</item>
+        <item quantity="other">%1$d entries were skipped because their videos are not in the library or their addresses cannot be played.</item>
+    </plurals>
+</resources>

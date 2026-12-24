@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view">Вид</string>
+    <string name="view_list">Список</string>
+    <string name="view_grid">Сетка</string>
+    <string name="view_folders">Папки</string>
+    <string name="filter">Фильтр</string>
+    <string name="filter_active">Фильтр, включён</string>
+    <string name="filter_row">%1$s: %2$s</string>
+    <string name="filter_progress">Просмотр</string>
+    <string name="filter_quality">Разрешение</string>
+    <string name="filter_length">Длительность</string>
+    <string name="filter_folder">Папка</string>
+    <string name="filter_any">Любые</string>
+    <string name="filter_unseen">Не начато</string>
+    <string name="filter_started">Начато</string>
+    <string name="filter_finished">Досмотрено</string>
+    <string name="filter_under">Меньше %1$s</string>
+    <string name="filter_from">От %1$s</string>
+    <string name="filter_reset">Сбросить</string>
+    <string name="filter_empty">Нет подходящих видео</string>
+    <string name="filter_empty_hint">Измените или сбросьте фильтр</string>
+    <string name="done">Готово</string>
+    <string name="shelf_started">Продолжить просмотр</string>
+    <string name="shelf_added">Недавно добавленные</string>
+    <string name="file_missing">Не найдено</string>
+    <string name="file_missing_hint">Файл удалён или перемещён либо хранилище не подключено. Позиция и закладки сохраняются, пока видео не убрано из медиатеки.</string>
+    <string name="folder_up">В родительскую папку</string>
+    <string name="folder_unavailable">Папка недоступна</string>
+    <string name="folder_remove_confirm">Убрать эту папку и её видео из медиатеки? Позиции, избранное и закладки этих видео будут потеряны. Файлы останутся на устройстве.</string>
+    <string name="selection_end">Завершить выбор</string>
+    <string name="select_all">Выбрать все</string>
+    <string name="library_refresh">Обновить медиатеку</string>
+    <string name="library_refresh_summary">Ищет новые и удалённые файлы в добавленных папках. Выполняется и при каждом запуске.</string>
+    <string name="library_refresh_started">Медиатека обновляется…</string>
+    <plurals name="videos">
+        <item quantity="one">%1$d видео</item>
+        <item quantity="few">%1$d видео</item>
+        <item quantity="many">%1$d видео</item>
+        <item quantity="other">%1$d видео</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="one">Выбрано: %1$d</item>
+        <item quantity="few">Выбрано: %1$d</item>
+        <item quantity="many">Выбрано: %1$d</item>
+        <item quantity="other">Выбрано: %1$d</item>
+    </plurals>
+    <plurals name="remove_confirm">
+        <item quantity="one">Убрать %1$d видео из медиатеки? Файл останется на устройстве.</item>
+        <item quantity="few">Убрать %1$d видео из медиатеки? Файлы останутся на устройстве.</item>
+        <item quantity="many">Убрать %1$d видео из медиатеки? Файлы останутся на устройстве.</item>
+        <item quantity="other">Убрать %1$d видео из медиатеки? Файлы останутся на устройстве.</item>
+    </plurals>
+</resources>

@@ -10,6 +10,15 @@ import android.provider.OpenableColumns;
 import java.util.*;
 
 final class Documents {
+    private static final String[] COLUMNS = {
+        Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE
+    };
+
+    /**
+     * @param path of names from the top, separated by "/"
+     */
+    private record Directory(String id, String path) {}
+
     private final ContentResolver resolver;
 
     Documents(ContentResolver resolver) {
@@ -17,40 +26,101 @@ final class Documents {
     }
 
     String title(Uri uri) {
-        try (Cursor c =
-                resolver.query(
-                        uri, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
-            if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getString(0);
-        } catch (RuntimeException unavailable) {
-            /* Fall back to the last path segment. */
-        }
+        String name = name(uri);
+        if (name != null) return name;
         return uri.getLastPathSegment() == null ? "" : uri.getLastPathSegment();
     }
 
-    Map<String, String> folder(Uri tree) {
-        Map<String, String> files = new LinkedHashMap<>();
-        Set<String> visited = new HashSet<>();
-        ArrayDeque<String> pending = new ArrayDeque<>();
-        pending.add(DocumentsContract.getTreeDocumentId(tree));
-        String[] columns = {
-            Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE
-        };
-        while (!pending.isEmpty() && !Thread.currentThread().isInterrupted()) {
-            String id = pending.remove();
-            if (!visited.add(id)) continue;
-            Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id);
-            try (Cursor c = resolver.query(children, columns, null, null, null)) {
-                if (c == null) continue;
-                while (c.moveToNext()) {
-                    String child = c.getString(0), title = c.getString(1), mime = c.getString(2);
-                    if (Document.MIME_TYPE_DIR.equals(mime)) pending.add(child);
-                    else if (title != null && Library.isVideo(title, mime))
-                        files.put(
-                                DocumentsContract.buildDocumentUriUsingTree(tree, child).toString(),
-                                title);
-                }
-            }
+    /** Null if there is no such file or it may not be read any more. */
+    private String name(Uri uri) {
+        try (Cursor c =
+                resolver.query(
+                        uri, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) return c.isNull(0) ? "" : c.getString(0);
+        } catch (RuntimeException unavailable) {
+            /* The provider reports deleted files and lost permissions this way. */
         }
-        return files;
+        return null;
+    }
+
+    boolean exists(Uri uri) {
+        return name(uri) != null;
+    }
+
+    /** Keeps the access beyond this process; false if the other app does not offer that. */
+    boolean keep(Uri uri) {
+        try {
+            resolver.takePersistableUriPermission(
+                    uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            return true;
+        } catch (SecurityException temporary) {
+            return false;
+        }
+    }
+
+    void release(Uri uri) {
+        try {
+            resolver.releasePersistableUriPermission(
+                    uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException alreadyGone) {
+            /* Nothing left to give back. */
+        }
+    }
+
+    FolderScan scan(MediaFolder folder) {
+        try {
+            Uri tree = Uri.parse(folder.uri());
+            String root = DocumentsContract.getTreeDocumentId(tree);
+            String name = name(DocumentsContract.buildDocumentUriUsingTree(tree, root));
+            if (name == null) return FolderScan.unavailable(folder);
+            return scan(tree, root, new MediaFolder(folder.uri(), name, true));
+        } catch (RuntimeException unreadable) {
+            return FolderScan.unavailable(folder);
+        }
+    }
+
+    private FolderScan scan(Uri tree, String root, MediaFolder folder) {
+        List<FolderScan.Item> files = new ArrayList<>();
+        boolean complete = true;
+        Set<String> visited = new HashSet<>();
+        ArrayDeque<Directory> pending = new ArrayDeque<>();
+        pending.add(new Directory(root, ""));
+        while (!pending.isEmpty()) {
+            Directory directory = pending.remove();
+            if (visited.add(directory.id())) complete &= read(tree, directory, pending, files);
+        }
+        return new FolderScan(folder, files, complete);
+    }
+
+    private boolean read(
+            Uri tree,
+            Directory directory,
+            Collection<Directory> pending,
+            List<FolderScan.Item> files) {
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, directory.id());
+        try (Cursor c = resolver.query(children, COLUMNS, null, null, null)) {
+            if (c == null) return false;
+            while (c.moveToNext()) {
+                String id = c.getString(0), name = c.getString(1), mime = c.getString(2);
+                if (id == null || name == null) continue;
+                if (Document.MIME_TYPE_DIR.equals(mime))
+                    pending.add(new Directory(id, below(directory.path(), name)));
+                else if (Library.isVideo(name, mime))
+                    files.add(
+                            new FolderScan.Item(
+                                    DocumentsContract.buildDocumentUriUsingTree(tree, id)
+                                            .toString(),
+                                    name,
+                                    directory.path()));
+            }
+            return true;
+        } catch (RuntimeException unreadable) {
+            return false;
+        }
+    }
+
+    private static String below(String path, String name) {
+        String part = name.replace('/', ' ');
+        return path.isEmpty() ? part : path + "/" + part;
     }
 }

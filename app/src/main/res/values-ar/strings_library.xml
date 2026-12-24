@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="view">طريقة العرض</string>
+    <string name="view_list">قائمة</string>
+    <string name="view_grid">شبكة</string>
+    <string name="view_folders">المجلدات</string>
+    <string name="filter">تصفية</string>
+    <string name="filter_active">تصفية، مفعّلة</string>
+    <string name="filter_row">%1$s: %2$s</string>
+    <string name="filter_progress">المشاهدة</string>
+    <string name="filter_quality">الدقة</string>
+    <string name="filter_length">المدة</string>
+    <string name="filter_folder">المجلد</string>
+    <string name="filter_any">الكل</string>
+    <string name="filter_unseen">لم يبدأ</string>
+    <string name="filter_started">بدأ</string>
+    <string name="filter_finished">انتهى</string>
+    <string name="filter_under">أقل من %1$s</string>
+    <string name="filter_from">%1$s أو أكثر</string>
+    <string name="filter_reset">إعادة ضبط</string>
+    <string name="filter_empty">لا توجد فيديوهات مطابقة</string>
+    <string name="filter_empty_hint">غيّر التصفية أو أعد ضبطها</string>
+    <string name="done">تم</string>
+    <string name="shelf_started">متابعة المشاهدة</string>
+    <string name="shelf_added">أُضيفت حديثًا</string>
+    <string name="file_missing">غير موجود</string>
+    <string name="file_missing_hint">حُذف الملف أو نُقل، أو أن وحدة التخزين غير متصلة. يبقى الموضع والإشارات المرجعية حتى تُزال من المكتبة.</string>
+    <string name="folder_up">العودة إلى المجلد الأعلى</string>
+    <string name="folder_unavailable">تعذّر الوصول إلى المجلد</string>
+    <string name="folder_remove_confirm">هل تريد إزالة هذا المجلد وفيديوهاته من المكتبة؟ ستُفقد مواضع هذه الفيديوهات ومفضلاتها وإشاراتها المرجعية. تبقى الملفات على الجهاز.</string>
+    <string name="selection_end">إنهاء التحديد</string>
+    <string name="select_all">تحديد الكل</string>
+    <string name="library_refresh">تحديث المكتبة</string>
+    <string name="library_refresh_summary">يبحث عن الملفات الجديدة والمحذوفة في المجلدات المضافة. يحدث ذلك أيضًا عند كل تشغيل.</string>
+    <string name="library_refresh_started">جارٍ تحديث المكتبة…</string>
+    <plurals name="videos">
+        <item quantity="zero">%1$d فيديو</item>
+        <item quantity="one">فيديو واحد (%1$d)</item>
+        <item quantity="two">فيديوهان (%1$d)</item>
+        <item quantity="few">%1$d فيديوهات</item>
+        <item quantity="many">%1$d فيديو</item>
+        <item quantity="other">%1$d فيديو</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="zero">تم تحديد %1$d</item>
+        <item quantity="one">تم تحديد %1$d</item>
+        <item quantity="two">تم تحديد %1$d</item>
+        <item quantity="few">تم تحديد %1$d</item>
+        <item quantity="many">تم تحديد %1$d</item>
+        <item quantity="other">تم تحديد %1$d</item>
+    </plurals>
+    <plurals name="remove_confirm">
+        <item quantity="zero">إزالة %1$d فيديو من المكتبة؟ تبقى الملفات على الجهاز.</item>
+        <item quantity="one">إزالة فيديو واحد (%1$d) من المكتبة؟ يبقى الملف على الجهاز.</item>
+        <item quantity="two">إزالة فيديوهين (%1$d) من المكتبة؟ يبقى الملفان على الجهاز.</item>
+        <item quantity="few">إزالة %1$d فيديوهات من المكتبة؟ تبقى الملفات على الجهاز.</item>
+        <item quantity="many">إزالة %1$d فيديو من المكتبة؟ تبقى الملفات على الجهاز.</item>
+        <item quantity="other">إزالة %1$d فيديو من المكتبة؟ تبقى الملفات على الجهاز.</item>
+    </plurals>
+</resources>

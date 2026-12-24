@@ -12,7 +12,15 @@ final class SettingsCatalog {
     private SettingsCatalog() {}
 
     static SettingsEntry root() {
-        return page(R.string.settings, general(), playback(), audio(), library(), tv(), about());
+        return page(
+                R.string.settings,
+                general(),
+                playback(),
+                audio(),
+                library(),
+                tv(),
+                backup(),
+                about());
     }
 
     private static SettingsEntry general() {
@@ -72,7 +80,30 @@ final class SettingsCatalog {
     private static SettingsEntry library() {
         return page(
                 R.string.settings_library,
-                choice(R.string.sort_order, 0, Preferences.SORT, Texts::sort));
+                choice(R.string.view, 0, LibraryPreferences.VIEW, FilterTexts::view),
+                choice(R.string.sort_order, 0, Preferences.SORT, Texts::sort),
+                action(
+                        R.string.library_refresh,
+                        R.string.library_refresh_summary,
+                        SettingsCatalog::refreshLibrary));
+    }
+
+    private static SettingsEntry backup() {
+        return page(
+                R.string.backup,
+                action(
+                        R.string.backup_save,
+                        R.string.backup_save_summary,
+                        screen -> screen.backups.save()),
+                action(
+                        R.string.backup_open,
+                        R.string.backup_open_summary,
+                        screen -> screen.backups.open()));
+    }
+
+    private static void refreshLibrary(SettingsActivity screen) {
+        screen.app().sync.refresh();
+        screen.toast(R.string.library_refresh_started);
     }
 
     private static SettingsEntry tv() {

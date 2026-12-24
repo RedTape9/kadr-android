@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_only">Nur</string>
+    <string name="filter_keep">Als Playlist</string>
+    <string name="save">Speichern</string>
+    <string name="playlist_dynamic">Dynamische Playlist</string>
+    <string name="playlist_dynamic_row">%1$s · dynamisch</string>
+    <string name="playlist_name_taken">Dieser Name wird bereits verwendet</string>
+    <string name="playlist_edit_rule">Regel bearbeiten</string>
+    <string name="playlist_rename">Umbenennen</string>
+    <string name="playlist_duplicate">Duplizieren</string>
+    <string name="playlist_copy_name">%1$s – Kopie</string>
+    <string name="playlist_delete">Löschen</string>
+    <string name="playlist_delete_confirm">Diese Playlist löschen? Die Videos bleiben in der Mediathek.</string>
+    <string name="playlist_import">Importieren</string>
+    <string name="playlist_import_nothing">Keiner der Einträge wurde gefunden. Lokale Videos müssen zuerst in der Mediathek sein, zum Beispiel durch Hinzufügen ihres Ordners.</string>
+    <string name="playlist_unreadable">Playlist konnte nicht gelesen werden</string>
+    <string name="playlist_export">Exportieren</string>
+    <string name="playlist_exported">Playlist exportiert</string>
+    <string name="playlist_export_failed">Datei konnte nicht gespeichert werden</string>
+    <string name="playlist_nothing_to_play">Hier gibt es nichts abzuspielen</string>
+    <string name="move">Position ändern</string>
+    <string name="move_first">Ganz nach oben</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="move_last">Ganz nach unten</string>
+    <plurals name="playlist_skipped">
+        <item quantity="one">%1$d Eintrag wurde übersprungen, weil das Video nicht in der Mediathek oder die Adresse nicht abspielbar ist.</item>
+        <item quantity="other">%1$d Einträge wurden übersprungen, weil die Videos nicht in der Mediathek oder die Adressen nicht abspielbar sind.</item>
+    </plurals>
+</resources>

@@ -16,7 +16,7 @@
     <string name="iptv_address">العنوان</string>
     <string name="iptv_server">الخادم</string>
     <string name="iptv_user">اسم المستخدم</string>
-    <string name="iptv_password">كلمة المرور</string>
+    <string name="iptv_lock">كلمة المرور</string>
     <string name="iptv_format">النقل</string>
     <string name="iptv_format_ts">MPEG-TS، بدء أسرع</string>
     <string name="iptv_format_hls">HLS، للاتصال الضعيف</string>

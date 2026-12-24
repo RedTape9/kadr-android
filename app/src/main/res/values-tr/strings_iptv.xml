@@ -16,7 +16,7 @@
     <string name="iptv_address">Adres</string>
     <string name="iptv_server">Sunucu</string>
     <string name="iptv_user">Kullanıcı adı</string>
-    <string name="iptv_password">Parola</string>
+    <string name="iptv_lock">Parola</string>
     <string name="iptv_format">İletim</string>
     <string name="iptv_format_ts">MPEG-TS, hızlı açılır</string>
     <string name="iptv_format_hls">HLS, zayıf bağlantı için</string>

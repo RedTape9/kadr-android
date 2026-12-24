@@ -15,7 +15,7 @@
     <string name="iptv_address">Adresse</string>
     <string name="iptv_server">Server</string>
     <string name="iptv_user">Benutzername</string>
-    <string name="iptv_password">Passwort</string>
+    <string name="iptv_lock">Passwort</string>
     <string name="iptv_format">Übertragung</string>
     <string name="iptv_format_ts">MPEG-TS, startet schneller</string>
     <string name="iptv_format_hls">HLS, für schwache Verbindungen</string>

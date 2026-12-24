@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup">Sicherung</string>
+    <string name="backup_save">Sicherung erstellen</string>
+    <string name="backup_save_summary">Einstellungen, Mediathek mit Verlauf und Lesezeichen, Playlists, TV-Quellen mit Favoriten. Videos und eingefügte Senderlisten sind nicht enthalten.</string>
+    <string name="backup_open">Sicherung wiederherstellen</string>
+    <string name="backup_open_summary">Zeigt den Inhalt einer Datei, bevor sich etwas ändert</string>
+    <string name="backup_from">Sicherung vom %1$s</string>
+    <string name="backup_merge">Zusammenführen</string>
+    <string name="backup_replace">Ersetzen</string>
+    <string name="backup_replace_confirm">Der bisherige Inhalt der gewählten Bereiche wird vorher gelöscht.</string>
+    <string name="backup_secrets">Zugangsdaten mitsichern?</string>
+    <string name="backup_secrets_hint">Einige Einträge enthalten Zugangsdaten oder private Adressen. Sie werden nur mit einem Passwort verschlüsselt gesichert und lassen sich ohne dieses nicht wiederherstellen.</string>
+    <string name="backup_lock">Passwort</string>
+    <string name="backup_repeat">Passwort wiederholen</string>
+    <string name="backup_lock_short">Mindestens %1$d Zeichen</string>
+    <string name="backup_lock_differs">Die Passwörter stimmen nicht überein</string>
+    <string name="backup_lock_wrong">Falsches Passwort</string>
+    <string name="backup_encrypt">Verschlüsseln</string>
+    <string name="backup_without">Weglassen</string>
+    <string name="backup_locked">Diese Sicherung enthält verschlüsselte Zugangsdaten.</string>
+    <string name="backup_unlock">Entschlüsseln</string>
+    <string name="backup_saved">Sicherung gespeichert</string>
+    <string name="backup_damaged">Diese Datei ist keine Sicherung von Kadr oder beschädigt. Es wurde nichts geändert.</string>
+    <string name="backup_newer">Diese Sicherung stammt aus einer neueren Version von Kadr. Zuerst die App aktualisieren.</string>
+    <string name="backup_restored">Sicherung wiederhergestellt</string>
+    <string name="backup_restored_hint">Auf einem neuen Gerät verlangt Android den Zugriff erneut: dieselben Ordner in der Mediathek hinzufügen. Ihre Videos erhalten dann Position und Lesezeichen zurück.</string>
+</resources>

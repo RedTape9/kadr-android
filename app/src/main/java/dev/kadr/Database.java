@@ -68,8 +68,9 @@ final class Database extends SQLiteOpenHelper {
             }
             case 2 -> ChoicesTable.create(db);
             case 3 -> IptvSchema.create(db);
-            // Reserved for the player (4) and the library (5), which are developed in parallel.
-            case 4, 5 -> {}
+            case 4 -> MediaTables.create(db);
+            // Reserved for the player, which is developed in parallel.
+            case 5 -> {}
             case 6 -> TvSchema.create(db);
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }

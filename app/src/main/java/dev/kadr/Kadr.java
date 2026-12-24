@@ -14,6 +14,10 @@ public final class Kadr extends Application {
     Playlists playlists;
     Settings settings;
     Remembered remembered;
+    MediaFiles files;
+    SmartPlaylists smart;
+    FolderSync sync;
+    Thumbnails thumbnails;
     Iptv iptv;
     Logos logos;
     VideoEngine.Factory engines = VlcEngine::new;
@@ -21,6 +25,8 @@ public final class Kadr extends Application {
     List<String> queue = Collections.emptyList();
     LiveRequest live;
     GuideActivity.GuideView guide;
+    private final Executor scans = Workers.single();
+    private final Executor details = Workers.single();
 
     protected void attachBaseContext(Context base) {
         settings = new Settings(new PreferenceStore(base));
@@ -38,6 +44,11 @@ public final class Kadr extends Application {
         library = new Library(storage);
         playlists = new Playlists(storage, uri -> library.get(uri) != null);
         remembered = new Remembered(storage);
+        files = new MediaFiles(storage, System::currentTimeMillis);
+        library.listen(files);
+        smart = new SmartPlaylists(storage);
+        sync = new FolderSync(this, scans, details);
+        thumbnails = new Thumbnails(this);
         // Before the videos, so that it is complete once the library is ready.
         storage.loadChoices(remembered::load);
         logos = new Logos(this, new Http(), null);
@@ -51,10 +62,23 @@ public final class Kadr extends Application {
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor());
+        storage.loadMedia(
+                saved -> {
+                    files.load(saved.files(), saved.folders(), saved.ignored());
+                    smart.load(saved.rules());
+                });
         storage.load(
                 contents -> {
                     playlists.load(contents.playlists());
                     library.load(contents.videos());
                 });
+    }
+
+    /** Removes a video together with everything that was kept about it. */
+    void forget(String uri) {
+        playlists.forget(uri);
+        remembered.forget(uri);
+        thumbnails.forget(uri);
+        library.remove(uri);
     }
 }

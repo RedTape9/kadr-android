@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="view">Görünüm</string>
+    <string name="view_list">Liste</string>
+    <string name="view_grid">Izgara</string>
+    <string name="view_folders">Klasörler</string>
+    <string name="filter">Filtre</string>
+    <string name="filter_active">Filtre, etkin</string>
+    <string name="filter_row">%1$s: %2$s</string>
+    <string name="filter_progress">İzlenme</string>
+    <string name="filter_quality">Çözünürlük</string>
+    <string name="filter_length">Süre</string>
+    <string name="filter_folder">Klasör</string>
+    <string name="filter_any">Tümü</string>
+    <string name="filter_unseen">Başlanmadı</string>
+    <string name="filter_started">Başlandı</string>
+    <string name="filter_finished">Bitti</string>
+    <string name="filter_under">%1$s altı</string>
+    <string name="filter_from">%1$s ve üzeri</string>
+    <string name="filter_reset">Sıfırla</string>
+    <string name="filter_empty">Eşleşen video yok</string>
+    <string name="filter_empty_hint">Filtreyi değiştirin veya sıfırlayın</string>
+    <string name="done">Tamam</string>
+    <string name="shelf_started">İzlemeye devam et</string>
+    <string name="shelf_added">Son eklenenler</string>
+    <string name="file_missing">Bulunamadı</string>
+    <string name="file_missing_hint">Dosya silinmiş veya taşınmış ya da depolama bağlı değil. Konum ve yer işaretleri, kitaplıktan çıkarılana kadar saklanır.</string>
+    <string name="folder_up">Üst klasöre dön</string>
+    <string name="folder_unavailable">Klasöre erişilemiyor</string>
+    <string name="folder_remove_confirm">Bu klasör ve videoları kitaplıktan çıkarılsın mı? Bu videoların konumları, favorileri ve yer işaretleri kaybolur. Dosyalar cihazda kalır.</string>
+    <string name="selection_end">Seçimi bitir</string>
+    <string name="select_all">Tümünü seç</string>
+    <string name="library_refresh">Kitaplığı yenile</string>
+    <string name="library_refresh_summary">Eklenen klasörlerde yeni ve silinmiş dosyaları arar. Her açılışta da yapılır.</string>
+    <string name="library_refresh_started">Kitaplık yenileniyor…</string>
+    <plurals name="videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d video</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="one">%1$d seçildi</item>
+        <item quantity="other">%1$d seçildi</item>
+    </plurals>
+    <plurals name="remove_confirm">
+        <item quantity="one">%1$d video kitaplıktan çıkarılsın mı? Dosya cihazda kalır.</item>
+        <item quantity="other">%1$d video kitaplıktan çıkarılsın mı? Dosyalar cihazda kalır.</item>
+    </plurals>
+</resources>

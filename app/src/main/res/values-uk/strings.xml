@@ -16,7 +16,6 @@
     <string name="open_link">Відкрити посилання</string>
     <string name="link_hint">"https://…  або  rtsp://…"</string>
     <string name="link_privacy">Адреса зберігається на пристрої. Для захищеного з’єднання використовуйте HTTPS.</string>
-    <string name="link_invalid">Потрібне посилання HTTP, HTTPS або RTSP</string>
     <string name="open">Відкрити</string>
     <string name="cancel">Скасувати</string>
     <string name="got_it">Зрозуміло</string>
@@ -53,7 +52,6 @@
     <string name="playlist_create">Створити</string>
     <string name="playlist_play">З початку</string>
     <string name="playlist_shuffle">Перемішати</string>
-    <string name="playlist_remove">Вилучити з плейлиста?</string>
     <string name="remove">Вилучити</string>
 
     <!-- Player controls -->
