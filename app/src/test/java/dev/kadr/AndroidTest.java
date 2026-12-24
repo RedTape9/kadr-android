@@ -24,9 +24,9 @@ public class AndroidTest {
     @Test
     public void viewIntentOpensContentInInternalPlayer() {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://test/film.mkv"));
-        LibraryActivity library =
-                Robolectric.buildActivity(LibraryActivity.class, intent).setup().get();
-        Intent video = shadowOf(library).getNextStartedActivity();
+        OpenActivity screen = Robolectric.buildActivity(OpenActivity.class, intent).create().get();
+        assertTrue(screen.isFinishing());
+        Intent video = shadowOf(screen).getNextStartedActivity();
         assertNotNull(video);
         assertEquals("dev.kadr.PlayerActivity", video.getComponent().getClassName());
         assertEquals(intent.getData(), video.getData());
@@ -99,7 +99,7 @@ public class AndroidTest {
         Kadr app = (Kadr) RuntimeEnvironment.getApplication();
         restart(app);
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://test"));
-        Robolectric.buildActivity(LibraryActivity.class, intent).setup();
+        Robolectric.buildActivity(OpenActivity.class, intent).create();
         assertEquals("", app.library.get("content://test").title());
         restart(app);
         assertEquals("", app.library.get("content://test").title());

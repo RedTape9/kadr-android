@@ -129,7 +129,7 @@ final class SourceForms {
         TextView note = form.note(R.string.iptv_unencrypted);
         warn(server, note);
         EditText user = form.field(R.string.iptv_user, "", Form.PLAIN);
-        EditText password = form.field(R.string.iptv_password, "", Form.SECRET);
+        EditText password = form.field(R.string.iptv_lock, "", Form.SECRET);
         Spinner format = format(form, XtreamSource.Format.TS);
         form.show(
                 R.string.iptv_add,
@@ -186,7 +186,7 @@ final class SourceForms {
         }
         if (account) {
             user = secret(form, R.string.iptv_user, Form.PLAIN);
-            password = secret(form, R.string.iptv_password, Form.SECRET);
+            password = secret(form, R.string.iptv_lock, Form.SECRET);
         }
         if (server) {
             Map<String, String> others = new LinkedHashMap<>(old.headers());

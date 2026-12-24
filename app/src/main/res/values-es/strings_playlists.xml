@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="filter_only">Solo</string>
+    <string name="filter_keep">Como lista</string>
+    <string name="save">Guardar</string>
+    <string name="playlist_dynamic">Lista dinámica</string>
+    <string name="playlist_dynamic_row">%1$s · dinámica</string>
+    <string name="playlist_name_taken">Este nombre ya está en uso</string>
+    <string name="playlist_edit_rule">Editar regla</string>
+    <string name="playlist_rename">Cambiar nombre</string>
+    <string name="playlist_duplicate">Duplicar</string>
+    <string name="playlist_copy_name">%1$s – copia</string>
+    <string name="playlist_delete">Eliminar</string>
+    <string name="playlist_delete_confirm">¿Eliminar esta lista? Los vídeos permanecen en la biblioteca.</string>
+    <string name="playlist_import">Importar</string>
+    <string name="playlist_import_nothing">No se encontró ninguna de las entradas. Los vídeos locales deben estar antes en la biblioteca, por ejemplo añadiendo su carpeta.</string>
+    <string name="playlist_unreadable">No se pudo leer la lista</string>
+    <string name="playlist_export">Exportar</string>
+    <string name="playlist_exported">Lista exportada</string>
+    <string name="playlist_export_failed">No se pudo guardar el archivo</string>
+    <string name="playlist_nothing_to_play">No hay nada que reproducir</string>
+    <string name="move">Cambiar posición</string>
+    <string name="move_first">Al principio</string>
+    <string name="move_up">Subir</string>
+    <string name="move_down">Bajar</string>
+    <string name="move_last">Al final</string>
+    <plurals name="playlist_skipped">
+        <item quantity="one">Se omitió %1$d entrada: su vídeo no está en la biblioteca o su dirección no se puede reproducir.</item>
+        <item quantity="many">Se omitieron %1$d de entradas: los vídeos no están en la biblioteca o las direcciones no se pueden reproducir.</item>
+        <item quantity="other">Se omitieron %1$d entradas: los vídeos no están en la biblioteca o las direcciones no se pueden reproducir.</item>
+    </plurals>
+</resources>

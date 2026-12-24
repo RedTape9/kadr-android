@@ -34,6 +34,11 @@ record IptvOptions(
         return refreshHours > 0 && (now - attempted >= refreshHours * HOUR || attempted > now);
     }
 
+    IptvOptions through(String udpxy, String proxy) {
+        return new IptvOptions(
+                refreshHours, wifiOnly, timeout, connections, buffer, udpxy, proxy, merge);
+    }
+
     String write() {
         try {
             return new JSONObject()

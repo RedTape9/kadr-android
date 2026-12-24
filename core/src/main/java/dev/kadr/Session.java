@@ -203,7 +203,10 @@ public final class Session {
 
     public void step(int direction, boolean automatic) {
         if (!automatic) checkpoint();
-        else if (!live()) library.progress(current(), 0, Math.max(length, engine.duration()));
+        else if (!live()) {
+            long end = Math.max(length, engine.duration());
+            library.progress(current(), end, end);
+        }
         load(policy.advance(direction, automatic), rules.resumes());
     }
 

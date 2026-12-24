@@ -95,4 +95,20 @@ public class PlaybackTest {
         assertEquals(.25f, Playback.speed(.05f), 0);
         assertEquals(1, Playback.speed(Float.NaN), 0);
     }
+
+    @Test
+    public void queueIsRearrangedAroundTheRunningVideo() {
+        Playback playback = new Playback(List.of("a", "b", "c", "d"), "b");
+        playback.arrange(List.of("a", "c", "d", "b"));
+        assertEquals(List.of("a", "c", "d", "b"), playback.queue());
+        assertEquals("b", playback.current());
+        playback.arrange(List.of("c", "d", "b", "a"));
+        assertEquals("b", playback.current());
+        playback.arrange(List.of("a"));
+        assertFalse(playback.remove("b"));
+        assertTrue(playback.remove("c"));
+        assertFalse(playback.remove("c"));
+        assertEquals(List.of("d", "b", "a"), playback.queue());
+        assertEquals("a", playback.advance(1, false));
+    }
 }
