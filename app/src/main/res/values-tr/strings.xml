@@ -50,7 +50,6 @@
     <string name="playlist_create">Oluştur</string>
     <string name="playlist_play">Baştan</string>
     <string name="playlist_shuffle">Karıştır</string>
-    <string name="playlist_remove">Listeden çıkarılsın mı?</string>
     <string name="remove">Çıkar</string>
 
     <!-- Player controls -->

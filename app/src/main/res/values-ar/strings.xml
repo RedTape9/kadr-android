@@ -54,7 +54,6 @@
     <string name="playlist_create">إنشاء</string>
     <string name="playlist_play">من البداية</string>
     <string name="playlist_shuffle">عشوائي</string>
-    <string name="playlist_remove">إزالة من قائمة التشغيل؟</string>
     <string name="remove">إزالة</string>
 
     <!-- Player controls -->

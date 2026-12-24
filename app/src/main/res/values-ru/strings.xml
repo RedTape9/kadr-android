@@ -51,7 +51,6 @@
     <string name="playlist_create">Создать</string>
     <string name="playlist_play">С начала</string>
     <string name="playlist_shuffle">Перемешать</string>
-    <string name="playlist_remove">Убрать из плейлиста?</string>
     <string name="remove">Убрать</string>
 
     <!-- Player controls -->

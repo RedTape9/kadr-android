@@ -52,7 +52,6 @@
     <string name="playlist_create">Створити</string>
     <string name="playlist_play">З початку</string>
     <string name="playlist_shuffle">Перемішати</string>
-    <string name="playlist_remove">Вилучити з плейлиста?</string>
     <string name="remove">Вилучити</string>
 
     <!-- Player controls -->

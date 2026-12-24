@@ -51,7 +51,6 @@
     <string name="playlist_create">Crear</string>
     <string name="playlist_play">Desde el inicio</string>
     <string name="playlist_shuffle">Aleatorio</string>
-    <string name="playlist_remove">¿Quitar de la lista?</string>
     <string name="remove">Quitar</string>
 
     <!-- Player controls -->
