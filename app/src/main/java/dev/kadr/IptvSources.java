@@ -29,7 +29,8 @@ final class IptvSources {
         List<IptvSourceInfo> result = new ArrayList<>();
         try (Cursor c =
                 db.rawQuery(
-                        "SELECT id, name, type, updated, skipped FROM iptv_sources"
+                        "SELECT id, name, type, updated, skipped, format, status, expires,"
+                                + " connections, used FROM iptv_sources"
                                 + " WHERE generation >= 0 ORDER BY id",
                         null)) {
             while (c.moveToNext())
@@ -39,7 +40,15 @@ final class IptvSources {
                                 c.getString(1),
                                 IptvType.valueOf(c.getString(2)),
                                 c.getLong(3),
-                                c.getInt(4)));
+                                c.getInt(4),
+                                XtreamSource.Format.valueOf(c.getString(5)),
+                                c.isNull(6)
+                                        ? null
+                                        : new Account(
+                                                c.getString(6),
+                                                c.getLong(7),
+                                                c.getInt(8),
+                                                c.getInt(9))));
         }
         return result;
     }
@@ -52,9 +61,10 @@ final class IptvSources {
                     try (var insert =
                             db.compileStatement(
                                     "INSERT INTO iptv_sources (name, type, format)"
-                                            + " VALUES (?, ?, '')")) {
+                                            + " VALUES (?, ?, ?)")) {
                         insert.bindString(1, draft.name());
                         insert.bindString(2, draft.type().name());
+                        insert.bindString(3, draft.format().name());
                         id[0] = insert.executeInsert();
                     }
                     secrets.put(secret(id[0]), draft.access().write());
@@ -64,6 +74,22 @@ final class IptvSources {
 
     void rename(long id, String name) {
         db.execSQL("UPDATE iptv_sources SET name = ? WHERE id = ?", new Object[] {name, id});
+    }
+
+    /** Applies from the next playback on. */
+    void changeFormat(long id, XtreamSource.Format format) {
+        db.execSQL(
+                "UPDATE iptv_sources SET format = ? WHERE id = ?",
+                new Object[] {format.name(), id});
+    }
+
+    void save(long id, Account account) {
+        db.execSQL(
+                "UPDATE iptv_sources SET status = ?, expires = ?, connections = ?, used = ?"
+                        + " WHERE id = ?",
+                new Object[] {
+                    account.status(), account.expires(), account.connections(), account.used(), id
+                });
     }
 
     /** Hides the source at once and then removes its content in blocks. */
@@ -92,13 +118,20 @@ final class IptvSources {
     IptvSource open(long id, String text) throws IptvException {
         IptvAccess access = access(id);
         if (access == null) throw new IptvException(IptvException.Reason.UNAUTHORIZED);
-        return switch (type(id)) {
+        IptvSourceInfo source = find(id);
+        return switch (source.type()) {
             case M3U_ADDRESS ->
                     new M3uSource(
                             http.content(access.address(), access.headers(), M3uSource.LIMIT),
                             access.address());
             case M3U_FILE -> new M3uSource(files.apply(access.address()), "");
             case M3U_TEXT -> new M3uSource(Content.text(text == null ? "" : text), "");
+            case XTREAM ->
+                    new XtreamSource(
+                            http,
+                            new XtreamAccess(access.address(), access.user(), access.password()),
+                            access.headers(),
+                            source.format());
         };
     }
 
@@ -169,8 +202,8 @@ final class IptvSources {
         return "guide/" + id;
     }
 
-    private IptvType type(long id) throws IptvException {
-        for (IptvSourceInfo source : list()) if (source.id() == id) return source.type();
+    private IptvSourceInfo find(long id) throws IptvException {
+        for (IptvSourceInfo source : list()) if (source.id() == id) return source;
         throw new IptvException(IptvException.Reason.EMPTY);
     }
 

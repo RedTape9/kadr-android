@@ -43,11 +43,13 @@ final class Iptv {
     private final SecretStore secrets;
     private final Http http;
     private final Executor updates;
+    private final Executor requests;
     private final Executor queries;
     private final Map<Long, Task> running = new ConcurrentHashMap<>();
 
     /**
      * @param updates runs one long update at a time
+     * @param requests runs short requests to servers
      * @param queries runs short reads and changes in order
      */
     Iptv(
@@ -56,12 +58,14 @@ final class Iptv {
             SecretStore secrets,
             Http http,
             Executor updates,
+            Executor requests,
             Executor queries) {
         this.context = context.getApplicationContext();
         this.database = database;
         this.secrets = secrets;
         this.http = http;
         this.updates = updates;
+        this.requests = requests;
         this.queries = queries;
     }
 
@@ -112,7 +116,14 @@ final class Iptv {
     private IptvResult load(long id, String text, Task task) throws Exception {
         running.put(id, task);
         try (IptvImport next = new IptvImport(db(), id)) {
-            int skipped = sources().open(id, text).load(next, task);
+            IptvSource source = sources().open(id, text);
+            Account account = source.account(task);
+            if (account != null) {
+                // Even if it has expired, so that this can be shown.
+                sources().save(id, account);
+                account.check();
+            }
+            int skipped = source.load(next, task);
             if (next.empty()) throw new IptvException(Reason.EMPTY);
             task.check();
             next.commit(skipped, System.currentTimeMillis());
@@ -128,14 +139,66 @@ final class Iptv {
         }
     }
 
+    /**
+     * Tries out an account without keeping anything. An expired account is reported as done, see
+     * {@link Account#check}.
+     */
+    Task check(IptvDraft draft, IptvListener<Account> listener) {
+        IptvAccess access = draft.access();
+        return start(
+                requests,
+                listener,
+                task ->
+                        new XtreamSource(
+                                        http,
+                                        new XtreamAccess(
+                                                access.address(), access.user(), access.password()),
+                                        access.headers(),
+                                        draft.format())
+                                .account(task));
+    }
+
     void rename(long source, String name, Runnable done) {
+        edit(sources -> sources.rename(source, name), done);
+    }
+
+    void changeFormat(long source, XtreamSource.Format format, Runnable done) {
+        edit(sources -> sources.changeFormat(source, format), done);
+    }
+
+    /** For example after the password has changed. Takes effect with the next update. */
+    void changeAccess(long source, IptvAccess access, Runnable done) {
+        edit(sources -> sources.changeAccess(source, access), done);
+    }
+
+    private void edit(Consumer<IptvSources> change, Runnable done) {
         query(
                 () -> {
-                    sources().rename(source, name);
+                    change.accept(sources());
                     return true;
                 },
                 false,
                 unused -> done.run());
+    }
+
+    /** To fill a form for editing, or null if it cannot be decrypted any more. */
+    void access(long source, Consumer<IptvAccess> result) {
+        query(() -> sources().access(source), null, result);
+    }
+
+    /** Seasons of a series, asking the provider if they are not known yet. */
+    Task seasons(IptvEntry series, IptvListener<List<Season>> listener) {
+        return start(
+                requests,
+                listener,
+                task -> {
+                    IptvCatalog catalog = new IptvCatalog(db());
+                    List<Season> known = catalog.seasons(series);
+                    if (!known.isEmpty()) return known;
+                    IptvSource source = sources().open(series.source(), null);
+                    catalog.save(series, source.episodes(series.key(), task));
+                    return catalog.seasons(series);
+                });
     }
 
     /** Removes a source with everything that belongs to it, also what the user has customized. */
@@ -263,20 +326,25 @@ final class Iptv {
     }
 
     private <T> Task start(IptvListener<T> listener, Work<T> work) {
+        return start(updates, listener, work);
+    }
+
+    private <T> Task start(Executor executor, IptvListener<T> listener, Work<T> work) {
         Task task =
                 new Task((bytes, total) -> main.post(() -> listener.progress(bytes, total)));
-        updates.execute(
-                () -> {
-                    try {
-                        task.check();
-                        T result = work.run(task);
-                        main.post(() -> listener.done(result));
-                    } catch (Exception failure) {
-                        IptvException reason = reason(failure);
-                        main.post(() -> listener.failed(reason));
-                    }
-                });
+        executor.execute(() -> run(listener, task, work));
         return task;
+    }
+
+    private <T> void run(IptvListener<T> listener, Task task, Work<T> work) {
+        try {
+            task.check();
+            T result = work.run(task);
+            main.post(() -> listener.done(result));
+        } catch (Exception failure) {
+            IptvException reason = reason(failure);
+            main.post(() -> listener.failed(reason));
+        }
     }
 
     private static IptvException reason(Exception failure) {

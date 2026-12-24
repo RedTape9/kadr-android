@@ -12,6 +12,16 @@ public interface IptvSource {
     Set<Capability> capabilities();
 
     /**
+     * Asks whether the access is valid. Fails if it is not; an expired account is no failure yet,
+     * see {@link Account#check}.
+     *
+     * @return null if there are no accounts
+     */
+    default Account account(Task task) throws IOException {
+        return null;
+    }
+
+    /**
      * Streams the whole catalog into the sink without keeping it in memory. Any exception means
      * that the catalog is incomplete and must be discarded.
      *

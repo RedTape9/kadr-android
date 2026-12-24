@@ -31,6 +31,7 @@ public final class Kadr extends Application {
                         new KeystoreSecrets(this),
                         new Http(),
                         Executors.newSingleThreadExecutor(),
+                        Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor());
         storage.load(
                 contents -> {

@@ -50,6 +50,7 @@ The debug APK is signed with a test key. Publishing requires a separate release 
 | Suite | Command |
 | --- | --- |
 | Core without Android | `./gradlew :core:test` |
+| IPTV without Android | `./gradlew :iptv:test` |
 | Interface, storage, service and Robolectric rendering | `./gradlew :app:testDebugUnitTest` |
 | Decoding on a connected Android test device | `./gradlew :app:connectedDebugAndroidTest` |
 
@@ -58,6 +59,7 @@ The device tests open synthetic clips through a private FileProvider in the debu
 ## Architecture
 
 - **core** — a Java 17 module without Android. `Library` handles the catalog and positions, `Playlists` the collections, `Playback` the queue and repeat rules, `Session` transitions and saving, and `Controls` gesture calculations and subtitle limits.
+- **iptv** — a Java 17 module without Android. `IptvSource` is the interface for every format, implemented by `M3uSource` and `XtreamSource`; `XmltvGuide` reads programme guides, `Http` downloads with limits. Everything is streamed. In the app, `Iptv` is the entry point; there are no screens for it yet.
 - **app** — Android adapters and the interface. `Storage` implements `Library.Store` and `Playlists.Store` on a background thread, using the SQLite schema in `Database`; `LegacyData` imports the data of version 0.1.0, `VlcEngine` implements `Session.Engine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
 - **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlayerMenus`. Schema changes go into a new step in `Database.migrate`. Changing the video engine also means adapting the video output and the menus for LibVLC-specific features.
 - **Translations** — all interface text lives in `app/src/main/res/values*/strings.xml`, with English as the default. To add a language, add a `values-<code>` folder with the complete set of strings. Tests and Lint report anything missing.

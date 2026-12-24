@@ -50,6 +50,7 @@ Das Debug-APK ist mit einem Testschlüssel signiert. Für eine Veröffentlichung
 | Testsuite | Befehl |
 | --- | --- |
 | Kern ohne Android | `./gradlew :core:test` |
+| IPTV ohne Android | `./gradlew :iptv:test` |
 | Oberfläche, Speicherung, Dienst und Darstellung mit Robolectric | `./gradlew :app:testDebugUnitTest` |
 | Decodierung auf einem angeschlossenen Android-Testgerät | `./gradlew :app:connectedDebugAndroidTest` |
 
@@ -58,6 +59,7 @@ Die Gerätetests öffnen synthetische Clips über einen privaten FileProvider de
 ## Architektur
 
 - **core** — ein Java-17-Modul ohne Android. `Library` ist für Katalog und Position zuständig, `Playlists` für Sammlungen, `Playback` für Warteschlange und Wiederholungsregeln, `Session` für Übergänge und Speicherung, `Controls` für Gestenberechnung und Untertitelgrenzen.
+- **iptv** — ein Java-17-Modul ohne Android. `IptvSource` ist die Schnittstelle für jedes Format, umgesetzt von `M3uSource` und `XtreamSource`; `XmltvGuide` liest Programmdaten, `Http` lädt mit Grenzen herunter. Alles wird als Datenstrom gelesen. In der App ist `Iptv` der Einstiegspunkt; Bildschirme gibt es dafür noch nicht.
 - **app** — Android-Adapter und Oberfläche. `Storage` implementiert `Library.Store` und `Playlists.Store` in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `Session.Engine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
 - **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Bei einem Wechsel der Video-Engine müssen auch die Bildausgabe und die Menüs für LibVLC-spezifische Funktionen angepasst werden.
 - **Übersetzungen** — alle Texte der Oberfläche liegen in `app/src/main/res/values*/strings.xml`, Englisch ist der Standard. Für eine neue Sprache genügt ein Ordner `values-<Code>` mit allen Texten. Tests und Lint melden Lücken.

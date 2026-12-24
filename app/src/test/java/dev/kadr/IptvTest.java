@@ -7,8 +7,8 @@ import android.app.Application;
 import android.content.Context;
 import android.net.Uri;
 
+import dev.kadr.iptv.*;
 import dev.kadr.iptv.IptvException.Reason;
-import dev.kadr.iptv.Stream;
 
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -140,6 +140,75 @@ public class IptvTest {
                     table,
                     table.equals("iptv_custom") ? 0 : 1,
                     android.database.DatabaseUtils.queryNumEntries(db, table));
+    }
+
+    @Test
+    public void xtreamAccountWorksFromLoginToEpisode() {
+        long[] expiry = {4_000_000_000L};
+        String[] status = {"Active"};
+        fixture.pages.put(
+                "/player_api.php",
+                query -> {
+                    if (!query.contains("password=topsecret")) return "{\"user_info\":{\"auth\":0}}";
+                    if (query.endsWith("get_live_streams"))
+                        return "[{\"stream_id\":1,\"name\":\"A\",\"epg_channel_id\":\"a\"}]";
+                    if (query.endsWith("get_series"))
+                        return "[{\"series_id\":4,\"name\":\"Dark\"}]";
+                    if (query.contains("get_series_info"))
+                        return "{\"episodes\":{\"1\":[{\"id\":9,\"season\":1,\"title\":\"E\"}]}}";
+                    if (query.contains("action")) return "[]";
+                    return "{\"user_info\":{\"auth\":1,\"max_connections\":\"2\",\"status\":\""
+                            + status[0] + "\",\"exp_date\":" + expiry[0] + "}}";
+                });
+        long now = System.currentTimeMillis();
+        String time = java.time.Instant.ofEpochMilli(now).toString().replaceAll("[-T:]|\\..*", "");
+        fixture.page(
+                "/xmltv.php",
+                "<tv><programme channel=\"a\" start=\"" + time + "\"><title>P</title></programme></tv>");
+        XtreamAccess wrong = new XtreamAccess(fixture.root, "bob", "wrong");
+        XtreamAccess right = new XtreamAccess(fixture.root, "bob", "topsecret");
+        var ts = XtreamSource.Format.TS;
+        assertEquals(
+                Reason.UNAUTHORIZED, fixture.add(IptvDraft.xtream("X", wrong, Map.of(), ts)));
+        assertEquals(List.of(), sources());
+        IptvDraft draft = IptvDraft.xtream("X", right, Map.of(), ts);
+        Account account = new Account("Active", 4_000_000_000_000L, 2, 0);
+        assertEquals(
+                account,
+                fixture.<Object>await(
+                        done -> fixture.iptv.check(draft, IptvFixture.listener(done))));
+        long id = ((IptvResult) fixture.add(draft)).source();
+        assertEquals(account, sources().get(0).account());
+
+        IptvEntry channel = fixture.page(CHANNELS).get(0);
+        fixture.<Boolean>await(
+                done ->
+                        fixture.iptv.changeFormat(
+                                id, XtreamSource.Format.HLS, () -> done.accept(true)));
+        List<Stream> streams =
+                fixture.<List<Stream>>await(result -> fixture.iptv.streams(channel, result));
+        assertEquals(fixture.root + "/live/bob/topsecret/1.m3u8", streams.get(0).address());
+
+        IptvEntry dark = fixture.page(IptvFilter.of(IptvKind.SERIES)).get(0);
+        for (int i = 0; i < 2; i++) {
+            Object seasons =
+                    fixture.<Object>await(
+                            done -> fixture.iptv.seasons(dark, IptvFixture.listener(done)));
+            Season first = (Season) ((List<?>) seasons).get(0);
+            assertEquals("E", first.episodes().get(0).title());
+        }
+        fixture.<Object>await(done -> fixture.iptv.completeGuides(IptvFixture.listener(done)));
+        List<Programme> programmes =
+                fixture.<List<Programme>>await(
+                        done ->
+                                fixture.iptv.guides(
+                                        g -> g.programmes(channel, now, now + 1), null, done));
+        assertEquals("P", programmes.get(0).title());
+
+        status[0] = "Expired";
+        assertEquals(Reason.EXPIRED, fixture.update(id));
+        assertEquals("Expired", sources().get(0).account().status());
+        assertEquals(List.of("A"), fixture.names(CHANNELS));
     }
 
     @Test

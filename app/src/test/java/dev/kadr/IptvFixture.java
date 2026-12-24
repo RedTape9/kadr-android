@@ -30,6 +30,7 @@ final class IptvFixture implements AutoCloseable {
                         secrets,
                         new Http(2000, 5000),
                         Runnable::run,
+                        Runnable::run,
                         Runnable::run);
     }
 

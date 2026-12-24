@@ -28,8 +28,9 @@ final class IptvSchema {
                 "CREATE TABLE iptv_sources (id INTEGER PRIMARY KEY, name TEXT NOT NULL,"
                         + " type TEXT NOT NULL, format TEXT NOT NULL, generation INTEGER NOT NULL"
                         + " DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0, skipped INTEGER NOT NULL"
-                        + " DEFAULT 0, status TEXT NOT NULL DEFAULT '', expires INTEGER NOT NULL"
-                        + " DEFAULT 0, connections INTEGER NOT NULL DEFAULT 0)");
+                        + " DEFAULT 0, status TEXT, expires INTEGER NOT NULL DEFAULT 0,"
+                        + " connections INTEGER NOT NULL DEFAULT 0,"
+                        + " used INTEGER NOT NULL DEFAULT 0)");
         db.execSQL(
                 "CREATE TABLE iptv_custom (source INTEGER NOT NULL REFERENCES iptv_sources(id)"
                         + " ON DELETE CASCADE, kind TEXT NOT NULL, key TEXT NOT NULL,"
