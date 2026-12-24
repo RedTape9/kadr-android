@@ -62,4 +62,9 @@
     <string name="device_delay_hint">يُحفظ لجهاز البلوتوث هذا ويُضاف إلى مزامنة الصوت في كل فيديو.</string>
     <string name="reset">إعادة الضبط</string>
     <string name="track_number">المسار %1$d</string>
+    <string name="pip_auto">صورة داخل صورة عند المغادرة</string>
+    <string name="pip_auto_summary">يستمر الفيديو في نافذة صغيرة فوق التطبيقات الأخرى</string>
+    <string name="mini_player">المشغّل المصغّر</string>
+    <string name="mini_player_summary">عند العودة إلى المكتبة يستمر الفيديو في الأسفل</string>
+    <string name="mini_player_open">العودة إلى الفيديو: %1$s</string>
 </resources>

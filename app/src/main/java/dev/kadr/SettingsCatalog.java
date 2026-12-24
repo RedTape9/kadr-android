@@ -60,6 +60,11 @@ final class SettingsCatalog {
                         R.string.reconnect_summary,
                         Preferences.RECONNECT,
                         Texts::attempts),
+                toggle(R.string.pip_auto, R.string.pip_auto_summary, Preferences.AUTO_PIP),
+                toggle(
+                        R.string.mini_player,
+                        R.string.mini_player_summary,
+                        Preferences.MINI_PLAYER),
                 toggle(R.string.resume, R.string.resume_summary, Preferences.RESUME),
                 toggle(R.string.remember, R.string.remember_summary, Preferences.REMEMBER),
                 action(R.string.remember_clear, 0, SettingsCatalog::forget));

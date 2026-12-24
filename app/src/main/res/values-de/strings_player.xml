@@ -62,4 +62,9 @@
     <string name="device_delay_hint">Wird für dieses Bluetooth-Gerät gemerkt und zum Tonversatz jedes Videos addiert.</string>
     <string name="reset">Zurücksetzen</string>
     <string name="track_number">Spur %1$d</string>
+    <string name="pip_auto">Bild-in-Bild beim Verlassen</string>
+    <string name="pip_auto_summary">Das Video läuft in einem kleinen Fenster über anderen Apps weiter</string>
+    <string name="mini_player">Mini-Player</string>
+    <string name="mini_player_summary">Beim Zurückgehen in die Mediathek läuft das Video unten weiter</string>
+    <string name="mini_player_open">Zurück zum Video: %1$s</string>
 </resources>

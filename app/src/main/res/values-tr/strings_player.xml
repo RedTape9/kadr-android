@@ -62,4 +62,9 @@
     <string name="device_delay_hint">Bu Bluetooth cihazı için hatırlanır ve her videonun ses eşitlemesine eklenir.</string>
     <string name="reset">Sıfırla</string>
     <string name="track_number">Parça %1$d</string>
+    <string name="pip_auto">Çıkınca pencere içinde pencere</string>
+    <string name="pip_auto_summary">Video, diğer uygulamaların üzerinde küçük bir pencerede devam eder</string>
+    <string name="mini_player">Mini oynatıcı</string>
+    <string name="mini_player_summary">Kitaplığa dönünce video altta oynamaya devam eder</string>
+    <string name="mini_player_open">Videoya dön: %1$s</string>
 </resources>

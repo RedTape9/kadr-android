@@ -62,4 +62,9 @@
     <string name="device_delay_hint">Memorizzato per questo dispositivo Bluetooth e sommato alla sincronizzazione di ogni video.</string>
     <string name="reset">Ripristina</string>
     <string name="track_number">Traccia %1$d</string>
+    <string name="pip_auto">Picture-in-picture all’uscita</string>
+    <string name="pip_auto_summary">Il video continua in una piccola finestra sopra le altre app</string>
+    <string name="mini_player">Mini player</string>
+    <string name="mini_player_summary">Tornando alla libreria, il video continua in basso</string>
+    <string name="mini_player_open">Torna al video: %1$s</string>
 </resources>

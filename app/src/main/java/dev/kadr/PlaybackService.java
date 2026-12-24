@@ -37,6 +37,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     private final ExecutorService checks = Executors.newSingleThreadExecutor();
     private NetworkMonitor network;
     private List<Object> shown = List.of();
+    /** The library shows the video until the player opens again. */
+    boolean mini;
     VideoEngine engine;
     Session session;
     PlaybackPreferences preferences;
@@ -175,6 +177,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         if ("toggle".equals(action)) toggle();
         if ("prev".equals(action)) step(-1);
         if ("next".equals(action)) step(1);
+        if ("back".equals(action)) skip(-1);
+        if ("forward".equals(action)) skip(1);
         if ("stop".equals(action)) stopPlayback();
         return START_NOT_STICKY;
     }
@@ -200,6 +204,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                             handler,
                             id -> session.network(id, SystemClock.elapsedRealtime()));
             handler.post(tick);
+            ((Kadr) getApplication()).player = this;
         }
     }
 
@@ -236,6 +241,13 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     void step(int direction) {
         if (current() != null) session.step(direction, false);
+    }
+
+    private void skip(int direction) {
+        if (current() != null)
+            session.seek(
+                    Math.max(0, engine.position())
+                            + direction * settings.get(Preferences.SKIP) * 1000L);
     }
 
     private void focusChanged(int change) {
@@ -336,13 +348,17 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                         .build());
     }
 
+    /** What a button outside the app has to send. */
+    static PendingIntent command(Context context, String id) {
+        Intent command = new Intent(context, PlaybackService.class).setAction(id);
+        return PendingIntent.getService(context, 0, command, PendingIntent.FLAG_IMMUTABLE);
+    }
+
     private Notification.Action action(int icon, String id, int name) {
-        Intent command = new Intent(this, PlaybackService.class).setAction(id);
-        PendingIntent pi = PendingIntent.getService(this, 0, command, PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Action.Builder(
                         android.graphics.drawable.Icon.createWithResource(this, icon),
                         getString(name),
-                        pi)
+                        command(this, id))
                 .build();
     }
 
@@ -387,6 +403,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     }
 
     void stopPlayback() {
+        mini = false;
         pause();
         foreground = false;
         stopForeground(STOP_FOREGROUND_REMOVE);
@@ -398,6 +415,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     }
 
     public void onDestroy() {
+        ((Kadr) getApplication()).player = null;
         handler.removeCallbacksAndMessages(null);
         unregisterReceiver(unplugged);
         settings.unlisten(settingsChanged);

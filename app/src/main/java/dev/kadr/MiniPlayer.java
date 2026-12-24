@@ -1,0 +1,104 @@
+package dev.kadr;
+
+import static android.view.ViewGroup.LayoutParams.*;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+
+/** A bar with the running video below another screen, which makes room for it. */
+final class MiniPlayer {
+    static final int HEIGHT = 72;
+    final Screen screen;
+    private final PlaybackService service;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final FrameLayout content, video;
+    private final LinearLayout bar;
+    private final TextView title;
+    private final ImageButton play;
+
+    MiniPlayer(Screen screen, PlaybackService service) {
+        this.screen = screen;
+        this.service = service;
+        content = screen.findViewById(android.R.id.content);
+        bar = screen.box(false);
+        bar.setBackground(screen.tile(Screen.PANEL, 0));
+        bar.setPaddingRelative(screen.dp(8), 0, screen.dp(4), 0);
+        bar.setOnClickListener(v -> open());
+        video = new FrameLayout(screen);
+        video.setBackgroundColor(0xff000000);
+        bar.addView(video, screen.dp(100), screen.dp(56));
+        title = screen.heading("", 15);
+        screen.single(title);
+        title.setPaddingRelative(screen.dp(12), 0, screen.dp(4), 0);
+        screen.flex(bar, title);
+        play = screen.icon(R.drawable.ic_pause, R.string.pause, this::toggle);
+        bar.addView(play);
+        bar.addView(screen.icon(R.drawable.ic_close, R.string.close, this::stop));
+        FrameLayout frame = new FrameLayout(screen);
+        frame.addView(bar, MATCH_PARENT, screen.dp(HEIGHT));
+        screen.safeArea(frame);
+        content.addView(
+                frame, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM));
+        makeRoom(screen.dp(HEIGHT));
+        service.engine.attach(video);
+        update.run();
+    }
+
+    private void makeRoom(int height) {
+        View below = content.getChildAt(0);
+        var place = (ViewGroup.MarginLayoutParams) below.getLayoutParams();
+        place.bottomMargin = height;
+        below.setLayoutParams(place);
+    }
+
+    private final Runnable update =
+            new Runnable() {
+                public void run() {
+                    if (!service.mini || service.session.current() == null) {
+                        remove();
+                        return;
+                    }
+                    render();
+                    handler.postDelayed(this, 350);
+                }
+            };
+
+    private void render() {
+        String name = Texts.title(screen, service.current());
+        String status = PlaybackStatus.text(screen, service.session);
+        title.setText(status.isEmpty() ? name : status);
+        bar.setContentDescription(screen.getString(R.string.mini_player_open, name));
+        boolean playing = service.session.active();
+        play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
+        play.setContentDescription(screen.getString(playing ? R.string.pause : R.string.play));
+    }
+
+    private void toggle() {
+        service.toggle();
+        render();
+    }
+
+    private void open() {
+        screen.startActivity(
+                new Intent(screen, PlayerActivity.class)
+                        .setAction("resume")
+                        .setData(Uri.parse(service.session.current())));
+    }
+
+    private void stop() {
+        service.stopPlayback();
+        remove();
+    }
+
+    void remove() {
+        handler.removeCallbacksAndMessages(null);
+        if (bar.getParent() instanceof View frame && frame.getParent() == content) {
+            service.engine.detach(video);
+            content.removeView(frame);
+            makeRoom(0);
+        }
+    }
+}

@@ -33,7 +33,7 @@ final class ScreenCheck {
         return draw(view, name);
     }
 
-    private static View draw(View view, String name) throws IOException {
+    static View draw(View view, String name) throws IOException {
         int width = view.getMeasuredWidth(), height = view.getMeasuredHeight();
         view.layout(0, 0, width, height);
         Bitmap image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);

@@ -63,4 +63,9 @@
     <string name="device_delay_hint">Remembered for this Bluetooth device and added to the audio sync of every video.</string>
     <string name="reset">Reset</string>
     <string name="track_number">Track %1$d</string>
+    <string name="pip_auto">Picture-in-picture when leaving</string>
+    <string name="pip_auto_summary">The video goes on in a small window above other apps</string>
+    <string name="mini_player">Mini player</string>
+    <string name="mini_player_summary">Going back to the library keeps the video running at the bottom</string>
+    <string name="mini_player_open">Back to the video: %1$s</string>
 </resources>

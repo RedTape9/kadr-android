@@ -62,4 +62,9 @@
     <string name="device_delay_hint">Zapamiętywane dla tego urządzenia Bluetooth i dodawane do synchronizacji każdego filmu.</string>
     <string name="reset">Resetuj</string>
     <string name="track_number">Ścieżka %1$d</string>
+    <string name="pip_auto">Obraz w obrazie przy wyjściu</string>
+    <string name="pip_auto_summary">Film jest dalej odtwarzany w małym oknie nad innymi aplikacjami</string>
+    <string name="mini_player">Miniodtwarzacz</string>
+    <string name="mini_player_summary">Po powrocie do biblioteki film jest dalej odtwarzany na dole</string>
+    <string name="mini_player_open">Wróć do filmu: %1$s</string>
 </resources>

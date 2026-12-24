@@ -25,6 +25,7 @@ public final class PlayerActivity extends Screen {
     private boolean locked, bound, started, dragging, restored, pending = true;
     private PlayerMenus menus;
     PlayerPanel panel;
+    private SmallWindow window;
     PlaybackService service;
 
     private final ServiceConnection connection =
@@ -60,6 +61,7 @@ public final class PlayerActivity extends Screen {
         safeArea(controls);
         stage.addView(controls);
         menus = new PlayerMenus(this);
+        window = new SmallWindow(this);
         buildControls();
         notice = new PlayerNotice(this, stage);
         panel = new PlayerPanel(this);
@@ -119,6 +121,7 @@ public final class PlayerActivity extends Screen {
     protected void onStart() {
         super.onStart();
         started = true;
+        if (app().player != null) app().player.mini = false;
         if (service != null) connect();
         handler.post(update);
     }
@@ -132,10 +135,11 @@ public final class PlayerActivity extends Screen {
         started = false;
         handler.removeCallbacks(update);
         if (service != null) {
-            if (!service.background()) service.pause();
+            if (!service.background() && !service.mini) service.pause();
             service.engine.detach(surface);
-            if (isFinishing() && (!service.background() || !service.session.needsAudio()))
-                service.stopPlayback();
+            boolean goesOn =
+                    service.mini || service.background() && service.session.needsAudio();
+            if (isFinishing() && !goesOn) service.stopPlayback();
         }
         super.onStop();
     }
@@ -157,17 +161,11 @@ public final class PlayerActivity extends Screen {
         if (pip) panel.close();
         controls.setVisibility(pip ? View.GONE : View.VISIBLE);
         unlock.setVisibility(View.GONE);
-        locked = false;
+        if (!pip && locked) lock(true);
         if (!pip) {
             immersive();
             hideLater();
         }
-    }
-
-    private void pip() {
-        if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
-                || !enterPictureInPictureMode(new PictureInPictureParams.Builder().build()))
-            toast(R.string.picture_in_picture_unavailable);
     }
 
     private void immersive() {
@@ -216,10 +214,25 @@ public final class PlayerActivity extends Screen {
         hideLater();
     }
 
-    @SuppressWarnings("deprecation")
+    /** Back to the library, which goes on showing the video if that is wanted. */
+    private void leave() {
+        if (ready()
+                && !isTaskRoot()
+                && !service.session.ended()
+                && service.session.failure() == null
+                && app().settings.get(Preferences.MINI_PLAYER)) service.mini = true;
+        finish();
+    }
+
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        window.leaving();
+    }
+
+    @SuppressWarnings({"deprecation", "MissingSuperCall"})
     public void onBackPressed() {
         if (panel != null && panel.open()) panel.close();
-        else super.onBackPressed();
+        else leave();
     }
 
     void tap() {
@@ -291,12 +304,12 @@ public final class PlayerActivity extends Screen {
     private void buildControls() {
         LinearLayout header = box(false);
         pad(header, 6, 6);
-        header.addView(icon(R.drawable.ic_back, R.string.back, this::finish));
+        header.addView(icon(R.drawable.ic_back, R.string.back, this::leave));
         title = heading(getString(R.string.app_name), 16);
         single(title);
         flex(header, title);
         header.addView(tool(R.drawable.ic_queue, R.string.queue, menus.playback::queue));
-        header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, this::pip));
+        header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, window::enter));
         header.addView(tool(R.drawable.ic_more, R.string.more, menus.playback::show));
         controls.addView(
                 header, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP));
@@ -388,6 +401,7 @@ public final class PlayerActivity extends Screen {
         Video video = service.current();
         boolean playing = session.active(), failed = session.failure() != null;
         stage.setKeepScreenOn(playing);
+        window.update();
         if (failed) panel.close();
         boolean quiet = locked || panel.open() || isInPictureInPictureMode();
         if ((failed || session.ended()) && !quiet) controls.setVisibility(View.VISIBLE);

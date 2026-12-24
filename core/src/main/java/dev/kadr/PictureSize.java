@@ -4,6 +4,8 @@ package dev.kadr;
 public record PictureSize(int width, int height) {
     public static final PictureSize UNKNOWN = new PictureSize(0, 0);
 
+    private static final float WIDEST_WINDOW = 2.39f;
+
     public boolean known() {
         return width > 0 && height > 0;
     }
@@ -25,6 +27,27 @@ public record PictureSize(int width, int height) {
         float[] now = fit(ratio(), screenWidth, screenHeight);
         float[] then = fit(wanted, screenWidth, screenHeight);
         return new float[] {then[0] / now[0], then[1] / now[1]};
+    }
+
+    /**
+     * The nearest shape Android allows for a small window, as width and height; 16:9 while
+     * unknown.
+     */
+    public int[] window() {
+        if (!known()) return new int[] {16, 9};
+        float ratio = ratio();
+        if (ratio > WIDEST_WINDOW) return new int[] {239, 100};
+        if (ratio < 1 / WIDEST_WINDOW) return new int[] {100, 239};
+        return new int[] {width, height};
+    }
+
+    /** Where the video is on a screen it fits into: left, top, right and bottom. */
+    public int[] place(int screenWidth, int screenHeight) {
+        if (!known() || screenWidth <= 0 || screenHeight <= 0)
+            return new int[] {0, 0, screenWidth, screenHeight};
+        float[] size = fit(ratio(), screenWidth, screenHeight);
+        int x = Math.round((screenWidth - size[0]) / 2), y = Math.round((screenHeight - size[1]) / 2);
+        return new int[] {x, y, screenWidth - x, screenHeight - y};
     }
 
     static float[] fit(float ratio, int width, int height) {

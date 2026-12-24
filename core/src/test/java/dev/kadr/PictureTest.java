@@ -55,6 +55,17 @@ public class PictureTest {
     }
 
     @Test
+    public void smallWindowsFollowTheVideoWithinAndroidsLimits() {
+        assertArrayEquals(new int[] {1920, 1080}, new PictureSize(1920, 1080).window());
+        assertArrayEquals(new int[] {239, 100}, new PictureSize(3000, 1000).window());
+        assertArrayEquals(new int[] {100, 239}, new PictureSize(1000, 3000).window());
+        assertArrayEquals(new int[] {16, 9}, PictureSize.UNKNOWN.window());
+        assertArrayEquals(
+                new int[] {0, 100, 1600, 1000}, new PictureSize(1920, 1080).place(1600, 1100));
+        assertArrayEquals(new int[] {0, 0, 9, 8}, PictureSize.UNKNOWN.place(9, 8));
+    }
+
+    @Test
     public void turningGoesRound() {
         Look look = Look.PLAIN;
         for (int angle : new int[] {90, 180, 270, 0}) {

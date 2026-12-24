@@ -13,6 +13,8 @@ public final class Kadr extends Application {
     Settings settings;
     Remembered remembered;
     VideoEngine.Factory engines = VlcEngine::new;
+    /** The running player or null. */
+    PlaybackService player;
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
 
@@ -24,6 +26,7 @@ public final class Kadr extends Application {
     public void onCreate() {
         super.onCreate();
         Language.migrate(this, settings);
+        registerActivityLifecycleCallbacks(new MiniPlayerHost(this));
         open(Executors.newSingleThreadExecutor());
     }
 
