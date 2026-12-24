@@ -8,9 +8,10 @@ Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch
 
 ## Schnellstart
 
-1. **Video öffnen** antippen und eine oder mehrere Dateien auswählen. Gemeinsam ausgewählte Dateien bilden eine Warteschlange. Die Ordnertaste fügt Videos aus verschachtelten Ordnern hinzu. Die Kettentaste öffnet HTTP, HTTPS oder RTSP.
-2. Das Herz antippen, um ein Video zu den Favoriten hinzuzufügen. Eine Videozeile gedrückt halten, um das Video in eine benannte Playlist aufzunehmen, aus der Mediathek zu entfernen oder von Anfang an zu starten. Beim Entfernen aus der Mediathek bleibt die Originaldatei erhalten.
-3. Playlists über die Listentaste in der Kopfzeile öffnen. Einen Eintrag in der Playlist gedrückt halten, um ihn zu entfernen. Auch ohne gespeicherte Playlist lässt sich eine Warteschlange aus der aktuellen Suche oder den Favoriten starten.
+1. **Video öffnen** antippen und eine oder mehrere Dateien auswählen. Gemeinsam ausgewählte Dateien bilden eine Warteschlange. Die Ordnertaste fügt einen Ordner samt Unterordnern hinzu; Kadr sucht dort bei jedem Start und beim Herunterziehen der Liste nach neuen und gelöschten Dateien. Die Kettentaste öffnet Netzwerkadressen (HTTP, HTTPS, RTSP, RTMP, MMS, UDP, RTP).
+2. Rechts über der Liste zwischen Liste, Raster und Ordnern umschalten; Filter und Sortierung liegen in der Kopfzeile. Das Herz antippen, um ein Video zu den Favoriten hinzuzufügen. Ein Video gedrückt halten, um eines oder mehrere auszuwählen und sie in eine Playlist oder die Favoriten aufzunehmen, aus der Mediathek zu entfernen oder eines von Anfang an zu starten. Beim Entfernen aus der Mediathek bleibt die Originaldatei erhalten. Verschwundene Dateien werden gekennzeichnet, nicht gelöscht.
+3. Playlists über die Listentaste in der Kopfzeile öffnen. In einer Playlist lassen sich Einträge am Griff ziehen; mit Steuerkreuz oder Screenreader öffnet der Griff stattdessen ein Menü. Playlists können umbenannt, kopiert und als M3U, XSPF oder PLS importiert und exportiert werden. Ein Filter lässt sich als dynamische Playlist behalten.
+4. Kadr öffnet auch Videos, Links und Playlist-Dateien aus anderen Apps und nimmt geteilte Links und Dateien an. Einträge fremder Listen führen ins Netzwerk oder zu Videos, die bereits in der Mediathek sind, nie zu anderen lokalen Dateien.
 
 ## Wiedergabe
 
@@ -28,11 +29,15 @@ Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch
 | Abschnitt wiederholen | Im Menü „Mehr“ Punkt A und dann B setzen. Erneutes Antippen hebt die Schleife auf |
 | Hardware- oder Softwaredecodierung | „Mehr“ → „Decoder“ |
 
-Die Einstellungen öffnet der letzte Knopf in der Kopfzeile der Mediathek; sie lassen sich durchsuchen. Dort liegen Sprache, Sprungweite (5 bis 60 Sekunden), Standardwerte für Geschwindigkeit, Bildformat und Decoder, Neuverbindungsversuche, Fortsetzen, Hintergrundton, Sortierung und das Zurücksetzen. Mit „Pro Video merken“ behält Kadr außerdem Spuren, Versatz, Bildformat und Geschwindigkeit für jedes Video.
+Die Einstellungen öffnet die Leiste am unteren Rand (im Querformat seitlich); sie lassen sich durchsuchen. Dort liegen Sprache, Sprungweite (5 bis 60 Sekunden), Standardwerte für Geschwindigkeit, Bildformat und Decoder, Neuverbindungsversuche, Fortsetzen, Hintergrundton, Sortierung und das Zurücksetzen. Mit „Pro Video merken“ behält Kadr außerdem Spuren, Versatz, Bildformat und Geschwindigkeit für jedes Video.
 
 Die Position wird beim Pausieren, beim Wechsel zwischen Videos und regelmäßig während der Wiedergabe gespeichert. Die letzten 2 % gelten als Ende. Hintergrundton ist standardmäßig ausgeschaltet. Die Wiedergabe lässt sich über die Systembenachrichtigung und Medientasten steuern.
 
 Bricht ein Netzwerkstream ab, verbindet sich Kadr mit wachsendem Abstand von selbst neu und erklärt nach einer einstellbaren Zahl erfolgloser Versuche (Standard: fünf) das Problem. Als live gelten Streams ohne bekannte Dauer; für sie wird keine Position gespeichert. Anrufe pausieren die Wiedergabe, danach geht es weiter, sofern nicht selbst pausiert wurde.
+
+### Sicherung
+
+Einstellungen → Sicherung speichert Einstellungen, Verlauf, Favoriten, Lesezeichen, Ordner und Playlists in eine Datei und stellt alles oder einzelne Bereiche wieder her, ergänzend oder ersetzend. Adressen, die Zugangsdaten zu enthalten scheinen, kommen nur auf Wunsch und mit einem Passwort verschlüsselt hinein (PBKDF2, AES-256-GCM). Auf einem neuen Gerät dieselben Ordner erneut hinzufügen, damit Android den Zugriff erlaubt.
 
 ### Kompatibilität und Daten
 
@@ -61,8 +66,8 @@ Die Gerätetests öffnen synthetische Clips über einen privaten FileProvider de
 
 ## Architektur
 
-- **core** — ein Java-17-Modul ohne Android. `Library` ist für Katalog und Position zuständig, `Playlists` für Sammlungen, `Playback` für Warteschlange und Wiederholungsregeln, `Session` für Übergänge und Speicherung, `Controls` für Gestenberechnung und Untertitelgrenzen.
-- **app** — Android-Adapter und Oberfläche. `Storage` implementiert `Library.Store` und `Playlists.Store` in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `VideoEngine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
+- **core** — ein Java-17-Modul ohne Android. `Library` ist für Katalog und Position zuständig, `MediaFiles` für Ordner und fehlende Dateien, `Catalog` für Ansichten und Filter, `Backup` für Sicherungen aus unabhängigen Bausteinen (`BackupPart`), `Playlists` für Sammlungen, `Playback` für Warteschlange und Wiederholungsregeln, `Session` für Übergänge und Speicherung, `Controls` für Gestenberechnung und Untertitelgrenzen.
+- **app** — Android-Adapter und Oberfläche. `Storage` implementiert die Speicherschnittstellen des Kerns in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `VideoEngine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
 - **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Einstellungen werden als typisiertes `Setting` in core angelegt und mit einer Zeile in `SettingsCatalog` angezeigt; Suche und Navigation ergeben sich daraus. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Nur `VlcEngine` und `VlcMedia` kennen LibVLC. Eine andere Video-Engine muss `VideoEngine` implementieren und `MediaEngineContract` bestehen.
 - **Übersetzungen** — alle Texte der Oberfläche liegen in `app/src/main/res/values*/strings*.xml`, Englisch ist der Standard. Eine neue Sprache braucht einen Ordner `values-<Code>` mit allen Texten sowie ihren Code in `Preferences.LANGUAGE` und `locales_config.xml`. `StringResourcesTest` listet jeden fehlenden Text mit dem englischen Original auf. Spanisch, Französisch, Italienisch, Polnisch, Türkisch, Ukrainisch und Arabisch sind maschinell übersetzt und noch nicht von Muttersprachlern geprüft.
 
