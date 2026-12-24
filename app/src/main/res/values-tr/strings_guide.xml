@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">TV rehberi</string>
+    <string name="guide_now">Şimdi</string>
+    <string name="guide_today">Bugün</string>
+    <string name="guide_tomorrow">Yarın</string>
+    <string name="guide_yesterday">Dün</string>
+    <string name="guide_day">Gün seç</string>
+    <string name="guide_day_next">Sonraki gün</string>
+    <string name="guide_day_previous">Önceki gün</string>
+    <string name="guide_group">Grup seç</string>
+    <string name="guide_evening">Şu saate git: %1$s</string>
+    <string name="guide_watch">Kanalı izle</string>
+    <string name="guide_channel_day">Bu kanalın tüm yayın akışı</string>
+    <string name="guide_age">%1$s yaş ve üzeri</string>
+    <string name="guide_rating">Yaş sınırı: %1$s</string>
+    <string name="guide_replayable">sonradan izlenebilir</string>
+    <string name="guide_reminded">hatırlatıcılı</string>
+    <string name="guide_preview">Açık kanal</string>
+    <plurals name="guide_minutes">
+        <item quantity="one">%1$d dakika</item>
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
+</resources>

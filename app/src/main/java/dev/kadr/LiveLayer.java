@@ -29,6 +29,7 @@ final class LiveLayer {
     private final TextView song;
     private final NumberEntry number = new NumberEntry();
     private ChannelPanel panel;
+    private PictureGuide guide;
     private LiveRequest shown;
     private long until, asked;
 
@@ -97,7 +98,8 @@ final class LiveLayer {
         long now = SystemClock.elapsedRealtime();
         if (!on) {
             for (View view : new View[] {radio, info.view, digits}) view.setVisibility(View.GONE);
-            back();
+            close();
+            leaveGuide();
             return;
         }
         LiveTv live = live();
@@ -116,10 +118,10 @@ final class LiveLayer {
         digits.setVisibility(number.text().isEmpty() ? View.GONE : View.VISIBLE);
         boolean controlled = controls.getVisibility() == View.VISIBLE;
         boolean visible = live.channel() && !screen.locked() && (controlled || now < until);
-        info.view.setVisibility(visible && panel == null ? View.VISIBLE : View.GONE);
+        info.view.setVisibility(visible && panel == null && guide == null ? View.VISIBLE : View.GONE);
         info.view.setTranslationY(controlled ? -footer : 0);
         if (visible) info.show(live, screen.service);
-        radio.setVisibility(live.radio() && panel == null ? View.VISIBLE : View.GONE);
+        radio.setVisibility(live.radio() && panel == null && guide == null ? View.VISIBLE : View.GONE);
         if (live.radio()) {
             IptvEntry entry = live.request().entry();
             if (!entry.logo().equals(station.getTag()))
@@ -147,7 +149,7 @@ final class LiveLayer {
      * @return whether the key has done something
      */
     boolean key(int key) {
-        if (panel != null) return false;
+        if (panel != null || guide != null) return false;
         if (key >= KeyEvent.KEYCODE_0 && key <= KeyEvent.KEYCODE_9)
             return digit(key - KeyEvent.KEYCODE_0);
         if (key >= KeyEvent.KEYCODE_NUMPAD_0 && key <= KeyEvent.KEYCODE_NUMPAD_9)
@@ -163,8 +165,7 @@ final class LiveLayer {
                 announce();
                 return true;
             case KeyEvent.KEYCODE_GUIDE:
-                browse();
-                panel.programmes();
+                guide();
                 return true;
             default:
                 return !number.text().isEmpty() || !controls.isShown() ? arrow(key) : false;
@@ -206,9 +207,9 @@ final class LiveLayer {
 
     /** Shows the channels over the running picture. */
     void browse() {
-        if (panel != null || live().request() == null) return;
+        if (panel != null || guide != null || live().request() == null) return;
         controls.setVisibility(View.GONE);
-        panel = new ChannelPanel(screen, live(), this::back);
+        panel = new ChannelPanel(screen, live(), this::close);
         int most = screen.dp(400);
         int width = Math.min(most, Math.round(stage.getWidth() * .88f));
         stage.addView(
@@ -218,8 +219,27 @@ final class LiveLayer {
         panel.focus();
     }
 
-    /** Closes the list; false if there is none. */
+    /** Shows the programme guide with the picture in its corner. */
+    void guide() {
+        if (guide != null || !live().active()) return;
+        close();
+        controls.setVisibility(View.GONE);
+        guide = new PictureGuide(screen, stage, live(), this::leaveGuide);
+    }
+
+    /** Closes the list or guide; false if there is none. */
     boolean back() {
+        if (guide == null) return close();
+        guide.back();
+        return true;
+    }
+
+    private void leaveGuide() {
+        if (guide != null) guide.close();
+        guide = null;
+    }
+
+    private boolean close() {
         if (panel == null) return false;
         stage.removeView(panel.view);
         panel = null;
@@ -243,6 +263,7 @@ final class LiveLayer {
                     });
         if (live.variants().size() > 1)
             row.accept(screen.getString(R.string.iptv_variants), this::variants);
+        row.accept(screen.getString(R.string.guide_title), this::guide);
         row.accept(screen.getString(R.string.iptv_buffer), this::buffer);
         row.accept(screen.getString(R.string.sleep_timer), menus::timer);
         if (!live.radio())

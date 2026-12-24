@@ -20,6 +20,7 @@ public final class Kadr extends Application {
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
     LiveRequest live;
+    GuideActivity.GuideView guide;
 
     protected void attachBaseContext(Context base) {
         settings = new Settings(new PreferenceStore(base));

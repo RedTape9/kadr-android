@@ -69,7 +69,7 @@ public class XmltvGuideTest {
         assertEquals(
                 new Programme(
                         "ard.de", start, start + 105 * 60_000, "Tagesschau", "Teil 2",
-                        "<b>Text</b> & mehr", "Info", "https://p", "S2E5"),
+                        "<b>Text</b> & mehr", "Info", "https://p", "S2E5", "12"),
                 programmes.get(0));
         assertEquals(0, programmes.get(1).stop());
         assertEquals(0, skipped);

@@ -32,10 +32,12 @@ public final class LiveActivity extends Screen {
     private LinearLayout header, selection, choices;
     private FrameLayout body;
     private TextView title, group, empty;
+    private View guide;
     private EditText search;
     private IptvFilter filter = IptvFilter.of(IptvKind.CHANNEL);
     private List<IptvEntry> moving;
     private IptvEntry shownGroup;
+    private String groupName;
     private boolean wide, hidden, browsing, resumed;
 
     protected void onCreate(Bundle state) {
@@ -93,6 +95,7 @@ public final class LiveActivity extends Screen {
         single(title);
         pad(title, 6, 0);
         flex(row, title);
+        row.addView(guide = icon(R.drawable.ic_guide, R.string.guide_title, this::guide));
         row.addView(icon(R.drawable.ic_search, R.string.search, this::toggleSearch));
         row.addView(icon(R.drawable.ic_more, R.string.more, this::menu));
         return row;
@@ -196,6 +199,7 @@ public final class LiveActivity extends Screen {
     private void show(IptvFilter wanted, String name) {
         moving = null;
         filter = wanted.withHidden(hidden);
+        groupName = name;
         group.setText(getString(R.string.iptv_group_current, name));
         groups.current(wanted);
         browse(false);
@@ -232,6 +236,8 @@ public final class LiveActivity extends Screen {
         title.setText(moving == null ? R.string.iptv_live : R.string.iptv_move_hint);
         title.setTextSize(moving == null ? 20 : 14);
         title.setSingleLine(moving == null);
+        // Leaves room for the longer text.
+        guide.setVisibility(moving == null ? View.VISIBLE : View.GONE);
         title.setMaxLines(moving == null ? 1 : 3);
         choices.setVisibility(searching ? View.GONE : View.VISIBLE);
         entries.view.setVisibility(browsing || searching ? View.GONE : View.VISIBLE);
@@ -357,6 +363,15 @@ public final class LiveActivity extends Screen {
                             }
                         })
                 .show();
+    }
+
+    /** Shows the same channels as this list, if it is one of channels. */
+    private void guide() {
+        boolean channels = filter.kind() == IptvKind.CHANNEL;
+        GuideActivity.open(
+                this,
+                channels ? filter : IptvFilter.of(IptvKind.CHANNEL),
+                channels ? groupName : getString(R.string.iptv_all));
     }
 
     private void toggleSearch() {

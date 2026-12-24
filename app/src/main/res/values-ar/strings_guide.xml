@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">دليل التلفاز</string>
+    <string name="guide_now">الآن</string>
+    <string name="guide_today">اليوم</string>
+    <string name="guide_tomorrow">غدًا</string>
+    <string name="guide_yesterday">أمس</string>
+    <string name="guide_day">اختيار اليوم</string>
+    <string name="guide_day_next">اليوم التالي</string>
+    <string name="guide_day_previous">اليوم السابق</string>
+    <string name="guide_group">اختيار المجموعة</string>
+    <string name="guide_evening">الانتقال إلى %1$s</string>
+    <string name="guide_watch">مشاهدة القناة</string>
+    <string name="guide_channel_day">كل برامج هذه القناة</string>
+    <string name="guide_age">من عمر %1$s</string>
+    <string name="guide_rating">التصنيف العمري: %1$s</string>
+    <string name="guide_replayable">متاح للإعادة</string>
+    <string name="guide_reminded">مع تذكير</string>
+    <string name="guide_preview">القناة الحالية</string>
+    <plurals name="guide_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة (%1$d)</item>
+        <item quantity="two">دقيقتان (%1$d)</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+</resources>

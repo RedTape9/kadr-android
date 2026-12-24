@@ -28,6 +28,7 @@ final class Logos {
     private static final long MOST_PIXELS = 40_000_000;
     private static final long DISK = 40L << 20;
     private static final int WAITING = 150;
+    private final Set<String> fetching = new HashSet<>();
     private final Map<String, Boolean> failed = Collections.synchronizedMap(new HashMap<>());
     private final LruCache<String, Bitmap> memory =
             new LruCache<>((int) Math.min(24 << 20, Runtime.getRuntime().maxMemory() / 12)) {
@@ -95,6 +96,30 @@ final class Logos {
                                 view.setScaleType(ImageView.ScaleType.FIT_CENTER);
                             });
                 });
+    }
+
+    /**
+     * For screens that draw logos themselves.
+     *
+     * @param loaded called later if the logo is not there yet but could be fetched
+     * @return null while there is none
+     */
+    Bitmap get(String address, Runnable loaded) {
+        Bitmap known = address.isEmpty() ? null : memory.get(address);
+        if (known != null || address.isEmpty() || failed.containsKey(address)) return known;
+        if (!fetching.add(address)) return null;
+        loader.execute(
+                () -> {
+                    Bitmap logo = load(address);
+                    if (logo == null) failed.put(address, true);
+                    else memory.put(address, logo);
+                    main.post(
+                            () -> {
+                                fetching.remove(address);
+                                if (logo != null) loaded.run();
+                            });
+                });
+        return null;
     }
 
     private Bitmap load(String address) {

@@ -31,9 +31,36 @@ final class SearchResults extends BaseAdapter {
         view.setAdapter(this);
         view.setOnItemClickListener(
                 (parent, row, index, id) -> {
-                    if (rows.get(index).entry() != null)
-                        screen.openFound(rows.get(index).entry());
+                    Row found = rows.get(index);
+                    if (found.programme() != null) details(found);
+                    else if (found.entry() != null) screen.openFound(found.entry());
                 });
+    }
+
+    private void details(Row found) {
+        LiveRequest live =
+                new LiveRequest(
+                        IptvFilter.of(IptvKind.CHANNEL).in(found.entry().source()),
+                        0,
+                        found.entry());
+        ProgrammeDetails.show(
+                new ProgrammeActions.Host() {
+                    public Screen screen() {
+                        return screen;
+                    }
+
+                    public void play(LiveRequest request) {
+                        LiveLayer.open(screen, request);
+                    }
+
+                    public java.util.function.Consumer<IptvEntry> day() {
+                        return null;
+                    }
+
+                    public void changed() {}
+                },
+                new Broadcast(found.entry(), found.programme()),
+                live);
     }
 
     void find(String text) {

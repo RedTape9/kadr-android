@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">Guida TV</string>
+    <string name="guide_now">Ora</string>
+    <string name="guide_today">Oggi</string>
+    <string name="guide_tomorrow">Domani</string>
+    <string name="guide_yesterday">Ieri</string>
+    <string name="guide_day">Scegli il giorno</string>
+    <string name="guide_day_next">Giorno successivo</string>
+    <string name="guide_day_previous">Giorno precedente</string>
+    <string name="guide_group">Scegli il gruppo</string>
+    <string name="guide_evening">Vai alle %1$s</string>
+    <string name="guide_watch">Guarda il canale</string>
+    <string name="guide_channel_day">Tutti i programmi del canale</string>
+    <string name="guide_age">Dai %1$s anni</string>
+    <string name="guide_rating">Classificazione per età: %1$s</string>
+    <string name="guide_replayable">disponibile in replay</string>
+    <string name="guide_reminded">con promemoria</string>
+    <string name="guide_preview">Canale in onda</string>
+    <plurals name="guide_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d di minuti</item>
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
+</resources>

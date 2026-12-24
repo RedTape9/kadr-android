@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">Телегід</string>
+    <string name="guide_now">Зараз</string>
+    <string name="guide_today">Сьогодні</string>
+    <string name="guide_tomorrow">Завтра</string>
+    <string name="guide_yesterday">Учора</string>
+    <string name="guide_day">Вибрати день</string>
+    <string name="guide_day_next">Наступний день</string>
+    <string name="guide_day_previous">Попередній день</string>
+    <string name="guide_group">Вибрати групу</string>
+    <string name="guide_evening">Перейти до %1$s</string>
+    <string name="guide_watch">Дивитися канал</string>
+    <string name="guide_channel_day">Уся програма каналу</string>
+    <string name="guide_age">Від %1$s років</string>
+    <string name="guide_rating">Віковий рейтинг: %1$s</string>
+    <string name="guide_replayable">доступно в архіві</string>
+    <string name="guide_reminded">з нагадуванням</string>
+    <string name="guide_preview">Поточний канал</string>
+    <plurals name="guide_minutes">
+        <item quantity="one">%1$d хвилина</item>
+        <item quantity="few">%1$d хвилини</item>
+        <item quantity="many">%1$d хвилин</item>
+        <item quantity="other">%1$d хвилини</item>
+    </plurals>
+</resources>

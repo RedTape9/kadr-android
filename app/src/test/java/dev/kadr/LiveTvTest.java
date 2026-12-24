@@ -266,6 +266,18 @@ public class LiveTvTest extends Layouts {
         layout(player, 640, 300, "live-player-programme");
         player.onBackPressed();
         assertFalse(player.isFinishing());
+        player.onKeyDown(KeyEvent.KEYCODE_GUIDE, null);
+        for (int i = 0; i < 4; i++) {
+            pass(100);
+            layout(player, 320, 568, "live-player-guide");
+        }
+        View picture = ((android.view.ViewGroup) root).getChildAt(0);
+        assertEquals("The picture goes on in the corner", player.dp(167), picture.getWidth());
+        assertTrue(engine.playing());
+        player.onBackPressed();
+        layout(player, 640, 300, "live-player-landscape");
+        assertEquals(640, picture.getWidth());
+        assertFalse(player.isFinishing());
         player.tap();
         click(player, R.string.more);
         layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-live-menu");

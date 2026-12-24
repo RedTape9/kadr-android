@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">TV guide</string>
+    <string name="guide_now">Now</string>
+    <string name="guide_today">Today</string>
+    <string name="guide_tomorrow">Tomorrow</string>
+    <string name="guide_yesterday">Yesterday</string>
+    <string name="guide_day">Choose day</string>
+    <string name="guide_day_next">Next day</string>
+    <string name="guide_day_previous">Previous day</string>
+    <string name="guide_group">Choose group</string>
+    <string name="guide_evening">Go to %1$s</string>
+    <string name="guide_watch">Watch channel</string>
+    <string name="guide_channel_day">All programmes of this channel</string>
+    <string name="guide_age">From age %1$s</string>
+    <string name="guide_rating">Age rating: %1$s</string>
+    <string name="guide_replayable">available to replay</string>
+    <string name="guide_reminded">with reminder</string>
+    <string name="guide_preview">Current channel</string>
+    <plurals name="guide_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+</resources>
