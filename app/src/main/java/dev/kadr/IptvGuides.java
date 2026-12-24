@@ -27,12 +27,16 @@ final class IptvGuides {
     static final String WANTED =
             "(EXISTS (SELECT 1 FROM iptv_custom u WHERE u.guide = g.id AND u.guide_key = e.key)"
                     + " OR EXISTS (SELECT 1 FROM iptv_channels c JOIN iptv_sources s ON s.id ="
-                    + " c.source AND s.generation = c.generation WHERE c.guide_key = e.key AND"
+                    + " c.source AND s.generation = c.generation AND s.enabled = 1 WHERE"
+                    + " c.guide_key = e.key AND"
                     + " (g.source IS NULL OR g.source = c.source))"
                     + " OR EXISTS (SELECT 1 FROM guide_names n JOIN iptv_channels c ON"
                     + " c.guide_name = n.name JOIN iptv_sources s ON s.id = c.source AND"
-                    + " s.generation = c.generation WHERE n.channel = e.id AND"
+                    + " s.generation = c.generation AND s.enabled = 1 WHERE n.channel = e.id AND"
                     + " (g.source IS NULL OR g.source = c.source)))";
+
+    private static final String ENABLED =
+            "(source IS NULL OR source IN (SELECT id FROM iptv_sources WHERE enabled = 1))";
 
     private final SQLiteDatabase db;
 
@@ -238,11 +242,26 @@ final class IptvGuides {
         List<Long> result = new ArrayList<>();
         try (Cursor c =
                 db.rawQuery(
-                        "SELECT id FROM guides WHERE generation = 0 UNION SELECT DISTINCT g.id"
+                        "SELECT id FROM guides WHERE generation = 0 AND "
+                                + ENABLED
+                                + " UNION SELECT DISTINCT g.id"
                                 + ACTIVE
                                 + " WHERE e.stored = 0 AND "
                                 + WANTED,
                         null)) {
+            while (c.moveToNext()) result.add(c.getLong(0));
+        }
+        return result;
+    }
+
+    /** Guides that were last loaded before the given time. */
+    List<Long> outdated(long time) {
+        List<Long> result = new ArrayList<>();
+        try (Cursor c =
+                db.rawQuery(
+                        "SELECT id FROM guides WHERE generation >= 0 AND updated < ? AND "
+                                + ENABLED,
+                        new String[] {"" + time})) {
             while (c.moveToNext()) result.add(c.getLong(0));
         }
         return result;
@@ -282,7 +301,8 @@ final class IptvGuides {
         List<Long> gone = new ArrayList<>();
         try (Cursor c =
                 db.rawQuery(
-                        "SELECT id, address FROM guides WHERE source = ? AND generation >= 0",
+                        "SELECT id, address FROM guides WHERE source = ? AND generation >= 0"
+                                + " AND address <> ''",
                         new String[] {"" + source})) {
             while (c.moveToNext()) if (!added.remove(c.getString(1))) gone.add(c.getLong(0));
         }

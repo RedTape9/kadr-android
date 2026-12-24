@@ -30,7 +30,11 @@ final class IptvSchema {
                         + " DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0, skipped INTEGER NOT NULL"
                         + " DEFAULT 0, status TEXT, expires INTEGER NOT NULL DEFAULT 0,"
                         + " connections INTEGER NOT NULL DEFAULT 0,"
-                        + " used INTEGER NOT NULL DEFAULT 0)");
+                        + " used INTEGER NOT NULL DEFAULT 0,"
+                        + " position INTEGER NOT NULL DEFAULT 0,"
+                        + " enabled INTEGER NOT NULL DEFAULT 1,"
+                        + " attempted INTEGER NOT NULL DEFAULT 0, failure TEXT,"
+                        + " options TEXT NOT NULL DEFAULT '')");
         db.execSQL(
                 "CREATE TABLE iptv_custom (source INTEGER NOT NULL REFERENCES iptv_sources(id)"
                         + " ON DELETE CASCADE, kind TEXT NOT NULL, key TEXT NOT NULL,"
@@ -95,7 +99,8 @@ final class IptvSchema {
     }
 
     private static void guides(SQLiteDatabase db) {
-        // A guide with a source came with that source and only applies to its channels.
+        // A guide with a source only applies to its channels. Without address, which is then
+        // kept as a secret, it was added by the user.
         db.execSQL(
                 "CREATE TABLE guides (id INTEGER PRIMARY KEY, source INTEGER"
                         + " REFERENCES iptv_sources(id) ON DELETE CASCADE, name TEXT NOT NULL,"

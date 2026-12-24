@@ -211,6 +211,111 @@ public class IptvTest {
         assertEquals(List.of("A"), fixture.names(CHANNELS));
     }
 
+    private void edit(java.util.function.Consumer<Runnable> change) {
+        fixture.<Boolean>await(done -> change.accept(() -> done.accept(true)));
+    }
+
+    @Test
+    public void sourcesCanBeSortedTurnedOffAndConfigured() {
+        long a = ((IptvResult) fixture.add(IptvDraft.text("A", list("A")))).source();
+        long b = ((IptvResult) fixture.add(IptvDraft.text("B", list("B")))).source();
+        edit(done -> fixture.iptv.reorder(List.of(b, a), done));
+        assertEquals(List.of("B", "A"), sources().stream().map(IptvSourceInfo::name).toList());
+        assertEquals(List.of("B", "A"), fixture.names(CHANNELS));
+        edit(done -> fixture.iptv.enable(b, false, done));
+        assertEquals(List.of("A"), fixture.names(CHANNELS));
+        assertFalse(sources().get(0).enabled());
+        IptvOptions options =
+                new IptvOptions(6, true, 45, 2, 1500, "http://r:4022", "p:80", true);
+        edit(done -> fixture.iptv.changeOptions(a, options, done));
+        assertEquals(options, sources().get(1).options());
+        assertEquals(2, sources().get(1).connections());
+        assertEquals(IptvOptions.DEFAULT, IptvOptions.read("damaged"));
+    }
+
+    @Test
+    public void failureOfTheLastUpdateIsRemembered() {
+        fixture.page("/tv", list("A"));
+        IptvDraft draft = IptvDraft.address("TV", new IptvAccess(fixture.root + "/tv"));
+        long id = ((IptvResult) fixture.add(draft)).source();
+        assertNull(sources().get(0).failure());
+        fixture.page("/tv", "nonsense");
+        fixture.update(id);
+        assertEquals(Reason.WRONG_FORMAT, sources().get(0).failure());
+        assertTrue(fixture.iptv.updating().isEmpty());
+        fixture.page("/tv", list("A"));
+        fixture.update(id);
+        assertNull(sources().get(0).failure());
+    }
+
+    @Test
+    public void onlyDueSourcesAreUpdatedByItself() {
+        int[] requests = new int[2];
+        for (int i = 0; i < 2; i++) {
+            int index = i;
+            fixture.pages.put(
+                    "/" + i,
+                    query -> {
+                        requests[index]++;
+                        return list("A");
+                    });
+            fixture.add(IptvDraft.address("TV", new IptvAccess(fixture.root + "/" + i)));
+        }
+        edit(done -> fixture.iptv.updateDue(false, done));
+        assertArrayEquals(new int[] {1, 1}, requests);
+        fixture.database.getWritableDatabase().execSQL("UPDATE iptv_sources SET attempted = 0");
+        long wifi = sources().get(0).id();
+        edit(
+                done ->
+                        fixture.iptv.changeOptions(
+                                wifi, new IptvOptions(24, true, 30, 0, 0, "", "", false), done));
+        edit(done -> fixture.iptv.updateDue(true, done));
+        assertArrayEquals(new int[] {1, 2}, requests);
+        edit(done -> fixture.iptv.updateDue(false, done));
+        assertArrayEquals(new int[] {2, 2}, requests);
+    }
+
+    @Test
+    public void updatesArePlannedWithTheSystem() {
+        var scheduler = context.getSystemService(android.app.job.JobScheduler.class);
+        fixture.add(IptvDraft.text("Text", list("A")));
+        assertTrue(scheduler.getAllPendingJobs().isEmpty());
+        fixture.page("/tv", list("A"));
+        fixture.add(IptvDraft.address("TV", new IptvAccess(fixture.root + "/tv")));
+        var job = scheduler.getAllPendingJobs().get(0);
+        assertEquals(24 * 3_600_000L, job.getIntervalMillis());
+        assertTrue(job.isPersisted());
+        long id = sources().get(1).id();
+        edit(
+                done ->
+                        fixture.iptv.changeOptions(
+                                id, new IptvOptions(0, false, 30, 0, 0, "", "", false), done));
+        assertTrue(scheduler.getAllPendingJobs().isEmpty());
+    }
+
+    @Test
+    public void listIsLoadedThroughProxy() {
+        // The local server answers any address, as a proxy would.
+        fixture.page("/tv", list("A"));
+        long id =
+                ((IptvResult)
+                                fixture.add(
+                                        IptvDraft.address(
+                                                "TV", new IptvAccess(fixture.root + "/tv"))))
+                        .source();
+        edit(
+                done ->
+                        fixture.iptv.changeAccess(
+                                id, new IptvAccess("http://nowhere.invalid/tv"), done));
+        assertEquals(Reason.UNREACHABLE, fixture.update(id));
+        String proxy = fixture.root.replace("http://", "");
+        edit(
+                done ->
+                        fixture.iptv.changeOptions(
+                                id, new IptvOptions(0, false, 5, 0, 0, "", proxy, false), done));
+        assertTrue(fixture.update(id) instanceof IptvResult);
+    }
+
     @Test
     @Config(application = Kadr.class)
     public void appStartsWithoutAnySource() {

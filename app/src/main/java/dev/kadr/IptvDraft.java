@@ -25,6 +25,11 @@ record IptvDraft(
         return new IptvDraft(IptvType.M3U_FILE, name, new IptvAccess(address), null);
     }
 
+    /** A file that can only be read now, such as one shared by another app. */
+    static IptvDraft once(String name, String address) {
+        return new IptvDraft(IptvType.M3U_TEXT, name, new IptvAccess(address), null);
+    }
+
     static IptvDraft text(String name, String text) {
         return new IptvDraft(IptvType.M3U_TEXT, name, new IptvAccess(""), text);
     }

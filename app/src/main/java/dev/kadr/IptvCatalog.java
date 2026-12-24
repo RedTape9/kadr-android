@@ -21,17 +21,41 @@ final class IptvCatalog {
 
     /** One page in the order of the user, or of the provider where the user has none. */
     List<IptvEntry> page(IptvFilter filter, int offset, int limit) {
+        if (filter.source() == 0 && filter.group() == 0 && !filter.favorites())
+            return acrossSources(filter, offset, limit);
         List<String> arguments = new ArrayList<>();
         String sql =
                 columns(filter.kind())
                         + where(filter, arguments)
-                        + (filter.source() != 0 || filter.group() != 0 || filter.favorites()
-                                ? " ORDER BY e.sort"
-                                : " ORDER BY e.source, e.sort")
-                        + " LIMIT ? OFFSET ?";
+                        + " ORDER BY e.sort, e.id LIMIT ? OFFSET ?";
         arguments.add("" + limit);
         arguments.add("" + offset);
         return entries(filter.kind(), sql, arguments);
+    }
+
+    /** One source after the other, because only within one an index provides the order. */
+    private List<IptvEntry> acrossSources(IptvFilter filter, int offset, int limit) {
+        List<IptvEntry> result = new ArrayList<>();
+        int skip = offset;
+        for (long source : enabled()) {
+            IptvFilter part = filter.in(source);
+            result.addAll(page(part, skip, limit - result.size()));
+            if (result.size() >= limit) break;
+            skip = result.isEmpty() ? Math.max(0, skip - count(part)) : 0;
+        }
+        return result;
+    }
+
+    private List<Long> enabled() {
+        List<Long> result = new ArrayList<>();
+        try (Cursor c =
+                db.rawQuery(
+                        "SELECT id FROM iptv_sources WHERE enabled = 1 AND generation >= 0"
+                                + " ORDER BY position, id",
+                        null)) {
+            while (c.moveToNext()) result.add(c.getLong(0));
+        }
+        return result;
     }
 
     int count(IptvFilter filter) {
@@ -75,7 +99,8 @@ final class IptvCatalog {
             arguments.add("" + filter.source());
         } else {
             sql.append(
-                    "(e.source, e.generation) IN (SELECT id, generation FROM iptv_sources)");
+                    "(e.source, e.generation) IN (SELECT id, generation FROM iptv_sources"
+                            + " WHERE enabled = 1)");
         }
         if (filter.group() != 0) {
             sql.append(" AND e.grp = ?");

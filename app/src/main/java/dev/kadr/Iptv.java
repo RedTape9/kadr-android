@@ -37,6 +37,9 @@ final class Iptv {
         T run(Task task) throws Exception;
     }
 
+    /** A little less than a day, so that a daily job never misses it by minutes. */
+    private static final long GUIDE_AGE = 20 * 3_600_000L;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Context context;
     private final Database database;
@@ -46,6 +49,12 @@ final class Iptv {
     private final Executor requests;
     private final Executor queries;
     private final Map<Long, Task> running = new ConcurrentHashMap<>();
+    private final Map<Long, Progress> progress = new ConcurrentHashMap<>();
+
+    /**
+     * @param total -1 if unknown
+     */
+    record Progress(long bytes, long total) {}
 
     /**
      * @param updates runs one long update at a time
@@ -101,6 +110,7 @@ final class Iptv {
                     try {
                         IptvResult result = load(id, draft.text(), task);
                         complete = true;
+                        UpdateJob.plan(context, sources().list());
                         return result;
                     } finally {
                         if (!complete) sources().remove(id);
@@ -110,11 +120,107 @@ final class Iptv {
 
     /** Loads a source again. The old state stays visible until the new one is complete. */
     Task update(long source, IptvListener<IptvResult> listener) {
-        return start(listener, task -> load(source, null, task));
+        Task[] started = new Task[1];
+        progress.put(source, new Progress(0, -1));
+        started[0] =
+                start(
+                        new IptvListener<>() {
+                            @Override
+                            public void progress(long bytes, long total) {
+                                progress.replace(source, new Progress(bytes, total));
+                                listener.progress(bytes, total);
+                            }
+
+                            public void done(IptvResult result) {
+                                listener.done(result);
+                            }
+
+                            public void failed(IptvException failure) {
+                                // It may have been cancelled before it started.
+                                progress.remove(source);
+                                running.remove(source, started[0]);
+                                listener.failed(failure);
+                            }
+                        },
+                        task -> load(source, null, task));
+        running.putIfAbsent(source, started[0]);
+        if (!progress.containsKey(source)) running.remove(source, started[0]);
+        return started[0];
+    }
+
+    /** Updates that are running or waiting, by source. */
+    Map<Long, Progress> updating() {
+        return Map.copyOf(progress);
+    }
+
+    void cancel(long source) {
+        Task task = running.get(source);
+        if (task != null) task.cancel();
+    }
+
+    /**
+     * Updates all sources and guides whose time has come.
+     *
+     * @param metered whether the connection may cost money
+     */
+    Task updateDue(boolean metered, Runnable done) {
+        IptvListener<Boolean> listener =
+                new IptvListener<>() {
+                    public void done(Boolean result) {
+                        done.run();
+                    }
+
+                    public void failed(IptvException failure) {
+                        done.run();
+                    }
+                };
+        return start(
+                listener,
+                task -> {
+                    long now = System.currentTimeMillis();
+                    Set<Long> waiting = new HashSet<>();
+                    for (IptvSourceInfo source : sources().list()) {
+                        boolean allowed = !metered || !source.options().wifiOnly();
+                        if (!allowed) waiting.add(source.id());
+                        if (allowed && source.due(now)) quietly(task, () -> load(source.id(), null, task));
+                    }
+                    IptvGuides guides = new IptvGuides(db());
+                    Set<Long> due = new LinkedHashSet<>(guides.incomplete());
+                    due.addAll(guides.outdated(now - GUIDE_AGE));
+                    for (GuideInfo guide : guides.list())
+                        if (due.contains(guide.id()) && !waiting.contains(guide.source()))
+                            quietly(task, () -> loadGuide(guide.id(), task));
+                    return true;
+                });
+    }
+
+    /** One source that fails must not keep the others from being updated. */
+    private void quietly(Task task, java.util.concurrent.Callable<?> work) throws IptvException {
+        try {
+            work.call();
+        } catch (Exception failure) {
+            task.check();
+            reason(failure);
+        }
     }
 
     private IptvResult load(long id, String text, Task task) throws Exception {
         running.put(id, task);
+        IptvException.Reason failure = null;
+        try {
+            return replace(id, text, task);
+        } catch (Exception cause) {
+            failure = reason(cause).reason();
+            throw cause;
+        } finally {
+            running.remove(id, task);
+            progress.remove(id);
+            if (failure != Reason.CANCELLED)
+                sources().attempted(id, System.currentTimeMillis(), failure);
+        }
+    }
+
+    private IptvResult replace(long id, String text, Task task) throws Exception {
         try (IptvImport next = new IptvImport(db(), id)) {
             IptvSource source = sources().open(id, text);
             Account account = source.account(task);
@@ -134,8 +240,6 @@ final class Iptv {
                     next.count(IptvKind.MOVIE),
                     next.count(IptvKind.SERIES),
                     skipped);
-        } finally {
-            running.remove(id, task);
         }
     }
 
@@ -166,6 +270,18 @@ final class Iptv {
         edit(sources -> sources.changeFormat(source, format), done);
     }
 
+    void enable(long source, boolean enabled, Runnable done) {
+        edit(sources -> sources.enable(source, enabled), done);
+    }
+
+    void changeOptions(long source, IptvOptions options, Runnable done) {
+        edit(sources -> sources.changeOptions(source, options), done);
+    }
+
+    void reorder(List<Long> sources, Runnable done) {
+        edit(store -> store.reorder(sources), done);
+    }
+
     /** For example after the password has changed. Takes effect with the next update. */
     void changeAccess(long source, IptvAccess access, Runnable done) {
         edit(sources -> sources.changeAccess(source, access), done);
@@ -175,6 +291,7 @@ final class Iptv {
         query(
                 () -> {
                     change.accept(sources());
+                    UpdateJob.plan(context, sources().list());
                     return true;
                 },
                 false,
@@ -208,6 +325,7 @@ final class Iptv {
         updates.execute(
                 () -> {
                     attempt("remove", () -> sources().remove(source));
+                    attempt("plan", () -> UpdateJob.plan(context, sources().list()));
                     main.post(done);
                 });
     }
@@ -264,10 +382,18 @@ final class Iptv {
      * @param access a web address, or a content:// address of a file
      */
     Task addGuide(String name, IptvAccess access, IptvListener<GuideResult> listener) {
+        return addGuide(name, access, 0, listener);
+    }
+
+    /**
+     * @param source whose channels the guide is limited to, or 0 for all
+     */
+    Task addGuide(
+            String name, IptvAccess access, long source, IptvListener<GuideResult> listener) {
         return start(
                 listener,
                 task -> {
-                    long id = sources().createGuide(name, access);
+                    long id = sources().createGuide(name, access, source);
                     boolean complete = false;
                     try {
                         GuideResult result = loadGuide(id, task);

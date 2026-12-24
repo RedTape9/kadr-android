@@ -12,6 +12,7 @@ public final class Http {
     private static final int REDIRECTS = 8;
     private final int connectTimeout;
     private final int readTimeout;
+    private final Proxy proxy;
 
     public Http() {
         this(15_000, 30_000);
@@ -19,8 +20,37 @@ public final class Http {
 
     /** Timeouts in milliseconds; the second one applies whenever the server falls silent. */
     public Http(int connectTimeout, int readTimeout) {
+        this(connectTimeout, readTimeout, null);
+    }
+
+    private Http(int connectTimeout, int readTimeout, Proxy proxy) {
         this.connectTimeout = connectTimeout;
         this.readTimeout = readTimeout;
+        this.proxy = proxy;
+    }
+
+    /** With another timeout for silent servers. */
+    public Http patience(int milliseconds) {
+        return new Http(Math.min(connectTimeout, milliseconds), milliseconds, proxy);
+    }
+
+    /**
+     * @param address such as host:8080, or empty for the proxy of the system
+     */
+    public Http through(String address) throws IptvException {
+        if (address.isEmpty()) return new Http(connectTimeout, readTimeout, null);
+        if (!validProxy(address)) throw new IptvException(Reason.INVALID_ADDRESS);
+        int colon = address.lastIndexOf(':');
+        // Resolved when connecting, because this may run where no network access is allowed.
+        InetSocketAddress server =
+                InetSocketAddress.createUnresolved(
+                        address.substring(0, colon), Integer.parseInt(address.substring(colon + 1)));
+        return new Http(connectTimeout, readTimeout, new Proxy(Proxy.Type.HTTP, server));
+    }
+
+    public static boolean validProxy(String address) {
+        return address.matches("[A-Za-z0-9.-]{1,253}:\\d{1,5}")
+                && Integer.parseInt(address.substring(address.lastIndexOf(':') + 1)) < 65_536;
     }
 
     /** Fetches the address whenever the content is opened. */
@@ -70,7 +100,8 @@ public final class Http {
 
     private HttpURLConnection connect(URL url, Map<String, String> headers, Task task)
             throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        HttpURLConnection connection = (HttpURLConnection)
+                        (proxy == null ? url.openConnection() : url.openConnection(proxy));
         task.onCancel(connection::disconnect);
         connection.setConnectTimeout(connectTimeout);
         connection.setReadTimeout(readTimeout);
