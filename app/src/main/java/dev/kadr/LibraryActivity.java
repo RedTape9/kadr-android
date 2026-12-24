@@ -78,6 +78,10 @@ public final class LibraryActivity extends Screen {
         stars = tab(R.string.favorites, true);
         flex(tabs, all);
         flex(tabs, stars);
+        TextView tv = tab(R.string.iptv_live, false);
+        tv.setTextColor(MUTED);
+        tv.setOnClickListener(v -> startActivity(new Intent(this, LiveActivity.class)));
+        flex(tabs, tv);
         root.addView(tabs, MATCH_PARENT, WRAP_CONTENT);
 
         FrameLayout body = new FrameLayout(this);

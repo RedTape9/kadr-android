@@ -12,7 +12,7 @@ final class SettingsCatalog {
     private SettingsCatalog() {}
 
     static SettingsEntry root() {
-        return page(R.string.settings, general(), playback(), audio(), library(), about());
+        return page(R.string.settings, general(), playback(), audio(), library(), tv(), about());
     }
 
     private static SettingsEntry general() {
@@ -73,6 +73,47 @@ final class SettingsCatalog {
         return page(
                 R.string.settings_library,
                 choice(R.string.sort_order, 0, Preferences.SORT, Texts::sort));
+    }
+
+    private static SettingsEntry tv() {
+        return page(
+                R.string.iptv_live,
+                action(
+                        R.string.iptv_sources,
+                        0,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(screen, SourcesActivity.class))),
+                toggle(
+                        R.string.iptv_resume,
+                        R.string.iptv_resume_summary,
+                        IptvPreferences.RESUME),
+                choice(R.string.iptv_quality, 0, IptvPreferences.LIMIT, IptvTexts::limit),
+                choice(
+                        R.string.iptv_quality_metered,
+                        R.string.iptv_quality_summary,
+                        IptvPreferences.LIMIT_METERED,
+                        IptvTexts::limit),
+                choice(
+                        R.string.iptv_buffer,
+                        R.string.iptv_buffer_summary,
+                        IptvPreferences.BUFFER,
+                        IptvTexts::buffer),
+                page(
+                        R.string.iptv_names,
+                        toggle(
+                                R.string.iptv_names_prefix,
+                                R.string.iptv_names_prefix_summary,
+                                IptvPreferences.PREFIX),
+                        toggle(
+                                R.string.iptv_names_quality,
+                                R.string.iptv_names_quality_summary,
+                                IptvPreferences.QUALITY),
+                        toggle(R.string.iptv_names_brackets, 0, IptvPreferences.BRACKETS),
+                        text(
+                                R.string.iptv_names_words,
+                                R.string.iptv_names_words_summary,
+                                IptvPreferences.WORDS)));
     }
 
     private static SettingsEntry about() {

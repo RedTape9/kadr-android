@@ -12,6 +12,17 @@ Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch
 2. Das Herz antippen, um ein Video zu den Favoriten hinzuzufügen. Eine Videozeile gedrückt halten, um das Video in eine benannte Playlist aufzunehmen, aus der Mediathek zu entfernen oder von Anfang an zu starten. Beim Entfernen aus der Mediathek bleibt die Originaldatei erhalten.
 3. Playlists über die Listentaste in der Kopfzeile öffnen. Einen Eintrag in der Playlist gedrückt halten, um ihn zu entfernen. Auch ohne gespeicherte Playlist lässt sich eine Warteschlange aus der aktuellen Suche oder den Favoriten starten.
 
+## Live-TV
+
+Kadr enthält keine Sender. Unter **Live-TV** lassen sich eigene M3U-Listen (Adresse, Datei, Text oder Teilen-Menü) und Xtream-Konten hinzufügen. Zugangsdaten werden mit dem Android Keystore verschlüsselt.
+
+- **Finden:** Gruppen, Suche über Sender, Sendungen, Filme und Serien, Favoriten, eigene Gruppen und zuletzt gesehene Sender. Gedrückthalten öffnet die Bearbeitung, auch für mehrere Sender auf einmal.
+- **Ansehen:** Umschalten durch seitliches Wischen, Sender- oder Pfeiltasten oder Nummerneingabe. Der Listenknopf zeigt Sender und Programm über dem Bild. Fällt ein Stream aus, versucht Kadr die nächste Variante.
+- **Programmdaten:** XMLTV als Adresse oder Datei, auch gz, xz und zip. Viele Listen bringen sie mit.
+- **Quellen:** automatische Aktualisierung, auf Wunsch nur im WLAN, dazu Qualitätsgrenze, Puffer, Proxy und udpxy.
+
+Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md).
+
 ## Wiedergabe
 
 | Aktion | Wo zu finden |
@@ -54,6 +65,7 @@ Das Debug-APK ist mit einem Testschlüssel signiert. Für eine Veröffentlichung
 | Testsuite | Befehl |
 | --- | --- |
 | Kern ohne Android | `./gradlew :core:test` |
+| IPTV ohne Android | `./gradlew :iptv:test` |
 | Oberfläche, Speicherung, Dienst und Darstellung mit Robolectric | `./gradlew :app:testDebugUnitTest` |
 | Decodierung auf einem angeschlossenen Android-Testgerät | `./gradlew :app:connectedDebugAndroidTest` |
 
@@ -62,6 +74,7 @@ Die Gerätetests öffnen synthetische Clips über einen privaten FileProvider de
 ## Architektur
 
 - **core** — ein Java-17-Modul ohne Android. `Library` ist für Katalog und Position zuständig, `Playlists` für Sammlungen, `Playback` für Warteschlange und Wiederholungsregeln, `Session` für Übergänge und Speicherung, `Controls` für Gestenberechnung und Untertitelgrenzen.
+- **iptv** — ein Java-17-Modul ohne Android. `IptvSource` ist die Schnittstelle für jedes Format, umgesetzt von `M3uSource` und `XtreamSource`; `XmltvGuide` liest Programmdaten, `Http` lädt mit Grenzen herunter. Alles wird als Datenstrom gelesen. In der App ist `Iptv` der Einstiegspunkt für die Bildschirme, und `LiveTv` spielt Sender über denselben `PlaybackService`.
 - **app** — Android-Adapter und Oberfläche. `Storage` implementiert `Library.Store` und `Playlists.Store` in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `VideoEngine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
 - **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Einstellungen werden als typisiertes `Setting` in core angelegt und mit einer Zeile in `SettingsCatalog` angezeigt; Suche und Navigation ergeben sich daraus. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Nur `VlcEngine` und `VlcMedia` kennen LibVLC. Eine andere Video-Engine muss `VideoEngine` implementieren und `MediaEngineContract` bestehen.
 - **Übersetzungen** — alle Texte der Oberfläche liegen in `app/src/main/res/values*/strings*.xml`, Englisch ist der Standard. Eine neue Sprache braucht einen Ordner `values-<Code>` mit allen Texten sowie ihren Code in `Preferences.LANGUAGE` und `locales_config.xml`. `StringResourcesTest` listet jeden fehlenden Text mit dem englischen Original auf. Spanisch, Französisch, Italienisch, Polnisch, Türkisch, Ukrainisch und Arabisch sind maschinell übersetzt und noch nicht von Muttersprachlern geprüft.

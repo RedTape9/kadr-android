@@ -7,5 +7,6 @@
     <string name="failure_denied">Serwer odmawia dostępu. Sprawdź dane logowania lub abonament.</string>
     <string name="failure_not_found">Pod tym adresem nic nie znaleziono. Treść mogła zostać przeniesiona lub usunięta.</string>
     <string name="failure_format">Nie można odtworzyć tego filmu. Może być uszkodzony lub mieć nieznany format.</string>
+    <string name="failure_protocol">Ten strumień używa protokołu, którego odtwarzacz Kadr nie obsługuje, np. SRT lub RTMPS.</string>
     <string name="failure_audio_busy">Dźwięku używa teraz połączenie telefoniczne lub inna aplikacja.</string>
 </resources>

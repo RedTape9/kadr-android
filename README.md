@@ -12,6 +12,17 @@ A video player for Android 8.1 and later. The interface is available in English,
 2. Tap the heart to add a video to your favorites. Touch and hold a video row to add it to a named playlist, remove it from the library or start it from the beginning. Removing a video from the library keeps the original file.
 3. Open playlists with the list button in the header. Touch and hold an entry inside a playlist to remove it. You can also play a queue from the current search or favorites without saving a playlist.
 
+## Live TV
+
+Kadr does not include any channels. Under **Live TV**, add your own M3U list (address, file, text or via the share menu) or an Xtream account. Logins are encrypted with the Android Keystore.
+
+- **Finding:** groups, search across channels, programmes, films and series, favorites, own groups and recently watched channels. Touch and hold a channel to change it, or to select several.
+- **Watching:** swipe sideways, use the channel or arrow keys, or type a number. The list button shows channels and programme over the picture. If a stream fails, Kadr tries the next variant.
+- **Programme guide:** XMLTV as an address or file, also gz, xz and zip. Many lists bring their own.
+- **Sources:** update automatically, optionally only on Wi-Fi, with a quality limit, buffer, proxy and udpxy.
+
+[docs/protokolle.md](docs/protokolle.md) (German) lists the supported protocols.
+
 ## Playback
 
 | Action | Where to find it |
@@ -54,6 +65,7 @@ The debug APK is signed with a test key. Publishing requires a separate release 
 | Suite | Command |
 | --- | --- |
 | Core without Android | `./gradlew :core:test` |
+| IPTV without Android | `./gradlew :iptv:test` |
 | Interface, storage, service and Robolectric rendering | `./gradlew :app:testDebugUnitTest` |
 | Decoding on a connected Android test device | `./gradlew :app:connectedDebugAndroidTest` |
 
@@ -62,6 +74,7 @@ The device tests open synthetic clips through a private FileProvider in the debu
 ## Architecture
 
 - **core** — a Java 17 module without Android. `Library` handles the catalog and positions, `Playlists` the collections, `Playback` the queue and repeat rules, `Session` transitions and saving, and `Controls` gesture calculations and subtitle limits.
+- **iptv** — a Java 17 module without Android. `IptvSource` is the interface for every format, implemented by `M3uSource` and `XtreamSource`; `XmltvGuide` reads programme guides, `Http` downloads with limits. Everything is streamed. In the app, `Iptv` is the entry point for the screens, and `LiveTv` plays channels through the same `PlaybackService`.
 - **app** — Android adapters and the interface. `Storage` implements `Library.Store` and `Playlists.Store` on a background thread, using the SQLite schema in `Database`; `LegacyData` imports the data of version 0.1.0, `VlcEngine` implements `VideoEngine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
 - **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlayerMenus`. Settings are declared as a typed `Setting` in core and shown by one line in `SettingsCatalog`; search and navigation follow from that. Schema changes go into a new step in `Database.migrate`. Only `VlcEngine` and `VlcMedia` know LibVLC. Another video engine has to implement `VideoEngine` and pass `MediaEngineContract`.
 - **Translations** — all interface text lives in `app/src/main/res/values*/strings*.xml`, with English as the default. To add a language, add a `values-<code>` folder with the complete set of strings and its code to `Preferences.LANGUAGE` and `locales_config.xml`. `StringResourcesTest` lists every missing text with its English original. Spanish, French, Italian, Polish, Turkish, Ukrainian and Arabic are machine translations that native speakers have not reviewed yet.

@@ -1,0 +1,16 @@
+package dev.kadr;
+
+import dev.kadr.iptv.Stream;
+
+/**
+ * One way to play an entry. The address contains credentials, so it is never stored or logged.
+ *
+ * @param options of the source it comes from
+ * @param connections the source allows at the same time, or 0 if unknown
+ */
+record IptvPlayable(Stream stream, IptvOptions options, int connections) {
+    @Override
+    public String toString() {
+        return "IptvPlayable";
+    }
+}

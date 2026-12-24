@@ -44,7 +44,7 @@ final class PlayerMenus {
         return screen.getString(id, values);
     }
 
-    private void choose(String title, String[] rows, IntConsumer select) {
+    void choose(String title, String[] rows, IntConsumer select) {
         new AlertDialog.Builder(screen)
                 .setTitle(title)
                 .setItems(
@@ -273,7 +273,7 @@ final class PlayerMenus {
         return text(R.string.loop_range, Playback.time(p.a()), Playback.time(p.b()));
     }
 
-    private void timer() {
+    void timer() {
         int[] minutes = {0, 5, 10, 15, 20, 30, 45, 60, 90, 120};
         String[] options = new String[minutes.length];
         options[0] = text(R.string.turn_off);
