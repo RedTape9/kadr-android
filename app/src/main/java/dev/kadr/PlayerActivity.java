@@ -33,6 +33,7 @@ public final class PlayerActivity extends Screen {
     private SmallWindow window;
     private KidsLayer kids;
     StatisticsOverlay statistics;
+    SeekPreview preview;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     PlaybackService service;
 
@@ -74,6 +75,7 @@ public final class PlayerActivity extends Screen {
         notice = new PlayerNotice(this, stage);
         cards = new EpisodeCards(this, stage);
         statistics = new StatisticsOverlay(this, stage);
+        preview = new SeekPreview(this, stage);
         panel = new PlayerPanel(this);
         stage.addView(panel);
         feedback = heading("", 16);
@@ -169,8 +171,9 @@ public final class PlayerActivity extends Screen {
 
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
-        menus.close();
+        if (menus != null) menus.close();
         worker.shutdownNow();
+        if (preview != null) preview.close();
         if (bound) unbindService(connection);
         super.onDestroy();
     }
@@ -409,8 +412,11 @@ public final class PlayerActivity extends Screen {
                     }
 
                     public void onProgressChanged(SeekBar s, int i, boolean user) {
-                        if (user && ready())
-                            position.setText(Playback.time(service.engine.duration() * i / 10000));
+                        if (!user || !ready()) return;
+                        long time = service.engine.duration() * i / 10000;
+                        position.setText(Playback.time(time));
+                        if (dragging) preview.show(time, thumb());
+                        else service.session.seek(time);
                     }
 
                     public void onStopTrackingTouch(SeekBar s) {
@@ -418,6 +424,7 @@ public final class PlayerActivity extends Screen {
                             service.session.seek(
                                     service.engine.duration() * s.getProgress() / 10000);
                         dragging = false;
+                        preview.hide();
                         hideLater();
                     }
                 });
@@ -444,6 +451,18 @@ public final class PlayerActivity extends Screen {
                 footer, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM));
     }
 
+    /** Distance of the finger on the timeline from the left edge. */
+    private int thumb() {
+        int[] bar = new int[2], left = new int[2];
+        seek.getLocationInWindow(bar);
+        stage.getLocationInWindow(left);
+        int way = seek.getWidth() - seek.getPaddingLeft() - seek.getPaddingRight();
+        return bar[0]
+                - left[0]
+                + seek.getPaddingLeft()
+                + (int) ((long) way * seek.getProgress() / seek.getMax());
+    }
+
     private final Runnable update =
             new Runnable() {
                 public void run() {
@@ -467,7 +486,7 @@ public final class PlayerActivity extends Screen {
         notice.render(session, PlaybackStatus.text(this, session), quiet);
         cards.render(quiet);
         statistics.render(isInPictureInPictureMode());
-        boolean covered = failed || session.question() > 0;
+        boolean covered = failed || session.question() > 0 || preview.shown();
         transport.setVisibility(covered ? View.INVISIBLE : View.VISIBLE);
         if (video != null) title.setText(Texts.title(this, video));
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
