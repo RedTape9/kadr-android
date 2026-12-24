@@ -1,5 +1,8 @@
 plugins { id 'java-library' }
 java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17 }
-dependencies { testImplementation 'junit:junit:4.13.2' }
+dependencies {
+    implementation 'org.tukaani:xz:1.10'
+    testImplementation 'junit:junit:4.13.2'
+}
 // Lists and programme guides must be streamed, so the tests get far less memory than their size.
 test { maxHeapSize = '128m' }
