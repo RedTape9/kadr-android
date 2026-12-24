@@ -29,6 +29,7 @@ android {
 
 dependencies {
     implementation project(':core')
+    implementation project(':iptv')
     implementation 'org.videolan.android:libvlc-all:3.6.5'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'

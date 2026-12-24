@@ -246,7 +246,7 @@ public class StorageTest {
         assertEquals(NOTHING, restart());
         library.add("a", "Again");
         library.remove("a");
-        setVersion(1);
+        setVersion(Database.VERSION);
         assertEquals(500, restart().videos().get(0).position());
     }
 
