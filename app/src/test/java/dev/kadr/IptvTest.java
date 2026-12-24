@@ -41,6 +41,11 @@ public class IptvTest {
         return fixture.<List<IptvSourceInfo>>await(fixture.iptv::sources);
     }
 
+    private List<IptvPlayable> streams(IptvEntry entry) {
+        return fixture.<List<IptvPlayable>>await(
+                result -> fixture.iptv.streams(entry, 0, result));
+    }
+
     private static String list(String... names) {
         StringBuilder result = new StringBuilder("#EXTM3U\n");
         for (String name : names)
@@ -111,9 +116,7 @@ public class IptvTest {
         org.robolectric.shadows.ShadowLog.clear();
         fixture.add(IptvDraft.address("TV", new IptvAccess(fixture.root + "/get.php" + query)));
         IptvEntry entry = fixture.page(CHANNELS).get(0);
-        List<Stream> streams =
-                fixture.<List<Stream>>await(result -> fixture.iptv.streams(entry, result));
-        assertEquals("http://h/live/bob/topsecret/1.ts", streams.get(0).address());
+        assertEquals("http://h/live/bob/topsecret/1.ts", streams(entry).get(0).stream().address());
         for (String suffix : List.of("", "-wal")) {
             File file = new File(context.getDatabasePath("kadr.db").getPath() + suffix);
             if (!file.exists()) continue;
@@ -185,9 +188,9 @@ public class IptvTest {
                 done ->
                         fixture.iptv.changeFormat(
                                 id, XtreamSource.Format.HLS, () -> done.accept(true)));
-        List<Stream> streams =
-                fixture.<List<Stream>>await(result -> fixture.iptv.streams(channel, result));
-        assertEquals(fixture.root + "/live/bob/topsecret/1.m3u8", streams.get(0).address());
+        assertEquals(
+                fixture.root + "/live/bob/topsecret/1.m3u8",
+                streams(channel).get(0).stream().address());
 
         IptvEntry dark = fixture.page(IptvFilter.of(IptvKind.SERIES)).get(0);
         for (int i = 0; i < 2; i++) {
@@ -314,6 +317,153 @@ public class IptvTest {
                         fixture.iptv.changeOptions(
                                 id, new IptvOptions(0, false, 5, 0, 0, "", proxy, false), done));
         assertTrue(fixture.update(id) instanceof IptvResult);
+    }
+
+    private static String channel(String attributes, String name, String address) {
+        return "#EXTINF:-1 " + attributes + "," + name + "\n" + address + "\n";
+    }
+
+    private List<String> addresses(IptvEntry entry) {
+        return streams(entry).stream().map(s -> s.stream().address()).toList();
+    }
+
+    private void change(java.util.function.Consumer<IptvCustom> change) {
+        edit(done -> fixture.iptv.change(change, done));
+    }
+
+    @Test
+    public void channelAppearsInAllItsGroups() {
+        String list =
+                "#EXTM3U\n"
+                        + channel("group-title=\"News;Sport\"", "A", "http://h/a")
+                        + channel("group-title=\"Sport\"", "B", "http://h/b")
+                        + channel("group-title=\"News\"", "C", "http://h/c");
+        fixture.add(IptvDraft.text("TV", list));
+        List<IptvEntry> groups = fixture.page(IptvFilter.groups(Group.Kind.CHANNEL));
+        assertEquals(List.of("News", "Sport"), groups.stream().map(IptvEntry::name).toList());
+        assertEquals(List.of("A", "C"), fixture.names(CHANNELS.group(groups.get(0).id())));
+        assertEquals(List.of("A", "B"), fixture.names(CHANNELS.group(groups.get(1).id())));
+        change(c -> c.hide(groups.get(0), true));
+        assertEquals("A is still visible in Sport", List.of("A", "B"), fixture.names(CHANNELS));
+        change(c -> c.hide(groups.get(1), true));
+        assertEquals(List.of(), fixture.names(CHANNELS));
+    }
+
+    @Test
+    public void qualitiesOfTheSameChannelBecomeOne() {
+        String list =
+                "#EXTM3U\n"
+                        + channel("", "DE: ARD SD", "http://h/sd")
+                        + channel("", "UK: ARD", "http://h/uk")
+                        + channel("", "DE: ARD FHD", "http://h/fhd")
+                        + channel("", "DE: ARD HD", "http://h/hd");
+        long id = ((IptvResult) fixture.add(IptvDraft.text("TV", list))).source();
+        assertEquals(4, fixture.page(CHANNELS).size());
+        IptvOptions merge = new IptvOptions(0, false, 30, 0, 0, "", "", true);
+        edit(done -> fixture.iptv.changeOptions(id, merge, done));
+        assertEquals(List.of("DE: ARD SD", "UK: ARD"), fixture.names(CHANNELS));
+        IptvEntry ard = fixture.page(CHANNELS).get(0);
+        assertEquals(List.of("http://h/fhd", "http://h/hd", "http://h/sd"), addresses(ard));
+        assertEquals(List.of("http://h/uk"), addresses(fixture.page(CHANNELS).get(1)));
+        edit(done -> fixture.iptv.changeOptions(id, IptvOptions.DEFAULT, done));
+        assertEquals(4, fixture.page(CHANNELS).size());
+    }
+
+    @Test
+    public void channelsOfDifferentSourcesCanBeCombinedByHand() {
+        fixture.page("/a", "#EXTM3U\n" + channel("", "One", "http://a/1"));
+        IptvDraft draft = IptvDraft.address("A", new IptvAccess(fixture.root + "/a"));
+        long id = ((IptvResult) fixture.add(draft)).source();
+        fixture.add(IptvDraft.text("B", "#EXTM3U\n" + channel("", "Eins", "http://b/1")));
+        change(c -> c.merge(fixture.page(CHANNELS)));
+        for (int i = 0; i < 2; i++) {
+            assertEquals(List.of("One"), fixture.names(CHANNELS));
+            assertEquals(
+                    List.of("http://a/1", "http://b/1"),
+                    addresses(fixture.page(CHANNELS).get(0)));
+            fixture.update(id);
+        }
+        IptvEntry main = fixture.page(CHANNELS).get(0);
+        edit(done -> fixture.iptv.enable(id, false, done));
+        assertEquals("The other one has to stand in", List.of("Eins"), fixture.names(CHANNELS));
+        edit(done -> fixture.iptv.enable(id, true, done));
+        change(c -> c.separate(main));
+        assertEquals(List.of("One", "Eins"), fixture.names(CHANNELS));
+    }
+
+    @Test
+    public void rulesCleanNamesButKeepOwnOnes() {
+        fixture.add(
+                IptvDraft.text(
+                        "TV",
+                        "#EXTM3U\n"
+                                + channel("", "DE | ARD FHD", "http://h/1")
+                                + channel("", "DE | ZDF HD", "http://h/2")));
+        IptvEntry zdf = fixture.page(CHANNELS).get(1);
+        change(c -> c.rename(zdf, "DE | Mein ZDF"));
+        NameRules rules = new NameRules(true, true, false, List.of());
+        edit(done -> fixture.iptv.rules(rules, done));
+        assertEquals(List.of("ARD", "DE | Mein ZDF"), fixture.names(CHANNELS));
+        change(c -> c.rename(zdf, null));
+        assertEquals(List.of("ZDF"), fixture.names(CHANNELS.search("zdf")));
+        fixture.add(IptvDraft.text("B", "#EXTM3U\n" + channel("", "FR | TF1 HD", "http://h/3")));
+        assertEquals(List.of("TF1"), fixture.names(CHANNELS.search("tf1")));
+        edit(done -> fixture.iptv.rules(NameRules.NONE, done));
+        assertEquals("DE | ARD FHD", fixture.names(CHANNELS).get(0));
+    }
+
+    @Test
+    public void manyChannelsCanBeChangedAtOnce() {
+        fixture.add(IptvDraft.text("TV", list("B1", "A1", "C1")));
+        change(c -> c.renumber(fixture.page(CHANNELS), 10));
+        change(c -> c.replace(fixture.page(CHANNELS), "1", ""));
+        List<IptvEntry> all = fixture.page(CHANNELS);
+        assertEquals(List.of(10, 11, 12), all.stream().map(IptvEntry::number).toList());
+        change(c -> c.reorder(List.of(all.get(1), all.get(0), all.get(2))));
+        assertEquals(List.of("A", "B", "C"), fixture.names(CHANNELS));
+        change(c -> c.all(all.subList(0, 2), each -> c.hide(each, true)));
+        assertEquals(List.of("C"), fixture.names(CHANNELS));
+    }
+
+    private <T> T lists(java.util.function.Function<IptvLists, T> change) {
+        return fixture.<T>await(done -> fixture.iptv.lists(change, null, done));
+    }
+
+    @Test
+    public void ownGroupsKeepTheirOrderAndHiddenChannels() {
+        fixture.page("/tv", list("A", "B", "C"));
+        IptvDraft draft = IptvDraft.address("TV", new IptvAccess(fixture.root + "/tv"));
+        long source = ((IptvResult) fixture.add(draft)).source();
+        List<IptvEntry> all = fixture.page(CHANNELS);
+        long list = lists(l -> l.create("Abends"));
+        lists(l -> { l.add(list, List.of(all.get(2), all.get(0))); return 0; });
+        change(c -> c.hide(all.get(2), true));
+        fixture.update(source);
+        assertEquals(List.of("A", "B"), fixture.names(CHANNELS));
+        List<IptvEntry> own = fixture.page(CHANNELS.list(list));
+        assertEquals(List.of("C", "A"), own.stream().map(IptvEntry::name).toList());
+        lists(l -> { l.reorder(list, List.of(own.get(1), own.get(0))); return 0; });
+        assertEquals(List.of("A", "C"), fixture.names(CHANNELS.list(list)));
+        lists(l -> { l.remove(list, List.of(own.get(1))); return 0; });
+        assertEquals(List.of("C"), fixture.names(CHANNELS.list(list)));
+        lists(l -> { l.delete(list); return 0; });
+        assertEquals(List.of(), lists(IptvLists::list));
+    }
+
+    @Test
+    public void remembersTheLastFiftyChannels() {
+        String[] names = new String[60];
+        for (int i = 0; i < 60; i++) names[i] = "S" + i;
+        fixture.add(IptvDraft.text("TV", list(names)));
+        List<IptvEntry> all = fixture.page(CHANNELS);
+        for (int i = 0; i < 60; i++) {
+            int index = i;
+            lists(l -> { l.watched(all.get(index), 1000 + index); return 0; });
+        }
+        lists(l -> { l.watched(all.get(20), 5000); return 0; });
+        List<String> recent = fixture.names(CHANNELS.watched());
+        assertEquals(50, recent.size());
+        assertEquals(List.of("S20", "S59", "S58"), recent.subList(0, 3));
     }
 
     @Test

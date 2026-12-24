@@ -3,6 +3,7 @@ package dev.kadr;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import dev.kadr.iptv.NameRules;
 import dev.kadr.iptv.Names;
 
 import java.util.*;
@@ -32,7 +33,7 @@ final class IptvCustom {
     void rename(IptvEntry entry, String name) {
         String own = name == null || name.isBlank() ? null : name.trim();
         String title =
-                own != null ? own : text("SELECT title FROM " + entry.kind().table, entry.id());
+                own != null ? own : text("SELECT clean FROM " + entry.kind().table, entry.id());
         if (title == null) return;
         Transactions.run(
                 db,
@@ -74,6 +75,58 @@ final class IptvCustom {
 
     void resetOrder(IptvEntry entry) {
         change(entry, "sort", null);
+    }
+
+    /** Applies one change to many entries at once. */
+    void all(List<IptvEntry> entries, java.util.function.Consumer<IptvEntry> change) {
+        Transactions.run(db, () -> entries.forEach(change));
+    }
+
+    void renumber(List<IptvEntry> channels, int first) {
+        int[] next = {first};
+        all(channels, channel -> renumber(channel, next[0]++));
+    }
+
+    /** Replaces a text in the names, regardless of case. Names never become empty. */
+    void replace(List<IptvEntry> entries, String text, String by) {
+        var pattern =
+                java.util.regex.Pattern.compile(
+                        java.util.regex.Pattern.quote(text),
+                        java.util.regex.Pattern.CASE_INSENSITIVE
+                                | java.util.regex.Pattern.UNICODE_CASE);
+        String plain = java.util.regex.Matcher.quoteReplacement(by);
+        all(
+                entries,
+                entry -> {
+                    String name = pattern.matcher(entry.name()).replaceAll(plain).trim();
+                    if (!name.isEmpty() && !name.equals(entry.name())) rename(entry, name);
+                });
+    }
+
+    /** Makes channels variants of the first one. They can come from different sources. */
+    void merge(List<IptvEntry> channels) {
+        IptvEntry main = channels.get(0);
+        all(
+                channels.subList(1, channels.size()),
+                channel -> {
+                    // What was combined with this one before follows it.
+                    db.execSQL(
+                            "UPDATE iptv_custom SET main_source = ?, main_key = ? WHERE"
+                                    + " main_source = ? AND main_key = ?",
+                            new Object[] {main.source(), main.key(), channel.source(), channel.key()});
+                    set(channel, "main_source", main.source());
+                    set(channel, "main_key", main.key());
+                });
+        IptvMerge.apply(db);
+    }
+
+    /** Undoes {@link #merge} for all variants of a channel. */
+    void separate(IptvEntry main) {
+        db.execSQL(
+                "UPDATE iptv_custom SET main_source = NULL, main_key = NULL WHERE main_source = ?"
+                        + " AND main_key = ?",
+                new Object[] {main.source(), main.key()});
+        IptvMerge.apply(db);
     }
 
     /**
@@ -138,6 +191,60 @@ final class IptvCustom {
                 entry.key());
     }
 
+    /** Applies new rules to the provider's names; the user's own names stay. */
+    void clean(NameRules rules) {
+        for (IptvKind kind : List.of(IptvKind.CHANNEL, IptvKind.MOVIE, IptvKind.SERIES)) {
+            long last = 0;
+            while (last >= 0) last = clean(kind, rules, last);
+        }
+        for (IptvSourceInfo source : IptvSources.list(db))
+            Transactions.run(
+                    db,
+                    () -> {
+                        for (IptvKind kind : IptvKind.values())
+                            apply(db, kind, source.id(), IptvImport.generation(db, source.id()));
+                        IptvMerge.apply(
+                                db,
+                                source.id(),
+                                IptvImport.generation(db, source.id()),
+                                source.options().merge());
+                    });
+    }
+
+    /**
+     * @return id of the last row of this block, or -1 at the end
+     */
+    private long clean(IptvKind kind, NameRules rules, long after) {
+        long[] last = {-1};
+        Transactions.run(
+                db,
+                () -> {
+                    try (Cursor c =
+                                    db.rawQuery(
+                                            "SELECT id, title FROM "
+                                                    + kind.table
+                                                    + " WHERE id > ? ORDER BY id LIMIT "
+                                                    + IptvImport.BLOCK,
+                                            new String[] {"" + after});
+                            var update =
+                                    db.compileStatement(
+                                            "UPDATE "
+                                                    + kind.table
+                                                    + " SET clean = ?1, name = ?1, search = ?2"
+                                                    + " WHERE id = ?3")) {
+                        while (c.moveToNext()) {
+                            String name = rules.apply(c.getString(1));
+                            last[0] = c.getLong(0);
+                            update.bindString(1, name);
+                            update.bindString(2, Names.search(name));
+                            update.bindLong(3, last[0]);
+                            update.executeUpdateDelete();
+                        }
+                    }
+                });
+        return last[0];
+    }
+
     /** Copies everything the user has changed to the rows of a generation. */
     static void apply(SQLiteDatabase db, IptvKind kind, long source, long generation) {
         apply(
@@ -166,9 +273,11 @@ final class IptvCustom {
                         + kind.table
                         + " SET (favorite, hidden, name, search, sort"
                         + (numbered ? ", number" : "")
-                        + ") = (SELECT u.favorite, u.hidden, coalesce(u.name, "
+                        + ") = (SELECT u.favorite, CASE "
                         + entry
-                        + "title), coalesce(u.search, "
+                        + "hidden WHEN 2 THEN 2 ELSE u.hidden END, coalesce(u.name, "
+                        + entry
+                        + "clean), coalesce(u.search, "
                         + entry
                         + "search), coalesce(u.sort, "
                         + entry

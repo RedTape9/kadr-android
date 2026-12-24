@@ -29,7 +29,7 @@ import java.util.function.Function;
  * iptv.add(IptvDraft.address("TV", new IptvAccess("https://…")), listener);
  * iptv.read(catalog -> catalog.page(IptvFilter.of(IptvKind.CHANNEL), 0, 50), List.of(), this::show);
  * iptv.change(custom -> custom.favorite(entry, true), this::refresh);
- * iptv.streams(entry, streams -> play(streams.get(0)));
+ * iptv.streams(entry, 0, streams -> play(streams.get(0)));
  * </pre>
  */
 final class Iptv {
@@ -43,6 +43,7 @@ final class Iptv {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Context context;
     private final Database database;
+    final IptvSettings settings;
     private final SecretStore secrets;
     private final Http http;
     private final Executor updates;
@@ -71,6 +72,7 @@ final class Iptv {
             Executor queries) {
         this.context = context.getApplicationContext();
         this.database = database;
+        settings = new IptvSettings(context);
         this.secrets = secrets;
         this.http = http;
         this.updates = updates;
@@ -221,7 +223,7 @@ final class Iptv {
     }
 
     private IptvResult replace(long id, String text, Task task) throws Exception {
-        try (IptvImport next = new IptvImport(db(), id)) {
+        try (IptvImport next = new IptvImport(db(), id, settings.rules())) {
             IptvSource source = sources().open(id, text);
             Account account = source.account(task);
             if (account != null) {
@@ -232,7 +234,9 @@ final class Iptv {
             int skipped = source.load(next, task);
             if (next.empty()) throw new IptvException(Reason.EMPTY);
             task.check();
-            next.commit(skipped, System.currentTimeMillis());
+            next.commit(
+                    skipped, System.currentTimeMillis(), sources().find(id).options().merge());
+            IptvMerge.apply(db());
             sources().cleanGuides();
             return new IptvResult(
                     id,
@@ -291,6 +295,7 @@ final class Iptv {
         query(
                 () -> {
                     change.accept(sources());
+                    IptvMerge.apply(db());
                     UpdateJob.plan(context, sources().list());
                     return true;
                 },
@@ -353,18 +358,66 @@ final class Iptv {
     /**
      * Playable variants of a channel or movie, the preferred one first; empty if it is gone. The
      * addresses contain credentials, so do not store or log them.
+     *
+     * @param limit most lines of the picture, or 0
      */
-    void streams(IptvEntry entry, Consumer<List<Stream>> result) {
+    void streams(IptvEntry entry, int limit, Consumer<List<IptvPlayable>> result) {
         query(
                 () -> {
-                    IptvSource source = sources().open(entry.source(), null);
-                    List<Stream> streams = new ArrayList<>();
-                    for (Stream stream : new IptvCatalog(db()).streams(entry))
-                        streams.add(source.resolve(stream));
-                    return streams;
+                    Map<Long, IptvSource> open = new HashMap<>();
+                    List<IptvPlayable> variants = new ArrayList<>();
+                    for (IptvCatalog.Stored stored : new IptvCatalog(db()).streams(entry)) {
+                        IptvSourceInfo info = sources().find(stored.source());
+                        if (!open.containsKey(info.id()))
+                            open.put(info.id(), sources().open(info.id(), null));
+                        variants.add(playable(open.get(info.id()), info, stored.stream()));
+                    }
+                    return variants.size() < 2
+                            ? variants
+                            : Qualities.order(variants, each -> each.stream().label(), limit);
                 },
                 List.of(),
                 result);
+    }
+
+    /** The same for one episode of a series. */
+    void stream(IptvEntry series, Episode episode, Consumer<List<IptvPlayable>> result) {
+        query(
+                () -> {
+                    IptvSourceInfo info = sources().find(series.source());
+                    IptvSource source = sources().open(info.id(), null);
+                    return List.of(playable(source, info, episode.stream()));
+                },
+                List.of(),
+                result);
+    }
+
+    /** The headers of the source also apply to its streams, unless the list names others. */
+    private IptvPlayable playable(IptvSource source, IptvSourceInfo info, Stream stored) {
+        IptvAccess access = sources().access(info.id());
+        Map<String, String> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        if (access != null) headers.putAll(access.headers());
+        headers.putAll(stored.headers());
+        Stream resolved = source.resolve(stored);
+        return new IptvPlayable(
+                new Stream(resolved.address(), stored.label(), headers, stored.options()),
+                info.options(),
+                info.connections());
+    }
+
+    /** Changes the user's own groups and what was watched lately. */
+    <T> void lists(Function<IptvLists, T> change, T fallback, Consumer<T> result) {
+        query(() -> change.apply(new IptvLists(db())), fallback, result);
+    }
+
+    /** Applies other rules to all names. Takes a while with large sources. */
+    void rules(NameRules rules, Runnable done) {
+        settings.rules(rules);
+        updates.execute(
+                () -> {
+                    attempt("clean", () -> new IptvCustom(db()).clean(rules));
+                    main.post(done);
+                });
     }
 
     /**

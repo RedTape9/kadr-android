@@ -1,5 +1,7 @@
 package dev.kadr.iptv;
 
+import java.util.List;
+
 /**
  * @param key unique within the series of the source and the same after an update
  * @param year 0 if unknown
@@ -7,7 +9,7 @@ package dev.kadr.iptv;
 public record Series(
         String key,
         String name,
-        String group,
+        List<String> groups,
         String logo,
         int year,
         String rating,

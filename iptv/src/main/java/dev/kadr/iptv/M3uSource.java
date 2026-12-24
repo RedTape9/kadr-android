@@ -12,6 +12,7 @@ public final class M3uSource implements IptvSource {
     public static final long LIMIT = 512L << 20;
 
     static final int LONGEST_NAME = 300;
+    private static final int MOST_GROUPS = 20;
     private static final int LONGEST_LOGO = 2048;
     private static final Pattern EPISODE =
             Pattern.compile(
@@ -82,14 +83,14 @@ public final class M3uSource implements IptvSource {
 
         private void channel(M3uReader.Entry entry, String name, boolean radio) throws IOException {
             Map<String, String> attributes = entry.attributes();
-            String group = group(Group.Kind.CHANNEL, entry);
+            List<String> groups = groups(Group.Kind.CHANNEL, entry);
             String guide = Names.limit(attributes.getOrDefault("tvg-id", ""), LONGEST_NAME);
             String guideName = attributes.getOrDefault("tvg-name", "");
             sink.channel(
                     new Channel(
-                            channels.channel(guide, name, group),
+                            channels.channel(guide, name, String.join(";", groups)),
                             name,
-                            group,
+                            groups,
                             logo(attributes),
                             number(first(attributes, "tvg-chno", "channel-number", "ch-number")),
                             radio,
@@ -106,7 +107,7 @@ public final class M3uSource implements IptvSource {
                     new Movie(
                             movies.unique("", name),
                             name,
-                            group(Group.Kind.MOVIE, entry),
+                            groups(Group.Kind.MOVIE, entry),
                             logo(entry.attributes()),
                             year.matches() ? Integer.parseInt(year.group(1)) : 0,
                             "",
@@ -121,7 +122,7 @@ public final class M3uSource implements IptvSource {
             String logo = logo(entry.attributes());
             if (series.add(key))
                 sink.series(
-                        new Series(key, title, group(Group.Kind.SERIES, entry), logo, 0, "", ""));
+                        new Series(key, title, groups(Group.Kind.SERIES, entry), logo, 0, "", ""));
             boolean letters = parts.group(2) != null;
             int season = Integer.parseInt(parts.group(letters ? 2 : 4));
             int number = Integer.parseInt(parts.group(letters ? 3 : 5));
@@ -138,15 +139,19 @@ public final class M3uSource implements IptvSource {
                             stream(entry, parts.group())));
         }
 
-        private String group(Group.Kind kind, M3uReader.Entry entry) throws IOException {
-            String title = entry.attributes().getOrDefault("group-title", "");
-            if (title.isEmpty()) title = entry.group();
-            // Several groups can be named; the first one is the main one.
-            title = Names.limit(title.split(";", 2)[0].trim(), LONGEST_NAME);
-            Group group = new Group(kind, Names.search(title), title);
-            if (title.isEmpty()) return "";
-            if (groups.add(new Group(kind, group.key(), ""))) sink.group(group);
-            return group.key();
+        /** Several groups are separated by semicolons. */
+        private List<String> groups(Group.Kind kind, M3uReader.Entry entry) throws IOException {
+            String titles = entry.attributes().getOrDefault("group-title", "");
+            if (titles.isEmpty()) titles = entry.group();
+            Set<String> keys = new LinkedHashSet<>();
+            for (String part : titles.split(";")) {
+                String title = Names.limit(part.trim(), LONGEST_NAME);
+                if (title.isEmpty() || keys.size() == MOST_GROUPS) continue;
+                Group group = new Group(kind, Names.search(title), title);
+                if (keys.add(group.key()) && groups.add(new Group(kind, group.key(), "")))
+                    sink.group(group);
+            }
+            return List.copyOf(keys);
         }
 
         private Stream stream(M3uReader.Entry entry, String name) {

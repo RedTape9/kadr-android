@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * @param key unique within the source and the same after an update, see {@link StableKeys}
- * @param group key of its {@link Group}, or empty
+ * @param groups keys of its {@link Group}s, the main one first; may be empty
  * @param logo web address, or empty
  * @param number the provider's channel number, or 0
  * @param guideId identifier in the programme guide, or empty
@@ -16,7 +16,7 @@ import java.util.List;
 public record Channel(
         String key,
         String name,
-        String group,
+        List<String> groups,
         String logo,
         int number,
         boolean radio,

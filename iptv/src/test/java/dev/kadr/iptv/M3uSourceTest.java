@@ -60,7 +60,7 @@ public class M3uSourceTest {
         assertEquals(new Catchup("shift", "", 3), radio.catchup());
         assertEquals(
                 List.of("News, DE", "Hörfunk"), found.groups.stream().map(Group::title).toList());
-        assertEquals(found.groups.get(1).key(), radio.group());
+        assertEquals(List.of(found.groups.get(1).key()), radio.groups());
         assertEquals(0, skipped);
     }
 
@@ -118,8 +118,15 @@ public class M3uSourceTest {
                 List.of("Good", "name.ts", "bare"),
                 found.channels.stream().map(Channel::name).toList());
         assertEquals("Quote \"in\" name", found.channels.get(0).guideName());
-        assertEquals("tv", found.channels.get(0).group());
+        assertEquals(List.of("tv"), found.channels.get(0).groups());
         assertEquals(5, skipped);
+    }
+
+    @Test
+    public void channelCanBelongToSeveralGroups() throws Exception {
+        load("#EXTM3U\n#EXTINF:-1 group-title=\"News; Sport;news;\",A\nhttp://h/1");
+        assertEquals(List.of("news", "sport"), found.channels.get(0).groups());
+        assertEquals(List.of("News", "Sport"), found.groups.stream().map(Group::title).toList());
     }
 
     @Test

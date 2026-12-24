@@ -53,7 +53,7 @@ public class IptvCatalogTest {
         return new Channel(
                 Names.id(guide) + "|" + Names.search(name),
                 name,
-                group,
+                List.of(group),
                 "",
                 0,
                 false,
@@ -65,12 +65,12 @@ public class IptvCatalogTest {
     }
 
     private void load(Channel... channels) {
-        try (IptvImport next = new IptvImport(db, source)) {
+        try (IptvImport next = new IptvImport(db, source, NameRules.NONE)) {
             for (Channel channel : channels) {
-                next.group(new Group(Group.Kind.CHANNEL, channel.group(), channel.group()));
+                next.group(new Group(Group.Kind.CHANNEL, channel.groups().get(0), channel.groups().get(0)));
                 next.channel(channel);
             }
-            next.commit(0, 1);
+            next.commit(0, 1, false);
         }
     }
 
@@ -135,7 +135,7 @@ public class IptvCatalogTest {
         assertFalse(names(CHANNELS).contains("C"));
         assertTrue(names(CHANNELS.withHidden()).contains("C"));
         assertEquals(7, entry("mein").number());
-        assertEquals("http://x/1", catalog.streams(entry("mein")).get(0).address());
+        assertEquals("http://x/1", catalog.streams(entry("mein")).get(0).stream().address());
 
         custom.rename(entry("mein"), null);
         custom.renumber(entry("a"), null);
@@ -163,7 +163,7 @@ public class IptvCatalogTest {
     public void failedUpdateLeavesOldStateAndNoRemains() {
         load(channel("Old", "", "TV", "http://h/1"));
         IptvEntry old = entry("old");
-        try (IptvImport next = new IptvImport(db, source)) {
+        try (IptvImport next = new IptvImport(db, source, NameRules.NONE)) {
             for (int i = 0; i < IptvImport.BLOCK + 10; i++)
                 next.channel(channel("New " + i, "", "TV", "http://h/n" + i));
             assertEquals(List.of("Old"), names(CHANNELS));
@@ -176,7 +176,7 @@ public class IptvCatalogTest {
     @Test
     public void remainsOfKilledImportAreRemoved() {
         load(channel("Old", "", "TV", "http://h/1"));
-        IptvImport killed = new IptvImport(db, source);
+        IptvImport killed = new IptvImport(db, source, NameRules.NONE);
         for (int i = 0; i < IptvImport.BLOCK + 10; i++)
             killed.channel(channel("New " + i, "", "TV", "http://h/n" + i));
         load(channel("Next", "", "TV", "http://h/1"));
@@ -188,7 +188,7 @@ public class IptvCatalogTest {
     public void slowSourceDoesNotBlockOtherWriters() throws Exception {
         db.execSQL("INSERT INTO videos VALUES (1, 'a', 'Film', 0, 10, 0, 1)");
         ExecutorService writer = Executors.newSingleThreadExecutor();
-        try (IptvImport next = new IptvImport(db, source)) {
+        try (IptvImport next = new IptvImport(db, source, NameRules.NONE)) {
             next.channel(channel("A", "", "TV", "http://h/1"));
             writer.submit(() -> save(5)).get(5, TimeUnit.SECONDS);
         } finally {
@@ -206,7 +206,7 @@ public class IptvCatalogTest {
         assertEquals(List.of("A", "B"), names(CHANNELS));
         assertEquals(
                 List.of("http://h/hd", "http://h/sd"),
-                catalog.streams(entry("a")).stream().map(Stream::address).toList());
+                catalog.streams(entry("a")).stream().map(s -> s.stream().address()).toList());
     }
 
     @Test
@@ -231,18 +231,18 @@ public class IptvCatalogTest {
     @Test
     public void keepsMoviesSeriesAndEpisodes() {
         Stream stream = new Stream("http://h/f", "4K", Map.of("Referer", "r"), Map.of());
-        try (IptvImport next = new IptvImport(db, source)) {
+        try (IptvImport next = new IptvImport(db, source, NameRules.NONE)) {
             next.group(new Group(Group.Kind.MOVIE, "1", "Neu"));
             next.group(new Group(Group.Kind.SERIES, "1", "Serien"));
-            next.movie(new Movie("m", "Film", "1", "http://l", 1999, "7.5", "Plot", 60, stream));
-            next.series(new Series("s", "Serie", "1", "", 2001, "", "Text"));
+            next.movie(new Movie("m", "Film", List.of("1"), "http://l", 1999, "7.5", "Plot", 60, stream));
+            next.series(new Series("s", "Serie", List.of("1"), "", 2001, "", "Text"));
             next.episode("s", new Episode("e2", 1, 2, "Zwei", "", "", 0, stream));
             next.episode("s", new Episode("e1", 1, 1, "Eins", "", "", 0, stream));
-            next.commit(3, 1);
+            next.commit(3, 1, false);
         }
         IptvEntry movie = catalog.page(IptvFilter.of(IptvKind.MOVIE), 0, 9).get(0);
         assertEquals(new IptvDetails(1999, "7.5", "Plot", 60), catalog.details(movie));
-        assertEquals(List.of(stream), catalog.streams(movie));
+        assertEquals(stream, catalog.streams(movie).get(0).stream());
         IptvEntry series = catalog.page(IptvFilter.of(IptvKind.SERIES).search("ser"), 0, 9).get(0);
         catalog.save(series, List.of(new Episode("e3", 2, 1, "Drei", "", "", 0, stream)));
         List<Season> seasons = catalog.seasons(series);
@@ -260,7 +260,7 @@ public class IptvCatalogTest {
         long slowest = 0;
         int saved = 0;
         long started = System.nanoTime();
-        try (IptvImport next = new IptvImport(db, source)) {
+        try (IptvImport next = new IptvImport(db, source, NameRules.NONE)) {
             Future<Long> write = null;
             for (int i = 0; i < count; i++) {
                 String group = "Gruppe " + i % 200;
@@ -270,7 +270,7 @@ public class IptvCatalogTest {
                         new Channel(
                                 keys.channel("", name, group),
                                 name,
-                                group,
+                                List.of(group),
                                 "",
                                 i,
                                 false,
@@ -288,7 +288,7 @@ public class IptvCatalogTest {
                 }
             }
             assertTrue("Only " + saved, saved > 50);
-            next.commit(0, 1);
+            next.commit(0, 1, false);
             slowest = Math.max(slowest, write.get());
         } finally {
             writer.shutdown();

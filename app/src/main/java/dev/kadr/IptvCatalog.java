@@ -21,13 +21,20 @@ final class IptvCatalog {
 
     /** One page in the order of the user, or of the provider where the user has none. */
     List<IptvEntry> page(IptvFilter filter, int offset, int limit) {
-        if (filter.source() == 0 && filter.group() == 0 && !filter.favorites())
+        if (filter.source() == 0
+                && filter.group() == 0
+                && filter.list() == 0
+                && !filter.recent()
+                && !filter.favorites())
             return acrossSources(filter, offset, limit);
         List<String> arguments = new ArrayList<>();
         String sql =
                 columns(filter.kind())
                         + where(filter, arguments)
-                        + " ORDER BY e.sort, e.id LIMIT ? OFFSET ?";
+                        + (filter.recent()
+                                ? " ORDER BY r.seen DESC"
+                                : filter.list() != 0 ? " ORDER BY i.position" : " ORDER BY e.sort")
+                        + ", e.id LIMIT ? OFFSET ?";
         arguments.add("" + limit);
         arguments.add("" + offset);
         return entries(filter.kind(), sql, arguments);
@@ -80,7 +87,7 @@ final class IptvCatalog {
         return found.isEmpty() ? null : found.get(0);
     }
 
-    private static String columns(IptvKind kind) {
+    static String columns(IptvKind kind) {
         return "SELECT e.id, e.source, e.key, e.name, e.favorite, e.hidden, "
                 + (kind == IptvKind.GROUP ? "0, ''" : "e.grp, e.logo")
                 + (kind == IptvKind.CHANNEL ? ", e.number, e.radio, e.catchup_days" : ", 0, 0, 0")
@@ -89,8 +96,21 @@ final class IptvCatalog {
                 + " e";
     }
 
-    private static String where(IptvFilter filter, List<String> arguments) {
-        StringBuilder sql = new StringBuilder(" WHERE ");
+    private String where(IptvFilter filter, List<String> arguments) {
+        StringBuilder sql = new StringBuilder();
+        if (filter.list() != 0) {
+            sql.append(
+                    " JOIN iptv_list_items i ON i.list = ? AND i.kind = ? AND i.source = e.source"
+                            + " AND i.key = e.key");
+            arguments.add("" + filter.list());
+            arguments.add(filter.kind().name());
+        }
+        if (filter.recent()) {
+            sql.append(
+                    " JOIN iptv_recent r ON r.kind = ? AND r.source = e.source AND r.key = e.key");
+            arguments.add(filter.kind().name());
+        }
+        sql.append(" WHERE ");
         if (filter.source() != 0) {
             sql.append(
                     "e.source = ? AND e.generation = (SELECT generation FROM iptv_sources"
@@ -103,20 +123,27 @@ final class IptvCatalog {
                             + " WHERE enabled = 1)");
         }
         if (filter.group() != 0) {
-            sql.append(" AND e.grp = ?");
+            // Most groups are nobody's second one; those can be read in order from the index.
+            boolean shared = shared(filter.group());
+            sql.append(
+                    shared
+                            ? " AND (e.grp = ? OR e.id IN (SELECT entry FROM iptv_members WHERE"
+                                    + " grp = ?))"
+                            : " AND e.grp = ?");
             arguments.add("" + filter.group());
+            if (shared) arguments.add("" + filter.group());
         }
         if (filter.groupsOf() != null) {
             sql.append(" AND e.kind = ?");
             arguments.add(filter.groupsOf().name());
         }
         if (filter.favorites()) sql.append(" AND e.favorite = 1");
-        if (!filter.hidden()) {
+        boolean explicit = filter.list() != 0 || filter.recent();
+        if (filter.hidden()) sql.append(" AND e.hidden < " + IptvMerge.MERGED);
+        else if (!explicit) {
             sql.append(" AND e.hidden = 0");
-            if (filter.kind() != IptvKind.GROUP && filter.group() == 0)
-                sql.append(
-                        " AND NOT EXISTS (SELECT 1 FROM iptv_groups g WHERE g.id = e.grp"
-                                + " AND g.hidden = 1)");
+            if (filter.kind() != IptvKind.GROUP && filter.group() == 0 && anyHiddenGroup())
+                sql.append(VISIBLE_GROUP);
         }
         for (String word : Names.search(filter.text()).split(" ")) {
             if (word.isEmpty()) continue;
@@ -126,7 +153,27 @@ final class IptvCatalog {
         return sql.toString();
     }
 
-    private List<IptvEntry> entries(IptvKind kind, String sql, List<String> arguments) {
+    /** Without a visible group; entries without any group are always visible. */
+    private static final String VISIBLE_GROUP =
+            " AND (e.grp IS NULL OR EXISTS (SELECT 1 FROM iptv_groups g WHERE g.hidden = 0 AND"
+                    + " (g.id = e.grp OR g.id IN (SELECT grp FROM iptv_members WHERE entry ="
+                    + " e.id))))";
+
+    private boolean anyHiddenGroup() {
+        return exists("SELECT 1 FROM iptv_groups WHERE hidden = 1 LIMIT 1");
+    }
+
+    private boolean shared(long group) {
+        return exists("SELECT 1 FROM iptv_members WHERE grp = " + group + " LIMIT 1");
+    }
+
+    private boolean exists(String sql) {
+        try (Cursor c = db.rawQuery(sql, null)) {
+            return c.moveToFirst();
+        }
+    }
+
+    List<IptvEntry> entries(IptvKind kind, String sql, List<String> arguments) {
         List<IptvEntry> result = new ArrayList<>();
         try (Cursor c = db.rawQuery(sql, arguments.toArray(new String[0]))) {
             while (c.moveToNext())
@@ -148,19 +195,47 @@ final class IptvCatalog {
         return result;
     }
 
-    /** Variants of a channel, or the only stream of a movie. */
-    List<Stream> streams(IptvEntry entry) {
-        String sql =
-                switch (entry.kind()) {
-                    case CHANNEL ->
-                            "SELECT address, label, extras FROM iptv_streams WHERE channel = ?"
-                                    + " ORDER BY position";
-                    case MOVIE -> "SELECT address, label, extras FROM iptv_movies WHERE id = ?";
-                    default -> throw new IllegalArgumentException("Not playable itself");
-                };
-        List<Stream> result = new ArrayList<>();
-        try (Cursor c = query(sql, entry)) {
-            while (c.moveToNext()) result.add(stream(c, 0));
+    /** A stream as stored, with the source that can resolve it. */
+    record Stored(long source, Stream stream) {}
+
+    /** Variants of a channel, starting with its own, or the only stream of a movie. */
+    List<Stored> streams(IptvEntry entry) {
+        if (entry.kind() == IptvKind.MOVIE)
+            return stored(
+                    "SELECT source, address, label, extras FROM iptv_movies WHERE id = ?",
+                    "" + entry.id());
+        if (entry.kind() != IptvKind.CHANNEL)
+            throw new IllegalArgumentException("Not playable itself");
+        String id = "" + entry.id();
+        List<Stored> result = stored(CHANNEL_STREAMS + "c.id = ? ORDER BY t.position", id);
+        result.addAll(
+                stored(
+                        CHANNEL_STREAMS
+                                + "c.hidden = 2 AND EXISTS (SELECT 1 FROM iptv_sources s WHERE s.id"
+                                + " = c.source AND s.generation = c.generation AND s.enabled = 1)"
+                                + " AND (c.id IN (SELECT o.id FROM iptv_channels m JOIN"
+                                + " iptv_channels o ON o.same = m.same AND o.source = m.source AND"
+                                + " o.radio = m.radio AND m.same <> '' WHERE m.id = ? AND NOT EXISTS"
+                                + " (SELECT 1 FROM iptv_custom u WHERE u.source = o.source AND"
+                                + " u.kind = 'CHANNEL' AND u.key = o.key AND u.main_key IS NOT"
+                                + " NULL)) OR c.id IN (SELECT o.id FROM iptv_custom u JOIN"
+                                + " iptv_channels o ON o.source = u.source AND o.key = u.key WHERE"
+                                + " u.main_source = ? AND u.main_key = ? AND u.kind = 'CHANNEL'))"
+                                + " ORDER BY c.sort, c.id, t.position",
+                        id,
+                        "" + entry.source(),
+                        entry.key()));
+        return result;
+    }
+
+    private static final String CHANNEL_STREAMS =
+            "SELECT c.source, t.address, t.label, t.extras FROM iptv_streams t JOIN iptv_channels c"
+                    + " ON c.id = t.channel WHERE ";
+
+    private List<Stored> stored(String sql, String... arguments) {
+        List<Stored> result = new ArrayList<>();
+        try (Cursor c = db.rawQuery(sql, arguments)) {
+            while (c.moveToNext()) result.add(new Stored(c.getLong(0), stream(c, 1)));
         }
         return result;
     }

@@ -26,6 +26,29 @@ public class ModelTest {
     }
 
     @Test
+    public void rulesRemoveAdditionsButNeverTheWholeName() {
+        NameRules all = new NameRules(true, true, true, List.of("backup"));
+        assertEquals("Das Erste", all.apply("DE | Das Erste FHD [Backup]"));
+        assertEquals("Das Erste", all.apply("|DE| Das Erste (H.265) BACKUP"));
+        assertEquals("Первый", all.apply("RU: Первый HD"));
+        assertEquals("HD", all.apply("HD"));
+        assertEquals("Backup", all.apply("Backup"));
+        assertEquals("A (B) HD", NameRules.NONE.apply("A (B) HD"));
+    }
+
+    @Test
+    public void variantsAreRecognizedPerCountryAndOrderedByQuality() {
+        assertEquals(Names.same("DE: Sport 1 FHD"), Names.same("DE: Sport 1"));
+        assertNotEquals(Names.same("DE: Sport 1"), Names.same("UK: Sport 1"));
+        assertNotEquals(Names.same("Sky (Bundesliga)"), Names.same("Sky"));
+        List<String> labels = List.of("SD", "4K", "", "HD", "FHD");
+        assertEquals(
+                List.of("4K", "FHD", "HD", "", "SD"), Qualities.order(labels, l -> l, 0));
+        assertEquals(
+                List.of("HD", "", "SD", "FHD", "4K"), Qualities.order(labels, l -> l, 720));
+    }
+
+    @Test
     public void findsQuality() {
         assertEquals("FHD", Names.quality("ARD FHD"));
         assertEquals("", Names.quality("HDtv Shop"));

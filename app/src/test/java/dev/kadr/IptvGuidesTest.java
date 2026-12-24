@@ -268,6 +268,26 @@ public class IptvGuidesTest {
     }
 
     @Test
+    public void searchFindsRunningAndComingProgrammes() {
+        source(entry("tvg-id=\"a\" tvg-shift=\"1\"", "A") + entry("", "B"));
+        guide(
+                "/g",
+                channel("b", "B"),
+                programme("a", "Über Tatort", -5, -4),
+                programme("a", "Tatort: Köln", -1, 1),
+                programme("b", "Alter TATORT", 5, 6),
+                programme("b", "Krimi", 6, 7));
+        addGuide("/g");
+        List<IptvGuides.Hit> hits = guides(g -> g.search("tatort", NOW, 10));
+        assertEquals(
+                List.of("A: Tatort: Köln", "B: Alter TATORT"),
+                hits.stream().map(h -> h.channel().name() + ": " + h.programme().title()).toList());
+        assertEquals(NOW, hits.get(0).programme().start());
+        assertEquals(1, guides(g -> g.search("koln", NOW, 10)).size());
+        assertEquals(0, guides(g -> g.search(" ", NOW, 10)).size());
+    }
+
+    @Test
     public void largeGuideForManyChannelsStaysQuick() {
         StringBuilder list = new StringBuilder();
         StringBuilder guide = new StringBuilder("<tv>");

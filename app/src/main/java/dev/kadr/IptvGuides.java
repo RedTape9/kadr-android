@@ -18,6 +18,9 @@ final class IptvGuides {
     /** No programme lasts longer; keeps the search for the current one short. */
     private static final long LONGEST = 24 * 60 * MINUTE;
 
+    /** How far ahead programmes are searched. */
+    private static final long SEARCHED = 14 * LONGEST;
+
     /** Guide channels e of visible generations, with their guide g. */
     private static final String ACTIVE =
             " FROM guide_channels e JOIN guides g ON g.id = e.guide AND g.generation ="
@@ -171,6 +174,69 @@ final class IptvGuides {
             if (!found.isEmpty()) result.put(channel, found);
         }
         return result;
+    }
+
+    /** A programme together with the channel that shows it. */
+    record Hit(IptvEntry channel, Programme programme) {}
+
+    /** Running and coming programmes whose title contains all words, the next ones first. */
+    List<Hit> search(String text, long now, int limit) {
+        List<String> arguments = new ArrayList<>();
+        StringBuilder sql =
+                new StringBuilder("SELECT p.channel, p.start FROM programmes p JOIN guide_channels e")
+                        .append(" ON e.id = p.channel JOIN guides g ON g.id = e.guide AND")
+                        .append(" g.generation = e.generation WHERE p.start > ? AND p.start < ?")
+                        .append(" AND p.stop > ?");
+        arguments.add("" + (now - LONGEST));
+        arguments.add("" + (now + SEARCHED));
+        arguments.add("" + now);
+        boolean empty = true;
+        for (String word : Names.search(text).split(" ")) {
+            if (word.isEmpty()) continue;
+            empty = false;
+            sql.append(" AND instr(p.search, ?) > 0");
+            arguments.add(word);
+        }
+        List<Hit> result = new ArrayList<>();
+        if (empty) return result;
+        sql.append(" ORDER BY p.start LIMIT ").append(limit);
+        try (Cursor c = db.rawQuery(sql.toString(), arguments.toArray(new String[0]))) {
+            while (c.moveToNext()) {
+                IptvEntry channel = channel(c.getLong(0));
+                if (channel == null) continue;
+                long shift = link(channel).shift();
+                long start = c.getLong(1) + shift;
+                programmes(channel, start, start + 1).stream()
+                        .filter(programme -> programme.start() == start)
+                        .findFirst()
+                        .ifPresent(programme -> result.add(new Hit(channel, programme)));
+            }
+        }
+        return result;
+    }
+
+    /** The first visible channel that uses a guide channel, or null. */
+    private IptvEntry channel(long guideChannel) {
+        List<IptvEntry> candidates =
+                new IptvCatalog(db)
+                        .entries(
+                                IptvKind.CHANNEL,
+                                IptvCatalog.columns(IptvKind.CHANNEL)
+                                        + " JOIN iptv_sources s ON s.id = e.source AND s.generation"
+                                        + " = e.generation AND s.enabled = 1 WHERE e.hidden = 0 AND"
+                                        + " (e.guide_key = (SELECT key FROM guide_channels WHERE id"
+                                        + " = ?1) OR e.guide_name IN (SELECT name FROM guide_names"
+                                        + " WHERE channel = ?1) OR EXISTS (SELECT 1 FROM iptv_custom"
+                                        + " u JOIN guide_channels o ON o.guide = u.guide AND o.key ="
+                                        + " u.guide_key WHERE o.id = ?1 AND u.source = e.source AND"
+                                        + " u.kind = 'CHANNEL' AND u.key = e.key)) ORDER BY"
+                                        + " s.position, e.sort LIMIT 5",
+                                List.of("" + guideChannel));
+        for (IptvEntry candidate : candidates) {
+            Link link = link(candidate);
+            if (link != null && link.channel() == guideChannel) return candidate;
+        }
+        return null;
     }
 
     /**

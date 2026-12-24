@@ -17,6 +17,7 @@ final class IptvSchema {
     private static final String ENTRY =
             " (id INTEGER PRIMARY KEY, source INTEGER NOT NULL REFERENCES iptv_sources(id),"
                     + " generation INTEGER NOT NULL, key TEXT NOT NULL, title TEXT NOT NULL,"
+                    + " clean TEXT NOT NULL,"
                     + " name TEXT NOT NULL, search TEXT NOT NULL, position INTEGER NOT NULL,"
                     + " sort REAL NOT NULL, hidden INTEGER NOT NULL DEFAULT 0,"
                     + " favorite INTEGER NOT NULL DEFAULT 0";
@@ -41,7 +42,11 @@ final class IptvSchema {
                         + " favorite INTEGER NOT NULL DEFAULT 0, hidden INTEGER NOT NULL DEFAULT 0,"
                         + " name TEXT, search TEXT, number INTEGER, sort REAL,"
                         + " guide INTEGER REFERENCES guides(id) ON DELETE SET NULL, guide_key TEXT,"
-                        + " shift INTEGER, PRIMARY KEY (source, kind, key)) WITHOUT ROWID");
+                        + " shift INTEGER, main_source INTEGER, main_key TEXT,"
+                        + " PRIMARY KEY (source, kind, key)) WITHOUT ROWID");
+        db.execSQL(
+                "CREATE INDEX iptv_custom_main ON iptv_custom (main_source, main_key)"
+                        + " WHERE main_key IS NOT NULL");
         entries(db, "iptv_groups", ", kind TEXT NOT NULL");
         String member = ", grp INTEGER REFERENCES iptv_groups(id), logo TEXT NOT NULL";
         entries(
@@ -49,7 +54,7 @@ final class IptvSchema {
                 "iptv_channels",
                 member
                         + ", number INTEGER NOT NULL, own_number INTEGER NOT NULL,"
-                        + " radio INTEGER NOT NULL, guide_key TEXT NOT NULL,"
+                        + " radio INTEGER NOT NULL, same TEXT NOT NULL, guide_key TEXT NOT NULL,"
                         + " guide_name TEXT NOT NULL, shift INTEGER NOT NULL,"
                         + " catchup TEXT, catchup_source TEXT, catchup_days INTEGER NOT NULL");
         entries(
@@ -68,6 +73,13 @@ final class IptvSchema {
             db.execSQL(
                     "CREATE INDEX " + table + "_favorite ON " + table + " (sort) WHERE favorite = 1");
         }
+        // Groups of an entry besides the main one, which most entries do not have.
+        db.execSQL(
+                "CREATE TABLE iptv_members (grp INTEGER NOT NULL REFERENCES iptv_groups(id)"
+                        + " ON DELETE CASCADE, entry INTEGER NOT NULL,"
+                        + " PRIMARY KEY (grp, entry)) WITHOUT ROWID");
+        db.execSQL("CREATE INDEX iptv_members_entry ON iptv_members (entry)");
+        db.execSQL("CREATE INDEX iptv_channels_same ON iptv_channels (same)");
         db.execSQL("CREATE INDEX iptv_channels_guide ON iptv_channels (guide_key)");
         db.execSQL("CREATE INDEX iptv_channels_name ON iptv_channels (guide_name)");
         db.execSQL(
@@ -82,7 +94,25 @@ final class IptvSchema {
                         + " logo TEXT NOT NULL, duration INTEGER NOT NULL, address TEXT NOT NULL,"
                         + " label TEXT NOT NULL, extras TEXT NOT NULL,"
                         + " PRIMARY KEY (series, season, number, key)) WITHOUT ROWID");
+        lists(db);
         guides(db);
+    }
+
+    private static void lists(SQLiteDatabase db) {
+        db.execSQL(
+                "CREATE TABLE iptv_lists (id INTEGER PRIMARY KEY, name TEXT NOT NULL,"
+                        + " position INTEGER NOT NULL)");
+        db.execSQL(
+                "CREATE TABLE iptv_list_items (list INTEGER NOT NULL REFERENCES iptv_lists(id)"
+                        + " ON DELETE CASCADE, source INTEGER NOT NULL REFERENCES iptv_sources(id)"
+                        + " ON DELETE CASCADE, kind TEXT NOT NULL, key TEXT NOT NULL,"
+                        + " position REAL NOT NULL, PRIMARY KEY (list, source, kind, key))"
+                        + " WITHOUT ROWID");
+        db.execSQL("CREATE INDEX iptv_list_items_source ON iptv_list_items (source)");
+        db.execSQL(
+                "CREATE TABLE iptv_recent (source INTEGER NOT NULL REFERENCES iptv_sources(id)"
+                        + " ON DELETE CASCADE, kind TEXT NOT NULL, key TEXT NOT NULL,"
+                        + " seen INTEGER NOT NULL, PRIMARY KEY (source, kind, key)) WITHOUT ROWID");
     }
 
     private static void entries(SQLiteDatabase db, String table, String columns) {
@@ -123,8 +153,9 @@ final class IptvSchema {
         db.execSQL(
                 "CREATE TABLE programmes (channel INTEGER NOT NULL REFERENCES guide_channels(id)"
                         + " ON DELETE CASCADE, start INTEGER NOT NULL, stop INTEGER NOT NULL,"
-                        + " title TEXT NOT NULL, subtitle TEXT NOT NULL, description TEXT NOT NULL,"
+                        + " title TEXT NOT NULL, search TEXT NOT NULL, subtitle TEXT NOT NULL, description TEXT NOT NULL,"
                         + " category TEXT NOT NULL, logo TEXT NOT NULL, episode TEXT NOT NULL,"
                         + " PRIMARY KEY (channel, start)) WITHOUT ROWID");
+        db.execSQL("CREATE INDEX programmes_search ON programmes (start, search)");
     }
 }

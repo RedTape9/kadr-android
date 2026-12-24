@@ -26,6 +26,10 @@ final class IptvSources {
     }
 
     List<IptvSourceInfo> list() {
+        return list(db);
+    }
+
+    static List<IptvSourceInfo> list(SQLiteDatabase db) {
         List<IptvSourceInfo> result = new ArrayList<>();
         try (Cursor c =
                 db.rawQuery(

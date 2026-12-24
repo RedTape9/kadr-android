@@ -101,12 +101,12 @@ public class XtreamSourceTest {
         assertEquals(List.of(new Group(Group.Kind.CHANNEL, "1", "News")), found.groups);
         assertEquals(
                 new Channel(
-                        "7", "ARD HD", "1", "http://l/ü.png", 3, false, "ard.de", "ARD HD", 0,
+                        "7", "ARD HD", List.of("1"), "http://l/ü.png", 3, false, "ard.de", "ARD HD", 0,
                         new Catchup("xc", "", 5),
                         List.of(new Stream("xtream:live/7", "HD", Map.of(), Map.of()))),
                 found.channels.get(0));
         assertTrue(found.channels.get(1).radio());
-        assertEquals("1", found.channels.get(1).group());
+        assertEquals(List.of("1", "2"), found.channels.get(1).groups());
         assertNull(found.channels.get(1).catchup());
         Movie heat = found.movies.get(0);
         assertEquals("8.3", heat.rating());

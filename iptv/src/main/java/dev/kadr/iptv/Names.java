@@ -12,7 +12,8 @@ public final class Names {
             Pattern.compile(
                     "(?<![\\p{L}\\p{N}])(8k|4k|uhd|fhd|full ?hd|hd\\+?|sd|hevc|h\\.?26[45]|x26[45]"
                             + "|2160[pi]|1080[pi]|720[pi]|576[pi]|raw|50 ?fps|60 ?fps)"
-                            + "(?![\\p{L}\\p{N}])");
+                            + "(?![\\p{L}\\p{N}])",
+                    Pattern.CASE_INSENSITIVE);
     private static final Pattern BRACKETS = Pattern.compile("\\[[^\\]]*\\]|\\([^)]*\\)");
     private static final Pattern COUNTRY =
             Pattern.compile("^\\s*(?:\\|\\s*[a-z]{2,3}\\s*\\||[a-z]{2,3}\\s*[:|])\\s*(?=\\S)");
@@ -35,9 +36,20 @@ public final class Names {
         String result = search(name);
         String plain = COUNTRY.matcher(result).replaceFirst("");
         plain = BRACKETS.matcher(plain).replaceAll(" ");
-        plain = QUALITY.matcher(plain).replaceAll(" ");
+        plain = withoutQuality(plain);
         plain = PUNCTUATION.matcher(plain).replaceAll("");
         return plain.isEmpty() ? PUNCTUATION.matcher(result).replaceAll("") : plain;
+    }
+
+    /** For recognizing a channel in another quality; country and additions still count. */
+    public static String same(String name) {
+        String result = search(name);
+        String plain = PUNCTUATION.matcher(withoutQuality(result)).replaceAll("");
+        return plain.isEmpty() ? PUNCTUATION.matcher(result).replaceAll("") : plain;
+    }
+
+    static String withoutQuality(String name) {
+        return QUALITY.matcher(name).replaceAll(" ");
     }
 
     /** Identifiers in lists and guides often only differ in case. */
@@ -47,7 +59,7 @@ public final class Names {
 
     /** The quality a name mentions, in upper case, or empty. */
     public static String quality(String name) {
-        Matcher found = QUALITY.matcher(name.toLowerCase(Locale.ROOT));
+        Matcher found = QUALITY.matcher(name);
         return found.find() ? found.group(1).toUpperCase(Locale.ROOT) : "";
     }
 

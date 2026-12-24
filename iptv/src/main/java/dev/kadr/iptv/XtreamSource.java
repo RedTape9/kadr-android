@@ -105,7 +105,7 @@ public final class XtreamSource implements IptvSource {
                 new Channel(
                         id,
                         name,
-                        group(entry),
+                        groups(entry),
                         logo(entry, "stream_icon"),
                         (int) Math.max(0, Json.number(entry, "num")),
                         Json.text(entry, "stream_type").startsWith("radio"),
@@ -125,7 +125,7 @@ public final class XtreamSource implements IptvSource {
                 new Movie(
                         id,
                         name,
-                        group(entry),
+                        groups(entry),
                         logo(entry, "stream_icon", "cover"),
                         year(entry),
                         Names.limit(Json.text(entry, "rating"), 20),
@@ -143,7 +143,7 @@ public final class XtreamSource implements IptvSource {
                 new Series(
                         id,
                         name,
-                        group(entry),
+                        groups(entry),
                         logo(entry, "cover", "stream_icon"),
                         year(entry),
                         Names.limit(Json.text(entry, "rating"), 20),
@@ -263,12 +263,13 @@ public final class XtreamSource implements IptvSource {
         return Names.limit(Names.line(Json.text(entry, names)), M3uSource.LONGEST_NAME);
     }
 
-    private static String group(Map<String, Object> entry) {
+    private static List<String> groups(Map<String, Object> entry) {
+        Set<String> keys = new LinkedHashSet<>();
         String id = Json.text(entry, "category_id");
-        if (!id.isEmpty()) return id;
-        for (Object first : Json.entries(entry.get("category_ids")))
-            if (first instanceof String text) return text;
-        return "";
+        if (!id.isEmpty()) keys.add(id);
+        for (Object other : Json.entries(entry.get("category_ids")))
+            if (other instanceof String text && !text.isBlank()) keys.add(text.trim());
+        return List.copyOf(keys);
     }
 
     private static String logo(Map<String, Object> entry, String... names) {
