@@ -24,6 +24,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
+      - name: Use Maven mirror
+        run: install -D .github/maven-mirror.gradle ~/.gradle/init.d/maven-mirror.gradle
       - name: Test, lint and assemble
         run: ./gradlew test lintDebug assembleDebug --console=plain --continue
       - name: Upload debug APK
@@ -55,6 +57,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
+      - name: Use Maven mirror
+        run: install -D .github/maven-mirror.gradle ~/.gradle/init.d/maven-mirror.gradle
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

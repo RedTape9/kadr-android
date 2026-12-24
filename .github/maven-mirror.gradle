@@ -1,0 +1,20 @@
+// CI only: Maven Central rejects shared runners with 429, so use Google's mirror of it.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+
+def redirect = { repositories ->
+    repositories.all {
+        if (it instanceof MavenArtifactRepository && it.url.host == 'repo.maven.apache.org') it.url = mirror
+    }
+}
+
+beforeSettings { settings ->
+    redirect(settings.pluginManagement.repositories)
+    redirect(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects {
+    tasks.withType(Test).configureEach {
+        systemProperty 'robolectric.dependency.repo.id', 'mirror'
+        systemProperty 'robolectric.dependency.repo.url', mirror
+    }
+}
