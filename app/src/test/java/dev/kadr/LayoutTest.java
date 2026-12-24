@@ -1,11 +1,14 @@
 package dev.kadr;
 
 import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.*;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.*;
 import android.net.Uri;
+import android.os.Looper;
 import android.view.*;
 import android.widget.*;
 
@@ -16,6 +19,7 @@ import org.robolectric.annotation.*;
 import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.io.*;
+import java.time.Duration;
 import java.util.*;
 
 @RunWith(ParameterizedRobolectricTestRunner.class)
@@ -210,6 +214,49 @@ public class LayoutTest {
             player.message(player.getString(id, "1:00:00"));
             layout(player, 320, 568, "message-" + player.getResources().getResourceEntryName(id));
         }
+    }
+
+    @Test
+    public void interruptedStreamsAreExplainedOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        FakeVideoEngine[] engine = new FakeVideoEngine[1];
+        app.engines = (context, listener) -> engine[0] = new FakeVideoEngine(listener);
+        app.queue = List.of("rtsp://a.example/1", "rtsp://a.example/2");
+        PlaybackService service = Robolectric.setupService(PlaybackService.class);
+        shadowOf(app)
+                .setComponentNameAndServiceForBindService(
+                        new ComponentName(app, PlaybackService.class),
+                        service.onBind(new Intent()));
+        Intent input = new Intent().setData(Uri.parse(app.queue.get(0)));
+        PlayerActivity player =
+                Robolectric.buildActivity(PlayerActivity.class, input).setup().get();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+        engine[0].length = 0;
+        engine[0].advance(100);
+
+        engine[0].fail(Failure.NETWORK);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+        View root = layout(player, 320, 568, "reconnecting");
+        String status = player.getString(R.string.reconnecting, 1, Reconnect.ATTEMPTS);
+        assertTrue(
+                bounds(root, status).bottom <= bounds(root, player.getString(R.string.pause)).top);
+        root = layout(player, 600, 270, "reconnecting-landscape");
+        assertTrue(
+                bounds(root, status).bottom <= bounds(root, player.getString(R.string.pause)).top);
+
+        for (Failure cause : Failure.values()) {
+            service.session.reconnect(0, 1000);
+            service.session.select(app.queue.get(0));
+            engine[0].fail(Failure.NETWORK);
+            service.session.diagnosed(app.queue.get(0), cause);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+            layout(player, 600, 270, "failure-landscape-" + cause);
+            root = layout(player, 320, 568, "failure-" + cause);
+            assertTrue(bounds(root, player.getString(R.string.retry)).height() >= 48);
+        }
+        int loads = engine[0].loaded.size();
+        click(player, R.string.retry);
+        assertEquals(loads + 1, engine[0].loaded.size());
     }
 
     @Test

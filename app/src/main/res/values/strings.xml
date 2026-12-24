@@ -80,8 +80,6 @@
     <string name="picture_in_picture">Picture-in-picture</string>
     <string name="picture_in_picture_unavailable">This mode isn’t available on the device</string>
     <string name="more">More</string>
-    <string name="error_retry">Error • Retry</string>
-    <string name="playback_failed">Couldn’t start playback. Check the file, audio or connection.</string>
     <string name="brightness_level">"Brightness  %1$s"</string>
     <string name="volume_level">"Volume  %1$s"</string>
 
