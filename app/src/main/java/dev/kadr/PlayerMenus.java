@@ -260,7 +260,9 @@ final class PlayerMenus {
                                                                 screen,
                                                                 screen.app()
                                                                         .settings
-                                                                        .get(Preferences.SKIP))))
+                                                                        .get(Preferences.SKIP)))
+                                                        + "\n\n"
+                                                        + text(R.string.gestures_help_more))
                                         .setPositiveButton(R.string.got_it, null)
                                         .show();
                     }

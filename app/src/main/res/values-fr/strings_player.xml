@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_help_more">Pincer pour zoomer et déplacer l’image à deux doigts. Maintenir appuyé pour accélérer la lecture. Pendant la recherche, glisser le doigt vers le haut pour plus de précision.</string>
+    <string name="gesture_seek">Glisser pour avancer</string>
+    <string name="gesture_seek_summary">Sensibilité ; monter le doigt affine la recherche</string>
+    <string name="gesture_brightness">Glisser pour la luminosité</string>
+    <string name="gesture_volume">Glisser pour le volume</string>
+    <string name="gesture_zoom">Zoom à deux doigts</string>
+    <string name="gesture_double_tap">Double appui</string>
+    <string name="gesture_double_tap_summary">Saut sur les bords, pause au centre. Les appuis suivants s’additionnent.</string>
+    <string name="gesture_hold">Maintenir pour accélérer</string>
+    <string name="setting_off">Désactivé</string>
+    <string name="zoom_level">Zoom %1$s</string>
+    <string name="seek_fine">"%1$s  ·  précis %2$s"</string>
+</resources>

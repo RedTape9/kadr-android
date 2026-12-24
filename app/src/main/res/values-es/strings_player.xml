@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_help_more">Pellizque para ampliar y mueva la imagen con dos dedos. Mantenga pulsado para reproducir más rápido. Deslice el dedo hacia arriba al buscar para avanzar con más precisión.</string>
+    <string name="gesture_seek">Deslizar para buscar</string>
+    <string name="gesture_seek_summary">Sensibilidad; subir el dedo busca con más precisión</string>
+    <string name="gesture_brightness">Deslizar para el brillo</string>
+    <string name="gesture_volume">Deslizar para el volumen</string>
+    <string name="gesture_zoom">Ampliar con dos dedos</string>
+    <string name="gesture_double_tap">Doble toque</string>
+    <string name="gesture_double_tap_summary">Saltar en los bordes, pausar en el centro. Más toques se suman.</string>
+    <string name="gesture_hold">Mantener pulsado para acelerar</string>
+    <string name="setting_off">Desactivado</string>
+    <string name="zoom_level">Zoom %1$s</string>
+    <string name="seek_fine">"%1$s  ·  preciso %2$s"</string>
+</resources>

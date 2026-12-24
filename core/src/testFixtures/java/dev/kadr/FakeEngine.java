@@ -14,7 +14,8 @@ public class FakeEngine implements MediaEngine {
     public long length = 60_000, time;
     public boolean ducked;
     private boolean open, running, recording;
-    private float speed = 1, zoom = 1;
+    private float speed = 1;
+    private Zoom zoom = Zoom.NONE;
     private int volume = 100;
     private long subtitleDelay, audioDelay;
     private Equalizer equalizer;
@@ -220,13 +221,13 @@ public class FakeEngine implements MediaEngine {
     }
 
     @Override
-    public float zoom() {
+    public Zoom zoom() {
         return zoom;
     }
 
     @Override
-    public void zoom(float factor) {
-        zoom = Math.max(1, Math.min(MAX_ZOOM, factor));
+    public void zoom(Zoom value) {
+        zoom = value;
     }
 
     @Override

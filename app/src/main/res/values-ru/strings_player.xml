@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_help_more">Масштаб и сдвиг изображения — двумя пальцами. Долгое нажатие ускоряет воспроизведение. При перемотке сдвиг пальца вверх повышает точность.</string>
+    <string name="gesture_seek">Перемотка жестом</string>
+    <string name="gesture_seek_summary">Чувствительность; сдвиг пальца вверх повышает точность</string>
+    <string name="gesture_brightness">Яркость жестом</string>
+    <string name="gesture_volume">Громкость жестом</string>
+    <string name="gesture_zoom">Масштаб двумя пальцами</string>
+    <string name="gesture_double_tap">Двойное нажатие</string>
+    <string name="gesture_double_tap_summary">По краям — переход, в центре — пауза. Следующие нажатия складываются.</string>
+    <string name="gesture_hold">Ускорение долгим нажатием</string>
+    <string name="setting_off">Выключено</string>
+    <string name="zoom_level">Масштаб %1$s</string>
+    <string name="seek_fine">"%1$s  ·  точно %2$s"</string>
+</resources>

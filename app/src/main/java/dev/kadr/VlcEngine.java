@@ -28,7 +28,8 @@ final class VlcEngine implements VideoEngine {
     private VLCVideoLayout video;
     private boolean open, stream, recording, ducked;
     private long offset, length;
-    private float speed = 1, zoom = 1;
+    private float speed = 1;
+    private Zoom zoom = Zoom.NONE;
     private int volume = 100;
     private Equalizer equalizer;
     private Aspect aspect = Aspect.FIT;
@@ -80,13 +81,16 @@ final class VlcEngine implements VideoEngine {
     @Override
     public void resized() {
         player.updateVideoSurfaces();
+        applyPicture();
     }
 
     private void applyPicture() {
         if (video == null) return;
         player.setVideoScale(VlcMedia.scale(aspect));
-        video.setScaleX(zoom);
-        video.setScaleY(zoom);
+        video.setScaleX(zoom.factor());
+        video.setScaleY(zoom.factor());
+        video.setTranslationX(zoom.x() * container.getWidth());
+        video.setTranslationY(zoom.y() * container.getHeight());
     }
 
     @Override
@@ -349,13 +353,13 @@ final class VlcEngine implements VideoEngine {
     }
 
     @Override
-    public float zoom() {
+    public Zoom zoom() {
         return zoom;
     }
 
     @Override
-    public void zoom(float factor) {
-        zoom = Math.max(1, Math.min(MAX_ZOOM, factor));
+    public void zoom(Zoom value) {
+        zoom = value;
         applyPicture();
     }
 

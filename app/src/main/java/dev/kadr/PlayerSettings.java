@@ -1,0 +1,45 @@
+package dev.kadr;
+
+import static dev.kadr.SettingsEntry.*;
+
+import android.content.Context;
+
+/** The player's own areas of the {@link SettingsCatalog}. */
+final class PlayerSettings {
+    private PlayerSettings() {}
+
+    static SettingsEntry gestures() {
+        return page(
+                R.string.gestures,
+                choice(
+                        R.string.gesture_seek,
+                        R.string.gesture_seek_summary,
+                        Gestures.SEEK,
+                        PlayerSettings::strength),
+                choice(
+                        R.string.gesture_brightness,
+                        0,
+                        Gestures.BRIGHTNESS,
+                        PlayerSettings::strength),
+                choice(R.string.gesture_volume, 0, Gestures.VOLUME, PlayerSettings::strength),
+                choice(R.string.gesture_zoom, 0, Gestures.ZOOM, PlayerSettings::strength),
+                toggle(
+                        R.string.gesture_double_tap,
+                        R.string.gesture_double_tap_summary,
+                        Gestures.DOUBLE_TAP),
+                choice(
+                        R.string.gesture_hold,
+                        0,
+                        Gestures.HOLD,
+                        (context, speed) ->
+                                speed == 0
+                                        ? context.getString(R.string.setting_off)
+                                        : Texts.speed(context, speed)));
+    }
+
+    private static String strength(Context context, int percent) {
+        return percent == Gestures.OFF
+                ? context.getString(R.string.setting_off)
+                : Texts.percent(context, percent / 100f);
+    }
+}

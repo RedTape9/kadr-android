@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_help_more">يمكن التكبير وتحريك الصورة بإصبعين. الضغط المطوّل يسرّع التشغيل. أثناء التقديم، تحريك الإصبع لأعلى يزيد الدقة.</string>
+    <string name="gesture_seek">السحب للتقديم والترجيع</string>
+    <string name="gesture_seek_summary">الحساسية؛ تحريك الإصبع لأعلى يزيد الدقة</string>
+    <string name="gesture_brightness">السحب لضبط السطوع</string>
+    <string name="gesture_volume">السحب لضبط مستوى الصوت</string>
+    <string name="gesture_zoom">التكبير بإصبعين</string>
+    <string name="gesture_double_tap">النقر المزدوج</string>
+    <string name="gesture_double_tap_summary">تخطٍّ عند الحافتين وإيقاف مؤقت في الوسط. النقرات التالية تتراكم.</string>
+    <string name="gesture_hold">الضغط المطوّل للتسريع</string>
+    <string name="setting_off">إيقاف</string>
+    <string name="zoom_level">التكبير %1$s</string>
+    <string name="seek_fine">"%1$s  ·  بدقة %2$s"</string>
+</resources>

@@ -182,7 +182,7 @@ public abstract class MediaEngineContract {
                     engine.volume(150);
                     engine.equalizer(loud);
                     engine.aspect(Aspect.CROP);
-                    engine.zoom(2);
+                    engine.zoom(new Zoom(2, .1f, 0));
                 });
         load();
         run(
@@ -191,7 +191,7 @@ public abstract class MediaEngineContract {
                     assertEquals(150, engine.volume());
                     assertEquals(loud, engine.equalizer());
                     assertEquals(Aspect.CROP, engine.aspect());
-                    assertEquals(2, engine.zoom(), 0);
+                    assertEquals(new Zoom(2, .1f, 0), engine.zoom());
                     engine.equalizer(null);
                     assertNull(engine.equalizer());
                 });
@@ -207,10 +207,6 @@ public abstract class MediaEngineContract {
                     assertEquals(0, engine.volume());
                     engine.speed(90);
                     assertEquals(4, engine.speed(), 0);
-                    engine.zoom(90);
-                    assertEquals(MediaEngine.MAX_ZOOM, engine.zoom(), 0);
-                    engine.zoom(.1f);
-                    assertEquals(1, engine.zoom(), 0);
                 });
     }
 

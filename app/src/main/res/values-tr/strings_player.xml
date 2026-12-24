@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_help_more">Yakınlaştırmak ve görüntüyü taşımak için iki parmak kullanın. Basılı tutmak oynatmayı hızlandırır. Sararken parmağı yukarı kaydırmak daha hassas ilerletir.</string>
+    <string name="gesture_seek">Kaydırarak sarma</string>
+    <string name="gesture_seek_summary">Hassasiyet; parmağı yukarı taşımak daha ince sarar</string>
+    <string name="gesture_brightness">Kaydırarak parlaklık</string>
+    <string name="gesture_volume">Kaydırarak ses düzeyi</string>
+    <string name="gesture_zoom">İki parmakla yakınlaştırma</string>
+    <string name="gesture_double_tap">Çift dokunma</string>
+    <string name="gesture_double_tap_summary">Kenarlarda atlama, ortada duraklatma. Sonraki dokunuşlar eklenir.</string>
+    <string name="gesture_hold">Basılı tutunca hızlandırma</string>
+    <string name="setting_off">Kapalı</string>
+    <string name="zoom_level">Yakınlaştırma %1$s</string>
+    <string name="seek_fine">"%1$s  ·  hassas %2$s"</string>
+</resources>

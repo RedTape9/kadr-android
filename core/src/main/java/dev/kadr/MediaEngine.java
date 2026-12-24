@@ -99,9 +99,9 @@ public interface MediaEngine extends Session.Engine {
 
     void aspect(Aspect value);
 
-    float zoom();
+    Zoom zoom();
 
-    void zoom(float factor);
+    void zoom(Zoom value);
 
     List<Chapter> chapters();
 

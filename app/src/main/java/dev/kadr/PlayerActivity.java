@@ -13,13 +13,15 @@ import android.widget.*;
 
 public final class PlayerActivity extends Screen {
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private FrameLayout stage, surface, controls;
+    final Skips skips = new Skips();
+    private GestureSurface stage;
+    private FrameLayout surface, controls;
     private LinearLayout transport;
     private PlayerNotice notice;
     private ImageButton play, unlock;
     private TextView title, position, duration, speed, feedback;
     private SeekBar seek;
-    private SkipButton[] skips;
+    private SkipButton[] skipButtons;
     private boolean locked, bound, started, dragging, restored, pending = true;
     private PlayerMenus menus;
     PlaybackService service;
@@ -120,7 +122,7 @@ public final class PlayerActivity extends Screen {
 
     protected void onResume() {
         super.onResume();
-        if (skips != null) for (SkipButton skip : skips) skip.refresh();
+        if (skipButtons != null) for (SkipButton skip : skipButtons) skip.refresh();
     }
 
     protected void onStop() {
@@ -228,11 +230,28 @@ public final class PlayerActivity extends Screen {
         handler.postDelayed(clear, 1000);
     }
 
+    /** Stays until it is replaced or taken away with null. */
+    void hold(String value) {
+        if (value != null) message(value);
+        handler.removeCallbacks(clear);
+        if (value == null) clear.run();
+    }
+
     void jump(int direction) {
         if (!ready()) return;
-        int seconds = direction * app().settings.get(Preferences.SKIP);
-        service.session.seek(service.engine.position() + seconds * 1000L);
-        message(getString(R.string.seconds_short, Texts.signed(this, seconds)));
+        service.session.seek(
+                skips.jump(
+                        direction,
+                        app().settings.get(Preferences.SKIP),
+                        Math.max(0, service.engine.position()),
+                        service.engine.duration(),
+                        SystemClock.uptimeMillis()));
+        message(getString(R.string.seconds_short, Texts.signed(this, skips.total())));
+    }
+
+    /** Lets another layer decide what touches on the video do. */
+    void touches(TouchLayer layer) {
+        stage.layer(layer);
     }
 
     private ImageButton tool(int icon, int description, Runnable action) {
@@ -260,10 +279,11 @@ public final class PlayerActivity extends Screen {
 
         transport = box(false);
         transport.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        skips = new SkipButton[] {new SkipButton(this, -1), new SkipButton(this, 1)};
+        skipButtons =
+                new SkipButton[] {new SkipButton(this, -1), new SkipButton(this, 1)};
         transport.addView(tool(R.drawable.ic_prev, R.string.previous, () -> service.step(-1)));
-        for (SkipButton skip : skips) {
-            if (skip == skips[1]) {
+        for (SkipButton skip : skipButtons) {
+            if (skip == skipButtons[1]) {
                 play = tool(R.drawable.ic_pause, R.string.pause, () -> service.toggle());
                 play.setColorFilter(INK);
                 play.setBackground(tile(MINT, 38));

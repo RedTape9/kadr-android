@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="labeled" translatable="false">"%1$s  ·  %2$s"</string>
+    <string name="gestures_help_more">Pinch to zoom and move the picture with two fingers. Press and hold to play faster. Slide the finger upwards while seeking for finer steps.</string>
+    <string name="gesture_seek">Swipe to seek</string>
+    <string name="gesture_seek_summary">Sensitivity; moving the finger up seeks more finely</string>
+    <string name="gesture_brightness">Swipe for brightness</string>
+    <string name="gesture_volume">Swipe for volume</string>
+    <string name="gesture_zoom">Pinch to zoom</string>
+    <string name="gesture_double_tap">Double-tap</string>
+    <string name="gesture_double_tap_summary">Skip at the edges, pause in the center. More taps add up.</string>
+    <string name="gesture_hold">Press and hold to speed up</string>
+    <string name="setting_off">Off</string>
+    <string name="zoom_level">Zoom %1$s</string>
+    <string name="seek_fine">"%1$s  ·  fine %2$s"</string>
+</resources>

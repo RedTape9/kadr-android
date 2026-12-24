@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_help_more">Avvicinare o allontanare due dita per ingrandire e spostare l’immagine. Tenere premuto per riprodurre più velocemente. Durante lo scorrimento, spostare il dito verso l’alto per una maggiore precisione.</string>
+    <string name="gesture_seek">Scorri per cercare</string>
+    <string name="gesture_seek_summary">Sensibilità; spostando il dito in alto la ricerca è più precisa</string>
+    <string name="gesture_brightness">Scorri per la luminosità</string>
+    <string name="gesture_volume">Scorri per il volume</string>
+    <string name="gesture_zoom">Zoom con due dita</string>
+    <string name="gesture_double_tap">Doppio tocco</string>
+    <string name="gesture_double_tap_summary">Salto ai bordi, pausa al centro. I tocchi successivi si sommano.</string>
+    <string name="gesture_hold">Tieni premuto per accelerare</string>
+    <string name="setting_off">Disattivato</string>
+    <string name="zoom_level">Zoom %1$s</string>
+    <string name="seek_fine">"%1$s  ·  preciso %2$s"</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_help_more">Powiększanie i przesuwanie obrazu dwoma palcami. Przytrzymanie przyspiesza odtwarzanie. Podczas przewijania przesunięcie palca w górę zwiększa dokładność.</string>
+    <string name="gesture_seek">Przewijanie gestem</string>
+    <string name="gesture_seek_summary">Czułość; ruch palca w górę zwiększa dokładność</string>
+    <string name="gesture_brightness">Jasność gestem</string>
+    <string name="gesture_volume">Głośność gestem</string>
+    <string name="gesture_zoom">Powiększanie dwoma palcami</string>
+    <string name="gesture_double_tap">Podwójne dotknięcie</string>
+    <string name="gesture_double_tap_summary">Przeskok na brzegach, pauza na środku. Kolejne dotknięcia się sumują.</string>
+    <string name="gesture_hold">Przytrzymanie przyspiesza</string>
+    <string name="setting_off">Wyłączone</string>
+    <string name="zoom_level">Powiększenie %1$s</string>
+    <string name="seek_fine">"%1$s  ·  dokładnie %2$s"</string>
+</resources>

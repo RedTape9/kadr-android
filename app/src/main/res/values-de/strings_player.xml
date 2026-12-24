@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_help_more">Mit zwei Fingern zoomen und das Bild verschieben. Gedrückt halten spielt schneller ab. Beim Spulen den Finger nach oben schieben, um feiner zu spulen.</string>
+    <string name="gesture_seek">Wischen zum Spulen</string>
+    <string name="gesture_seek_summary">Empfindlichkeit; Finger nach oben spult feiner</string>
+    <string name="gesture_brightness">Wischen für Helligkeit</string>
+    <string name="gesture_volume">Wischen für Lautstärke</string>
+    <string name="gesture_zoom">Zoom mit zwei Fingern</string>
+    <string name="gesture_double_tap">Doppeltippen</string>
+    <string name="gesture_double_tap_summary">Außen springen, in der Mitte pausieren. Weitere Tipper zählen zusammen.</string>
+    <string name="gesture_hold">Gedrückt halten zum Beschleunigen</string>
+    <string name="setting_off">Aus</string>
+    <string name="zoom_level">Zoom %1$s</string>
+    <string name="seek_fine">"%1$s  ·  fein %2$s"</string>
+</resources>
