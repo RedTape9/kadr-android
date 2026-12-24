@@ -18,19 +18,21 @@ A video player for Android 8.1 and later. The interface is available in English,
 | --- | --- |
 | Seeking | Timeline, horizontal swipe, double-tap near the edges or arrow keys; the skip length is set from 5 to 60 seconds |
 | Pause | Center button, double-tap in the center, space bar |
+| Fine seeking | Slide the finger upwards while swiping |
 | Brightness and volume | Vertical swipe on the left and right respectively |
+| Zoom, faster playback | Two fingers; press and hold |
 | Speed from 0.25× to 4× | Speed button at the bottom |
-| Tracks, equalizer presets and audio offset | Sound wave icon |
+| Audio tracks, 10-band equalizer with your own profiles, volume up to 200%, night mode, balance, mono, passthrough, audio delay (also per Bluetooth device) | Sound wave icon |
 | Embedded and external subtitles, time offset | CC button. External files up to 8 MiB, such as SRT, ASS, SSA and VTT |
-| Scale, aspect ratio, rotation, touch lock | Bottom bar |
-| Picture-in-picture | Window icon at the top, if the device supports it |
-| Bookmarks, chapters, shuffle, repeat, sleep timer and background audio | “More” menu |
-| Repeating a section | In the “More” menu, set point A, then B. Tapping again clears the loop |
+| Scale, custom aspect ratios, black bar cropping, colors, turning, mirroring, deinterlacing, touch lock | Bottom bar |
+| Picture-in-picture | Window icon at the top or when leaving the app, if the device supports it |
+| Bookmarks, chapters, intro and credits, shuffle, repeat, sleep timer, background audio, media info, statistics, screenshot and kids mode | “More” menu |
+| Repeating a section | In the “More” menu, set point A, then B. Tapping again clears the loop. The section can be saved as a clip without re-encoding |
 | Hardware or software decoding | “More” → “Decoder” |
 
 Settings open from the last button in the library header and can be searched. They hold the language, skip length, defaults for speed, scale and decoder, reconnect attempts, resuming, background audio, sorting and a reset. With “Remember per video” on, Kadr also keeps the tracks, sync, scale and speed picked for each video.
 
-The position is saved on pause, when switching videos and periodically while watching. The last 2% count as finished. Background audio is off by default. Playback can be controlled from the system notification and with media buttons.
+The position is saved on pause, when switching videos and periodically while watching. The last 2% count as finished. Videos of the same folder follow in natural order; a countdown announces the next episode. Background audio is off by default. Playback can be controlled from the system notification and with media buttons.
 
 If a network stream breaks off, Kadr reconnects by itself, waiting longer each time, and explains the problem after a number of failed attempts that the settings define (five by default). Live streams are streams without a known length; no position is saved for them. Calls pause playback and it continues afterwards, unless it was paused by hand.
 
@@ -63,7 +65,7 @@ The device tests open synthetic clips through a private FileProvider in the debu
 
 - **core** — a Java 17 module without Android. `Library` handles the catalog and positions, `Playlists` the collections, `Playback` the queue and repeat rules, `Session` transitions and saving, and `Controls` gesture calculations and subtitle limits.
 - **app** — Android adapters and the interface. `Storage` implements `Library.Store` and `Playlists.Store` on a background thread, using the SQLite schema in `Database`; `LegacyData` imports the data of version 0.1.0, `VlcEngine` implements `VideoEngine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
-- **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlayerMenus`. Settings are declared as a typed `Setting` in core and shown by one line in `SettingsCatalog`; search and navigation follow from that. Schema changes go into a new step in `Database.migrate`. Only `VlcEngine` and `VlcMedia` know LibVLC. Another video engine has to implement `VideoEngine` and pass `MediaEngineContract`.
+- **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlaybackMenu`. Settings are declared as a typed `Setting` in core and shown by one line in `SettingsCatalog`; search and navigation follow from that. Schema changes go into a new step in `Database.migrate`. Only `VlcEngine` and `VlcMedia` know LibVLC. Another video engine has to implement `VideoEngine` and pass `MediaEngineContract`.
 - **Translations** — all interface text lives in `app/src/main/res/values*/strings*.xml`, with English as the default. To add a language, add a `values-<code>` folder with the complete set of strings and its code to `Preferences.LANGUAGE` and `locales_config.xml`. `StringResourcesTest` lists every missing text with its English original. Spanish, French, Italian, Polish, Turkish, Ukrainian and Arabic are machine translations that native speakers have not reviewed yet.
 
 ## Licenses

@@ -409,6 +409,7 @@ public final class PlayerActivity extends Screen {
                 new SeekBar.OnSeekBarChangeListener() {
                     public void onStartTrackingTouch(SeekBar s) {
                         dragging = true;
+                        transport.setVisibility(View.INVISIBLE);
                     }
 
                     public void onProgressChanged(SeekBar s, int i, boolean user) {
