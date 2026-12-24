@@ -1,0 +1,90 @@
+package dev.kadr;
+
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.*;
+import android.util.Log;
+
+import java.util.*;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+
+/** Keeps database access off the main thread and in call order. */
+final class Storage implements Library.Store, Playlists.Store {
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Executor io;
+    private final LegacyData legacy;
+    private final Database database;
+    // Only used on the io thread. Data that could not be read must not be overwritten.
+    private boolean writable;
+
+    /**
+     * @param io runs one task at a time, in order
+     */
+    Storage(Context context, Executor io) {
+        this.io = io;
+        legacy = new LegacyData(context);
+        database = new Database(context, legacy::read);
+    }
+
+    /** Reads everything in the background and delivers it on the main thread. */
+    void load(Consumer<Contents> loaded) {
+        io.execute(
+                () -> {
+                    Contents contents = read();
+                    main.post(() -> loaded.accept(contents));
+                });
+    }
+
+    private Contents read() {
+        try {
+            Contents contents = database.read();
+            writable = true;
+            legacy.markImported();
+            return contents;
+        } catch (RuntimeException failure) {
+            report("read", failure);
+            return legacy.imported() ? new Contents(List.of(), Map.of()) : legacy.read();
+        }
+    }
+
+    private void write(Consumer<SQLiteDatabase> change) {
+        io.execute(
+                () -> {
+                    if (!writable) return;
+                    try {
+                        SQLiteDatabase db = database.getWritableDatabase();
+                        db.beginTransaction();
+                        try {
+                            change.accept(db);
+                            db.setTransactionSuccessful();
+                        } finally {
+                            db.endTransaction();
+                        }
+                    } catch (RuntimeException failure) {
+                        report("write", failure);
+                    }
+                });
+    }
+
+    /** Leaves out the message, which may contain private addresses. */
+    private static void report(String action, RuntimeException failure) {
+        Log.w("Kadr", "Database " + action + " failed: " + failure.getClass().getSimpleName());
+    }
+
+    public void upsert(Collection<Video> videos) {
+        write(db -> Database.upsert(db, videos));
+    }
+
+    public void mark(String uri, long time, boolean set) {
+        write(db -> Database.mark(db, uri, time, set));
+    }
+
+    public void delete(String uri) {
+        write(db -> Database.delete(db, uri));
+    }
+
+    public void save(String name, List<String> uris) {
+        write(db -> Database.save(db, name, uris));
+    }
+}

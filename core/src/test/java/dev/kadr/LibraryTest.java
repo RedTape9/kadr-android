@@ -7,18 +7,8 @@ import org.junit.Test;
 import java.util.*;
 
 public class LibraryTest {
-    private List<Video> disk = new ArrayList<>();
-    private final Library.Store store =
-            new Library.Store() {
-                public List<Video> read() {
-                    return new ArrayList<>(disk);
-                }
-
-                public void save(List<Video> items) {
-                    disk = new ArrayList<>(items);
-                }
-            };
-    private final Library library = new Library(store);
+    private final MemoryStore store = new MemoryStore();
+    private final Library library = store.open();
 
     @Test
     public void reimportKeepsProgressAndFavoriteAcrossRestarts() {
@@ -27,8 +17,8 @@ public class LibraryTest {
         library.star("a");
         library.add("a", "Film");
         assertEquals(
-                List.of(new Video("a", "Film", 16000, 60000, true, List.of())),
-                new Library(store).list("", false));
+                List.of(new Video("a", "Film", 16000, 60000, true, List.of(), 2)),
+                store.open().list("", false));
     }
 
     @Test
@@ -48,7 +38,7 @@ public class LibraryTest {
         library.progress("a", 4000, 10000);
         assertEquals(List.of("a", "b"), library.list("", false).stream().map(Video::uri).toList());
         library.remove("a");
-        assertEquals("b", new Library(store).list("", false).get(0).uri());
+        assertEquals("b", store.open().list("", false).get(0).uri());
     }
 
     @Test
@@ -56,7 +46,7 @@ public class LibraryTest {
         library.add("a", "A");
         library.mark("a", 12000);
         library.mark("a", 3000);
-        assertEquals(List.of(3000L, 12000L), new Library(store).get("a").marks());
+        assertEquals(List.of(3000L, 12000L), store.open().get("a").marks());
         library.mark("a", 3000);
         assertEquals(List.of(12000L), library.get("a").marks());
     }
@@ -87,5 +77,100 @@ public class LibraryTest {
         for (String url :
                 List.of("file:///data", "content://a/b", "https:", "https://u:p@host/a", "bad"))
             assertFalse(Library.stream(url));
+    }
+
+    private static List<String> uris(Library library) {
+        return library.list("", false).stream().map(Video::uri).toList();
+    }
+
+    @Test
+    public void savingProgressWritesOnlyTheAffectedVideo() {
+        library.addAll(Map.of("a", "A", "b", "B", "c", "C"));
+        store.writes.clear();
+        library.progress("b", 4000, 10000);
+        assertEquals(List.of("upsert [b]"), store.writes);
+    }
+
+    @Test
+    public void importIsOneWriteWithoutKnownVideos() {
+        library.add("a", "A");
+        store.writes.clear();
+        Map<String, String> found = new LinkedHashMap<>();
+        for (String uri : List.of("a", "b", "c")) found.put(uri, uri);
+        library.addAll(found);
+        library.addAll(found);
+        assertEquals(List.of("upsert [b, c]"), store.writes);
+    }
+
+    @Test
+    public void starringKeepsThePlaceInRecentVideosAcrossRestarts() {
+        for (String uri : List.of("a", "b", "c")) library.add(uri, uri);
+        library.progress("a", 1, 10);
+        library.star("b");
+        assertEquals(List.of("a", "c", "b"), uris(library));
+        assertEquals(List.of("a", "c", "b"), uris(store.open()));
+    }
+
+    @Test
+    public void videosAddedAfterRestartAreMostRecent() {
+        library.add("a", "A");
+        library.progress("a", 1, 10);
+        store.open().add("b", "B");
+        assertEquals(List.of("b", "a"), uris(store.open()));
+    }
+
+    @Test
+    public void changingUnknownVideoDoesNothing() {
+        library.star("gone");
+        library.mark("gone", 1);
+        library.progress("gone", 1, 10);
+        library.remove("gone");
+        assertEquals(List.of(), uris(library));
+    }
+
+    @Test
+    public void changesBeforeLoadingKeepSavedStateAndOrder() {
+        library.add("a", "Film");
+        library.progress("a", 16000, 60000);
+        library.add("b", "B");
+        store.writes.clear();
+        Library restarted = new Library(store);
+        restarted.add("a", "Other title");
+        restarted.add("c", "C");
+        restarted.progress("b", 5, 10);
+        assertFalse(restarted.ready());
+        assertEquals(List.of(), store.writes);
+        restarted.load(store.contents());
+        assertTrue(restarted.ready());
+        assertEquals(List.of("b", "c", "a"), uris(restarted));
+        assertEquals(16000, restarted.get("a").position());
+        assertEquals("Film", restarted.get("a").title());
+        assertEquals(List.of("upsert [c]", "upsert [b]"), store.writes);
+    }
+
+    @Test
+    public void readyCallbacksRunOnceInOrderAndImmediatelyAfterLoading() {
+        List<String> calls = new ArrayList<>();
+        Library restarted = new Library(store);
+        restarted.whenReady(() -> calls.add("first"));
+        restarted.whenReady(() -> calls.add("second"));
+        assertEquals(List.of(), calls);
+        restarted.load(List.of());
+        restarted.whenReady(() -> calls.add("third"));
+        assertEquals(List.of("first", "second", "third"), calls);
+    }
+
+    @Test
+    public void searchesFiftyThousandVideosWithinTheBudget() {
+        Map<String, String> found = new LinkedHashMap<>();
+        for (int i = 0; i < 50000; i++) found.put("content://video/" + i, "Сезон Серия № " + i);
+        library.addAll(found);
+        long best = Long.MAX_VALUE;
+        for (int run = 0; run < 10; run++) {
+            long start = System.nanoTime();
+            assertEquals(1, library.list("СЕРИЯ № 49999", false).size());
+            best = Math.min(best, System.nanoTime() - start);
+        }
+        assertTrue(best / 1000000 + " ms", best < 100000000);
     }
 }

@@ -78,6 +78,14 @@ public final class PlayerActivity extends Screen {
     }
 
     private void connect() {
+        app().library
+                .whenReady(
+                        () -> {
+                            if (started && service != null) startSession();
+                        });
+    }
+
+    private void startSession() {
         service.engine.attach(surface);
         if (!pending) return;
         pending = false;

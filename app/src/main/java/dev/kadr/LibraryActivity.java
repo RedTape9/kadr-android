@@ -134,6 +134,7 @@ public final class LibraryActivity extends Screen {
             library.add(file.toString(), documents.title(file));
             play(file.toString(), Collections.singletonList(file.toString()));
         }
+        library.whenReady(this::refresh);
     }
 
     private TextView tab(String label, boolean onlyStars) {
@@ -237,7 +238,7 @@ public final class LibraryActivity extends Screen {
                         Map<String, String> found = new LinkedHashMap<>();
                         if (request == FOLDER) found.putAll(documents.folder(uris.get(0)));
                         else for (Uri uri : uris) found.put(uri.toString(), documents.title(uri));
-                        runOnUiThread(
+                        runWhenReady(
                                 () -> {
                                     if (isDestroyed()) return;
                                     if (found.isEmpty()) {
@@ -256,6 +257,10 @@ public final class LibraryActivity extends Screen {
                         runOnUiThread(() -> toast("Не удалось прочитать файлы"));
                     }
                 });
+    }
+
+    private void runWhenReady(Runnable action) {
+        runOnUiThread(() -> library.whenReady(action));
     }
 
     void play(String uri, List<String> queue) {
@@ -320,6 +325,7 @@ public final class LibraryActivity extends Screen {
                                 ? "Нажмите на сердце рядом с видео"
                                 : "Откройте видео или добавьте папку.\n"
                                       + "Kadr запомнит, где вы остановились.");
+        empty.setVisibility(library.ready() ? View.VISIBLE : View.INVISIBLE);
         rows.notifyDataSetChanged();
     }
 

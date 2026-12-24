@@ -3,14 +3,28 @@ package dev.kadr;
 import android.app.Application;
 
 import java.util.*;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public final class Kadr extends Application {
     Library library;
+    Playlists playlists;
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
 
     public void onCreate() {
         super.onCreate();
-        library = new Library(new VideoStore(this));
+        open(Executors.newSingleThreadExecutor());
+    }
+
+    void open(Executor io) {
+        Storage storage = new Storage(this, io);
+        library = new Library(storage);
+        playlists = new Playlists(storage, uri -> library.get(uri) != null);
+        storage.load(
+                contents -> {
+                    playlists.load(contents.playlists());
+                    library.load(contents.videos());
+                });
     }
 }

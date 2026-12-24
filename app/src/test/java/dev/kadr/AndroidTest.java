@@ -22,21 +22,6 @@ public class AndroidTest {
     private final Context context = RuntimeEnvironment.getApplication();
 
     @Test
-    public void reloadsNamesAndLongBookmarksWithoutLoss() {
-        var list =
-                List.of(
-                        new Video(
-                                "content://a/1",
-                                "Море \"🌊\"",
-                                4200,
-                                5000000000L,
-                                true,
-                                List.of(7L, 4000000000L)));
-        new VideoStore(context).save(list);
-        assertEquals(list, new VideoStore(context).read());
-    }
-
-    @Test
     public void viewIntentOpensContentInInternalPlayer() {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://test/film.mkv"));
         LibraryActivity library =

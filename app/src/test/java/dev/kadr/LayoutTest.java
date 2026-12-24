@@ -9,7 +9,7 @@ import android.net.Uri;
 import android.view.*;
 import android.widget.*;
 
-import org.junit.Test;
+import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
 import org.robolectric.annotation.*;
@@ -21,6 +21,11 @@ import java.util.ArrayList;
 @Config(sdk = 34, qualifiers = "w360dp-h720dp-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class LayoutTest {
+    @Before
+    public void loadLibrary() {
+        Startup.finish(RuntimeEnvironment.getApplication());
+    }
+
     private View layout(Activity activity, int w, int h, String name) throws Exception {
         View v = ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
         v.measure(
