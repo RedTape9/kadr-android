@@ -33,6 +33,7 @@ dependencies {
     implementation 'org.videolan.android:libvlc-all:3.6.5'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    testImplementation testFixtures(project(':iptv'))
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
 }

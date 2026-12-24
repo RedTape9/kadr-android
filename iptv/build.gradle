@@ -1,4 +1,4 @@
-plugins { id 'java-library' }
+plugins { id 'java-library'; id 'java-test-fixtures' }
 java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17 }
 dependencies {
     implementation 'org.tukaani:xz:1.10'
