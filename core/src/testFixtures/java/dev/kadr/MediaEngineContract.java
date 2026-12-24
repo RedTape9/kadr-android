@@ -109,6 +109,7 @@ public abstract class MediaEngineContract {
                     assertEquals(Optional.empty(), engine.statistics());
                     assertEquals(List.of(), engine.info().tracks());
                     assertEquals(PictureSize.UNKNOWN, engine.size());
+                    assertEquals(0, engine.buffered());
                     assertFalse(engine.startRecording(recordings()));
                     assertFalse(engine.recording());
                     for (Track.Kind kind : Track.Kind.values()) {
@@ -308,6 +309,7 @@ public abstract class MediaEngineContract {
                         engine.statistics()
                                 .filter(s -> s.decodedAudio() + s.decodedVideo() > 0)
                                 .isPresent());
+        await("fills its buffer", () -> engine.buffered() == 100);
     }
 
     @Test

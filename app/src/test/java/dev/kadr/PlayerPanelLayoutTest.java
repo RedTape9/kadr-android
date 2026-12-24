@@ -154,4 +154,20 @@ public class PlayerPanelLayoutTest {
         ScreenCheck.layout(rig.screen, 640, 360, "kids-over-640");
         ScreenCheck.layout(rig.screen, 320, 568, "kids-over-320");
     }
+
+    @Test
+    public void infoAndStatistics() throws Exception {
+        rig.app.library.add(FILM, "Film.mkv");
+        rig.service.session.policy().loopPoint(0);
+        rig.service.session.policy().loopPoint(9000);
+        rig.click(R.string.more);
+        dialog("more-all");
+        rig.pick(R.string.info);
+        check("panel-info");
+        rig.screen.panel.close();
+        rig.screen.statistics.toggle();
+        rig.pass(700);
+        ScreenCheck.layout(rig.screen, 640, 360, "statistics-640");
+        ScreenCheck.layout(rig.screen, 320, 568, "statistics-320");
+    }
 }

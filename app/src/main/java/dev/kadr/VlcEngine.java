@@ -35,7 +35,7 @@ final class VlcEngine implements VideoEngine {
     private long offset, length;
     private float speed = 1;
     private Zoom zoom = Zoom.NONE;
-    private int volume = 100;
+    private int volume = 100, buffered;
     private Equalizer equalizer;
     private Processing processing = Processing.NONE;
     private Aspect aspect = Aspect.FIT;
@@ -209,6 +209,8 @@ final class VlcEngine implements VideoEngine {
                 applyVolume();
                 listener.playing();
             }
+            case MediaPlayer.Event.Buffering ->
+                    buffered = Math.max(0, Math.min(100, Math.round(event.getBuffering())));
             case MediaPlayer.Event.Paused -> listener.paused();
             case MediaPlayer.Event.EndReached -> listener.ended();
             case MediaPlayer.Event.EncounteredError ->
@@ -247,6 +249,7 @@ final class VlcEngine implements VideoEngine {
         if (player.hasMedia()) player.stop();
         open = recording = false;
         offset = length = 0;
+        buffered = 0;
         if (file == null) return;
         try {
             file.close();
@@ -507,6 +510,11 @@ final class VlcEngine implements VideoEngine {
     @Override
     public Optional<Statistics> statistics() {
         return read(VlcMedia::statistics, Optional.empty());
+    }
+
+    @Override
+    public int buffered() {
+        return buffered;
     }
 
     @Override

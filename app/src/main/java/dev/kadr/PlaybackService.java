@@ -71,6 +71,14 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                 .withDeinterlace(settings.get(PicturePreferences.DEINTERLACE));
     }
 
+    /** Whether decoding in hardware is allowed for the current video. */
+    boolean hardware() {
+        MediaOptions now = options();
+        return now.hardware()
+                && !now.deinterlace().needsSoftware()
+                && !engine.processing().needsSoftware();
+    }
+
     private final Runnable settingsChanged =
             () -> {
                 translate();

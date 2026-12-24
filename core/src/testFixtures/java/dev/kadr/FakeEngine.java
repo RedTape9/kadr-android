@@ -305,6 +305,11 @@ public class FakeEngine implements MediaEngine {
     }
 
     @Override
+    public int buffered() {
+        return open ? 100 : 0;
+    }
+
+    @Override
     public MediaInfo info() {
         List<Track> tracks = new ArrayList<>();
         for (Track.Kind kind : Track.Kind.values()) tracks.addAll(tracks(kind));

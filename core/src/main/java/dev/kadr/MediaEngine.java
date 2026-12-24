@@ -139,6 +139,9 @@ public interface MediaEngine extends Session.Engine {
 
     Optional<Statistics> statistics();
 
+    /** How full the buffer was when it last changed, in percent; below 100 the engine waits. */
+    int buffered();
+
     MediaInfo info();
 
     /**

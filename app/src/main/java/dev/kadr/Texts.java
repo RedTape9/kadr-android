@@ -101,6 +101,21 @@ final class Texts {
         };
     }
 
+    static String count(Context context, long value) {
+        return NumberFormat.getIntegerInstance(locale(context)).format(value);
+    }
+
+    static String frameRate(Context context, float value) {
+        return context.getString(R.string.frames_per_second, number(context, value));
+    }
+
+    static String bitrate(Context context, long bits) {
+        return bits >= 1_000_000
+                ? context.getString(
+                        R.string.megabits, number(context, Math.round(bits / 100_000f) / 10.0))
+                : context.getString(R.string.kilobits, count(context, Math.round(bits / 1000f)));
+    }
+
     static String decibels(Context context, float value) {
         String sign = value > 0 ? "+" : value < 0 ? "−" : "";
         return context.getString(

@@ -12,6 +12,8 @@ import android.view.*;
 import android.widget.*;
 
 import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.*;
 
 public final class PlayerActivity extends Screen {
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -30,6 +32,8 @@ public final class PlayerActivity extends Screen {
     PlayerPanel panel;
     private SmallWindow window;
     private KidsLayer kids;
+    StatisticsOverlay statistics;
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
     PlaybackService service;
 
     private final ServiceConnection connection =
@@ -69,6 +73,7 @@ public final class PlayerActivity extends Screen {
         buildControls();
         notice = new PlayerNotice(this, stage);
         cards = new EpisodeCards(this, stage);
+        statistics = new StatisticsOverlay(this, stage);
         panel = new PlayerPanel(this);
         stage.addView(panel);
         feedback = heading("", 16);
@@ -165,6 +170,7 @@ public final class PlayerActivity extends Screen {
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         menus.close();
+        worker.shutdownNow();
         if (bound) unbindService(connection);
         super.onDestroy();
     }
@@ -460,6 +466,7 @@ public final class PlayerActivity extends Screen {
         if ((failed || session.ended()) && !quiet) controls.setVisibility(View.VISIBLE);
         notice.render(session, PlaybackStatus.text(this, session), quiet);
         cards.render(quiet);
+        statistics.render(isInPictureInPictureMode());
         boolean covered = failed || session.question() > 0;
         transport.setVisibility(covered ? View.INVISIBLE : View.VISIBLE);
         if (video != null) title.setText(Texts.title(this, video));
@@ -493,6 +500,23 @@ public final class PlayerActivity extends Screen {
             }
         }
         return super.onKeyDown(key, e);
+    }
+
+    /** Does something slow in the background; the result is dropped if the player has closed. */
+    <T> void work(Supplier<T> slow, Consumer<T> done) {
+        worker.execute(
+                () -> {
+                    T result = slow.get();
+                    runOnUiThread(
+                            () -> {
+                                if (!isDestroyed() && ready()) done.accept(result);
+                            });
+                });
+    }
+
+    public void onRequestPermissionsResult(int request, String[] names, int[] results) {
+        super.onRequestPermissionsResult(request, names, results);
+        if (request == CaptureMenu.PERMISSION) menus.capture.permissionAnswered();
     }
 
     protected void onActivityResult(int request, int result, Intent data) {

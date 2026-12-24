@@ -7,8 +7,11 @@ import java.util.*;
 
 /** What is played, how often, how fast and for how long. */
 final class PlaybackMenu extends PlayerMenu {
-    PlaybackMenu(PlayerActivity screen) {
+    private final CaptureMenu capture;
+
+    PlaybackMenu(PlayerActivity screen, CaptureMenu capture) {
         super(screen);
+        this.capture = capture;
     }
 
     private Playback policy() {
@@ -45,6 +48,7 @@ final class PlaybackMenu extends PlayerMenu {
         rows.add(row(R.string.chapters, this::chapters));
         if (engine().duration() > 0) rows.add(row(R.string.marks, new MarksMenu(screen)::show));
         rows.add(row(loopLabel(p), this::loop));
+        if (capture.canClip()) rows.add(row(R.string.clip_save, capture::clip));
         rows.add(
                 new Row(
                         text(R.string.repeat_mode, repeats()[p.repeat.ordinal()]),
@@ -78,6 +82,12 @@ final class PlaybackMenu extends PlayerMenu {
                                 ? R.string.decoder_auto
                                 : R.string.decoder_software,
                         this::decoder));
+        rows.add(row(R.string.screenshot, capture::screenshot));
+        rows.add(row(R.string.info, new InfoMenu(screen)::show));
+        rows.add(
+                row(
+                        screen.statistics.wanted() ? R.string.stats_hide : R.string.stats_show,
+                        screen.statistics::toggle));
         rows.add(row(R.string.kids_mode, new KidsMenu(screen)::show));
         rows.add(row(R.string.gestures_menu, this::gestures));
         choose(text(R.string.playback), rows);
