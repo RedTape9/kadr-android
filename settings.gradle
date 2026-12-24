@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = 'Kadr'
-include ':app', ':core'
+include ':app', ':core', ':iptv'

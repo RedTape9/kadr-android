@@ -6,5 +6,6 @@
     <string name="failure_denied">Der Server verweigert den Zugriff. Bitte Zugangsdaten oder Abo prüfen.</string>
     <string name="failure_not_found">Unter dieser Adresse wurde nichts gefunden. Vielleicht wurde der Inhalt verschoben oder gelöscht.</string>
     <string name="failure_format">Dieses Video lässt sich nicht abspielen. Es ist beschädigt oder hat ein unbekanntes Format.</string>
+    <string name="failure_protocol">Dieser Stream nutzt ein Protokoll, das die Player-Engine von Kadr nicht unterstützt, etwa SRT oder RTMPS.</string>
     <string name="failure_audio_busy">Ein Anruf oder eine andere App verwendet gerade den Ton.</string>
 </resources>

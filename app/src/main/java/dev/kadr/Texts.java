@@ -4,6 +4,7 @@ import android.content.Context;
 import android.text.BidiFormatter;
 import android.text.TextDirectionHeuristics;
 
+import java.text.DateFormat;
 import java.text.NumberFormat;
 import java.util.Locale;
 
@@ -75,6 +76,24 @@ final class Texts {
         return context.getString(R.string.milliseconds, signed(context, value));
     }
 
+    static String fromMilliseconds(Context context, long value) {
+        return context.getString(R.string.seconds_short, number(context, value / 1000.0));
+    }
+
+    static String date(Context context, long time) {
+        return DateFormat.getDateInstance(DateFormat.MEDIUM, locale(context)).format(time);
+    }
+
+    static String dateAndTime(Context context, long time) {
+        return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale(context))
+                .format(time);
+    }
+
+    /** Hours and minutes the way the user has set up the device. */
+    static String clock(Context context, long time) {
+        return android.text.format.DateFormat.getTimeFormat(context).format(time);
+    }
+
     static String signed(Context context, long value) {
         String sign = value > 0 ? "+" : value < 0 ? "−" : "";
         return ltr(context, sign + number(context, Math.abs(value)));
@@ -86,7 +105,7 @@ final class Texts {
                 .unicodeWrap(text, TextDirectionHeuristics.LTR);
     }
 
-    private static String number(Context context, double value) {
+    static String number(Context context, double value) {
         NumberFormat format = NumberFormat.getNumberInstance(locale(context));
         format.setMaximumFractionDigits(2);
         return format.format(value);

@@ -1,0 +1,44 @@
+package dev.kadr.iptv;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * One provider or list. A new format only needs another implementation. All methods that take a
+ * {@link Task} block and must not run on the main thread.
+ */
+public interface IptvSource {
+    Set<Capability> capabilities();
+
+    /**
+     * Asks whether the access is valid. Fails if it is not; an expired account is no failure yet,
+     * see {@link Account#check}.
+     *
+     * @return null if there are no accounts
+     */
+    default Account account(Task task) throws IOException {
+        return null;
+    }
+
+    /**
+     * Streams the whole catalog into the sink without keeping it in memory. Any exception means
+     * that the catalog is incomplete and must be discarded.
+     *
+     * @return number of damaged entries that were left out
+     */
+    int load(CatalogSink sink, Task task) throws IOException;
+
+    /** Episodes that {@link #load} left out because the provider only offers them per series. */
+    default List<Episode> episodes(String seriesKey, Task task) throws IOException {
+        return List.of();
+    }
+
+    /**
+     * Turns a stored stream into a playable one. Stored addresses do not contain the credentials
+     * of the source, so call this right before playback and never store or log the result.
+     */
+    default Stream resolve(Stream stored) {
+        return stored;
+    }
+}

@@ -7,5 +7,6 @@
     <string name="failure_denied">يرفض الخادم الوصول. تحقق من بيانات الدخول أو الاشتراك.</string>
     <string name="failure_not_found">لم يُعثر على شيء في هذا العنوان. ربما نُقل المحتوى أو حُذف.</string>
     <string name="failure_format">لا يمكن تشغيل هذا الفيديو. قد يكون تالفًا أو بتنسيق غير معروف.</string>
+    <string name="failure_protocol">يستخدم هذا البث بروتوكولًا لا يدعمه مشغل Kadr، مثل SRT أو RTMPS.</string>
     <string name="failure_audio_busy">تستخدم مكالمة أو تطبيق آخر الصوت الآن.</string>
 </resources>

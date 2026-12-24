@@ -9,9 +9,13 @@ import android.database.sqlite.SQLiteStatement;
 import java.util.*;
 import java.util.function.Supplier;
 
-/** Schema and statements. Every method blocks, so only {@link Storage} may call them. */
+/**
+ * Schema and statements. Every method blocks, so only {@link Storage} may call them. {@link Iptv}
+ * shares the instance: SQLite allows one writer at a time, and only within one instance do writers
+ * queue up in order instead of failing.
+ */
 final class Database extends SQLiteOpenHelper {
-    static final int VERSION = 2;
+    static final int VERSION = 3;
     private final Supplier<Contents> initial;
 
     /**
@@ -21,6 +25,8 @@ final class Database extends SQLiteOpenHelper {
     Database(Context context, Supplier<Contents> initial) {
         super(context, "kadr.db", null, VERSION);
         this.initial = initial;
+        // Lets lists be read while an import is writing.
+        setWriteAheadLoggingEnabled(true);
     }
 
     public void onConfigure(SQLiteDatabase db) {
@@ -37,7 +43,7 @@ final class Database extends SQLiteOpenHelper {
     }
 
     /** Never change a released step: add a new one and raise {@link #VERSION}. */
-    private static void migrate(SQLiteDatabase db, int version) {
+    static void migrate(SQLiteDatabase db, int version) {
         switch (version) {
             case 1 -> {
                 db.execSQL(
@@ -61,6 +67,7 @@ final class Database extends SQLiteOpenHelper {
                                 + " WITHOUT ROWID");
             }
             case 2 -> ChoicesTable.create(db);
+            case 3 -> IptvSchema.create(db);
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }
     }
