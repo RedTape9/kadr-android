@@ -10,15 +10,27 @@ import java.util.List;
  * @param login the engine needs for the address
  * @param content for playing through a {@link Relay} and for downloads, or null
  * @param name of the file, such as film.mkv
+ * @param downloadable whether the server allows to keep a copy
+ * @param progress what the server knows about watching it, or null
  */
 public record Location(
-        String address, Login login, Content content, String name, List<Location> subtitles) {
+        String address,
+        Login login,
+        Content content,
+        String name,
+        List<Location> subtitles,
+        boolean downloadable,
+        Entry.Progress progress) {
     static Location content(Content content, String name) {
-        return new Location("", Login.NONE, content, name, List.of());
+        return new Location("", Login.NONE, content, name, List.of(), true, null);
     }
 
     Location with(List<Location> subtitles) {
-        return new Location(address, login, content, name, subtitles);
+        return new Location(address, login, content, name, subtitles, downloadable, progress);
+    }
+
+    Location with(Entry.Progress progress) {
+        return new Location(address, login, content, name, subtitles, downloadable, progress);
     }
 
     @Override

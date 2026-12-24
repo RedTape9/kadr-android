@@ -38,4 +38,13 @@
     <string name="network_error_protected">Ten film jest chroniony lub składa się z wielu części i nie można go pobrać.</string>
     <string name="network_error_space">Za mało wolnego miejsca.</string>
     <string name="network_error_storage">Nie udało się zapisać danych na tym urządzeniu.</string>
+    <string name="network_dlna">Serwer multimediów (DLNA)</string>
+    <string name="network_note_dlna">Serwery w sieci lokalnej są wykrywane automatycznie. DLNA nie ma logowania, filmy widzi każdy w sieci.</string>
+    <string name="network_note_token">Hasło służy tylko do zalogowania. Kadr przechowuje zamiast niego zaszyfrowany klucz dostępu na tym urządzeniu.</string>
+    <string name="network_watched">Obejrzane</string>
+    <string name="network_browser">Otwórz przeglądarkę</string>
+    <string name="network_no_browser">Na tym urządzeniu nie ma przeglądarki. Kod można wpisać na dowolnym innym urządzeniu.</string>
+    <string name="network_plex_code">Otwórz %1$s na dowolnym urządzeniu, zaloguj się i wpisz ten kod:</string>
+    <string name="network_plex_expired">Kod wygasł. Zacznij od nowa, aby otrzymać nowy.</string>
+    <string name="network_plex_none">To konto nie ma serwera Plex.</string>
 </resources>

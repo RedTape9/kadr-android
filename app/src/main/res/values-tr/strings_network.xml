@@ -38,4 +38,13 @@
     <string name="network_error_protected">Bu video korumalı veya birçok parçadan oluşuyor ve indirilemez.</string>
     <string name="network_error_space">Yeterli boş alan yok.</string>
     <string name="network_error_storage">Veriler bu cihaza kaydedilemedi.</string>
+    <string name="network_dlna">Medya sunucusu (DLNA)</string>
+    <string name="network_note_dlna">Yerel ağdaki sunucular otomatik bulunur. DLNA’da oturum açma yoktur, videoları ağdaki herkes görebilir.</string>
+    <string name="network_note_token">Parola yalnızca oturum açmak için kullanılır. Kadr bunun yerine bu cihazda şifreli bir erişim anahtarı saklar.</string>
+    <string name="network_watched">İzlendi</string>
+    <string name="network_browser">Tarayıcıyı aç</string>
+    <string name="network_no_browser">Bu cihazda tarayıcı yok. Kod başka herhangi bir cihazda girilebilir.</string>
+    <string name="network_plex_code">Herhangi bir cihazda %1$s adresini açın, oturum açın ve bu kodu girin:</string>
+    <string name="network_plex_expired">Kodun süresi doldu. Yeni kod almak için baştan başlayın.</string>
+    <string name="network_plex_none">Bu hesabın Plex sunucusu yok.</string>
 </resources>

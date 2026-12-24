@@ -38,4 +38,13 @@
     <string name="network_error_protected">هذا الفيديو محمي أو مكوّن من أجزاء كثيرة ولا يمكن تنزيله.</string>
     <string name="network_error_space">لا توجد مساحة خالية كافية.</string>
     <string name="network_error_storage">تعذر حفظ البيانات على هذا الجهاز.</string>
+    <string name="network_dlna">خادم وسائط (DLNA)</string>
+    <string name="network_note_dlna">يُعثر على الخوادم في الشبكة المحلية تلقائيًا. لا يدعم DLNA تسجيل الدخول، فالمقاطع مرئية لكل من في الشبكة.</string>
+    <string name="network_note_token">تُستخدم كلمة المرور لتسجيل الدخول فقط. يحتفظ Kadr بدلًا منها بمفتاح وصول مشفّر على هذا الجهاز.</string>
+    <string name="network_watched">تمت المشاهدة</string>
+    <string name="network_browser">فتح المتصفح</string>
+    <string name="network_no_browser">لا يوجد متصفح على هذا الجهاز. يمكن إدخال الرمز على أي جهاز آخر.</string>
+    <string name="network_plex_code">افتح %1$s على أي جهاز وسجّل الدخول وأدخل هذا الرمز:</string>
+    <string name="network_plex_expired">انتهت صلاحية الرمز. ابدأ من جديد للحصول على رمز آخر.</string>
+    <string name="network_plex_none">لا يوجد خادم Plex في هذا الحساب.</string>
 </resources>

@@ -49,3 +49,18 @@ Belege: Durchsicht der `libvlc.so` (arm64) aus `libvlc-all:3.7.8`, die auf VLC 3
 - **In der Mediathek** steht `kadr://<Server>/<Pfad>`. Wie das Video erreichbar ist, klärt `SourceEngine` direkt vor dem Abspielen.
 - **Suche im Heimnetz:** mDNS über `NsdManager` (SMB, SFTP, FTP, NFS, WebDAV) und NetBIOS über das LibVLC-Modul `dsm-sd`. Beides ist nur auf einem Gerät im Heimnetz prüfbar und bisher ungeprüft.
 - **Grenzen:** Ein Server, der nur einen Ed25519-Schlüssel anbietet, wird vom SFTP-Modul abgelehnt. WebDAV beherrscht nur die Anmeldung „Basic“, nicht „Digest“. Zertifikate, denen Android nicht vertraut, werden abgelehnt.
+
+## Medienserver
+
+| Dienst | Zugang | Was geht | Geprüft |
+| --- | --- | --- | --- |
+| DLNA/UPnP | eigener SSDP- und SOAP-Client | finden, durchsuchen, abspielen | gegen MiniDLNA 1.3.3 |
+| Jellyfin | REST, Benutzer und Passwort gegen Token | finden, Bibliotheken, Poster, Fortschritt in beide Richtungen, externe Untertitel | gegen Jellyfin 12.4 |
+| Emby | dieselbe Schnittstelle wie Jellyfin | wie Jellyfin | **nein**, nur nachgebaute Antworten |
+| Plex | Code auf plex.tv/link, Token je Server | Bibliotheken, Poster, Fortschritt in beide Richtungen, externe Untertitel | **nein**, nur nachgebaute Antworten; nur das Anfordern des Codes lief gegen plex.tv |
+
+„Geprüft“ meint wieder den Entwicklungsrechner. Die geprüften Server liefen dort, abgespielt wurde über `Relay` mit VLC 3.0.20 für Linux.
+
+- **Direkte Wiedergabe:** Kadr fordert immer die Originaldatei an. Bietet ein DLNA-Server mehrere Fassungen, gewinnt die nicht umgewandelte. Eine Umwandlung durch Jellyfin, Emby oder Plex auf Wunsch gibt es noch nicht.
+- **Fortschritt:** `ProgressReports` meldet jede gespeicherte Position. Ist der Server nicht erreichbar, bleibt sie in `server_progress` und wird später gesendet. Beim Öffnen gilt die Position des Servers, außer es wartet noch eine eigene Meldung.
+- **Adresse gewechselt:** Einen DLNA-Server findet Kadr über seine UUID wieder.

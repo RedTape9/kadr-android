@@ -38,4 +38,13 @@
     <string name="network_error_protected">Questo video è protetto o composto da molte parti e non può essere scaricato.</string>
     <string name="network_error_space">Lo spazio libero non basta.</string>
     <string name="network_error_storage">Impossibile salvare i dati su questo dispositivo.</string>
+    <string name="network_dlna">Server multimediale (DLNA)</string>
+    <string name="network_note_dlna">I server nella rete locale vengono trovati automaticamente. DLNA non prevede accesso: i video sono visibili a tutti nella rete.</string>
+    <string name="network_note_token">La password serve solo per accedere. Kadr conserva invece una chiave di accesso cifrata su questo dispositivo.</string>
+    <string name="network_watched">Visto</string>
+    <string name="network_browser">Apri browser</string>
+    <string name="network_no_browser">Su questo dispositivo non c’è un browser. Il codice si può inserire su qualsiasi altro dispositivo.</string>
+    <string name="network_plex_code">Aprire %1$s su un dispositivo qualsiasi, accedere e inserire questo codice:</string>
+    <string name="network_plex_expired">Il codice è scaduto. Ricominciare per averne uno nuovo.</string>
+    <string name="network_plex_none">Questo account non ha server Plex.</string>
 </resources>

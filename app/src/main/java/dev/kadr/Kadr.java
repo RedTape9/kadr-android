@@ -37,7 +37,16 @@ public final class Kadr extends Application {
 
     void open(Executor io) {
         Storage storage = new Storage(this, io);
-        library = new Library(storage);
+        network =
+                new Network(
+                        storage.database(),
+                        new KeystoreSecrets(this),
+                        new Web(),
+                        new VlcShares(this),
+                        Executors.newFixedThreadPool(4),
+                        Executors.newSingleThreadExecutor());
+        ProgressReports reports = new ProgressReports(storage, network::report);
+        library = new Library(reports);
         playlists = new Playlists(storage, uri -> library.get(uri) != null);
         remembered = new Remembered(storage);
         // Before the videos, so that it is complete once the library is ready.
@@ -53,16 +62,10 @@ public final class Kadr extends Application {
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor());
-        network =
-                new Network(
-                        storage.database(),
-                        new KeystoreSecrets(this),
-                        new Web(),
-                        new VlcShares(this),
-                        Executors.newFixedThreadPool(4));
         storage.load(
                 contents -> {
                     playlists.load(contents.playlists());
+                    reports.known(contents.videos());
                     library.load(contents.videos());
                 });
     }

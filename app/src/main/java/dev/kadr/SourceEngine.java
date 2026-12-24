@@ -1,8 +1,11 @@
 package dev.kadr;
 
 import dev.kadr.iptv.Task;
+import dev.kadr.sources.Entry;
 import dev.kadr.sources.SourceAddress;
 import dev.kadr.sources.SourceException;
+
+import java.util.function.BooleanSupplier;
 
 /** Finds out how to reach videos on servers right before the engine opens them. */
 final class SourceEngine implements Session.Engine {
@@ -10,22 +13,34 @@ final class SourceEngine implements Session.Engine {
     private final Network network;
     private final Library library;
     private final MediaEngine.Listener listener;
+    private final BooleanSupplier resumes;
+    private String opened;
     private Task search = new Task();
     private int attempt;
     private boolean pending;
 
+    /**
+     * @param resumes whether videos continue where they were left, here or on another device
+     */
     SourceEngine(
-            VideoEngine engine, Network network, Library library, MediaEngine.Listener listener) {
+            VideoEngine engine,
+            Network network,
+            Library library,
+            MediaEngine.Listener listener,
+            BooleanSupplier resumes) {
         this.engine = engine;
         this.network = network;
         this.library = library;
         this.listener = listener;
+        this.resumes = resumes;
     }
 
     public void load(String uri, long offset, MediaOptions options) {
         search.cancel();
         int current = ++attempt;
         pending = false;
+        boolean anew = !uri.equals(opened);
+        opened = uri;
         SourceAddress video = SourceAddress.parse(uri);
         if (video == null) {
             engine.load(uri, offset, options);
@@ -43,7 +58,9 @@ final class SourceEngine implements Session.Engine {
                                 if (current != attempt) return;
                                 pending = false;
                                 engine.access(playable.access());
-                                engine.load(playable.address(), offset, options);
+                                long start =
+                                        anew ? start(playable.progress(), offset) : offset;
+                                engine.load(playable.address(), start, options);
                             }
 
                             public void failed(SourceException failure) {
@@ -52,6 +69,12 @@ final class SourceEngine implements Session.Engine {
                                 listener.failed(cause(failure));
                             }
                         });
+    }
+
+    /** The video may have been watched on another device since. */
+    private long start(Entry.Progress progress, long own) {
+        if (progress == null || !resumes.getAsBoolean()) return own;
+        return progress.finished() ? 0 : progress.position();
     }
 
     private static Failure cause(SourceException failure) {

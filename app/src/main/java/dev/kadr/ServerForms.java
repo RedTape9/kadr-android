@@ -41,6 +41,10 @@ final class ServerForms {
     }
 
     void change(Server server) {
+        if (server.kind() == ServerKind.PLEX) {
+            new PlexDialog(screen, server.id(), saved).show();
+            return;
+        }
         network.login(
                 server,
                 new NetworkListener<>() {
@@ -52,7 +56,8 @@ final class ServerForms {
                                         server.kind(),
                                         server.name(),
                                         server.address(),
-                                        login));
+                                        // What is saved instead of a password is no use here.
+                                        server.kind().signsIn() ? Login.NONE : login));
                     }
 
                     public void failed(SourceException failure) {
@@ -63,6 +68,10 @@ final class ServerForms {
 
     private void edit(ServerDraft draft) {
         ServerKind kind = draft.kind();
+        if (kind == ServerKind.PLEX) {
+            new PlexDialog(screen, draft.id(), saved).show();
+            return;
+        }
         Form form = new Form(screen, screen.getString(NetworkTexts.kind(kind)));
         EditText address = form.field(R.string.network_address, draft.address(), Form.ADDRESS);
         address.setHint(NetworkTexts.example(kind));
@@ -129,6 +138,8 @@ final class ServerForms {
     private static int note(ServerKind kind) {
         return switch (kind) {
             case FTP, NFS -> R.string.network_note_open;
+            case DLNA -> R.string.network_note_dlna;
+            case JELLYFIN, EMBY -> R.string.network_note_token;
             default -> R.string.network_note;
         };
     }

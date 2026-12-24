@@ -24,9 +24,13 @@ final class NetworkFixture implements AutoCloseable {
     final Map<String, List<ShareSource.Item>> shares = new HashMap<>();
 
     NetworkFixture(Context context) throws Exception {
+        this(context, Runnable::run);
+    }
+
+    NetworkFixture(Context context, java.util.concurrent.Executor reports) throws Exception {
         database = new Database(context, () -> new Contents(List.of(), Map.of()));
         network =
-                new Network(database, secrets, new Web(2000, 5000), this::browse, Runnable::run);
+                new Network(database, secrets, new Web(2000, 5000), this::browse, Runnable::run, reports);
         server.handler =
                 request ->
                         request.method().equals("PROPFIND")

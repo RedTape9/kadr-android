@@ -31,8 +31,16 @@ public interface Source {
      */
     Location locate(String id, Task task) throws SourceException;
 
-    /** Tells the server how far a video has been watched. */
-    default void report(String id, Entry.Progress progress, Task task) throws SourceException {}
+    /**
+     * Tells the server how far a video has been watched.
+     *
+     * @param duration in milliseconds
+     */
+    default void report(String id, Entry.Progress progress, long duration, Task task)
+            throws SourceException {}
+
+    /** Makes the login useless for others, if the server knows how. */
+    default void signOut(Task task) throws SourceException {}
 
     /** Null if there is none. */
     default Content image(String image) {

@@ -113,7 +113,8 @@ public class NetworkTest {
                 fixture.save(new ServerDraft(ServerKind.SMB, "", "nas/a", NetworkFixture.LOGIN));
         var video = new SourceAddress(server.id(), "x.mkv");
         assertEquals(
-                new Network.Playable("smb://nas/a/x.mkv", new Access(NetworkFixture.LOGIN, List.of())),
+                new Network.Playable(
+                        "smb://nas/a/x.mkv", new Access(NetworkFixture.LOGIN, List.of()), null),
                 fixture.await(r -> network.locate(video, to(r))));
     }
 
@@ -160,7 +161,8 @@ public class NetworkTest {
                             public void failed(Failure cause) {
                                 failures.add(cause);
                             }
-                        });
+                        },
+                        () -> true);
         String film = "kadr://" + server.id() + "/film.mkv";
         network.remember(Map.of(film, "Film"));
         wrapped.load(film, 700, MediaOptions.DEFAULT);
@@ -178,6 +180,50 @@ public class NetworkTest {
         wrapped.load("kadr://5/film.mkv", 0, MediaOptions.DEFAULT);
         shadowOf(Looper.getMainLooper()).idle();
         assertEquals(List.of(Failure.NOT_FOUND), failures);
+    }
+
+    @Test
+    public void continuesWhereAnotherDeviceStopped() {
+        MediaServerFake media = new MediaServerFake(fixture.server);
+        media.position = 90_000;
+        Server server = fixture.save(media.draft(fixture.server));
+        List<Long> starts = new ArrayList<>();
+        MediaEngine.Listener listener =
+                new MediaEngine.Listener() {
+                    public void playing() {}
+
+                    public void paused() {}
+
+                    public void ended() {}
+
+                    public void failed(Failure cause) {}
+                };
+        FakeVideoEngine engine =
+                new FakeVideoEngine(listener) {
+                    @Override
+                    public void load(String uri, long offset, MediaOptions options) {
+                        starts.add(offset);
+                    }
+                };
+        Startup.finish(RuntimeEnvironment.getApplication());
+        boolean[] resumes = {true};
+        SourceEngine wrapped =
+                new SourceEngine(
+                        engine,
+                        network,
+                        ((Kadr) RuntimeEnvironment.getApplication()).library,
+                        listener,
+                        () -> resumes[0]);
+        String film = new SourceAddress(server.id(), "a1").toString();
+        wrapped.load(film, 1000, MediaOptions.DEFAULT);
+        shadowOf(Looper.getMainLooper()).idle();
+        wrapped.load(film, 95_000, MediaOptions.DEFAULT);
+        shadowOf(Looper.getMainLooper()).idle();
+        wrapped.load("http://h/x", 0, MediaOptions.DEFAULT);
+        resumes[0] = false;
+        wrapped.load(film, 0, MediaOptions.DEFAULT);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("A reconnection stays where it was", List.of(90_000L, 95_000L, 0L, 0L), starts);
     }
 
     @Test

@@ -22,6 +22,23 @@ public final class Files {
         return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
     }
 
+    /** A usual extension for a MIME type. */
+    public static String extensionOf(String type) {
+        return switch (type.split(";")[0].trim().toLowerCase(Locale.ROOT)) {
+            case "video/mp4", "video/x-m4v" -> "mp4";
+            case "video/x-msvideo", "video/avi", "video/divx" -> "avi";
+            case "video/mpeg" -> "mpg";
+            case "video/mp2t", "video/vnd.dlna.mpeg-tts" -> "ts";
+            case "video/webm" -> "webm";
+            case "video/quicktime" -> "mov";
+            case "video/x-ms-wmv" -> "wmv";
+            case "video/x-flv" -> "flv";
+            case "text/vtt" -> "vtt";
+            case "text/srt", "application/x-subrip", "text/plain" -> "srt";
+            default -> "mkv";
+        };
+    }
+
     static Entry.Kind kind(String name) {
         String extension = extension(name);
         if (VIDEOS.contains(extension)) return Entry.Kind.VIDEO;

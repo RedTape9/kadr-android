@@ -27,25 +27,30 @@ final class Network {
     private final Web web;
     private final ShareSource.Browser shares;
     private final Executor requests;
+    private final Executor reports;
     private final Relay relay = new Relay();
+    String plex = PlexAccount.SERVICE;
     private final Map<Long, Source> open = new ConcurrentHashMap<>();
     // Only used on the main thread.
     private final Map<String, String> titles = new HashMap<>();
 
     /**
      * @param requests may run several at once
+     * @param reports runs in order
      */
     Network(
             Database database,
             SecretStore secrets,
             Web web,
             ShareSource.Browser shares,
-            Executor requests) {
+            Executor requests,
+            Executor reports) {
         this.database = database;
         this.secrets = secrets;
         this.web = web;
         this.shares = shares;
         this.requests = requests;
+        this.reports = reports;
     }
 
     private SQLiteDatabase db() {
@@ -60,13 +65,18 @@ final class Network {
         return start(listener, task -> saved().list());
     }
 
+    PlexAccount plexAccount(String device) {
+        return new PlexAccount(web, plex, device);
+    }
+
     /** Saves the server if its topmost folder can be read. */
     Task save(ServerDraft draft, NetworkListener<Server> listener) {
         return start(
                 listener,
                 task -> {
                     String address = draft.kind().address(draft.address());
-                    Source source = draft.kind().open(address, draft.login(), web, shares);
+                    Login login = draft.kind().signIn(address, draft.login(), web, task);
+                    Source source = draft.kind().open(address, login, web, shares);
                     source.list(Source.ROOT, task);
                     task.check();
                     String name = draft.name().trim();
@@ -76,10 +86,18 @@ final class Network {
                                     draft.kind(),
                                     name.isEmpty() ? draft.kind().host(address) : name,
                                     address);
-                    saved().save(server, draft.login());
+                    saved().save(server, login);
                     open.remove(server.id());
                     return server;
                 });
+    }
+
+    private static void signOut(Source source) {
+        try {
+            source.signOut(new Task());
+        } catch (SourceException unreachable) {
+            // Its token stays valid until the user removes it there.
+        }
     }
 
     /** For changing a server. */
@@ -91,8 +109,12 @@ final class Network {
         return start(
                 listener,
                 task -> {
+                    Source source = source(server.id());
                     saved().remove(server.id());
+                    new ProgressOutbox(db()).forget(server.id());
                     open.remove(server.id());
+                    // The server may be gone for good, so nobody waits for its answer.
+                    reports.execute(() -> signOut(source));
                     return true;
                 });
     }
@@ -140,7 +162,10 @@ final class Network {
     }
 
     /** What the engine has to open for a video now. */
-    record Playable(String address, Access access) {}
+    /**
+     * @param progress of the server, or null if this device knows better
+     */
+    record Playable(String address, Access access, Entry.Progress progress) {}
 
     Task locate(SourceAddress video, NetworkListener<Playable> listener) {
         return start(
@@ -149,8 +174,11 @@ final class Network {
                     Location location = source(video.server()).locate(video.id(), task);
                     List<String> subtitles = new ArrayList<>();
                     for (Location each : location.subtitles()) subtitles.add(reachable(each));
+                    boolean outdated = new ProgressOutbox(db()).contains(video);
                     return new Playable(
-                            reachable(location), new Access(location.login(), subtitles));
+                            reachable(location),
+                            new Access(location.login(), subtitles),
+                            outdated ? null : location.progress());
                 });
     }
 
@@ -158,6 +186,41 @@ final class Network {
         return location.address().isEmpty()
                 ? relay.publish(location.content(), location.name())
                 : location.address();
+    }
+
+    /** Tells the server at once, or as soon as it can be reached again. */
+    void report(SourceAddress video, ProgressReports.Report report) {
+        reports.execute(
+                () -> {
+                    try {
+                        new ProgressOutbox(db()).put(video, report);
+                        sendReports();
+                    } catch (RuntimeException failure) {
+                        report("report", failure);
+                    }
+                });
+    }
+
+    private void sendReports() {
+        ProgressOutbox outbox = new ProgressOutbox(db());
+        Set<Long> silent = new HashSet<>();
+        for (ProgressOutbox.Waiting waiting : outbox.list()) {
+            SourceAddress video = waiting.address();
+            if (silent.contains(video.server())) continue;
+            ProgressReports.Report report = waiting.report();
+            try {
+                source(video.server())
+                        .report(
+                                video.id(),
+                                new Entry.Progress(report.position(), report.finished()),
+                                report.duration(),
+                                new Task());
+                outbox.sent(waiting);
+            } catch (SourceException failure) {
+                if (failure.reason() == Reason.NOT_FOUND) outbox.sent(waiting);
+                else silent.add(video.server());
+            }
+        }
     }
 
     /** Names videos that may be played next without being in the library yet. */
@@ -188,8 +251,12 @@ final class Network {
 
     private static SourceException reason(Exception failure, Task task) {
         if (failure instanceof java.io.IOException) return SourceException.of(failure, task);
-        // Leaves out the message, which may contain private addresses.
-        Log.w("Kadr", "Network request failed: " + failure.getClass().getSimpleName());
+        report("request", failure);
         return new SourceException(Reason.STORAGE);
+    }
+
+    /** Leaves out the message, which may contain private addresses. */
+    private static void report(String action, Exception failure) {
+        Log.w("Kadr", "Network " + action + " failed: " + failure.getClass().getSimpleName());
     }
 }

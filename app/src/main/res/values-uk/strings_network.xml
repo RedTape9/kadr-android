@@ -38,4 +38,13 @@
     <string name="network_error_protected">Це відео захищене або складається з багатьох частин, його не можна завантажити.</string>
     <string name="network_error_space">Недостатньо вільного місця.</string>
     <string name="network_error_storage">Не вдалося зберегти дані на пристрої.</string>
+    <string name="network_dlna">Медіасервер (DLNA)</string>
+    <string name="network_note_dlna">Сервери в локальній мережі знаходяться автоматично. У DLNA немає входу, відео бачать усі в мережі.</string>
+    <string name="network_note_token">Пароль потрібен лише для входу. Замість нього Kadr зберігає на пристрої зашифрований ключ доступу.</string>
+    <string name="network_watched">Переглянуто</string>
+    <string name="network_browser">Відкрити браузер</string>
+    <string name="network_no_browser">На цьому пристрої немає браузера. Код можна ввести на будь-якому іншому пристрої.</string>
+    <string name="network_plex_code">Відкрийте %1$s на будь-якому пристрої, увійдіть і введіть цей код:</string>
+    <string name="network_plex_expired">Термін дії коду минув. Почніть знову, щоб отримати новий.</string>
+    <string name="network_plex_none">Цей обліковий запис не має сервера Plex.</string>
 </resources>

@@ -173,7 +173,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
             session =
                     new Session(
                             library,
-                            new SourceEngine(engine, app().network, library, this),
+                            new SourceEngine(
+                                    engine, app().network, library, this, preferences::resumes),
                             this::requestFocus,
                             uri -> options(),
                             preferences);

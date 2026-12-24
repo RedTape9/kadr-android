@@ -38,4 +38,13 @@
     <string name="network_error_protected">Dieses Video ist geschützt oder besteht aus vielen Teilen und kann nicht geladen werden.</string>
     <string name="network_error_space">Der freie Speicher reicht nicht aus.</string>
     <string name="network_error_storage">Die Daten konnten auf diesem Gerät nicht gespeichert werden.</string>
+    <string name="network_dlna">Medienserver (DLNA)</string>
+    <string name="network_note_dlna">Server im lokalen Netzwerk werden automatisch gefunden. DLNA kennt keine Anmeldung, die Videos sind für alle im Netzwerk sichtbar.</string>
+    <string name="network_note_token">Das Passwort dient nur zur Anmeldung. Kadr behält stattdessen einen Zugangsschlüssel, verschlüsselt auf diesem Gerät.</string>
+    <string name="network_watched">Gesehen</string>
+    <string name="network_browser">Browser öffnen</string>
+    <string name="network_no_browser">Auf diesem Gerät gibt es keinen Browser. Der Code lässt sich auf jedem anderen Gerät eingeben.</string>
+    <string name="network_plex_code">%1$s auf einem beliebigen Gerät öffnen, anmelden und diesen Code eingeben:</string>
+    <string name="network_plex_expired">Der Code ist abgelaufen. Für einen neuen Code noch einmal beginnen.</string>
+    <string name="network_plex_none">Zu diesem Konto gehört kein Plex-Server.</string>
 </resources>

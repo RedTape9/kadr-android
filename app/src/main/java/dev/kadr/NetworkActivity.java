@@ -152,7 +152,7 @@ public final class NetworkActivity extends Screen {
     private void load() {
         running.cancel();
         int current = ++request;
-        rows.show(List.of());
+        rows.show(server, List.of());
         notice(true, "", false);
         boolean home = path.isEmpty();
         title.setText(home ? getString(R.string.network) : path.element().title());
@@ -235,7 +235,7 @@ public final class NetworkActivity extends Screen {
                             describe(each.kind(), each.address()),
                             () -> forms.add(each),
                             null));
-        rows.show(shown);
+        rows.show(server, shown);
         notice(false, shown.isEmpty() ? getString(R.string.network_empty) : "", false);
     }
 
@@ -263,12 +263,13 @@ public final class NetworkActivity extends Screen {
                                 R.drawable.ic_directory,
                                 entry.title(),
                                 "",
-                                () -> enter(step),
-                                () -> folderMenu(step)));
+                                        () -> enter(step),
+                                        () -> folderMenu(step))
+                                .with(entry.image()));
             else if (entry.kind() == Entry.Kind.VIDEO) shown.add(video(entry, videos));
         }
         more.setVisibility(shown.isEmpty() ? View.GONE : View.VISIBLE);
-        rows.show(shown);
+        rows.show(server, shown);
         list.setSelection(0);
         if (shown.isEmpty()) notice(false, getString(R.string.network_folder_empty), false);
     }
@@ -278,13 +279,15 @@ public final class NetworkActivity extends Screen {
         Video known = app().library.get(address);
         long duration = entry.duration();
         long position = known == null ? 0 : known.position();
+        // Other devices may have gone on watching.
+        if (entry.progress() != null) position = entry.progress().position();
         if (duration == 0 && known != null) duration = known.duration();
         return new NetworkRow(
                 R.drawable.ic_play,
                 entry.title(),
                 NetworkTexts.details(this, entry),
                 position > 0 && duration > 0 ? (int) (100 * position / duration) : -1,
-                null,
+                entry.image(),
                 () -> play(address, videos),
                 () -> videoMenu(entry, videos));
     }

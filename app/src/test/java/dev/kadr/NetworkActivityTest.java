@@ -183,4 +183,82 @@ public class NetworkActivityTest extends Layouts {
         bounds(root, app.getString(R.string.network_error_unreachable));
         bounds(root, app.getString(R.string.retry));
     }
+
+    @Test
+    public void showsFilmsOfAMediaServer() throws Exception {
+        MediaServerFake media = new MediaServerFake(fixture.server);
+        media.position = 900_000;
+        fixture.server.files.put("/Items/a1/Images/Primary", poster());
+        fixture.server.type = "image/png";
+        fixture.save(media.draft(fixture.server));
+        NetworkActivity screen = start();
+        tap(screen, 0);
+        tap(screen, 0);
+        assertEquals(List.of("Glück (2020)"), rows(screen));
+        layout(screen, 320, 568, "network-films");
+        settle();
+        layout(screen, 320, 568, "network-films");
+        media.played = true;
+        media.position = 0;
+        click(screen, R.string.back);
+        settle();
+        tap(screen, 0);
+        View root = layout(screen, 320, 568, "network-watched");
+        ArrayList<View> found = new ArrayList<>();
+        root.findViewsWithText(
+                found, app.getString(R.string.network_watched), View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, found.size());
+    }
+
+    private static byte[] poster() {
+        var picture = android.graphics.Bitmap.createBitmap(400, 600, android.graphics.Bitmap.Config.ARGB_8888);
+        picture.eraseColor(0xff5d8f78);
+        var out = new java.io.ByteArrayOutputStream();
+        picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+        return out.toByteArray();
+    }
+
+    @Test
+    public void connectsPlexWithACode() throws Exception {
+        String root = fixture.server.root;
+        String port = root.substring(root.lastIndexOf(':') + 1);
+        fixture.network.plex = root;
+        Map<String, String> pages = new HashMap<>();
+        pages.put("/pins", "{\"id\":1,\"code\":\"FD54\"}");
+        pages.put("/pins/1", "{\"id\":1,\"authToken\":\"t\"}");
+        pages.put(
+                "/resources",
+                "[{\"name\":\"Wohnzimmer\",\"provides\":\"server\",\"accessToken\":\"t1\",\"connections\":"
+                        + "[{\"address\":\"127.0.0.1\",\"port\":" + port + ",\"local\":true}]}]");
+        pages.put("/identity", "{}");
+        pages.put(
+                "/library/sections",
+                "{\"MediaContainer\":{\"Directory\":[{\"key\":\"1\",\"type\":\"movie\",\"title\":\"Filme\"}]}}");
+        fixture.server.handler =
+                request ->
+                        pages.containsKey(request.path())
+                                ? FileServer.Answer.text(200, pages.get(request.path()))
+                                : null;
+        // Everything runs at once here, so the code is only visible while waiting has not begun.
+        NetworkActivity screen = start();
+        click(screen, R.string.network_add);
+        dialog().getListView().performItemClick(null, ServerKind.PLEX.ordinal(), ServerKind.PLEX.ordinal());
+        settle();
+        assertEquals(List.of("Filme"), rows(screen));
+        assertEquals("Wohnzimmer", fixture.servers().get(0).name());
+        pages.remove("/pins/1");
+        screen.onBackPressed();
+        settle();
+        click(screen, R.string.network_add);
+        dialog().getListView().performItemClick(null, ServerKind.PLEX.ordinal(), ServerKind.PLEX.ordinal());
+        layout(dialog(), "dialog-network-plex");
+        ArrayList<View> found = new ArrayList<>();
+        dialog().getWindow()
+                .getDecorView()
+                .findViewsWithText(
+                        found,
+                        app.getString(R.string.network_plex_expired),
+                        View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, found.size());
+    }
 }

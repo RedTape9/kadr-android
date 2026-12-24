@@ -38,4 +38,13 @@
     <string name="network_error_protected">Este vídeo está protegido o se compone de muchas partes y no se puede descargar.</string>
     <string name="network_error_space">No hay suficiente espacio libre.</string>
     <string name="network_error_storage">No se pudieron guardar los datos en este dispositivo.</string>
+    <string name="network_dlna">Servidor multimedia (DLNA)</string>
+    <string name="network_note_dlna">Los servidores de la red local se encuentran automáticamente. DLNA no tiene inicio de sesión: todos en la red pueden ver los vídeos.</string>
+    <string name="network_note_token">La contraseña solo se usa para iniciar sesión. Kadr guarda en su lugar una clave de acceso cifrada en este dispositivo.</string>
+    <string name="network_watched">Visto</string>
+    <string name="network_browser">Abrir navegador</string>
+    <string name="network_no_browser">Este dispositivo no tiene navegador. El código se puede introducir en cualquier otro dispositivo.</string>
+    <string name="network_plex_code">Abra %1$s en cualquier dispositivo, inicie sesión e introduzca este código:</string>
+    <string name="network_plex_expired">El código ha caducado. Empiece de nuevo para obtener otro.</string>
+    <string name="network_plex_none">Esta cuenta no tiene ningún servidor Plex.</string>
 </resources>

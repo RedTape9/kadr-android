@@ -54,6 +54,6 @@ public final class ShareSource extends FolderSource {
     }
 
     Location file(String id) {
-        return new Location(root + id, login, null, Paths.decode(Paths.name(id)), List.of());
+        return new Location(root + id, login, null, Paths.decode(Paths.name(id)), List.of(), false, null);
     }
 }

@@ -5,6 +5,8 @@ import android.text.format.Formatter;
 
 import dev.kadr.sources.*;
 
+import java.util.StringJoiner;
+
 /** Names and explanations for servers in the app's language. */
 final class NetworkTexts {
     private NetworkTexts() {}
@@ -17,12 +19,18 @@ final class NetworkTexts {
             case FTPS -> R.string.network_ftps;
             case WEBDAV -> R.string.network_webdav;
             case NFS -> R.string.network_nfs;
+            case DLNA -> R.string.network_dlna;
+            case JELLYFIN -> R.string.network_jellyfin;
+            case EMBY -> R.string.network_emby;
+            case PLEX -> R.string.network_plex;
         };
     }
 
     static int example(ServerKind kind) {
         return switch (kind) {
             case WEBDAV -> R.string.network_example_web;
+            case DLNA -> R.string.network_example_dlna;
+            case JELLYFIN, EMBY -> R.string.network_example_media;
             default -> R.string.network_example;
         };
     }
@@ -48,9 +56,12 @@ final class NetworkTexts {
 
     /** What is known about a video, or empty. */
     static String details(Context context, Entry entry) {
-        String length = entry.duration() > 0 ? Playback.time(entry.duration()) : "";
-        String size = entry.size() > 0 ? size(context, entry.size()) : "";
-        return length.isEmpty() || size.isEmpty() ? length + size : length + " · " + size;
+        StringJoiner result = new StringJoiner(" · ");
+        if (entry.duration() > 0) result.add(Playback.time(entry.duration()));
+        if (entry.size() > 0) result.add(size(context, entry.size()));
+        if (entry.progress() != null && entry.progress().finished())
+            result.add(context.getString(R.string.network_watched));
+        return result.toString();
     }
 
     static String size(Context context, long bytes) {

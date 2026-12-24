@@ -10,13 +10,20 @@ import java.util.List;
 
 final class NetworkRows extends BaseAdapter {
     private final Screen screen;
+    private final Posters posters;
+    private long server;
     private List<NetworkRow> rows = List.of();
 
     NetworkRows(Screen screen) {
         this.screen = screen;
+        posters = new Posters(screen.app().network);
     }
 
-    void show(List<NetworkRow> rows) {
+    /**
+     * @param server the images belong to
+     */
+    void show(long server, List<NetworkRow> rows) {
+        this.server = server;
         this.rows = rows;
         notifyDataSetChanged();
     }
@@ -47,7 +54,7 @@ final class NetworkRows extends BaseAdapter {
         LinearLayout row = screen.box(false);
         row.setPaddingRelative(screen.dp(16), screen.dp(8), screen.dp(5), screen.dp(8));
         row.setMinimumHeight(screen.dp(64));
-        row.addView(picture(entry), screen.dp(46), screen.dp(46));
+        row.addView(picture(entry), screen.dp(46), screen.dp(entry.image().isEmpty() ? 46 : 66));
         LinearLayout texts = screen.box(true);
         screen.pad(texts, 12, 0);
         TextView title = screen.heading(entry.title(), 16);
@@ -97,6 +104,7 @@ final class NetworkRows extends BaseAdapter {
         image.setClipToOutline(true);
         image.setImageResource(entry.icon());
         image.setScaleType(ImageView.ScaleType.CENTER);
+        if (!entry.image().isEmpty()) image.post(() -> posters.show(image, server, entry.image()));
         return image;
     }
 }

@@ -38,4 +38,13 @@
     <string name="network_error_protected">Cette vidéo est protégée ou composée de nombreux fragments et ne peut pas être téléchargée.</string>
     <string name="network_error_space">L’espace libre est insuffisant.</string>
     <string name="network_error_storage">Les données n’ont pas pu être enregistrées sur cet appareil.</string>
+    <string name="network_dlna">Serveur multimédia (DLNA)</string>
+    <string name="network_note_dlna">Les serveurs du réseau local sont trouvés automatiquement. DLNA n’a pas d’identification : tout le monde sur le réseau voit les vidéos.</string>
+    <string name="network_note_token">Le mot de passe ne sert qu’à la connexion. Kadr conserve à la place une clé d’accès chiffrée sur cet appareil.</string>
+    <string name="network_watched">Vu</string>
+    <string name="network_browser">Ouvrir le navigateur</string>
+    <string name="network_no_browser">Cet appareil n’a pas de navigateur. Le code peut être saisi sur n’importe quel autre appareil.</string>
+    <string name="network_plex_code">Ouvrez %1$s sur n’importe quel appareil, connectez-vous et saisissez ce code :</string>
+    <string name="network_plex_expired">Le code a expiré. Recommencez pour en obtenir un nouveau.</string>
+    <string name="network_plex_none">Ce compte n’a aucun serveur Plex.</string>
 </resources>

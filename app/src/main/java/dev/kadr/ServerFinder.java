@@ -21,6 +21,7 @@ class ServerFinder {
     private WifiManager.MulticastLock multicast;
     private ServiceFinder services;
     private VlcShareFinder shares;
+    private DeviceFinder devices;
 
     ServerFinder(Context context, Runnable changed) {
         this.context = context.getApplicationContext();
@@ -34,12 +35,14 @@ class ServerFinder {
         multicast.acquire();
         services = new ServiceFinder(context, handler, this::add);
         shares = new VlcShareFinder(context, handler, this::add);
+        devices = new DeviceFinder(handler, this::add);
     }
 
     void stop() {
         if (services == null) return;
         services.stop();
         shares.stop();
+        devices.stop();
         services = null;
         multicast.release();
     }
