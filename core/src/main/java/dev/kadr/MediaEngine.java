@@ -7,7 +7,7 @@ import java.util.Set;
 /**
  * A complete video engine. Several may exist at once; none of them handles audio focus.
  *
- * <p>Volume, speed, equalizer, aspect and zoom are kept when other media is loaded. Tracks, delays,
+ * <p>Volume, speed, equalizer, sound, processing, aspect and zoom are kept when other media is loaded. Tracks, delays,
  * chapters, statistics and recordings belong to the current media and are only available while it is
  * open. A feature missing from {@link #capabilities()} does nothing. All calls and events use the
  * main thread.
@@ -23,6 +23,9 @@ public interface MediaEngine extends Session.Engine {
         AUDIO_DELAY,
         EQUALIZER,
         VOLUME_BOOST,
+        /** Night mode and balance. */
+        SOUND,
+        PROCESSING,
         ASPECT,
         ZOOM,
         SPEED,
@@ -94,6 +97,15 @@ public interface MediaEngine extends Session.Engine {
 
     /** Center frequencies of the bands in hertz. */
     List<Float> equalizerFrequencies();
+
+    Sound sound();
+
+    void sound(Sound value);
+
+    Processing processing();
+
+    /** Takes effect when media is loaded the next time. */
+    void processing(Processing value);
 
     Aspect aspect();
 

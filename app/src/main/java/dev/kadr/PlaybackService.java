@@ -40,6 +40,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     VideoEngine engine;
     Session session;
     PlaybackPreferences preferences;
+    SoundControl sound;
+    private AudioRoute route;
     MediaOptions options = MediaOptions.DEFAULT;
 
     private final BroadcastReceiver unplugged =
@@ -65,8 +67,25 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     private final Runnable settingsChanged =
             () -> {
                 translate();
-                if (session != null) session.attempts(settings.get(Preferences.RECONNECT));
+                if (session == null) return;
+                session.attempts(settings.get(Preferences.RECONNECT));
+                delayFor(audioDevice());
+                if (sound.apply()) reload();
             };
+
+    /** Opens the current video again at its position, because the engine needs a fresh start. */
+    void reload() {
+        if (session.current() != null && !session.ended()) session.select(session.current());
+    }
+
+    /** The connected Bluetooth device or null. */
+    String audioDevice() {
+        return route == null ? null : route.device();
+    }
+
+    private void delayFor(String device) {
+        preferences.deviceDelay(new DeviceDelays(settings).get(device));
+    }
 
     /** The service may outlive a change of language. */
     private void translate() {
@@ -168,6 +187,9 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                     new Session(
                             library, engine, this::requestFocus, uri -> options(), preferences);
             session.attempts(settings.get(Preferences.RECONNECT));
+            sound = new SoundControl(settings, engine);
+            sound.apply();
+            route = new AudioRoute(this, handler, this::delayFor);
             network =
                     new NetworkMonitor(
                             this,
@@ -377,6 +399,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         settings.unlisten(settingsChanged);
         checks.shutdownNow();
         if (network != null) network.stop();
+        if (route != null) route.stop();
         if (session != null) session.checkpoint();
         if (engine != null) engine.release();
         if (wake.isHeld()) wake.release();

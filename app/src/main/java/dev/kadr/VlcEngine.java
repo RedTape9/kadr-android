@@ -1,6 +1,7 @@
 package dev.kadr;
 
 import android.content.Context;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.view.ViewGroup;
@@ -22,7 +23,9 @@ final class VlcEngine implements VideoEngine {
     private final Listener listener;
     private LibVLC vlc;
     private MediaPlayer player;
-    private MediaOptions.Deinterlace deinterlace;
+    private final int audioSession;
+    private final SoundEffects effects;
+    private List<String> instance;
     private ParcelFileDescriptor file;
     private ViewGroup container;
     private VLCVideoLayout video;
@@ -32,27 +35,35 @@ final class VlcEngine implements VideoEngine {
     private Zoom zoom = Zoom.NONE;
     private int volume = 100;
     private Equalizer equalizer;
+    private Processing processing = Processing.NONE;
     private Aspect aspect = Aspect.FIT;
 
     VlcEngine(Context context, Listener listener) {
         this.context = context;
         this.listener = listener;
-        create(MediaOptions.DEFAULT.deinterlace());
+        int session = context.getSystemService(AudioManager.class).generateAudioSessionId();
+        audioSession = Math.max(0, session);
+        effects = new SoundEffects(audioSession);
+        create(instance(MediaOptions.DEFAULT));
     }
 
-    private void create(MediaOptions.Deinterlace deinterlace) {
-        this.deinterlace = deinterlace;
-        vlc = new LibVLC(context, VlcOptions.instance(deinterlace));
+    private List<String> instance(MediaOptions options) {
+        return VlcOptions.instance(options.deinterlace(), processing, audioSession);
+    }
+
+    private void create(List<String> options) {
+        instance = options;
+        vlc = new LibVLC(context, options);
         player = new MediaPlayer(vlc);
     }
 
-    /** Deinterlacing can only be chosen for a whole instance. */
-    private void recreate(MediaOptions.Deinterlace deinterlace) {
+    /** Filters can only be chosen for a whole instance. */
+    private void recreate(List<String> options) {
         ViewGroup target = container;
         detach();
         player.release();
         vlc.release();
-        create(deinterlace);
+        create(options);
         if (equalizer != null) player.setEqualizer(VlcMedia.equalizer(equalizer));
         if (target != null) attach(target);
     }
@@ -98,12 +109,13 @@ final class VlcEngine implements VideoEngine {
         close();
         offset = start;
         stream = Library.stream(source);
-        if (options.deinterlace() != deinterlace) recreate(options.deinterlace());
+        if (!instance(options).equals(instance)) recreate(instance(options));
+        player.setAudioDigitalOutputEnabled(processing.passthrough());
         try {
             Media media = media(Uri.parse(source));
             try {
                 VlcOptions.media(options).forEach(media::addOption);
-                media.setHWDecoderEnabled(VlcOptions.hardware(options), false);
+                media.setHWDecoderEnabled(VlcOptions.hardware(options) && !processing.needsSoftware(), false);
                 player.setMedia(media);
             } finally {
                 media.release();
@@ -186,6 +198,7 @@ final class VlcEngine implements VideoEngine {
     public void release() {
         close();
         detach();
+        effects.release();
         player.release();
         vlc.release();
     }
@@ -227,7 +240,9 @@ final class VlcEngine implements VideoEngine {
 
     @Override
     public Set<Capability> capabilities() {
-        return EnumSet.complementOf(EnumSet.of(Capability.RENDERER));
+        Set<Capability> all = EnumSet.complementOf(EnumSet.of(Capability.RENDERER));
+        if (!effects.available()) all.remove(Capability.SOUND);
+        return all;
     }
 
     @Override
@@ -339,6 +354,26 @@ final class VlcEngine implements VideoEngine {
     @Override
     public List<Float> equalizerFrequencies() {
         return VlcMedia.frequencies();
+    }
+
+    @Override
+    public Sound sound() {
+        return effects.sound();
+    }
+
+    @Override
+    public void sound(Sound value) {
+        effects.sound(value);
+    }
+
+    @Override
+    public Processing processing() {
+        return processing;
+    }
+
+    @Override
+    public void processing(Processing value) {
+        processing = value;
     }
 
     @Override

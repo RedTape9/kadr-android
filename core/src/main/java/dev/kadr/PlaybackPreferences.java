@@ -36,6 +36,7 @@ public final class PlaybackPreferences implements Session.Rules {
     private VideoChoices own = VideoChoices.NONE;
     private VideoChoices restoring;
     private int attempts;
+    private long deviceDelay;
     private Float speed;
     private Aspect scale;
     private Boolean hardware;
@@ -69,7 +70,8 @@ public final class PlaybackPreferences implements Session.Rules {
     /** Call repeatedly while the current video is playing. */
     public void playing() {
         if (restoring != null) {
-            if (restoring.audioDelay() != 0) target.audioDelay(restoring.audioDelay());
+            if (restoring.audioDelay() + deviceDelay != 0)
+                target.audioDelay(restoring.audioDelay() + deviceDelay);
             if (restoring.subtitleDelay() != 0) target.subtitleDelay(restoring.subtitleDelay());
             restoring = null;
         }
@@ -114,9 +116,21 @@ public final class PlaybackPreferences implements Session.Rules {
 
     /** Returns whether the delay could be set. */
     public boolean chooseAudioDelay(long millis) {
-        if (!target.audioDelay(millis)) return false;
+        if (!target.audioDelay(millis + deviceDelay)) return false;
         remember(choices -> choices.withAudioDelay(millis));
         return true;
+    }
+
+    /** What was chosen for the current video, without the delay of the device. */
+    public long audioDelay() {
+        return own.audioDelay();
+    }
+
+    /** Comes on top of what is chosen per video. */
+    public void deviceDelay(long millis) {
+        if (deviceDelay == millis) return;
+        deviceDelay = millis;
+        target.audioDelay(own.audioDelay() + millis);
     }
 
     /** Returns whether the delay could be set. */

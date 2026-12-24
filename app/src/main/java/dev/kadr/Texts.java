@@ -6,6 +6,7 @@ import android.text.TextDirectionHeuristics;
 
 import java.text.NumberFormat;
 import java.util.Locale;
+import java.util.StringJoiner;
 
 /** Names and numbers in the language the app is shown in. */
 final class Texts {
@@ -69,6 +70,49 @@ final class Texts {
 
     static String percent(Context context, float share) {
         return NumberFormat.getPercentInstance(locale(context)).format(share);
+    }
+
+    static String decibels(Context context, float value) {
+        String sign = value > 0 ? "+" : value < 0 ? "−" : "";
+        return context.getString(
+                R.string.decibels, ltr(context, sign + number(context, Math.abs(value))));
+    }
+
+    static String frequency(Context context, float hertz) {
+        return hertz < 1000
+                ? context.getString(R.string.hertz, number(context, Math.round(hertz)))
+                : context.getString(R.string.kilohertz, number(context, hertz / 1000));
+    }
+
+    static String balance(Context context, int value) {
+        if (value == 0) return context.getString(R.string.balance_center);
+        return context.getString(
+                value < 0 ? R.string.balance_left : R.string.balance_right,
+                percent(context, Math.abs(value) / 100f));
+    }
+
+    static String chapter(Context context, Chapter chapter, int index) {
+        return chapter.name().isEmpty()
+                ? context.getString(R.string.chapter_number, index + 1)
+                : chapter.name();
+    }
+
+    /** Language, name, format and channels of a track, as far as they are known. */
+    static String track(Context context, Track track, int number) {
+        StringJoiner parts = new StringJoiner(" · ");
+        String tag = Languages.tag(track.language()), title = Languages.title(track.name());
+        if (!tag.isEmpty()) {
+            String language = Locale.forLanguageTag(tag).getDisplayName(locale(context));
+            parts.add(language.isEmpty() ? tag : language);
+        }
+        if (!title.isEmpty()) parts.add(title);
+        if (parts.length() == 0) parts.add(context.getString(R.string.track_number, number));
+        if (track.kind() == Track.Kind.AUDIO) {
+            String codec = Codecs.name(track.codec()), channels = Codecs.channels(track.channels());
+            if (!codec.isEmpty()) parts.add(codec);
+            if (!channels.isEmpty()) parts.add(ltr(context, channels));
+        }
+        return parts.toString();
     }
 
     static String milliseconds(Context context, long value) {

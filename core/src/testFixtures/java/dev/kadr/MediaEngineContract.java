@@ -181,6 +181,7 @@ public abstract class MediaEngineContract {
                     engine.speed(1.5f);
                     engine.volume(150);
                     engine.equalizer(loud);
+                    engine.sound(new Sound(true, -40));
                     engine.aspect(Aspect.CROP);
                     engine.zoom(new Zoom(2, .1f, 0));
                 });
@@ -190,6 +191,7 @@ public abstract class MediaEngineContract {
                     assertEquals(1.5f, engine.speed(), 0);
                     assertEquals(150, engine.volume());
                     assertEquals(loud, engine.equalizer());
+                    assertEquals(new Sound(true, -40), engine.sound());
                     assertEquals(Aspect.CROP, engine.aspect());
                     assertEquals(new Zoom(2, .1f, 0), engine.zoom());
                     engine.equalizer(null);
@@ -261,6 +263,18 @@ public abstract class MediaEngineContract {
                     engine.equalizer(engine.equalizerPresets().get(0).equalizer());
                     assertNotNull(engine.equalizer());
                 });
+    }
+
+    @Test
+    public void processesPictureAndSoundAfterReloading() {
+        needs(PROCESSING);
+        load();
+        Processing all = new Processing(150, true, true);
+        run(() -> engine.processing(all));
+        events.playing = 0;
+        load();
+        await("goes on", () -> engine.position() > 500);
+        run(() -> assertEquals(all, engine.processing()));
     }
 
     @Test

@@ -66,7 +66,16 @@ final class SettingsCatalog {
                 toggle(
                         R.string.background_audio,
                         R.string.background_audio_summary,
-                        Preferences.BACKGROUND));
+                        Preferences.BACKGROUND),
+                toggle(
+                        R.string.night_mode,
+                        R.string.night_mode_summary,
+                        SoundPreferences.NIGHT),
+                toggle(R.string.mono, R.string.mono_summary, SoundPreferences.MONO),
+                toggle(
+                        R.string.passthrough,
+                        R.string.passthrough_summary,
+                        SoundPreferences.PASSTHROUGH));
     }
 
     private static SettingsEntry library() {

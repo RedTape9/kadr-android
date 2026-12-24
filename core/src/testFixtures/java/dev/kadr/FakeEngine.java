@@ -19,6 +19,8 @@ public class FakeEngine implements MediaEngine {
     private int volume = 100;
     private long subtitleDelay, audioDelay;
     private Equalizer equalizer;
+    private Sound sound = Sound.PLAIN;
+    private Processing processing = Processing.NONE;
     private Aspect aspect = Aspect.FIT;
 
     public FakeEngine(Listener listener) {
@@ -208,6 +210,26 @@ public class FakeEngine implements MediaEngine {
     @Override
     public List<Float> equalizerFrequencies() {
         return List.of(31f, 63f, 125f, 250f, 500f, 1000f, 2000f, 4000f, 8000f, 16000f);
+    }
+
+    @Override
+    public Sound sound() {
+        return sound;
+    }
+
+    @Override
+    public void sound(Sound value) {
+        sound = value;
+    }
+
+    @Override
+    public Processing processing() {
+        return processing;
+    }
+
+    @Override
+    public void processing(Processing value) {
+        processing = value;
     }
 
     @Override

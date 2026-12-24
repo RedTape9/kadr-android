@@ -201,18 +201,24 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
                 screen.getString(R.string.brightness_level, Texts.percent(screen, value)));
     }
 
-    private int loudest() {
+    private int steps() {
         return Math.max(1, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
     }
 
     private float currentVolume() {
-        return (float) audio.getStreamVolume(AudioManager.STREAM_MUSIC) / loudest();
+        int step = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+        return new Loudness(step, screen.service.engine.volume()).level(steps());
     }
 
     private void volume(float up) {
-        float value = Controls.level(initial, up * setting(Gestures.VOLUME) / 100);
-        audio.setStreamVolume(
-                AudioManager.STREAM_MUSIC, Math.round(value * loudest()), 0);
-        screen.message(screen.getString(R.string.volume_level, Texts.percent(screen, value)));
+        boolean boost = setting(SoundPreferences.BOOST);
+        float level = Math.max(0, initial + up * setting(Gestures.VOLUME) / 100);
+        Loudness loudness = Loudness.of(level, steps(), boost);
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, loudness.step(), 0);
+        if (boost) screen.app().settings.set(SoundPreferences.VOLUME, loudness.percent());
+        screen.message(
+                screen.getString(
+                        R.string.volume_level,
+                        Texts.percent(screen, Math.min(boost ? 2 : 1, level))));
     }
 }

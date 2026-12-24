@@ -86,7 +86,26 @@ final class PlayerRig {
     }
 
     void click(int id, Object... values) {
-        assertTrue(view(id, values).performClick());
+        click(text(id, values));
+    }
+
+    /** Clicks the button with this label or the row around it. */
+    void click(String label) {
+        View button = null;
+        int nearest = Integer.MAX_VALUE;
+        for (View view : views(label)) {
+            int distance = 0;
+            View target = view;
+            while (target != null && !target.hasOnClickListeners()) {
+                target = target.getParent() instanceof View parent ? parent : null;
+                distance++;
+            }
+            if (!view.isShown() || target == null || distance >= nearest) continue;
+            nearest = distance;
+            button = target;
+        }
+        assertNotNull("Not shown: " + label, button);
+        assertTrue(button.performClick());
     }
 
     /** Selects a row of the open dialog by its beginning. */

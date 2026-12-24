@@ -20,6 +20,22 @@ final class VlcOptions {
         return result;
     }
 
+    /**
+     * @param audioSession lets Android's effects reach the sound; 0 if there is none
+     */
+    static List<String> instance(
+            MediaOptions.Deinterlace deinterlace, Processing processing, int audioSession) {
+        List<String> result = instance(deinterlace);
+        if (audioSession > 0) result.add("--audiotrack-session-id=" + audioSession);
+        // LibVLC's stereo mode 7 is mono.
+        if (processing.mono()) result.add("--stereo-mode=7");
+        if (processing.gamma() != Processing.NEUTRAL) {
+            result.add("--video-filter=adjust");
+            result.add("--gamma=" + processing.gamma() / 100f);
+        }
+        return result;
+    }
+
     static List<String> media(MediaOptions options) {
         List<String> result = new ArrayList<>();
         if (!options.userAgent().isEmpty())
