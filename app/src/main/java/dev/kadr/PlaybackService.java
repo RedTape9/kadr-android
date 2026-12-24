@@ -44,6 +44,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     PlaybackPreferences preferences;
     Tuning tuning;
     Episodes episodes;
+    final KidsMode kids = new KidsMode();
     private AudioRoute route;
     MediaOptions options = MediaOptions.DEFAULT;
     /** What the current video was opened with. */
@@ -196,6 +197,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                     new Session(
                             library, engine, this::requestFocus, uri -> opened = options(), preferences);
             session.attempts(settings.get(Preferences.RECONNECT));
+            session.allowance(kids);
             episodes =
                     new Episodes(
                             settings,
@@ -413,6 +415,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     void stopPlayback() {
         mini = false;
+        kids.stop();
         pause();
         foreground = false;
         stopForeground(STOP_FOREGROUND_REMOVE);

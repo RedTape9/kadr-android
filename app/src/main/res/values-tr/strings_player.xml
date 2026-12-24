@@ -92,4 +92,27 @@
     <string name="mini_player">Mini oynatıcı</string>
     <string name="mini_player_summary">Kitaplığa dönünce video altta oynamaya devam eder</string>
     <string name="mini_player_open">Videoya dön: %1$s</string>
+    <string name="kids_mode">Çocuk modu</string>
+    <string name="kids_mode_hint">Kilit açılana kadar her şey kilitli kalır. Ana ekran düğmesini yalnızca Android kilitleyebilir: sistem ayarlarında “Uygulama sabitleme”.</string>
+    <string name="kids_start">Başlat</string>
+    <string name="kids_unlock_pin">PIN ile kilit açma</string>
+    <string name="kids_unlock_pin_summary">Aksi hâlde: sol üstten başlayarak dört köşeye saat yönünde dokunun</string>
+    <string name="kids_lock_back">Geri tuşunu kilitle</string>
+    <string name="kids_lock_volume">Ses tuşlarını kilitle</string>
+    <string name="kids_minutes">İzleme süresi</string>
+    <string name="kids_episodes">Video sayısı</string>
+    <string name="kids_unlimited">Sınırsız</string>
+    <string name="kids_over">Şimdilik bu kadar</string>
+    <string name="pin">PIN</string>
+    <string name="pin_enter">PIN girin</string>
+    <string name="pin_new">Yeni PIN belirle</string>
+    <string name="pin_repeat">PIN’i tekrarla</string>
+    <string name="pin_rule">%1$d ile %2$d arası rakam. Unutulan PIN yalnızca uygulama verileri silinerek kaldırılabilir.</string>
+    <string name="pin_differs">PIN’ler farklı</string>
+    <string name="pin_wrong">Yanlış PIN</string>
+    <string name="pin_wait">Çok fazla deneme. %1$s bekleyin.</string>
+    <string name="pin_remove">PIN’i kaldır</string>
+    <string name="pin_removed">PIN kaldırıldı</string>
+    <string name="pin_saved">PIN kaydedildi</string>
+    <string name="pin_none">PIN belirlenmemiş</string>
 </resources>

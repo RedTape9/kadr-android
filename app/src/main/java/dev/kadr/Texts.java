@@ -165,7 +165,7 @@ final class Texts {
         return format.format(value);
     }
 
-    private static Locale locale(Context context) {
+    static Locale locale(Context context) {
         return context.getResources().getConfiguration().getLocales().get(0);
     }
 }

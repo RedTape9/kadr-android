@@ -94,4 +94,27 @@
     <string name="mini_player">Miniodtwarzacz</string>
     <string name="mini_player_summary">Po powrocie do biblioteki film jest dalej odtwarzany na dole</string>
     <string name="mini_player_open">Wróć do filmu: %1$s</string>
+    <string name="kids_mode">Tryb dziecięcy</string>
+    <string name="kids_mode_hint">Wszystko pozostaje zablokowane aż do odblokowania. Przycisk ekranu głównego może zablokować tylko Android: „Przypinanie aplikacji” w ustawieniach systemu.</string>
+    <string name="kids_start">Rozpocznij</string>
+    <string name="kids_unlock_pin">Odblokowanie kodem PIN</string>
+    <string name="kids_unlock_pin_summary">W przeciwnym razie: dotknąć czterech rogów zgodnie z ruchem wskazówek zegara, zaczynając od lewego górnego</string>
+    <string name="kids_lock_back">Zablokuj przycisk Wstecz</string>
+    <string name="kids_lock_volume">Zablokuj przyciski głośności</string>
+    <string name="kids_minutes">Czas oglądania</string>
+    <string name="kids_episodes">Liczba filmów</string>
+    <string name="kids_unlimited">Bez ograniczeń</string>
+    <string name="kids_over">Na razie koniec</string>
+    <string name="pin">Kod PIN</string>
+    <string name="pin_enter">Podaj kod PIN</string>
+    <string name="pin_new">Ustaw nowy kod PIN</string>
+    <string name="pin_repeat">Powtórz kod PIN</string>
+    <string name="pin_rule">Od %1$d do %2$d cyfr. Zapomniany kod można usunąć tylko przez wyczyszczenie danych aplikacji.</string>
+    <string name="pin_differs">Kody PIN różnią się</string>
+    <string name="pin_wrong">Błędny kod PIN</string>
+    <string name="pin_wait">Zbyt wiele prób. Odczekaj %1$s.</string>
+    <string name="pin_remove">Usuń kod PIN</string>
+    <string name="pin_removed">Kod PIN usunięty</string>
+    <string name="pin_saved">Kod PIN zapisany</string>
+    <string name="pin_none">Nie ustawiono kodu PIN</string>
 </resources>

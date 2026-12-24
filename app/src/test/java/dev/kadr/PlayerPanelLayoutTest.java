@@ -139,4 +139,19 @@ public class PlayerPanelLayoutTest {
         ScreenCheck.layout(rig.screen, 320, 568, "card-resume-320");
         assertTrue(rig.view(R.string.resume_start).isShown());
     }
+
+    @Test
+    public void kidsMode() throws Exception {
+        rig.click(R.string.more);
+        rig.pick(R.string.kids_mode);
+        check("panel-kids");
+        rig.click(R.string.kids_start);
+        dialog("pin-new");
+        rig.screen.app().settings.set(KidsPreferences.PIN, false);
+        rig.service.kids.start(0, 1);
+        rig.service.kids.next();
+        rig.pass(700);
+        ScreenCheck.layout(rig.screen, 640, 360, "kids-over-640");
+        ScreenCheck.layout(rig.screen, 320, 568, "kids-over-320");
+    }
 }

@@ -2,10 +2,11 @@ package dev.kadr;
 
 import android.app.Application;
 import android.content.Context;
+import android.os.*;
 
 import java.util.*;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
+import java.util.function.*;
 
 public final class Kadr extends Application {
     Library library;
@@ -14,6 +15,11 @@ public final class Kadr extends Application {
     Remembered remembered;
     SeriesMarks seriesMarks;
     VideoEngine.Factory engines = VlcEngine::new;
+    /** Shared by everything that needs protection. */
+    Pin pin;
+
+    private final ExecutorService checks = Executors.newSingleThreadExecutor();
+
     /** The running player or null. */
     PlaybackService player;
     // Keep arbitrarily large queues out of Binder transactions.
@@ -26,9 +32,20 @@ public final class Kadr extends Application {
 
     public void onCreate() {
         super.onCreate();
+        pin = new Pin(new PinStore(this), System::currentTimeMillis);
         Language.migrate(this, settings);
         registerActivityLifecycleCallbacks(new MiniPlayerHost(this));
         open(Executors.newSingleThreadExecutor());
+    }
+
+    /** Does slow work with the PIN off the main thread. */
+    void check(LongSupplier work, LongConsumer done) {
+        Handler main = new Handler(Looper.getMainLooper());
+        checks.execute(
+                () -> {
+                    long result = work.getAsLong();
+                    main.post(() -> done.accept(result));
+                });
     }
 
     void open(Executor io) {

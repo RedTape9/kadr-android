@@ -96,4 +96,27 @@
     <string name="mini_player">المشغّل المصغّر</string>
     <string name="mini_player_summary">عند العودة إلى المكتبة يستمر الفيديو في الأسفل</string>
     <string name="mini_player_open">العودة إلى الفيديو: %1$s</string>
+    <string name="kids_mode">وضع الأطفال</string>
+    <string name="kids_mode_hint">يبقى كل شيء مقفلًا حتى إلغاء القفل. زر الشاشة الرئيسية لا يقفله إلا أندرويد نفسه: «تثبيت التطبيق» في إعدادات النظام.</string>
+    <string name="kids_start">بدء</string>
+    <string name="kids_unlock_pin">إلغاء القفل برمز PIN</string>
+    <string name="kids_unlock_pin_summary">وإلا: لمس الزوايا الأربع باتجاه عقارب الساعة بدءًا من أعلى اليسار</string>
+    <string name="kids_lock_back">قفل زر الرجوع</string>
+    <string name="kids_lock_volume">قفل أزرار الصوت</string>
+    <string name="kids_minutes">مدة المشاهدة</string>
+    <string name="kids_episodes">عدد الفيديوهات</string>
+    <string name="kids_unlimited">بلا حد</string>
+    <string name="kids_over">انتهى الوقت الآن</string>
+    <string name="pin">رمز PIN</string>
+    <string name="pin_enter">أدخل رمز PIN</string>
+    <string name="pin_new">تعيين رمز PIN جديد</string>
+    <string name="pin_repeat">كرّر رمز PIN</string>
+    <string name="pin_rule">من %1$d إلى %2$d رقمًا. لا يمكن إزالة رمز منسي إلا بحذف بيانات التطبيق.</string>
+    <string name="pin_differs">الرمزان غير متطابقين</string>
+    <string name="pin_wrong">رمز PIN خاطئ</string>
+    <string name="pin_wait">محاولات كثيرة. انتظر %1$s.</string>
+    <string name="pin_remove">إزالة رمز PIN</string>
+    <string name="pin_removed">أُزيل رمز PIN</string>
+    <string name="pin_saved">حُفظ رمز PIN</string>
+    <string name="pin_none">لم يُعيَّن رمز PIN</string>
 </resources>

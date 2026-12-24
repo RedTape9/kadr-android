@@ -93,4 +93,27 @@
     <string name="mini_player">Mini player</string>
     <string name="mini_player_summary">Going back to the library keeps the video running at the bottom</string>
     <string name="mini_player_open">Back to the video: %1$s</string>
+    <string name="kids_mode">Kids mode</string>
+    <string name="kids_mode_hint">Everything stays locked until it is unlocked. Android itself guards the home button: “App pinning” in the system settings.</string>
+    <string name="kids_start">Start</string>
+    <string name="kids_unlock_pin">Unlock with PIN</string>
+    <string name="kids_unlock_pin_summary">Otherwise: touch the four corners clockwise, starting at the top left</string>
+    <string name="kids_lock_back">Lock back button</string>
+    <string name="kids_lock_volume">Lock volume buttons</string>
+    <string name="kids_minutes">Watching time</string>
+    <string name="kids_episodes">Number of videos</string>
+    <string name="kids_unlimited">Unlimited</string>
+    <string name="kids_over">That’s it for now</string>
+    <string name="pin">PIN</string>
+    <string name="pin_enter">Enter PIN</string>
+    <string name="pin_new">Set new PIN</string>
+    <string name="pin_repeat">Repeat PIN</string>
+    <string name="pin_rule">%1$d to %2$d digits. A forgotten PIN can only be removed by deleting the app’s data.</string>
+    <string name="pin_differs">The PINs differ</string>
+    <string name="pin_wrong">Wrong PIN</string>
+    <string name="pin_wait">Too many attempts. Wait %1$s.</string>
+    <string name="pin_remove">Remove PIN</string>
+    <string name="pin_removed">PIN removed</string>
+    <string name="pin_saved">PIN saved</string>
+    <string name="pin_none">No PIN is set</string>
 </resources>

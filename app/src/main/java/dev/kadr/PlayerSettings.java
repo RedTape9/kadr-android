@@ -37,6 +37,29 @@ final class PlayerSettings {
                                         : Texts.speed(context, speed)));
     }
 
+    static SettingsEntry kids() {
+        return page(
+                R.string.kids_mode,
+                toggle(
+                        R.string.kids_unlock_pin,
+                        R.string.kids_unlock_pin_summary,
+                        KidsPreferences.PIN),
+                toggle(R.string.kids_lock_back, 0, KidsPreferences.LOCK_BACK),
+                toggle(R.string.kids_lock_volume, 0, KidsPreferences.LOCK_VOLUME),
+                action(
+                        R.string.pin_new,
+                        0,
+                        screen -> new PinDialog(screen).create(screen::refresh)),
+                action(
+                        R.string.pin_remove,
+                        0,
+                        screen -> {
+                            if (screen.app().pin.exists())
+                                new PinDialog(screen).remove(screen::refresh);
+                            else screen.toast(R.string.pin_none);
+                        }));
+    }
+
     private static String strength(Context context, int percent) {
         return percent == Gestures.OFF
                 ? context.getString(R.string.setting_off)

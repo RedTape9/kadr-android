@@ -93,4 +93,27 @@
     <string name="mini_player">Mini-lecteur</string>
     <string name="mini_player_summary">De retour dans la bibliothèque, la vidéo continue en bas</string>
     <string name="mini_player_open">Revenir à la vidéo : %1$s</string>
+    <string name="kids_mode">Mode enfant</string>
+    <string name="kids_mode_hint">Tout reste verrouillé jusqu’au déverrouillage. Seul Android peut bloquer le bouton d’accueil : « Épingler l’application » dans les paramètres du système.</string>
+    <string name="kids_start">Démarrer</string>
+    <string name="kids_unlock_pin">Déverrouiller avec un code PIN</string>
+    <string name="kids_unlock_pin_summary">Sinon : toucher les quatre coins dans le sens horaire, en commençant en haut à gauche</string>
+    <string name="kids_lock_back">Bloquer le bouton Retour</string>
+    <string name="kids_lock_volume">Bloquer les boutons de volume</string>
+    <string name="kids_minutes">Durée de visionnage</string>
+    <string name="kids_episodes">Nombre de vidéos</string>
+    <string name="kids_unlimited">Illimité</string>
+    <string name="kids_over">C’est fini pour l’instant</string>
+    <string name="pin">Code PIN</string>
+    <string name="pin_enter">Saisir le code PIN</string>
+    <string name="pin_new">Définir un nouveau code PIN</string>
+    <string name="pin_repeat">Répéter le code PIN</string>
+    <string name="pin_rule">De %1$d à %2$d chiffres. Un code oublié ne peut être supprimé qu’en effaçant les données de l’appli.</string>
+    <string name="pin_differs">Les codes PIN sont différents</string>
+    <string name="pin_wrong">Code PIN incorrect</string>
+    <string name="pin_wait">Trop d’essais. Attendre %1$s.</string>
+    <string name="pin_remove">Supprimer le code PIN</string>
+    <string name="pin_removed">Code PIN supprimé</string>
+    <string name="pin_saved">Code PIN enregistré</string>
+    <string name="pin_none">Aucun code PIN n’est défini</string>
 </resources>

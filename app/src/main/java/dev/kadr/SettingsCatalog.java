@@ -12,7 +12,7 @@ final class SettingsCatalog {
     private SettingsCatalog() {}
 
     static SettingsEntry root() {
-        return page(R.string.settings, general(), playback(), PlayerSettings.gestures(), audio(), library(), about());
+        return page(R.string.settings, general(), playback(), PlayerSettings.gestures(), audio(), library(), PlayerSettings.kids(), about());
     }
 
     private static SettingsEntry general() {

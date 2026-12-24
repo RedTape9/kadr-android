@@ -32,6 +32,17 @@ public final class Session {
         boolean request();
     }
 
+    /** Someone who limits how much is watched. */
+    public interface Allowance {
+        void tick(boolean playing, long now);
+
+        /** Asked before the queue moves on; returns whether it may. */
+        boolean next();
+
+        /** While this holds nothing plays. */
+        boolean expired();
+    }
+
     /** Lets preferences take part in opening a video. */
     public interface Rules {
         /** Whether a video opened anew continues where it was left. */
@@ -55,6 +66,19 @@ public final class Session {
                 public void opening(String uri) {}
             };
 
+    private static final Allowance UNLIMITED =
+            new Allowance() {
+                public void tick(boolean playing, long now) {}
+
+                public boolean next() {
+                    return true;
+                }
+
+                public boolean expired() {
+                    return false;
+                }
+            };
+
     private final Library library;
     private final Engine engine;
     private final Audio audio;
@@ -67,6 +91,7 @@ public final class Session {
     private boolean ended, active, open, connected, played;
     private long resume, length, network, question;
     private boolean last;
+    private Allowance allowance = UNLIMITED;
     private Failure failure;
 
     public Session(Library library, Engine engine) {
@@ -89,6 +114,10 @@ public final class Session {
         this.audio = audio;
         this.options = options;
         this.rules = rules;
+    }
+
+    public void allowance(Allowance value) {
+        allowance = value;
     }
 
     /** Applies from the next lost connection on. */
@@ -234,7 +263,8 @@ public final class Session {
     public void step(int direction, boolean automatic) {
         if (!automatic) checkpoint();
         else if (!live()) library.progress(current(), 0, Math.max(length, engine.duration()));
-        boolean stop = automatic && last && policy.repeat != Playback.Repeat.ONE;
+        boolean stop =
+                automatic && last && policy.repeat != Playback.Repeat.ONE || !allowance.next();
         load(
                 stop ? null : policy.advance(direction, automatic),
                 rules.resumes(),
@@ -258,6 +288,7 @@ public final class Session {
     }
 
     public void toggle() {
+        if (allowance.expired() && !active) return;
         if (question > 0) answer(true);
         else if (ended) load(current(), true);
         else if (active) pause();
@@ -345,6 +376,8 @@ public final class Session {
 
     public void tick(long now) {
         if (policy == null || ended) return;
+        allowance.tick(engine.playing(), now);
+        if (active && allowance.expired()) pause();
         if (policy.sleepDue(now)) {
             pause();
             return;

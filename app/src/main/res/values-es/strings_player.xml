@@ -93,4 +93,27 @@
     <string name="mini_player">Minirreproductor</string>
     <string name="mini_player_summary">Al volver a la biblioteca, el vídeo sigue en la parte inferior</string>
     <string name="mini_player_open">Volver al vídeo: %1$s</string>
+    <string name="kids_mode">Modo infantil</string>
+    <string name="kids_mode_hint">Todo permanece bloqueado hasta desbloquearlo. El botón de inicio solo lo bloquea Android: «Fijar aplicación» en los ajustes del sistema.</string>
+    <string name="kids_start">Iniciar</string>
+    <string name="kids_unlock_pin">Desbloquear con PIN</string>
+    <string name="kids_unlock_pin_summary">Si no: tocar las cuatro esquinas en sentido horario, empezando arriba a la izquierda</string>
+    <string name="kids_lock_back">Bloquear el botón Atrás</string>
+    <string name="kids_lock_volume">Bloquear los botones de volumen</string>
+    <string name="kids_minutes">Tiempo de visionado</string>
+    <string name="kids_episodes">Número de vídeos</string>
+    <string name="kids_unlimited">Sin límite</string>
+    <string name="kids_over">Se acabó por ahora</string>
+    <string name="pin">PIN</string>
+    <string name="pin_enter">Introducir PIN</string>
+    <string name="pin_new">Definir nuevo PIN</string>
+    <string name="pin_repeat">Repetir PIN</string>
+    <string name="pin_rule">De %1$d a %2$d dígitos. Un PIN olvidado solo se elimina borrando los datos de la aplicación.</string>
+    <string name="pin_differs">Los PIN no coinciden</string>
+    <string name="pin_wrong">PIN incorrecto</string>
+    <string name="pin_wait">Demasiados intentos. Espere %1$s.</string>
+    <string name="pin_remove">Quitar PIN</string>
+    <string name="pin_removed">PIN eliminado</string>
+    <string name="pin_saved">PIN guardado</string>
+    <string name="pin_none">No hay ningún PIN definido</string>
 </resources>

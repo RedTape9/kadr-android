@@ -92,4 +92,27 @@
     <string name="mini_player">Mini-Player</string>
     <string name="mini_player_summary">Beim Zurückgehen in die Mediathek läuft das Video unten weiter</string>
     <string name="mini_player_open">Zurück zum Video: %1$s</string>
+    <string name="kids_mode">Kindersperre</string>
+    <string name="kids_mode_hint">Alles bleibt gesperrt, bis entsperrt wird. Die Home-Taste kann nur Android selbst sperren: „App anheften“ in den Systemeinstellungen.</string>
+    <string name="kids_start">Starten</string>
+    <string name="kids_unlock_pin">Mit PIN entsperren</string>
+    <string name="kids_unlock_pin_summary">Sonst: die vier Ecken im Uhrzeigersinn antippen, oben links beginnen</string>
+    <string name="kids_lock_back">Zurück-Taste sperren</string>
+    <string name="kids_lock_volume">Lautstärketasten sperren</string>
+    <string name="kids_minutes">Schauzeit</string>
+    <string name="kids_episodes">Anzahl der Videos</string>
+    <string name="kids_unlimited">Unbegrenzt</string>
+    <string name="kids_over">Schluss für jetzt</string>
+    <string name="pin">PIN</string>
+    <string name="pin_enter">PIN eingeben</string>
+    <string name="pin_new">Neue PIN festlegen</string>
+    <string name="pin_repeat">PIN wiederholen</string>
+    <string name="pin_rule">%1$d bis %2$d Ziffern. Eine vergessene PIN lässt sich nur durch Löschen der App-Daten entfernen.</string>
+    <string name="pin_differs">Die PINs stimmen nicht überein</string>
+    <string name="pin_wrong">Falsche PIN</string>
+    <string name="pin_wait">Zu viele Versuche. Noch %1$s warten.</string>
+    <string name="pin_remove">PIN entfernen</string>
+    <string name="pin_removed">PIN entfernt</string>
+    <string name="pin_saved">PIN gespeichert</string>
+    <string name="pin_none">Es ist keine PIN festgelegt</string>
 </resources>

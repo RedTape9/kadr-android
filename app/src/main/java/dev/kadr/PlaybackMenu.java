@@ -78,6 +78,7 @@ final class PlaybackMenu extends PlayerMenu {
                                 ? R.string.decoder_auto
                                 : R.string.decoder_software,
                         this::decoder));
+        rows.add(row(R.string.kids_mode, new KidsMenu(screen)::show));
         rows.add(row(R.string.gestures_menu, this::gestures));
         choose(text(R.string.playback), rows);
     }

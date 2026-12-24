@@ -93,4 +93,27 @@
     <string name="mini_player">Mini player</string>
     <string name="mini_player_summary">Tornando alla libreria, il video continua in basso</string>
     <string name="mini_player_open">Torna al video: %1$s</string>
+    <string name="kids_mode">Modalità bambini</string>
+    <string name="kids_mode_hint">Tutto resta bloccato fino allo sblocco. Il tasto Home può essere bloccato solo da Android: «Blocco app su schermo» nelle impostazioni di sistema.</string>
+    <string name="kids_start">Avvia</string>
+    <string name="kids_unlock_pin">Sblocca con PIN</string>
+    <string name="kids_unlock_pin_summary">Altrimenti: toccare i quattro angoli in senso orario, iniziando in alto a sinistra</string>
+    <string name="kids_lock_back">Blocca il tasto Indietro</string>
+    <string name="kids_lock_volume">Blocca i tasti del volume</string>
+    <string name="kids_minutes">Tempo di visione</string>
+    <string name="kids_episodes">Numero di video</string>
+    <string name="kids_unlimited">Illimitato</string>
+    <string name="kids_over">Per ora basta</string>
+    <string name="pin">PIN</string>
+    <string name="pin_enter">Inserisci PIN</string>
+    <string name="pin_new">Imposta nuovo PIN</string>
+    <string name="pin_repeat">Ripeti PIN</string>
+    <string name="pin_rule">Da %1$d a %2$d cifre. Un PIN dimenticato si rimuove solo cancellando i dati dell’app.</string>
+    <string name="pin_differs">I PIN non coincidono</string>
+    <string name="pin_wrong">PIN errato</string>
+    <string name="pin_wait">Troppi tentativi. Attendere %1$s.</string>
+    <string name="pin_remove">Rimuovi PIN</string>
+    <string name="pin_removed">PIN rimosso</string>
+    <string name="pin_saved">PIN salvato</string>
+    <string name="pin_none">Nessun PIN impostato</string>
 </resources>

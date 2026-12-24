@@ -94,4 +94,27 @@
     <string name="mini_player">Мініплеєр</string>
     <string name="mini_player_summary">Після повернення до бібліотеки відео триває внизу</string>
     <string name="mini_player_open">Повернутися до відео: %1$s</string>
+    <string name="kids_mode">Дитячий режим</string>
+    <string name="kids_mode_hint">Усе заблоковано, доки не розблокують. Кнопку «Додому» може заблокувати лише сам Android: «Закріплення застосунків» у налаштуваннях системи.</string>
+    <string name="kids_start">Почати</string>
+    <string name="kids_unlock_pin">Розблокування PIN-кодом</string>
+    <string name="kids_unlock_pin_summary">Інакше: торкнутися чотирьох кутів за годинниковою стрілкою, починаючи з лівого верхнього</string>
+    <string name="kids_lock_back">Блокувати кнопку «Назад»</string>
+    <string name="kids_lock_volume">Блокувати кнопки гучності</string>
+    <string name="kids_minutes">Час перегляду</string>
+    <string name="kids_episodes">Кількість відео</string>
+    <string name="kids_unlimited">Без обмежень</string>
+    <string name="kids_over">На сьогодні все</string>
+    <string name="pin">PIN-код</string>
+    <string name="pin_enter">Введіть PIN-код</string>
+    <string name="pin_new">Задати новий PIN-код</string>
+    <string name="pin_repeat">Повторіть PIN-код</string>
+    <string name="pin_rule">Від %1$d до %2$d цифр. Забутий PIN-код можна прибрати, лише видаливши дані застосунку.</string>
+    <string name="pin_differs">PIN-коди не збігаються</string>
+    <string name="pin_wrong">Неправильний PIN-код</string>
+    <string name="pin_wait">Забагато спроб. Зачекайте %1$s.</string>
+    <string name="pin_remove">Видалити PIN-код</string>
+    <string name="pin_removed">PIN-код видалено</string>
+    <string name="pin_saved">PIN-код збережено</string>
+    <string name="pin_none">PIN-код не задано</string>
 </resources>

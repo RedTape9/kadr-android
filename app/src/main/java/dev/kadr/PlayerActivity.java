@@ -29,6 +29,7 @@ public final class PlayerActivity extends Screen {
     private PlayerMenus menus;
     PlayerPanel panel;
     private SmallWindow window;
+    private KidsLayer kids;
     PlaybackService service;
 
     private final ServiceConnection connection =
@@ -83,6 +84,8 @@ public final class PlayerActivity extends Screen {
                 new FrameLayout.LayoutParams(dp(54), dp(54), Gravity.END | Gravity.CENTER_VERTICAL);
         lp.setMarginEnd(dp(18));
         stage.addView(unlock, lp);
+        kids = new KidsLayer(this);
+        stage.addView(kids);
         stage.setOnClickListener(v -> tap());
         stage.setContentDescription(getString(R.string.toggle_controls));
         setContentView(stage);
@@ -176,7 +179,7 @@ public final class PlayerActivity extends Screen {
         if (pip) panel.close();
         controls.setVisibility(pip ? View.GONE : View.VISIBLE);
         unlock.setVisibility(View.GONE);
-        if (!pip && locked) lock(true);
+        if (!pip && locked && !kids.active()) lock(true);
         if (!pip) {
             immersive();
             hideLater();
@@ -219,6 +222,7 @@ public final class PlayerActivity extends Screen {
     private void lock(boolean value) {
         locked = value;
         unlock.setVisibility(value ? View.VISIBLE : View.GONE);
+        if (value) panel.close();
         controls.setVisibility(value ? View.GONE : View.VISIBLE);
         hideLater();
     }
@@ -233,6 +237,7 @@ public final class PlayerActivity extends Screen {
     /** Back to the library, which goes on showing the video if that is wanted. */
     private void leave() {
         if (ready()
+                && !kids.active()
                 && !isTaskRoot()
                 && !service.session.ended()
                 && service.session.failure() == null
@@ -245,13 +250,44 @@ public final class PlayerActivity extends Screen {
         window.leaving();
     }
 
+    /** Kids mode has started or ended. */
+    void kidsChanged() {
+        locked = kids.active();
+        lock(locked);
+        unlock.setVisibility(View.GONE);
+        // Buttons below must not be reachable with keys or by screen readers.
+        for (int i = 0; i < stage.getChildCount(); i++)
+            if (stage.getChildAt(i) != kids)
+                stage.getChildAt(i)
+                        .setImportantForAccessibility(
+                                locked
+                                        ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                                        : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+    }
+
+    private boolean kept(Setting<Boolean> lock) {
+        return kids != null && kids.active() && app().settings.get(lock);
+    }
+
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int key = event.getKeyCode();
+        boolean volume =
+                key == KeyEvent.KEYCODE_VOLUME_UP
+                        || key == KeyEvent.KEYCODE_VOLUME_DOWN
+                        || key == KeyEvent.KEYCODE_VOLUME_MUTE;
+        if (volume && kept(KidsPreferences.LOCK_VOLUME)) return true;
+        return super.dispatchKeyEvent(event);
+    }
+
     @SuppressWarnings({"deprecation", "MissingSuperCall"})
     public void onBackPressed() {
+        if (kept(KidsPreferences.LOCK_BACK)) return;
         if (panel != null && panel.open()) panel.close();
         else leave();
     }
 
     void tap() {
+        if (kids.active()) return;
         if (panel.open()) {
             panel.close();
             return;
@@ -412,6 +448,7 @@ public final class PlayerActivity extends Screen {
 
     private void render() {
         if (!ready()) return;
+        kids.render(service.kids);
         VideoEngine engine = service.engine;
         Session session = service.session;
         Video video = service.current();
