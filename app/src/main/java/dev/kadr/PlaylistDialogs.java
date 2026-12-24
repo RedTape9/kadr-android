@@ -46,10 +46,10 @@ final class PlaylistDialogs {
 
     void browse() {
         List<String> names = lists.names();
-        AlertDialog.Builder dialog = new AlertDialog.Builder(screen).setTitle("Плейлисты");
+        AlertDialog.Builder dialog = new AlertDialog.Builder(screen).setTitle(R.string.playlists);
         if (names.isEmpty())
-            dialog.setMessage("Удерживайте видео в медиатеке и выберите «Добавить в плейлист».")
-                    .setPositiveButton("Понятно", null);
+            dialog.setMessage(R.string.playlists_hint)
+                    .setPositiveButton(R.string.got_it, null);
         else dialog.setItems(names.toArray(new String[0]), (d, i) -> open(names.get(i)));
         dialog.show();
     }
@@ -58,15 +58,17 @@ final class PlaylistDialogs {
         List<String> queue = lists.items(name);
         String[] titles =
                 queue.stream()
-                        .map(uri -> screen.app().library.get(uri).title())
+                        .map(uri -> Texts.title(screen, screen.app().library.get(uri)))
                         .toArray(String[]::new);
         AlertDialog dialog =
                 new AlertDialog.Builder(screen)
                         .setTitle(name)
                         .setItems(titles, (d, i) -> screen.play(queue.get(i), queue))
-                        .setPositiveButton("С начала", (d, i) -> screen.play(queue.get(0), queue))
+                        .setPositiveButton(
+                                R.string.playlist_play,
+                                (d, i) -> screen.play(queue.get(0), queue))
                         .setNeutralButton(
-                                "Перемешать",
+                                R.string.playlist_shuffle,
                                 (d, i) -> {
                                     Collections.shuffle(queue);
                                     screen.play(queue.get(0), queue);
@@ -77,16 +79,16 @@ final class PlaylistDialogs {
                         (parent, v, index, id) -> {
                             new AlertDialog.Builder(screen)
                                     .setTitle(titles[index])
-                                    .setMessage("Убрать из плейлиста?")
+                                    .setMessage(R.string.playlist_remove)
                                     .setPositiveButton(
-                                            "Убрать",
+                                            R.string.remove,
                                             (d, button) -> {
                                                 lists.remove(name, queue.get(index));
                                                 save();
                                                 dialog.dismiss();
                                                 if (!lists.items(name).isEmpty()) open(name);
                                             })
-                                    .setNegativeButton("Отмена", null)
+                                    .setNegativeButton(R.string.cancel, null)
                                     .show();
                             return true;
                         });
@@ -94,9 +96,9 @@ final class PlaylistDialogs {
 
     void add(String uri) {
         List<String> names = lists.names();
-        names.add(0, "＋  Новый плейлист");
+        names.add(0, "＋  " + screen.getString(R.string.playlist_new));
         new AlertDialog.Builder(screen)
-                .setTitle("Добавить в плейлист")
+                .setTitle(R.string.playlist_add)
                 .setItems(
                         names.toArray(new String[0]),
                         (d, i) -> {
@@ -105,16 +107,16 @@ final class PlaylistDialogs {
                                 return;
                             }
                             EditText input = new EditText(screen);
-                            input.setHint("Название");
+                            input.setHint(R.string.playlist_name);
                             input.setSingleLine();
                             new AlertDialog.Builder(screen)
-                                    .setTitle("Новый плейлист")
+                                    .setTitle(R.string.playlist_new)
                                     .setView(input)
                                     .setPositiveButton(
-                                            "Создать",
+                                            R.string.playlist_create,
                                             (dialog, button) ->
                                                     append(input.getText().toString(), uri))
-                                    .setNegativeButton("Отмена", null)
+                                    .setNegativeButton(R.string.cancel, null)
                                     .show();
                         })
                 .show();
@@ -122,11 +124,11 @@ final class PlaylistDialogs {
 
     private void append(String name, String uri) {
         if (name.trim().isEmpty()) {
-            screen.toast("Введите название");
+            screen.toast(R.string.playlist_name_missing);
             return;
         }
         lists.add(name, uri);
         save();
-        screen.toast("В плейлисте • " + name.trim());
+        screen.toast(screen.getString(R.string.playlist_added, name.trim()));
     }
 }

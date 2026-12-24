@@ -51,7 +51,9 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
         getSystemService(NotificationManager.class)
                 .createNotificationChannel(
                         new NotificationChannel(
-                                CHANNEL, "Воспроизведение", NotificationManager.IMPORTANCE_LOW));
+                                CHANNEL,
+                                getString(R.string.playback),
+                                NotificationManager.IMPORTANCE_LOW));
         wake =
                 getSystemService(PowerManager.class)
                         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Kadr:Playback");
@@ -165,7 +167,7 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
     public void failure() {
         Toast.makeText(
                         this,
-                        "Не удалось начать просмотр. Проверьте файл, звук или подключение.",
+                        R.string.playback_failed,
                         Toast.LENGTH_LONG)
                 .show();
         changed();
@@ -187,7 +189,7 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
         if (video == null) return;
         media.setMetadata(
                 new MediaMetadata.Builder()
-                        .putString(MediaMetadata.METADATA_KEY_TITLE, video.title())
+                        .putString(MediaMetadata.METADATA_KEY_TITLE, Texts.title(this, video))
                         .putLong(MediaMetadata.METADATA_KEY_DURATION, engine.duration())
                         .build());
         media.setPlaybackState(
@@ -207,11 +209,13 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
                         .build());
     }
 
-    private Notification.Action action(int icon, String id, String name) {
+    private Notification.Action action(int icon, String id, int name) {
         Intent command = new Intent(this, PlaybackService.class).setAction(id);
         PendingIntent pi = PendingIntent.getService(this, 0, command, PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Action.Builder(
-                        android.graphics.drawable.Icon.createWithResource(this, icon), name, pi)
+                        android.graphics.drawable.Icon.createWithResource(this, icon),
+                        getString(name),
+                        pi)
                 .build();
     }
 
@@ -228,21 +232,28 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_play)
-                .setContentTitle(video == null ? "Kadr" : video.title())
+                .setContentTitle(
+                        video == null
+                                ? getString(R.string.app_name)
+                                : Texts.title(this, video))
                 .setContentIntent(pi)
                 .setOnlyAlertOnce(true)
                 .setStyle(
                         new Notification.MediaStyle()
                                 .setMediaSession(media.getSessionToken())
                                 .setShowActionsInCompactView(0, 1, 2))
-                .addAction(action(R.drawable.ic_prev, "prev", "Назад"))
+                .addAction(action(R.drawable.ic_prev, "prev", R.string.notification_previous))
                 .addAction(
                         action(
                                 playing ? R.drawable.ic_pause : R.drawable.ic_play,
                                 "toggle",
-                                playing ? "Пауза" : "Играть"))
-                .addAction(action(R.drawable.ic_next, "next", "Далее"))
-                .addAction(action(android.R.drawable.ic_menu_close_clear_cancel, "stop", "Закрыть"))
+                                playing ? R.string.pause : R.string.notification_play))
+                .addAction(action(R.drawable.ic_next, "next", R.string.notification_next))
+                .addAction(
+                        action(
+                                android.R.drawable.ic_menu_close_clear_cancel,
+                                "stop",
+                                R.string.notification_close))
                 .build();
     }
 

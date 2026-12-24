@@ -45,6 +45,10 @@ final class PlayerMenus {
         return service().engine.player;
     }
 
+    private String text(int id, Object... values) {
+        return screen.getString(id, values);
+    }
+
     private void choose(String title, String[] rows, IntConsumer select) {
         new AlertDialog.Builder(screen)
                 .setTitle(title)
@@ -64,17 +68,17 @@ final class PlayerMenus {
             Video entry = screen.app().library.get(uris.get(i));
             names[i] =
                     (uris.get(i).equals(session().current()) ? "▶  " : "")
-                            + (entry == null ? "Видео" : entry.title());
+                            + Texts.title(screen, entry);
         }
-        choose("Очередь  ·  " + names.length, names, i -> session().select(uris.get(i)));
+        choose(text(R.string.queue_size, names.length), names, i -> session().select(uris.get(i)));
     }
 
     void speed() {
         float[] rates = {.25f, .5f, .75f, .9f, 1, 1.1f, 1.25f, 1.5f, 1.75f, 2, 2.5f, 3, 4};
         String[] labels = new String[rates.length];
-        for (int i = 0; i < rates.length; i++) labels[i] = rates[i] + "×";
+        for (int i = 0; i < rates.length; i++) labels[i] = Texts.speed(screen, rates[i]);
         choose(
-                "Скорость",
+                text(R.string.speed),
                 labels,
                 i -> {
                     service().engine.speed = Playback.speed(rates[i]);
@@ -94,15 +98,15 @@ final class PlayerMenus {
             SURFACE_ORIGINAL
         };
         choose(
-                "Масштаб",
+                text(R.string.scale),
                 new String[] {
-                    "Вписать",
-                    "Заполнить с обрезкой",
-                    "Растянуть",
+                    text(R.string.scale_fit),
+                    text(R.string.scale_crop),
+                    text(R.string.scale_stretch),
                     "16∶9",
                     "4∶3",
-                    "2,35∶1",
-                    "Оригинал"
+                    Texts.ratio(screen, 2.35),
+                    text(R.string.scale_original)
                 },
                 i -> player().setVideoScale(values[i]));
     }
@@ -112,17 +116,17 @@ final class PlayerMenus {
                 subtitle ? player().getSpuTracks() : player().getAudioTracks();
         int n = tracks == null ? 0 : tracks.length;
         String[] labels = new String[n + 2];
-        labels[0] = subtitle ? "Открыть файл субтитров" : "Эквалайзер";
-        labels[1] = subtitle ? "Синхронизация субтитров" : "Синхронизация звука";
+        labels[0] = text(subtitle ? R.string.subtitles_open : R.string.equalizer);
+        labels[1] = text(subtitle ? R.string.subtitles_delay : R.string.audio_delay);
         int current = subtitle ? player().getSpuTrack() : player().getAudioTrack();
         for (int j = 0; j < n; j++) {
             var track = tracks[j];
             labels[j + 2] =
                     (current == track.id ? "✓  " : "")
-                            + (track.id == -1 ? "Отключить" : track.name);
+                            + (track.id == -1 ? text(R.string.turn_off) : track.name);
         }
         choose(
-                subtitle ? "Субтитры" : "Звук",
+                text(subtitle ? R.string.subtitles : R.string.audio),
                 labels,
                 i -> {
                     if (i == 1) delay(subtitle);
@@ -141,11 +145,11 @@ final class PlayerMenus {
 
     private void equalizer() {
         String[] presets = new String[MediaPlayer.Equalizer.getPresetCount() + 1];
-        presets[0] = "Отключить";
+        presets[0] = text(R.string.turn_off);
         for (int i = 1; i < presets.length; i++)
             presets[i] = MediaPlayer.Equalizer.getPresetName(i - 1);
         choose(
-                "Эквалайзер",
+                text(R.string.equalizer),
                 presets,
                 i ->
                         player().setEqualizer(
@@ -157,16 +161,20 @@ final class PlayerMenus {
     private void delay(boolean subtitle) {
         long current = (subtitle ? player().getSpuDelay() : player().getAudioDelay()) / 1000;
         int[] steps = {-500, -100, -50, 0, 50, 100, 500};
+        String[] labels = new String[steps.length];
+        for (int i = 0; i < steps.length; i++)
+            labels[i] =
+                    steps[i] == 0
+                            ? text(R.string.delay_reset)
+                            : Texts.milliseconds(screen, steps[i]);
         choose(
-                "Сдвиг  ·  " + current + " мс",
-                new String[] {
-                    "−500 мс", "−100 мс", "−50 мс", "Сбросить", "+50 мс", "+100 мс", "+500 мс"
-                },
+                text(R.string.delay, Texts.milliseconds(screen, current)),
+                labels,
                 i -> {
                     long target = steps[i] == 0 ? 0 : current + steps[i];
                     if (subtitle) player().setSpuDelay(target * 1000);
                     else player().setAudioDelay(target * 1000);
-                    screen.message(target + " мс");
+                    screen.message(Texts.milliseconds(screen, target));
                 });
     }
 
@@ -195,13 +203,13 @@ final class PlayerMenus {
                                                                 true);
                                         screen.toast(
                                                 ok
-                                                        ? "Субтитры добавлены"
-                                                        : "Не удалось подключить субтитры");
+                                                        ? R.string.subtitles_added
+                                                        : R.string.subtitles_failed);
                                     }
                                 });
                     } catch (IOException | RuntimeException bad) {
                         screen.runOnUiThread(
-                                () -> screen.toast("Не удалось открыть субтитры. Максимум 8 МБ."));
+                                () -> screen.toast(R.string.subtitles_unreadable));
                     }
                 });
     }
@@ -210,20 +218,33 @@ final class PlayerMenus {
         Playback p = policy();
         long left = p.remaining(SystemClock.elapsedRealtime());
         String loop =
-                p.a() < 0 ? "Задать начало A" : p.b() < 0 ? "Задать конец B" : "Снять повтор A–B";
-        String[] repeats = {"выкл.", "одно видео", "вся очередь"};
+                text(
+                        p.a() < 0
+                                ? R.string.loop_set_a
+                                : p.b() < 0 ? R.string.loop_set_b : R.string.loop_clear);
+        String[] repeats = {
+            text(R.string.repeat_off), text(R.string.repeat_one), text(R.string.repeat_all)
+        };
         choose(
-                "Воспроизведение",
+                text(R.string.playback),
                 new String[] {
-                    "Закладки",
-                    "Главы",
+                    text(R.string.bookmarks),
+                    text(R.string.chapters),
                     loop,
-                    "Повтор  ·  " + repeats[p.repeat.ordinal()],
-                    "Перемешать очередь",
-                    "Таймер сна" + (left > 0 ? "  ·  " + Playback.time(left) : ""),
-                    "Фоновый звук  ·  " + (service().background ? "вкл." : "выкл."),
-                    "Декодер  ·  " + (service().engine.hardware ? "авто" : "программный"),
-                    "Управление жестами"
+                    text(R.string.repeat_mode, repeats[p.repeat.ordinal()]),
+                    text(R.string.queue_shuffle),
+                    left > 0
+                            ? text(R.string.sleep_timer_left, Playback.time(left))
+                            : text(R.string.sleep_timer),
+                    text(
+                            service().background
+                                    ? R.string.background_menu_on
+                                    : R.string.background_menu_off),
+                    text(
+                            service().engine.hardware
+                                    ? R.string.decoder_auto
+                                    : R.string.decoder_software),
+                    text(R.string.gestures_menu)
                 },
                 i -> {
                     switch (i) {
@@ -231,18 +252,11 @@ final class PlayerMenus {
                         case 1 -> chapters();
                         case 2 -> {
                             p.loopPoint(Math.max(0, service().engine.position()));
-                            screen.message(
-                                    p.a() < 0
-                                            ? "Повтор снят"
-                                            : "A  "
-                                                    + Playback.time(p.a())
-                                                    + (p.b() < 0
-                                                            ? "  ·  выберите B"
-                                                            : "   B  " + Playback.time(p.b())));
+                            screen.message(loopMessage(p));
                         }
                         case 3 ->
                                 choose(
-                                        "Повтор",
+                                        text(R.string.repeat),
                                         repeats,
                                         j -> p.repeat = Playback.Repeat.values()[j]);
                         case 4 -> {
@@ -253,9 +267,10 @@ final class PlayerMenus {
                         case 6 -> {
                             service().background = !service().background;
                             screen.message(
-                                    service().background
-                                            ? "Фоновый звук включён"
-                                            : "Фоновый звук выключен");
+                                    text(
+                                            service().background
+                                                    ? R.string.background_on
+                                                    : R.string.background_off));
                         }
                         case 7 -> {
                             service().engine.hardware = !service().engine.hardware;
@@ -263,30 +278,31 @@ final class PlayerMenus {
                         }
                         case 8 ->
                                 new AlertDialog.Builder(screen)
-                                        .setTitle("Жесты")
-                                        .setMessage(
-                                                "Двойное касание по краям — ±10 секунд, по центру —"
-                                                    + " пауза.\n\n"
-                                                    + "Проведите по горизонтали для перемотки. По"
-                                                    + " вертикали слева меняется яркость, справа —"
-                                                    + " громкость.")
-                                        .setPositiveButton("Понятно", null)
+                                        .setTitle(R.string.gestures)
+                                        .setMessage(R.string.gestures_help)
+                                        .setPositiveButton(R.string.got_it, null)
                                         .show();
                     }
                 });
     }
 
+    private String loopMessage(Playback p) {
+        if (p.a() < 0) return text(R.string.loop_cleared);
+        if (p.b() < 0) return text(R.string.loop_from, Playback.time(p.a()));
+        return text(R.string.loop_range, Playback.time(p.a()), Playback.time(p.b()));
+    }
+
     private void timer() {
         int[] minutes = {0, 5, 10, 15, 20, 30, 45, 60, 90, 120};
         String[] options = new String[minutes.length];
-        options[0] = "Отключить";
-        for (int i = 1; i < options.length; i++) options[i] = minutes[i] + " мин";
+        options[0] = text(R.string.turn_off);
+        for (int i = 1; i < options.length; i++) options[i] = text(R.string.minutes, minutes[i]);
         choose(
-                "Таймер сна",
+                text(R.string.sleep_timer),
                 options,
                 i -> {
                     policy().timer(SystemClock.elapsedRealtime(), minutes[i]);
-                    screen.message(i == 0 ? "Таймер отключён" : options[i]);
+                    screen.message(i == 0 ? text(R.string.sleep_timer_off) : options[i]);
                 });
     }
 
@@ -295,22 +311,24 @@ final class PlayerMenus {
         if (video == null) return;
         List<Long> marks = video.marks();
         String[] rows = new String[marks.size() + 1];
-        rows[0] = "＋  Добавить закладку";
+        rows[0] = "＋  " + text(R.string.bookmark_add);
         for (int i = 0; i < marks.size(); i++) rows[i + 1] = Playback.time(marks.get(i));
         choose(
-                "Закладки",
+                text(R.string.bookmarks),
                 rows,
                 i -> {
                     if (!video.uri().equals(session().current())) return;
                     if (i == 0) {
                         long time = Math.max(0, service().engine.position());
                         if (!marks.contains(time)) screen.app().library.mark(video.uri(), time);
-                        screen.message("Закладка  ·  " + Playback.time(time));
+                        screen.message(text(R.string.bookmark_added, Playback.time(time)));
                     } else {
                         long time = marks.get(i - 1);
                         choose(
                                 Playback.time(time),
-                                new String[] {"Перейти", "Удалить закладку"},
+                                new String[] {
+                                    text(R.string.bookmark_open), text(R.string.bookmark_delete)
+                                },
                                 j -> {
                                     if (j == 0) session().seek(time);
                                     else screen.app().library.mark(video.uri(), time);
@@ -322,7 +340,7 @@ final class PlayerMenus {
     private void chapters() {
         MediaPlayer.Chapter[] chapters = player().getChapters(-1);
         if (chapters == null || chapters.length == 0) {
-            screen.toast("В видео нет глав");
+            screen.toast(R.string.chapters_empty);
             return;
         }
         String[] names = new String[chapters.length];
@@ -330,7 +348,9 @@ final class PlayerMenus {
             names[i] =
                     Playback.time(chapters[i].timeOffset)
                             + "  "
-                            + (chapters[i].name == null ? "Глава " + (i + 1) : chapters[i].name);
-        choose("Главы", names, i -> player().setChapter(i));
+                            + (chapters[i].name == null
+                                    ? text(R.string.chapter_number, i + 1)
+                                    : chapters[i].name);
+        choose(text(R.string.chapters), names, i -> player().setChapter(i));
     }
 }
