@@ -19,20 +19,44 @@ public final class Session {
         void seek(long value);
     }
 
+    /** Lets preferences take part in opening a video. */
+    public interface Rules {
+        /** Whether a video opened anew continues where it was left. */
+        boolean resumes();
+
+        /** Called right before the engine loads the video. */
+        void opening(String uri);
+    }
+
+    private static final Rules DEFAULTS =
+            new Rules() {
+                public boolean resumes() {
+                    return true;
+                }
+
+                public void opening(String uri) {}
+            };
+
     private final Library library;
     private final Engine engine;
+    private final Rules rules;
     private Playback policy;
     private boolean ended;
 
     public Session(Library library, Engine engine) {
+        this(library, engine, DEFAULTS);
+    }
+
+    public Session(Library library, Engine engine, Rules rules) {
         this.library = library;
         this.engine = engine;
+        this.rules = rules;
     }
 
     public void start(List<String> items, String uri) {
         checkpoint();
         policy = new Playback(items, uri);
-        load(uri);
+        load(uri, rules.resumes());
     }
 
     public Playback policy() {
@@ -47,11 +71,12 @@ public final class Session {
         return ended;
     }
 
-    private void load(String uri) {
+    private void load(String uri, boolean resume) {
         ended = uri == null;
         if (!ended) {
             Video entry = library.get(uri);
-            engine.load(uri, entry == null ? 0 : entry.position());
+            rules.opening(uri);
+            engine.load(uri, resume && entry != null ? entry.position() : 0);
         }
     }
 
@@ -62,13 +87,14 @@ public final class Session {
 
     public void select(String uri) {
         checkpoint();
-        load(policy.select(uri));
+        boolean reload = uri.equals(current());
+        load(policy.select(uri), reload || rules.resumes());
     }
 
     public void step(int direction, boolean automatic) {
         if (automatic) library.progress(current(), 0, engine.duration());
         else checkpoint();
-        load(policy.advance(direction, automatic));
+        load(policy.advance(direction, automatic), rules.resumes());
     }
 
     public void seek(long time) {
@@ -81,7 +107,7 @@ public final class Session {
     }
 
     public void toggle() {
-        if (ended) load(current());
+        if (ended) load(current(), true);
         else if (engine.playing()) pause();
         else engine.play();
     }

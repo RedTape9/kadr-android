@@ -70,6 +70,34 @@ public class SessionTest {
         assertEquals(60000, decoder.time);
     }
 
+    @Test
+    public void startsFromTheBeginningWhenResumingIsOff() {
+        library.progress("b", 5000, 60000);
+        List<String> opened = new ArrayList<>();
+        Session fresh =
+                new Session(
+                        library,
+                        decoder,
+                        new Session.Rules() {
+                            public boolean resumes() {
+                                return false;
+                            }
+
+                            public void opening(String uri) {
+                                opened.add(uri);
+                            }
+                        });
+        fresh.start(List.of("a", "b"), "a");
+        assertEquals(0, decoder.time);
+        decoder.time = 7000;
+        fresh.select("a");
+        assertEquals("Reloading the same video keeps its position", 7000, decoder.time);
+        fresh.select("b");
+        assertEquals(0, decoder.time);
+        assertEquals(7000, library.get("a").position());
+        assertEquals(List.of("a", "a", "b"), opened);
+    }
+
     private static class Decoder implements Session.Engine {
         String source;
         long time;
