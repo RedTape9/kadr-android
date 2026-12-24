@@ -29,6 +29,11 @@ android {
     }
 }
 
+// The release build has the same sources, so running every test twice only costs time.
+androidComponents {
+    beforeVariants(selector().withBuildType('release')) { it.enableUnitTest = false }
+}
+
 dependencies {
     implementation project(':core')
     implementation project(':iptv')
