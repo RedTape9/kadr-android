@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="retry">Спробувати ще раз</string>
+    <string name="reconnecting">З’єднання втрачено. Повторне підключення: спроба %1$d із %2$d</string>
+    <string name="failure_network">Не вдалося під’єднатися. Перевірте інтернет або спробуйте пізніше.</string>
+    <string name="failure_denied">Сервер відмовляє в доступі. Перевірте дані для входу або підписку.</string>
+    <string name="failure_not_found">За цією адресою нічого не знайдено. Можливо, вміст переміщено або видалено.</string>
+    <string name="failure_format">Це відео неможливо відтворити. Воно пошкоджене або має невідомий формат.</string>
+    <string name="failure_protocol">Цей потік використовує протокол, який програвач Kadr не підтримує, наприклад SRT або RTMPS.</string>
+    <string name="failure_audio_busy">Звук зараз використовує дзвінок або інший застосунок.</string>
+</resources>

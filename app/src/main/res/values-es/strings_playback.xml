@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="retry">Reintentar</string>
+    <string name="reconnecting">Conexión perdida. Reconectando: intento %1$d de %2$d</string>
+    <string name="failure_network">No se pudo conectar. Compruebe la conexión a Internet o inténtelo más tarde.</string>
+    <string name="failure_denied">El servidor deniega el acceso. Compruebe los datos de acceso o la suscripción.</string>
+    <string name="failure_not_found">No se encontró nada en esta dirección. Quizá se haya movido o eliminado.</string>
+    <string name="failure_format">Este vídeo no se puede reproducir. Puede estar dañado o tener un formato desconocido.</string>
+    <string name="failure_protocol">Esta emisión usa un protocolo que el reproductor de Kadr no admite, como SRT o RTMPS.</string>
+    <string name="failure_audio_busy">Una llamada u otra aplicación está usando el sonido.</string>
+</resources>

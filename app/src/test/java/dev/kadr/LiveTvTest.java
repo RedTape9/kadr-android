@@ -1,0 +1,270 @@
+package dev.kadr;
+
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.ComponentName;
+import android.content.Intent;
+import android.os.Looper;
+import android.view.KeyEvent;
+import android.view.View;
+
+import dev.kadr.iptv.*;
+
+import org.junit.*;
+import org.robolectric.*;
+import org.robolectric.shadows.ShadowAlertDialog;
+
+import java.time.Duration;
+import java.util.*;
+
+public class LiveTvTest extends Layouts {
+    private static final IptvFilter CHANNELS = IptvFilter.of(IptvKind.CHANNEL);
+    private Kadr app;
+    private IptvFixture fixture;
+    private FakeVideoEngine engine;
+    private PlaybackService service;
+    private PlayerActivity player;
+
+    public LiveTvTest(String language) {
+        super(language);
+    }
+
+    @Before
+    public void open() throws Exception {
+        app = (Kadr) RuntimeEnvironment.getApplication();
+        fixture = new IptvFixture(app, app.settings);
+        app.iptv = fixture.iptv;
+        app.logos = new Logos(app, new Http(1000, 1000), Runnable::run);
+        app.engines =
+                (context, listener) -> {
+                    engine = new FakeVideoEngine(listener);
+                    engine.length = 0;
+                    return engine;
+                };
+        service = Robolectric.setupService(PlaybackService.class);
+        shadowOf(app)
+                .setComponentNameAndServiceForBindService(
+                        new ComponentName(app, PlaybackService.class),
+                        service.onBind(new Intent()));
+    }
+
+    @After
+    public void close() {
+        fixture.close();
+    }
+
+    private static String entry(String attributes, String name, String address) {
+        return "#EXTINF:-1 " + attributes + "," + name + "\n" + address + "\n";
+    }
+
+    private void list(String... entries) {
+        fixture.add(IptvDraft.text("TV", "#EXTM3U\n" + String.join("", entries)));
+    }
+
+    private void play(int index) {
+        IptvEntry entry = fixture.page(CHANNELS).get(index);
+        app.live = new LiveRequest(CHANNELS, index, entry);
+        player =
+                Robolectric.buildActivity(PlayerActivity.class, new Intent().setAction("live"))
+                        .setup()
+                        .get();
+        pass(100);
+    }
+
+    private void pass(long milliseconds) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(milliseconds));
+        engine.advance(milliseconds);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+    }
+
+    private String loaded() {
+        return engine.loaded.get(engine.loaded.size() - 1);
+    }
+
+    private void three() {
+        list(
+                entry("tvg-chno=\"5\"", "Eins", "http://h/1"),
+                entry("tvg-chno=\"6\"", "Zwei", "http://h/2"),
+                entry("tvg-chno=\"12\"", "Drei", "http://h/3"));
+    }
+
+    @Test
+    public void channelPlaysWithoutEnteringTheLibrary() {
+        three();
+        play(0);
+        assertEquals("http://h/1", loaded());
+        assertTrue(engine.playing());
+        assertTrue(app.library.list("", false).isEmpty());
+        assertEquals("Eins", service.live.request().title());
+        assertTrue(service.live.switchTime() >= 0);
+        assertEquals(List.of("Eins"), fixture.names(CHANNELS.watched()));
+        service.preferences.chooseScale(Aspect.CROP);
+        assertEquals(VideoChoices.NONE, app.remembered.get("http://h/1"));
+        assertEquals(
+                Aspect.CROP, app.remembered.get(service.live.request().name()).scale());
+        player.finish();
+    }
+
+    @Test
+    public void keysAndNumbersChangeTheChannel() {
+        three();
+        play(0);
+        player.onKeyDown(KeyEvent.KEYCODE_CHANNEL_UP, null);
+        pass(400);
+        assertEquals("http://h/2", loaded());
+        player.onKeyDown(KeyEvent.KEYCODE_CHANNEL_DOWN, null);
+        player.onKeyDown(KeyEvent.KEYCODE_CHANNEL_DOWN, null);
+        pass(400);
+        assertFalse("Skipped channels are not opened", engine.loaded.size() > 3);
+        player.onKeyDown(KeyEvent.KEYCODE_1, null);
+        player.onKeyDown(KeyEvent.KEYCODE_2, null);
+        pass(NumberEntry.PAUSE + 500);
+        pass(400);
+        assertEquals("http://h/3", loaded());
+        player.onKeyDown(KeyEvent.KEYCODE_6, null);
+        pass(NumberEntry.PAUSE + 500);
+        pass(400);
+        assertEquals("http://h/2", loaded());
+        player.onKeyDown(KeyEvent.KEYCODE_LAST_CHANNEL, null);
+        pass(400);
+        assertEquals("http://h/3", loaded());
+        service.step(1);
+        pass(400);
+        assertEquals("After the last comes the first", "http://h/1", loaded());
+    }
+
+    @Test
+    public void failingStreamIsReplacedByTheNextVariant() {
+        list(entry("", "ARD", "http://h/a"), entry("", "ARD", "http://h/b"));
+        play(0);
+        assertEquals("http://h/a", loaded());
+        engine.fail(Failure.NETWORK);
+        pass(100);
+        assertEquals("http://h/b", loaded());
+        assertTrue(service.session.active());
+        engine.fail(Failure.NETWORK);
+        pass(100);
+        assertTrue("Both have failed, so wait", service.session.reconnecting());
+        assertEquals(2, engine.loaded.size());
+        pass(Reconnect.FIRST_DELAY + 500);
+        assertEquals(3, engine.loaded.size());
+    }
+
+    @Test
+    public void headersBufferAndLimitsReachTheEngine() {
+        String options = "#EXTVLCOPT:http-user-agent=TV\n#EXTVLCOPT:http-referrer=http://r/\n";
+        list(
+                "#EXTINF:-1,A\n" + options + "http://h/1|Cookie=a%3Db\n",
+                entry("", "B", "udp://@239.1.1.1:1234"));
+        app.settings.set(IptvPreferences.BUFFER, 2000);
+        app.settings.set(IptvPreferences.LIMIT, 720);
+        app.settings.set(IptvPreferences.LIMIT_METERED, 720);
+        play(0);
+        assertEquals("TV", engine.options.userAgent());
+        assertEquals("http://r/", engine.options.referer());
+        assertEquals(2000, engine.options.networkBuffer());
+        assertEquals(720, engine.options.maxHeight());
+        assertEquals(List.of("Cookie"), service.live.unsupportedHeaders());
+
+        long source = fixture.page(CHANNELS).get(0).source();
+        IptvOptions relay =
+                new IptvOptions(0, false, 30, 1, 500, "http://router:4022", "proxy:80", false);
+        fixture.<Boolean>await(
+                done -> fixture.iptv.changeOptions(source, relay, () -> done.accept(true)));
+        service.step(1);
+        pass(400);
+        assertEquals("http://router:4022/udp/239.1.1.1:1234", loaded());
+        assertEquals("proxy:80", engine.options.proxy());
+        assertEquals(500, engine.options.networkBuffer());
+        assertEquals("", engine.options.userAgent());
+        assertTrue(service.live.exclusive());
+    }
+
+    @Test
+    public void radioContinuesInTheBackground() throws Exception {
+        list(entry("radio=\"true\"", "Radio Eins", "http://h/r"), entry("", "TV", "http://h/t"));
+        play(0);
+        layout(player, 320, 568, "live-radio");
+        assertTrue(service.continues());
+        service.step(1);
+        pass(400);
+        assertFalse(service.continues());
+    }
+
+    @Test
+    public void ordinaryVideoTakesThePlayerBack() {
+        three();
+        play(0);
+        app.library.add("content://a/1", "Film");
+        app.queue = List.of("content://a/1");
+        Robolectric.buildActivity(
+                        PlayerActivity.class,
+                        new Intent().setData(android.net.Uri.parse("content://a/1")))
+                .setup();
+        pass(100);
+        assertEquals("content://a/1", loaded());
+        assertFalse(service.live.active());
+        assertEquals("", engine.options.userAgent());
+    }
+
+    @Test
+    public void informationAndListFitOverThePicture() throws Exception {
+        list(
+                entry("tvg-id=\"a\" tvg-chno=\"5\"", "Das Erste", "http://h/1"),
+                entry("", "ZDF", "http://h/2"));
+        long now = System.currentTimeMillis();
+        StringBuilder guide = new StringBuilder("<tv>");
+        for (int i = 0; i < 3; i++)
+            guide.append("<programme channel=\"a\" start=\"")
+                    .append(time(now + (i * 2 - 1) * 1_800_000L))
+                    .append("\" stop=\"")
+                    .append(time(now + (i * 2 + 1) * 1_800_000L))
+                    .append("\"><title>Sendung ")
+                    .append(i)
+                    .append("</title></programme>");
+        fixture.page("/g", guide + "</tv>");
+        fixture.<Object>await(
+                done ->
+                        fixture.iptv.addGuide(
+                                "g",
+                                new IptvAccess(fixture.root + "/g"),
+                                IptvFixture.listener(done)));
+        play(0);
+        layout(player, 320, 568, "live-player");
+        pass(400);
+        View root = layout(player, 320, 568, "live-player");
+        bounds(root, "5  ·  Das Erste");
+        layout(player, 640, 300, "live-player-landscape");
+        pass(400);
+        View wide = layout(player, 640, 300, "live-player-landscape");
+        assertTrue(
+                bounds(wide, player.getString(R.string.pause)).bottom
+                        <= bounds(wide, "5  ·  Das Erste").top);
+        click(player, R.string.queue);
+        for (int i = 0; i < 3; i++) {
+            layout(player, 640, 300, "live-player-list");
+            pass(100);
+        }
+        click(player, R.string.iptv_programme);
+        layout(player, 640, 300, "live-player-programme");
+        player.onBackPressed();
+        assertFalse(player.isFinishing());
+        player.tap();
+        click(player, R.string.more);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-live-menu");
+        ShadowAlertDialog.getLatestAlertDialog()
+                .getListView()
+                .performItemClick(
+                        null,
+                        ShadowAlertDialog.getLatestAlertDialog().getListView().getCount() - 1,
+                        0);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-live-info");
+    }
+
+    private static String time(long at) {
+        return java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss Z")
+                .withZone(java.time.ZoneOffset.UTC)
+                .format(java.time.Instant.ofEpochMilli(at));
+    }
+}

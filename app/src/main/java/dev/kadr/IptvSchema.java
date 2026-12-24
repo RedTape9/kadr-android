@@ -3,7 +3,7 @@ package dev.kadr;
 import android.database.sqlite.SQLiteDatabase;
 
 /**
- * Tables for IPTV, version 2 of the {@link Database}.
+ * Tables for IPTV, version 3 of the {@link Database}.
  *
  * <p>Catalog rows belong to a generation of their source. An update writes the next generation in
  * small transactions, and only {@code iptv_sources.generation} decides which one is visible. The

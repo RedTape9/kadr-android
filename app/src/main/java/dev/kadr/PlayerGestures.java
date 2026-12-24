@@ -9,7 +9,7 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener {
     private final View surface;
     private final GestureDetector detector;
     private final AudioManager audio;
-    private float initial;
+    private float initial, distance;
     private int width, height;
     private long start, target;
 
@@ -33,12 +33,23 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener {
         width = Math.max(1, view.getWidth());
         height = Math.max(1, view.getHeight());
         detector.onTouchEvent(event);
-        if (event.getActionMasked() == MotionEvent.ACTION_UP && mode == Mode.SEEK && screen.ready())
-            screen.service.session.seek(target);
+        boolean done = event.getActionMasked() == MotionEvent.ACTION_UP && mode == Mode.SEEK;
+        if (done && zaps()) screen.service.step(distance < 0 ? 1 : -1);
+        else if (done && screen.ready() && !broadcast()) screen.service.session.seek(target);
         return true;
     }
 
+    private boolean broadcast() {
+        return screen.live() != null && screen.service.live.channel();
+    }
+
+    /** A channel has no place to seek to, so the same swipe changes the channel. */
+    private boolean zaps() {
+        return broadcast() && Math.abs(distance) > width * .15f;
+    }
+
     public boolean onDown(MotionEvent e) {
+        distance = 0;
         mode = Mode.NONE;
         start = screen.ready() ? screen.service.engine.position() : 0;
         return true;
@@ -51,8 +62,9 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener {
 
     public boolean onDoubleTap(MotionEvent e) {
         if (screen.locked() || !screen.ready()) return true;
-        if (e.getX() < width * .35) screen.jump(-10);
-        else if (e.getX() > width * .65) screen.jump(10);
+        if (broadcast()) screen.service.toggle();
+        else if (e.getX() < width * .35) screen.jump(-1);
+        else if (e.getX() > width * .65) screen.jump(1);
         else screen.service.toggle();
         return true;
     }
@@ -80,6 +92,8 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener {
                 initial = (float) audio.getStreamVolume(stream) / max;
             }
         }
+        distance = next.getX() - down.getX();
+        if (mode == Mode.SEEK && broadcast()) return true;
         if (mode == Mode.SEEK) {
             target =
                     Controls.scrub(

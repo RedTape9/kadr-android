@@ -43,7 +43,9 @@ final class Iptv {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Context context;
     private final Database database;
-    final IptvSettings settings;
+    final Settings settings;
+    // Settings belong to the main thread, updates do not.
+    private volatile NameRules rules;
     private final SecretStore secrets;
     private final Http http;
     private final Executor updates;
@@ -64,6 +66,7 @@ final class Iptv {
      */
     Iptv(
             Context context,
+            Settings settings,
             Database database,
             SecretStore secrets,
             Http http,
@@ -72,7 +75,9 @@ final class Iptv {
             Executor queries) {
         this.context = context.getApplicationContext();
         this.database = database;
-        settings = new IptvSettings(context);
+        this.settings = settings;
+        rules = IptvPreferences.rules(settings);
+        settings.listen(this::settingsChanged);
         this.secrets = secrets;
         this.http = http;
         this.updates = updates;
@@ -223,7 +228,7 @@ final class Iptv {
     }
 
     private IptvResult replace(long id, String text, Task task) throws Exception {
-        try (IptvImport next = new IptvImport(db(), id, settings.rules())) {
+        try (IptvImport next = new IptvImport(db(), id, rules)) {
             IptvSource source = sources().open(id, text);
             Account account = source.account(task);
             if (account != null) {
@@ -410,14 +415,12 @@ final class Iptv {
         query(() -> change.apply(new IptvLists(db())), fallback, result);
     }
 
-    /** Applies other rules to all names. Takes a while with large sources. */
-    void rules(NameRules rules, Runnable done) {
-        settings.rules(rules);
-        updates.execute(
-                () -> {
-                    attempt("clean", () -> new IptvCustom(db()).clean(rules));
-                    main.post(done);
-                });
+    /** Other rules apply to all names at once; own names stay. */
+    private void settingsChanged() {
+        NameRules changed = IptvPreferences.rules(settings);
+        if (changed.equals(rules)) return;
+        rules = changed;
+        updates.execute(() -> attempt("clean", () -> new IptvCustom(db()).clean(changed)));
     }
 
     /**

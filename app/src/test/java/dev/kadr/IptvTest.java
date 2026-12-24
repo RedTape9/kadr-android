@@ -401,14 +401,14 @@ public class IptvTest {
                                 + channel("", "DE | ZDF HD", "http://h/2")));
         IptvEntry zdf = fixture.page(CHANNELS).get(1);
         change(c -> c.rename(zdf, "DE | Mein ZDF"));
-        NameRules rules = new NameRules(true, true, false, List.of());
-        edit(done -> fixture.iptv.rules(rules, done));
+        fixture.settings.set(IptvPreferences.PREFIX, true);
+        fixture.settings.set(IptvPreferences.QUALITY, true);
         assertEquals(List.of("ARD", "DE | Mein ZDF"), fixture.names(CHANNELS));
         change(c -> c.rename(zdf, null));
         assertEquals(List.of("ZDF"), fixture.names(CHANNELS.search("zdf")));
         fixture.add(IptvDraft.text("B", "#EXTM3U\n" + channel("", "FR | TF1 HD", "http://h/3")));
         assertEquals(List.of("TF1"), fixture.names(CHANNELS.search("tf1")));
-        edit(done -> fixture.iptv.rules(NameRules.NONE, done));
+        fixture.settings.reset();
         assertEquals("DE | ARD FHD", fixture.names(CHANNELS).get(0));
     }
 

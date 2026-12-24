@@ -246,7 +246,7 @@ final class SourceForms {
     static Map<String, String> headers(String text) {
         Map<String, String> result = new LinkedHashMap<>();
         for (String line : text.split("\n")) {
-            if (line.isBlank()) continue;
+            if (line.trim().isEmpty()) continue;
             int colon = line.indexOf(':');
             if (colon < 1 || !line.substring(0, colon).trim().matches("[A-Za-z0-9-]{1,64}"))
                 return null;
@@ -317,11 +317,7 @@ final class SourceForms {
 
     static String[] buffers(Screen screen) {
         String[] result = new String[BUFFERS.length];
-        for (int i = 0; i < BUFFERS.length; i++)
-            result[i] =
-                    BUFFERS[i] == 0
-                            ? screen.getString(R.string.iptv_buffer_auto)
-                            : Texts.seconds(screen, BUFFERS[i]);
+        for (int i = 0; i < BUFFERS.length; i++) result[i] = IptvTexts.buffer(screen, BUFFERS[i]);
         return result;
     }
 

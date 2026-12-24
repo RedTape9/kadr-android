@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">Настройки</string>
+    <string name="settings_search">Поиск в настройках</string>
+    <string name="settings_nothing">Настройки не найдены</string>
+    <string name="settings_general">Общие</string>
+    <string name="settings_library">Медиатека</string>
+    <string name="settings_about">О приложении</string>
+    <string name="language">Язык</string>
+    <string name="language_system">Язык системы</string>
+    <string name="skip_length">Шаг перемотки</string>
+    <string name="skip_length_summary">Для кнопок, двойного касания и клавиш со стрелками</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунды</item>
+    </plurals>
+    <string name="speed_default">Скорость по умолчанию</string>
+    <string name="scale_default">Масштаб по умолчанию</string>
+    <string name="decoder">Декодер</string>
+    <string name="decoder_summary">Программный помогает со сложными файлами, но расходует больше энергии</string>
+    <string name="decoder_option_auto">Автоматический</string>
+    <string name="decoder_option_software">Программный</string>
+    <string name="reconnect">Попытки переподключения</string>
+    <string name="reconnect_summary">При обрыве сетевого потока</string>
+    <plurals name="attempts">
+        <item quantity="one">%1$d попытка</item>
+        <item quantity="few">%1$d попытки</item>
+        <item quantity="many">%1$d попыток</item>
+        <item quantity="other">%1$d попытки</item>
+    </plurals>
+    <string name="resume">Продолжать просмотр</string>
+    <string name="resume_summary">Воспроизводить видео с места остановки</string>
+    <string name="remember">Запоминать для каждого видео</string>
+    <string name="remember_summary">Дорожки, субтитры, синхронизация, масштаб и скорость</string>
+    <string name="remember_clear">Забыть сохранённый выбор</string>
+    <string name="remember_clear_confirm">Сохранённые дорожки, синхронизация, масштаб и скорость будут удалены для всех видео.</string>
+    <string name="remember_clear_done">Сохранённый выбор удалён</string>
+    <string name="background_audio">Фоновый звук</string>
+    <string name="background_audio_summary">Продолжать воспроизведение после выхода из плеера</string>
+    <string name="settings_reset">Сбросить настройки</string>
+    <string name="settings_reset_confirm">Все настройки вернутся к значениям по умолчанию. Медиатека, плейлисты и выбор для отдельных видео сохранятся.</string>
+    <string name="settings_reset_done">Настройки сброшены</string>
+    <string name="version">Версия</string>
+    <string name="licenses">Лицензии</string>
+</resources>

@@ -3,6 +3,7 @@ package dev.kadr;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /** Ten bands and a preamplifier, all in decibels. */
 public record Equalizer(float preamp, List<Float> bands) {
@@ -14,7 +15,9 @@ public record Equalizer(float preamp, List<Float> bands) {
     public Equalizer {
         if (bands.size() != BANDS) throw new IllegalArgumentException("Needs " + BANDS + " bands");
         preamp = limit(preamp);
-        bands = bands.stream().map(Equalizer::limit).toList();
+        bands =
+                Collections.unmodifiableList(
+                        bands.stream().map(Equalizer::limit).collect(Collectors.toList()));
     }
 
     public static Equalizer flat() {

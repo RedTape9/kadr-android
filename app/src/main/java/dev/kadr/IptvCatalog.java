@@ -53,6 +53,36 @@ final class IptvCatalog {
         return result;
     }
 
+    private static final int PLACES = 1000;
+
+    /** The channel with that number in the list, or the one at that place, or null. */
+    LiveRequest numbered(IptvFilter filter, int number) {
+        List<String> arguments = new ArrayList<>();
+        String sql =
+                columns(filter.kind())
+                        + where(filter, arguments)
+                        + " AND e.number = ? ORDER BY e.sort LIMIT 1";
+        arguments.add("" + number);
+        List<IptvEntry> found = entries(filter.kind(), sql, arguments);
+        if (!found.isEmpty())
+            return new LiveRequest(filter, place(filter, found.get(0)), found.get(0));
+        // Channels with numbers of their own are not counted.
+        found = number > 0 ? page(filter, number - 1, 1) : found;
+        return found.isEmpty() || found.get(0).number() > 0
+                ? null
+                : new LiveRequest(filter, number - 1, found.get(0));
+    }
+
+    /** Index of an entry in a list, or 0 if it is not in there. */
+    int place(IptvFilter filter, IptvEntry entry) {
+        for (int offset = 0; ; offset += PLACES) {
+            List<IptvEntry> page = page(filter, offset, PLACES);
+            for (int i = 0; i < page.size(); i++)
+                if (page.get(i).id() == entry.id()) return offset + i;
+            if (page.size() < PLACES) return 0;
+        }
+    }
+
     private List<Long> enabled() {
         List<Long> result = new ArrayList<>();
         try (Cursor c =

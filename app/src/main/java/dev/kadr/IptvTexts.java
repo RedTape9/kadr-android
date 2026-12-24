@@ -6,6 +6,7 @@ import android.text.format.Formatter;
 
 import dev.kadr.iptv.Account;
 import dev.kadr.iptv.IptvException;
+import dev.kadr.iptv.Programme;
 
 import java.util.*;
 
@@ -127,5 +128,71 @@ final class IptvTexts {
 
     static boolean unencrypted(String address) {
         return address.trim().toLowerCase(Locale.ROOT).startsWith("http://");
+    }
+
+    /**
+     * @param milliseconds 0 leaves the choice to the engine
+     */
+    static String buffer(Context context, int milliseconds) {
+        return milliseconds == 0
+                ? context.getString(R.string.iptv_buffer_auto)
+                : Texts.fromMilliseconds(context, milliseconds);
+    }
+
+    /**
+     * @param lines of the picture, or 0 for any
+     */
+    static String limit(Context context, int lines) {
+        return lines == 0
+                ? context.getString(R.string.iptv_quality_best)
+                : context.getString(R.string.iptv_quality_limit, lines);
+    }
+
+    /** Picture and sound of what is playing, as far as known. */
+    static String technology(Context context, MediaEngine engine) {
+        List<String> parts = new ArrayList<>();
+        for (Track track : engine.info().tracks()) {
+            if (track.id() != engine.selected(track.kind())) continue;
+            if (track.kind() == Track.Kind.VIDEO && track.height() > 0)
+                parts.add(track.width() + "×" + track.height());
+            if (track.kind() == Track.Kind.VIDEO && track.frameRate() > 0)
+                parts.add(
+                        context.getString(
+                                R.string.iptv_frame_rate, Texts.number(context, track.frameRate())));
+            if (track.kind() == Track.Kind.SUBTITLE) continue;
+            if (!track.codec().isEmpty()) parts.add(track.codec());
+            if (track.channels() > 0)
+                parts.add(
+                        context.getResources()
+                                .getQuantityString(
+                                        R.plurals.iptv_sound_channels,
+                                        track.channels(),
+                                        track.channels()));
+        }
+        return String.join("  ·  ", parts);
+    }
+
+    /** Time and title. */
+    static String line(Context context, Programme programme) {
+        return Texts.clock(context, programme.start()) + "  " + programme.title();
+    }
+
+    /** Everything the guide tells. */
+    static String programme(Context context, Programme programme) {
+        List<String> lines = new ArrayList<>();
+        lines.add(
+                Texts.date(context, programme.start())
+                        + ", "
+                        + Texts.clock(context, programme.start())
+                        + "–"
+                        + Texts.clock(context, programme.stop()));
+        for (String text :
+                List.of(
+                        programme.title(),
+                        programme.subtitle(),
+                        programme.episode(),
+                        programme.category(),
+                        programme.description())) if (!text.isEmpty()) lines.add(text);
+        return String.join("\n", lines);
     }
 }

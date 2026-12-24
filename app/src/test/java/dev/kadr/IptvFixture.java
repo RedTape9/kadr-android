@@ -16,16 +16,23 @@ import java.util.function.Consumer;
 final class IptvFixture implements AutoCloseable {
     final MemorySecrets secrets = new MemorySecrets();
     final Database database;
+    final Settings settings;
     final Iptv iptv;
     final PageServer server = new PageServer();
     final Map<String, java.util.function.Function<String, String>> pages = server.pages;
     final String root = server.root;
 
     IptvFixture(Context context) throws IOException {
+        this(context, new Settings(new PreferenceStore(context)));
+    }
+
+    IptvFixture(Context context, Settings settings) throws IOException {
+        this.settings = settings;
         database = new Database(context, () -> new Contents(List.of(), Map.of()));
         iptv =
                 new Iptv(
                         context,
+                        settings,
                         database,
                         secrets,
                         new Http(2000, 5000),

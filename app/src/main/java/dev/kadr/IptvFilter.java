@@ -53,7 +53,12 @@ record IptvFilter(
     }
 
     IptvFilter withHidden() {
-        return new IptvFilter(kind, source, group, text, favorites, true, list, recent, groupsOf);
+        return withHidden(true);
+    }
+
+    IptvFilter withHidden(boolean hidden) {
+        return new IptvFilter(
+                kind, source, group, text, favorites, hidden, list, recent, groupsOf);
     }
 
     IptvFilter list(long list) {

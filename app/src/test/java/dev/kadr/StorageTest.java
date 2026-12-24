@@ -24,12 +24,15 @@ public class StorageTest {
     private final Context context = RuntimeEnvironment.getApplication();
     private Library library;
     private Playlists playlists;
+    private Remembered remembered;
 
     private Contents restart() {
         Contents[] loaded = new Contents[1];
         Storage storage = new Storage(context, Runnable::run);
         library = new Library(storage);
         playlists = new Playlists(storage, uri -> library.get(uri) != null);
+        remembered = new Remembered(storage);
+        storage.loadChoices(remembered::load);
         storage.load(
                 contents -> {
                     loaded[0] = contents;
@@ -258,6 +261,64 @@ public class StorageTest {
                         SQLiteDatabase.OPEN_READWRITE)) {
             raw.setVersion(version);
         }
+    }
+
+    private static List<String> tablesSinceVersionTwo(SQLiteDatabase raw) {
+        List<String> result = new ArrayList<>();
+        try (var c =
+                raw.rawQuery(
+                        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT IN"
+                                + " ('videos', 'marks', 'playlists', 'playlist_items',"
+                                + " 'android_metadata')",
+                        null)) {
+            while (c.moveToNext()) result.add(c.getString(0));
+        }
+        return result;
+    }
+
+    @Test
+    public void versionOneGainsChoicesAndKeepsItsData() {
+        restart();
+        library.add("a", "A");
+        library.mark("a", 5);
+        playlists.add("X", "a");
+        try (SQLiteDatabase raw =
+                SQLiteDatabase.openDatabase(
+                        context.getDatabasePath("kadr.db").getPath(),
+                        null,
+                        SQLiteDatabase.OPEN_READWRITE)) {
+            for (String table : tablesSinceVersionTwo(raw)) raw.execSQL("DROP TABLE " + table);
+            raw.setVersion(1);
+        }
+        Contents upgraded = restart();
+        assertEquals(List.of("a"), uris(upgraded));
+        assertEquals(List.of(5L), upgraded.videos().get(0).marks());
+        assertEquals(Map.of("X", List.of("a")), upgraded.playlists());
+        VideoChoices choices = new VideoChoices(2, Track.NONE, 150, -50, Aspect.RATIO_235_1, 1.25f);
+        remembered.put("a", choices);
+        restart();
+        assertEquals(choices, remembered.get("a"));
+    }
+
+    @Test
+    public void choicesAreReplacedAndRemovedWithTheirVideo() {
+        restart();
+        library.add("a", "A");
+        library.add("b", "B");
+        remembered.put("a", new VideoChoices(null, null, 0, 0, null, 2f));
+        remembered.put("a", new VideoChoices(1, null, 0, 0, null, null));
+        remembered.put("b", new VideoChoices(3, null, 0, 0, null, null));
+        remembered.put("unknown", new VideoChoices(4, null, 0, 0, null, null));
+        assertEquals(2, count("choices"));
+        library.progress("a", 10, 100);
+        restart();
+        assertEquals(new VideoChoices(1, null, 0, 0, null, null), remembered.get("a"));
+        library.remove("a");
+        assertEquals(1, count("choices"));
+        remembered.forgetAll();
+        assertEquals(0, count("choices"));
+        restart();
+        assertEquals(VideoChoices.NONE, remembered.get("b"));
     }
 
     @Test

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">Einstellungen</string>
+    <string name="settings_search">Einstellungen durchsuchen</string>
+    <string name="settings_nothing">Keine Einstellung gefunden</string>
+    <string name="settings_general">Allgemein</string>
+    <string name="settings_library">Mediathek</string>
+    <string name="settings_about">Über</string>
+    <string name="language">Sprache</string>
+    <string name="language_system">Systemsprache</string>
+    <string name="skip_length">Sprungweite</string>
+    <string name="skip_length_summary">Für Knöpfe, Doppeltippen und Pfeiltasten</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d Sekunde</item>
+        <item quantity="other">%1$d Sekunden</item>
+    </plurals>
+    <string name="speed_default">Standardgeschwindigkeit</string>
+    <string name="scale_default">Standardbildformat</string>
+    <string name="decoder">Decoder</string>
+    <string name="decoder_summary">Software hilft bei schwierigen Dateien, verbraucht aber mehr Strom</string>
+    <string name="decoder_option_auto">Automatisch</string>
+    <string name="decoder_option_software">Software</string>
+    <string name="reconnect">Neuverbindungsversuche</string>
+    <string name="reconnect_summary">Wenn ein Netzwerkstream abbricht</string>
+    <plurals name="attempts">
+        <item quantity="one">%1$d Versuch</item>
+        <item quantity="other">%1$d Versuche</item>
+    </plurals>
+    <string name="resume">Fortsetzen</string>
+    <string name="resume_summary">Videos an der letzten Position weiterspielen</string>
+    <string name="remember">Pro Video merken</string>
+    <string name="remember_summary">Spuren, Untertitel, Versatz, Bildformat und Geschwindigkeit</string>
+    <string name="remember_clear">Gemerktes vergessen</string>
+    <string name="remember_clear_confirm">Gemerkte Spuren, Versatz, Bildformat und Geschwindigkeit werden für alle Videos gelöscht.</string>
+    <string name="remember_clear_done">Gemerktes gelöscht</string>
+    <string name="background_audio">Hintergrundton</string>
+    <string name="background_audio_summary">Nach Verlassen des Players weiterspielen</string>
+    <string name="settings_reset">Einstellungen zurücksetzen</string>
+    <string name="settings_reset_confirm">Alle Einstellungen erhalten wieder ihre Standardwerte. Mediathek, Playlists und pro Video Gemerktes bleiben erhalten.</string>
+    <string name="settings_reset_done">Einstellungen zurückgesetzt</string>
+    <string name="version">Version</string>
+    <string name="licenses">Lizenzen</string>
+</resources>

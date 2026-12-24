@@ -31,7 +31,7 @@ final class IptvCustom {
      * @param name null or blank to return to the provider's name
      */
     void rename(IptvEntry entry, String name) {
-        String own = name == null || name.isBlank() ? null : name.trim();
+        String own = name == null || name.trim().isEmpty() ? null : name.trim();
         String title =
                 own != null ? own : text("SELECT clean FROM " + entry.kind().table, entry.id());
         if (title == null) return;
@@ -68,6 +68,41 @@ final class IptvCustom {
                     for (int i = 0; i < places.length; i++) {
                         if (i > 0) places[i] = Math.max(places[i], Math.nextUp(places[i - 1]));
                         set(entries.get(i), "sort", places[i]);
+                        apply(entries.get(i));
+                    }
+                });
+    }
+
+    /** Moves entries in front of another one of the same source, or behind all if it is null. */
+    void place(List<IptvEntry> entries, IptvEntry before) {
+        IptvEntry first = entries.get(0);
+        String table = first.kind().table;
+        String active =
+                " WHERE source = ? AND generation = (SELECT generation FROM iptv_sources WHERE id ="
+                        + " source)";
+        double end =
+                before != null
+                        ? sort(before)
+                        : android.database.DatabaseUtils.longForQuery(
+                                        db,
+                                        "SELECT CAST(coalesce(MAX(sort), 0) AS INTEGER) + 2 FROM "
+                                                + table
+                                                + active,
+                                        new String[] {"" + first.source()});
+        double start = end - 1;
+        try (Cursor c =
+                db.rawQuery(
+                        "SELECT MAX(sort) FROM " + table + active + " AND sort < ?",
+                        new String[] {"" + first.source(), "" + end})) {
+            if (c.moveToFirst() && !c.isNull(0)) start = Math.max(c.getDouble(0), end - 1);
+        }
+        double step = (end - start) / (entries.size() + 1);
+        double from = start;
+        Transactions.run(
+                db,
+                () -> {
+                    for (int i = 0; i < entries.size(); i++) {
+                        set(entries.get(i), "sort", from + step * (i + 1));
                         apply(entries.get(i));
                     }
                 });

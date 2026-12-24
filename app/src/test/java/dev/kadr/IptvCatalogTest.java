@@ -89,14 +89,15 @@ public class IptvCatalogTest {
     }
 
     @Test
-    public void upgradeKeepsLibraryOfVersionOne() {
+    public void upgradeKeepsLibraryOfVersionTwo() {
         database.close();
         context.deleteDatabase("kadr.db");
         try (SQLiteDatabase old =
                 SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("kadr.db"), null)) {
             Database.migrate(old, 1);
+            Database.migrate(old, 2);
             old.execSQL("INSERT INTO videos VALUES (1, 'a', 'Film', 5, 10, 1, 1)");
-            old.setVersion(1);
+            old.setVersion(2);
         }
         open();
         assertEquals(5, database.read().videos().get(0).position());

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="settings">Paramètres</string>
+    <string name="settings_search">Rechercher un paramètre</string>
+    <string name="settings_nothing">Aucun paramètre trouvé</string>
+    <string name="settings_general">Général</string>
+    <string name="settings_library">Bibliothèque</string>
+    <string name="settings_about">À propos</string>
+    <string name="language">Langue</string>
+    <string name="language_system">Langue du système</string>
+    <string name="skip_length">Durée du saut</string>
+    <string name="skip_length_summary">Pour les boutons, le double appui et les flèches</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d seconde</item>
+        <item quantity="many">%1$d de secondes</item>
+        <item quantity="other">%1$d secondes</item>
+    </plurals>
+    <string name="speed_default">Vitesse par défaut</string>
+    <string name="scale_default">Format d’image par défaut</string>
+    <string name="decoder">Décodeur</string>
+    <string name="decoder_summary">Le mode logiciel aide avec les fichiers difficiles, mais consomme plus d’énergie</string>
+    <string name="decoder_option_auto">Automatique</string>
+    <string name="decoder_option_software">Logiciel</string>
+    <string name="reconnect">Essais de reconnexion</string>
+    <string name="reconnect_summary">Quand un flux réseau est interrompu</string>
+    <plurals name="attempts">
+        <item quantity="one">%1$d essai</item>
+        <item quantity="many">%1$d d’essais</item>
+        <item quantity="other">%1$d essais</item>
+    </plurals>
+    <string name="resume">Reprendre la lecture</string>
+    <string name="resume_summary">Continuer les vidéos là où elles ont été arrêtées</string>
+    <string name="remember">Mémoriser par vidéo</string>
+    <string name="remember_summary">Pistes, sous-titres, synchronisation, format et vitesse</string>
+    <string name="remember_clear">Oublier les choix mémorisés</string>
+    <string name="remember_clear_confirm">Les pistes, la synchronisation, le format et la vitesse mémorisés seront effacés pour toutes les vidéos.</string>
+    <string name="remember_clear_done">Choix mémorisés effacés</string>
+    <string name="background_audio">Son en arrière-plan</string>
+    <string name="background_audio_summary">Continuer la lecture en quittant le lecteur</string>
+    <string name="settings_reset">Réinitialiser les paramètres</string>
+    <string name="settings_reset_confirm">Tous les paramètres reprennent leur valeur par défaut. La bibliothèque, les playlists et les choix mémorisés par vidéo sont conservés.</string>
+    <string name="settings_reset_done">Paramètres réinitialisés</string>
+    <string name="version">Version</string>
+    <string name="licenses">Licences</string>
+</resources>

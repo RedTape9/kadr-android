@@ -79,16 +79,36 @@ final class IptvLists {
                     double[] places = new double[entries.size()];
                     for (int i = 0; i < places.length; i++) places[i] = position(list, entries.get(i));
                     Arrays.sort(places);
-                    for (int i = 0; i < places.length; i++) {
-                        IptvEntry entry = entries.get(i);
-                        db.execSQL(
-                                "UPDATE iptv_list_items SET position = ? WHERE list = ? AND"
-                                        + " source = ? AND kind = ? AND key = ?",
-                                new Object[] {
-                                    places[i], list, entry.source(), entry.kind().name(), entry.key()
-                                });
-                    }
+                    for (int i = 0; i < places.length; i++) move(list, entries.get(i), places[i]);
                 });
+    }
+
+    /** Moves entries in front of another one, or to the end if it is null. */
+    void place(long list, List<IptvEntry> entries, IptvEntry before) {
+        double end = before == null ? Double.MAX_VALUE : position(list, before);
+        double start = 0;
+        try (Cursor c =
+                db.rawQuery(
+                        "SELECT MAX(position) FROM iptv_list_items WHERE list = ? AND"
+                                + " position < ?",
+                        new String[] {"" + list, "" + end})) {
+            if (c.moveToFirst() && !c.isNull(0)) start = c.getDouble(0);
+        }
+        double from = start;
+        double step = before == null ? 1 : (end - start) / (entries.size() + 1);
+        Transactions.run(
+                db,
+                () -> {
+                    for (int i = 0; i < entries.size(); i++)
+                        move(list, entries.get(i), from + step * (i + 1));
+                });
+    }
+
+    private void move(long list, IptvEntry entry, double position) {
+        db.execSQL(
+                "UPDATE iptv_list_items SET position = ? WHERE list = ? AND source = ? AND kind = ?"
+                        + " AND key = ?",
+                new Object[] {position, list, entry.source(), entry.kind().name(), entry.key()});
     }
 
     private double position(long list, IptvEntry entry) {

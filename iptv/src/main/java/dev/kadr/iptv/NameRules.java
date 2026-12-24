@@ -26,7 +26,7 @@ public record NameRules(boolean prefix, boolean quality, boolean brackets, List<
         if (brackets) result = keep(BRACKETS.matcher(result).replaceAll(" "), result);
         if (quality) result = keep(Names.withoutQuality(result), result);
         for (String word : words)
-            if (!word.isBlank())
+            if (!word.trim().isEmpty())
                 result =
                         keep(
                                 Pattern.compile(

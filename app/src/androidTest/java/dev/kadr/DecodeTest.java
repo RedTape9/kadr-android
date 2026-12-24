@@ -23,7 +23,9 @@ public class DecodeTest {
 
     @Test
     public void hevcMkv() throws Exception {
-        decode("mkv");
+        // The emulator's own HEVC decoder crashes the whole emulator now and then.
+        if (android.os.Build.HARDWARE.matches("ranchu|goldfish")) withSoftwareDecoder("mkv");
+        else decode("mkv");
     }
 
     @Test
@@ -64,6 +66,17 @@ public class DecodeTest {
     @Test
     public void threeGp() throws Exception {
         decode("3gp");
+    }
+
+    private void withSoftwareDecoder(String ext) throws Exception {
+        var test = InstrumentationRegistry.getInstrumentation();
+        Kadr app = (Kadr) test.getTargetContext().getApplicationContext();
+        test.runOnMainSync(() -> app.settings.set(Preferences.HARDWARE, false));
+        try {
+            decode(ext);
+        } finally {
+            test.runOnMainSync(() -> app.settings.set(Preferences.HARDWARE, true));
+        }
     }
 
     private void decode(String ext) throws Exception {

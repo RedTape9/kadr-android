@@ -1,6 +1,17 @@
-plugins { id 'java-library'; id 'java-test-fixtures' }
+plugins {
+    id 'java-library'
+    id 'java-test-fixtures'
+    id 'ru.vyarus.animalsniffer' version '2.0.1'
+}
 java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17 }
+// Lint does not look into plain Java modules, so check here that Android 8.1 has every method used.
+animalsniffer {
+    sourceSets = [sourceSets.main]
+    ignore 'java.lang.Record' // D8 replaces records
+}
+tasks.named('test') { dependsOn 'animalsnifferMain' }
 dependencies {
+    signature 'com.toasttab.android:gummy-bears-api-27:0.17.0@signature'
     implementation 'org.tukaani:xz:1.10'
     testImplementation 'junit:junit:4.13.2'
 }

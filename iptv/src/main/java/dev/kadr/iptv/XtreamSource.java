@@ -268,7 +268,7 @@ public final class XtreamSource implements IptvSource {
         String id = Json.text(entry, "category_id");
         if (!id.isEmpty()) keys.add(id);
         for (Object other : Json.entries(entry.get("category_ids")))
-            if (other instanceof String text && !text.isBlank()) keys.add(text.trim());
+            if (other instanceof String text && !text.trim().isEmpty()) keys.add(text.trim());
         return List.copyOf(keys);
     }
 

@@ -5,6 +5,20 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public class ReconnectTest {
+    @Test
+    public void limitCanChangeDuringAReconnection() {
+        Reconnect reconnect = new Reconnect(2, 1000);
+        assertTrue(reconnect.lost(0));
+        reconnect.limit(3);
+        assertTrue(reconnect.waiting());
+        assertTrue(reconnect.due(1000));
+        assertTrue(reconnect.lost(2000));
+        reconnect.limit(1);
+        assertEquals(2, reconnect.attempts());
+        assertTrue(reconnect.due(9000));
+        assertFalse(reconnect.lost(9000));
+    }
+
     private final Reconnect reconnect = new Reconnect(5, 1000);
 
     private void assertWaits(long delay, long now) {

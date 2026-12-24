@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="retry">Riprova</string>
+    <string name="reconnecting">Connessione persa. Riconnessione: tentativo %1$d di %2$d</string>
+    <string name="failure_network">Impossibile connettersi. Controllare la connessione a Internet o riprovare più tardi.</string>
+    <string name="failure_denied">Il server nega l’accesso. Controllare le credenziali o l’abbonamento.</string>
+    <string name="failure_not_found">Nessun contenuto a questo indirizzo. Potrebbe essere stato spostato o eliminato.</string>
+    <string name="failure_format">Impossibile riprodurre questo video. Potrebbe essere danneggiato o in un formato sconosciuto.</string>
+    <string name="failure_protocol">Questo flusso usa un protocollo che il lettore di Kadr non supporta, come SRT o RTMPS.</string>
+    <string name="failure_audio_busy">Una chiamata o un’altra app sta usando l’audio.</string>
+</resources>

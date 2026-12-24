@@ -28,7 +28,10 @@ public abstract class Layouts {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static List<Object[]> languages() {
-        return List.of(new Object[] {"en"}, new Object[] {"de"}, new Object[] {"ru"});
+        return Preferences.LANGUAGE.options().stream()
+                .filter(tag -> !tag.isEmpty())
+                .map(tag -> new Object[] {tag})
+                .toList();
     }
 
     @Before
@@ -47,6 +50,9 @@ public abstract class Layouts {
 
     View layout(AlertDialog dialog, String name) throws Exception {
         View v = dialog.getWindow().getDecorView();
+        // The window does this when it is shown on a device.
+        v.setLayoutDirection(
+                dialog.getContext().getResources().getConfiguration().getLayoutDirection());
         v.measure(
                 View.MeasureSpec.makeMeasureSpec(328, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.AT_MOST));
@@ -59,6 +65,8 @@ public abstract class Layouts {
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bmp);
         canvas.drawColor(0xff101314);
+        // Scrolls single-line fields to their start, as on a device.
+        v.getViewTreeObserver().dispatchOnPreDraw();
         v.draw(canvas);
         File out = new File("build/screens");
         out.mkdirs();
@@ -118,6 +126,10 @@ public abstract class Layouts {
                         activity.getString(label),
                         View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION | View.FIND_VIEWS_WITH_TEXT);
         views.get(0).performClick();
+    }
+
+    boolean rtl() {
+        return language.equals("ar");
     }
 
     View find(View view, Class<?> type) {

@@ -82,7 +82,7 @@ final class Json {
     /** The first of these values that is a text and not empty, or an empty one. */
     static String text(Map<String, Object> object, String... names) {
         for (String name : names)
-            if (object.get(name) instanceof String text && !text.isBlank()) return text.trim();
+            if (object.get(name) instanceof String text && !text.trim().isEmpty()) return text.trim();
         return "";
     }
 
