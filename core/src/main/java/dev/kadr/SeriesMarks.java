@@ -45,6 +45,15 @@ public final class SeriesMarks {
         return items.getOrDefault(series, NONE);
     }
 
+    Map<String, Marks> all() {
+        return new TreeMap<>(items);
+    }
+
+    void clear() {
+        for (String series : all().keySet()) put(series, NONE);
+        items.clear();
+    }
+
     public void put(String series, Marks marks) {
         items.put(series, marks);
         store.marks(series, marks);

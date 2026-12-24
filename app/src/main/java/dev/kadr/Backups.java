@@ -41,6 +41,7 @@ final class Backups {
                 new SettingsBackup(app.settings, new PreferenceStore(app)::all),
                 new LibraryBackup(app.library, app.files, app.remembered),
                 new PlaylistsBackup(app.playlists, app.smart),
+                new SeriesMarksBackup(app.seriesMarks),
                 new IptvBackup(app.iptv, tv));
     }
 
@@ -49,6 +50,7 @@ final class Backups {
             case "settings" -> R.string.settings;
             case "library" -> R.string.settings_library;
             case "playlists" -> R.string.playlists;
+            case "series" -> R.string.marks;
             case "iptv" -> R.string.iptv_sources;
             default -> throw new IllegalArgumentException(part.name());
         };

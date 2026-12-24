@@ -100,4 +100,44 @@ public class SeriesTest {
         for (String name : List.of("", "Chapter 1", "The Operation", "The Ending of Things"))
             assertEquals(name, ChapterKind.STORY, ChapterKind.of(name));
     }
+
+    @Test
+    public void marksTravelWithBackups() throws Exception {
+        SeriesMarks marks = new SeriesMarks((key, value) -> {});
+        SeriesMarks.Marks own = SeriesMarks.NONE.withIntro(-1, 60_000).withCredits(5000);
+        marks.put("content://a\nshow", own);
+        marks.put("cleared", SeriesMarks.NONE);
+        marks.put("https://host/film?key=1", own);
+        var parts = List.<BackupPart>of(new SeriesMarksBackup(marks));
+        String file = Backup.collect(parts, 1).write(null);
+        assertFalse("addresses may hold a login", file.contains("key=1"));
+        SeriesMarks other = new SeriesMarks((key, value) -> {});
+        SeriesMarks.Marks present = SeriesMarks.NONE.withCredits(9);
+        other.put("content://b", present);
+        var part = new SeriesMarksBackup(other);
+        Backup backup = Backup.read(file);
+        assertEquals(1, backup.count(part));
+        backup.restore(part, false);
+        assertEquals(own, other.get("content://a\nshow"));
+        assertEquals(present, other.get("content://b"));
+        backup.restore(part, true);
+        assertEquals(SeriesMarks.NONE, other.get("content://b"));
+        part.restore(Map.of("x", "rubbish", "y", List.of(1L)), 7L, false);
+        assertEquals(SeriesMarks.NONE, other.get("x"));
+    }
+
+    @Test
+    public void settingsOfThePlayerTravelToo() {
+        Map<String, String> saved = new HashMap<>(), restored = new HashMap<>();
+        Settings settings = new Settings(new MemorySettings(saved));
+        new DeviceDelays(settings).set("JBL Flip: 5 ü", 180);
+        EqualizerProfiles profiles = new EqualizerProfiles(settings);
+        for (int i = 0; i < EqualizerProfiles.MOST; i++)
+            profiles.save("A name as long as it may get, number " + i, Equalizer.flat().withBand(1, -12.5f));
+        Object data = new SettingsBackup(settings, () -> saved).save();
+        Settings other = new Settings(new MemorySettings(restored));
+        new SettingsBackup(other, () -> restored).restore(data, null, false);
+        assertEquals(180, new DeviceDelays(other).get("JBL Flip: 5 ü"));
+        assertEquals(EqualizerProfiles.MOST, new EqualizerProfiles(other).all().size());
+    }
 }
