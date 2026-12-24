@@ -22,6 +22,7 @@ import java.util.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(
         sdk = 34,
+        qualifiers = "w360dp-h720dp",
         instrumentedPackages = "org.videolan.libvlc",
         shadows = {FakeVlc.Core.class, FakeVlc.Player.class})
 public class EarlyStartTest {

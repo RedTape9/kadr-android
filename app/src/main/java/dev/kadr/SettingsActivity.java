@@ -21,7 +21,6 @@ public final class SettingsActivity extends Screen {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         LinearLayout root = box(true);
-        safeArea(root);
         LinearLayout header = box(false);
         pad(header, 6, 10);
         header.addView(icon(R.drawable.ic_back, R.string.back, this::onBackPressed));
@@ -42,7 +41,7 @@ public final class SettingsActivity extends Screen {
         scroll = new ScrollView(this);
         scroll.addView(rows);
         flex(root, scroll);
-        setContentView(root);
+        setContentView(Navigation.frame(this, Destination.SETTINGS, root));
         restore(state == null ? null : state.getIntArray(PATH));
         search.addTextChangedListener(
                 new TextWatcher() {

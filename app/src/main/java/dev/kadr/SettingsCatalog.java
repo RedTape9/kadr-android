@@ -72,7 +72,17 @@ final class SettingsCatalog {
     private static SettingsEntry library() {
         return page(
                 R.string.settings_library,
-                choice(R.string.sort_order, 0, Preferences.SORT, Texts::sort));
+                choice(R.string.view, 0, LibraryPreferences.VIEW, FilterTexts::view),
+                choice(R.string.sort_order, 0, Preferences.SORT, Texts::sort),
+                action(
+                        R.string.library_refresh,
+                        R.string.library_refresh_summary,
+                        SettingsCatalog::refreshLibrary));
+    }
+
+    private static void refreshLibrary(SettingsActivity screen) {
+        screen.app().sync.refresh();
+        screen.toast(R.string.library_refresh_started);
     }
 
     private static SettingsEntry about() {

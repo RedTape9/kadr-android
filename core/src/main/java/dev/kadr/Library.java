@@ -19,6 +19,16 @@ public final class Library {
         void delete(String uri);
     }
 
+    /** Learns about changes to which videos there are and how far they were watched. */
+    public interface Listener {
+        void added(Collection<String> uris);
+
+        /** The video was played to its end. */
+        void finished(String uri);
+
+        void removed(String uri);
+    }
+
     private record Entry(Video video, String key) {
         Entry(Video video) {
             this(video, video.title().toLowerCase(Locale.ROOT));
@@ -32,11 +42,16 @@ public final class Library {
     private final Store store;
     private final Map<String, Entry> items = new LinkedHashMap<>();
     private final List<Runnable> waiting = new ArrayList<>();
+    private final List<Listener> listeners = new ArrayList<>();
     private boolean ready;
     private long seen;
 
     public Library(Store store) {
         this.store = store;
+    }
+
+    public void listen(Listener listener) {
+        listeners.add(listener);
     }
 
     /** Takes over the saved videos, least recent first. */
@@ -83,7 +98,11 @@ public final class Library {
                                 items.put(uri, new Entry(video));
                                 added.add(video);
                             });
-                    if (!added.isEmpty()) store.upsert(added);
+                    if (added.isEmpty()) return;
+                    store.upsert(added);
+                    List<String> uris =
+                            added.stream().map(Video::uri).collect(Collectors.toList());
+                    listeners.forEach(listener -> listener.added(uris));
                 });
     }
 
@@ -99,8 +118,23 @@ public final class Library {
                     if (entry == null) return;
                     Video v = entry.video();
                     long duration = length > 0 ? length : v.duration();
-                    long resume = duration > 0 && time >= duration * .98 ? 0 : Math.max(0, time);
+                    boolean finished = duration > 0 && time >= duration * .98;
+                    long resume = finished ? 0 : Math.max(0, time);
                     Video changed = v.withProgress(resume, duration, ++seen);
+                    items.put(uri, entry.with(changed));
+                    store.upsert(Collections.singletonList(changed));
+                    if (finished) listeners.forEach(listener -> listener.finished(uri));
+                });
+    }
+
+    /** Sets the length of a video that was never played. */
+    public void length(String uri, long length) {
+        whenReady(
+                () -> {
+                    Entry entry = items.get(uri);
+                    if (entry == null || entry.video().duration() > 0 || length <= 0) return;
+                    Video v = entry.video();
+                    Video changed = v.withProgress(v.position(), length, v.seen());
                     items.put(uri, entry.with(changed));
                     store.upsert(Collections.singletonList(changed));
                 });
@@ -133,7 +167,9 @@ public final class Library {
     public void remove(String uri) {
         whenReady(
                 () -> {
-                    if (items.remove(uri) != null) store.delete(uri);
+                    if (items.remove(uri) == null) return;
+                    store.delete(uri);
+                    listeners.forEach(listener -> listener.removed(uri));
                 });
     }
 

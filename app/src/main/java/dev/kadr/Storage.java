@@ -10,7 +10,8 @@ import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 /** Keeps database access off the main thread and in call order. */
-final class Storage implements Library.Store, Playlists.Store, Remembered.Store {
+final class Storage
+        implements Library.Store, Playlists.Store, Remembered.Store, MediaFiles.Store {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Executor io;
     private final LegacyData legacy;
@@ -47,6 +48,21 @@ final class Storage implements Library.Store, Playlists.Store, Remembered.Store 
                         report("read", failure);
                     }
                     Map<String, VideoChoices> result = choices;
+                    main.post(() -> loaded.accept(result));
+                });
+    }
+
+    /** Delivers what is known about files and folders; nothing without a readable database. */
+    void loadMedia(Consumer<MediaTables.Saved> loaded) {
+        io.execute(
+                () -> {
+                    MediaTables.Saved saved = MediaTables.Saved.NOTHING;
+                    try {
+                        saved = MediaTables.read(database.getWritableDatabase());
+                    } catch (RuntimeException failure) {
+                        report("read", failure);
+                    }
+                    MediaTables.Saved result = saved;
                     main.post(() -> loaded.accept(result));
                 });
     }
@@ -109,5 +125,26 @@ final class Storage implements Library.Store, Playlists.Store, Remembered.Store 
 
     public void forgetChoices() {
         write(ChoicesTable::clear);
+    }
+
+    public void saveFiles(Map<String, MediaFile> files) {
+        Map<String, MediaFile> copy = new HashMap<>(files);
+        write(db -> MediaTables.saveFiles(db, copy));
+    }
+
+    public void saveFolder(MediaFolder folder) {
+        write(db -> MediaTables.saveFolder(db, folder));
+    }
+
+    public void deleteFolder(String uri) {
+        write(db -> MediaTables.deleteFolder(db, uri));
+    }
+
+    public void ignore(String uri, String folder) {
+        write(db -> MediaTables.ignore(db, uri, folder));
+    }
+
+    public void clearIgnored(String folder) {
+        write(db -> MediaTables.clearIgnored(db, folder));
     }
 }

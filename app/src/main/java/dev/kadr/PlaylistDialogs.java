@@ -14,10 +14,6 @@ final class PlaylistDialogs {
         lists = screen.app().playlists;
     }
 
-    void forget(String uri) {
-        lists.forget(uri);
-    }
-
     void browse() {
         screen.app()
                 .library
@@ -76,7 +72,8 @@ final class PlaylistDialogs {
                         });
     }
 
-    void add(String uri) {
+    /** Asks for a playlist and adds the videos to it. */
+    void add(List<String> uris, Runnable done) {
         List<String> names = lists.names();
         names.add(0, "＋  " + screen.getString(R.string.playlist_new));
         new AlertDialog.Builder(screen)
@@ -85,7 +82,7 @@ final class PlaylistDialogs {
                         names.toArray(new String[0]),
                         (d, i) -> {
                             if (i != 0) {
-                                append(names.get(i), uri);
+                                append(names.get(i), uris, done);
                                 return;
                             }
                             EditText input = new EditText(screen);
@@ -97,19 +94,23 @@ final class PlaylistDialogs {
                                     .setPositiveButton(
                                             R.string.playlist_create,
                                             (dialog, button) ->
-                                                    append(input.getText().toString(), uri))
+                                                    append(
+                                                            input.getText().toString(),
+                                                            uris,
+                                                            done))
                                     .setNegativeButton(R.string.cancel, null)
                                     .show();
                         })
                 .show();
     }
 
-    private void append(String name, String uri) {
+    private void append(String name, List<String> uris, Runnable done) {
         if (name.trim().isEmpty()) {
             screen.toast(R.string.playlist_name_missing);
             return;
         }
-        lists.add(name, uri);
+        for (String uri : uris) lists.add(name, uri);
+        done.run();
         screen.toast(screen.getString(R.string.playlist_added, name.trim()));
     }
 }

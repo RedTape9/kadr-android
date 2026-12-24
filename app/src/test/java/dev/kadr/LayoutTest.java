@@ -191,6 +191,49 @@ public class LayoutTest {
     }
 
     @Test
+    public void viewsAndSelectionFitOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        FakeDocuments.install("Filme/A 1.mkv", "Filme/A 2.mkv", "Filme/Serien/B.mkv", "Alt/C.mkv");
+        app.sync = new FolderSync(app, Runnable::run, Runnable::run);
+        LibraryActivity library = library();
+        app.sync.add(FakeDocuments.TREE, added -> {});
+        shadowOf(Looper.getMainLooper()).idle();
+        app.library.progress(FakeDocuments.uri("Filme/A 1.mkv"), 65_000, 5_400_000);
+        app.library.star(FakeDocuments.uri("Filme/A 2.mkv"));
+        app.library.add("content://gone/1", "Gone");
+        app.files.checked(Map.of("content://gone/1", true));
+        for (LibraryPreferences.View view : LibraryPreferences.View.values()) {
+            app.settings.set(LibraryPreferences.VIEW, view);
+            library.refresh();
+            layout(library, 320, 900, "library-" + view.name().toLowerCase(Locale.ROOT));
+        }
+        app.settings.set(LibraryPreferences.VIEW, LibraryPreferences.View.LIST);
+        library.refresh();
+        ArrayList<View> names = new ArrayList<>();
+        library.getWindow()
+                .getDecorView()
+                .findViewsWithText(names, "A 1.mkv", View.FIND_VIEWS_WITH_TEXT);
+        View row = names.get(0);
+        while (!row.isLongClickable()) row = (View) row.getParent();
+        row.performLongClick();
+        layout(library, 320, 900, "library-selection");
+        click(library, R.string.remove_from_library);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-remove");
+        click(library, R.string.selection_end);
+        click(library, R.string.view);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-view");
+        click(library, R.string.filter);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-filter");
+        for (int index = 0; index < 4; index++) {
+            click(library, R.string.filter);
+            ShadowAlertDialog.getLatestAlertDialog()
+                    .getListView()
+                    .performItemClick(null, index, index);
+            layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-filter-" + index);
+        }
+    }
+
+    @Test
     public void dialogsFitOnSmallPhone() throws Exception {
         LibraryActivity library = library();
         click(library, R.string.sort_order);

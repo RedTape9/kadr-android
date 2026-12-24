@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /** Schema and statements. Every method blocks, so only {@link Storage} may call them. */
 final class Database extends SQLiteOpenHelper {
-    static final int VERSION = 2;
+    static final int VERSION = 5;
     private final Supplier<Contents> initial;
 
     /**
@@ -61,6 +61,9 @@ final class Database extends SQLiteOpenHelper {
                                 + " WITHOUT ROWID");
             }
             case 2 -> ChoicesTable.create(db);
+            case 3 -> {} // Placeholder: the television package creates its tables here.
+            case 4 -> {} // Placeholder: the player package creates its tables here.
+            case 5 -> MediaTables.create(db);
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }
     }
