@@ -1,0 +1,67 @@
+# Kadr
+
+**English** · [Deutsch](README.de.md) · [Русский](README.ru.md)
+
+A video player for Android 8.1 and later. The interface is available in English, German and Russian, with no ads, accounts or analytics.
+
+<img src="docs/library.png" width="216" alt="Kadr library"> <img src="docs/player.png" width="470" alt="Video controls in landscape">
+
+## Quick start
+
+1. Tap **Open video** and choose one or more files. Files chosen together form a queue. The folder button adds videos from nested folders. The link button opens HTTP, HTTPS or RTSP.
+2. Tap the heart to add a video to your favorites. Touch and hold a video row to add it to a named playlist, remove it from the library or start it from the beginning. Removing a video from the library keeps the original file.
+3. Open playlists with the list button in the header. Touch and hold an entry inside a playlist to remove it. You can also play a queue from the current search or favorites without saving a playlist.
+
+## Playback
+
+| Action | Where to find it |
+| --- | --- |
+| Seeking | Timeline, horizontal swipe, double-tap near the edges for ±10 seconds |
+| Pause | Center button, double-tap in the center, space bar |
+| Brightness and volume | Vertical swipe on the left and right respectively |
+| Speed from 0.25× to 4× | Speed button at the bottom |
+| Tracks, equalizer presets and audio offset | Sound wave icon |
+| Embedded and external subtitles, time offset | CC button. External files up to 8 MiB, such as SRT, ASS, SSA and VTT |
+| Scale, aspect ratio, rotation, touch lock | Bottom bar |
+| Picture-in-picture | Window icon at the top, if the device supports it |
+| Bookmarks, chapters, shuffle, repeat, sleep timer and background audio | “More” menu |
+| Repeating a section | In the “More” menu, set point A, then B. Tapping again clears the loop |
+| Hardware or software decoding | “More” → “Decoder” |
+
+The position is saved on pause, when switching videos and periodically while watching. The last 2% count as finished. Background audio is off by default. Playback can be controlled from the system notification and with media buttons.
+
+### Compatibility and data
+
+The player uses LibVLC 3.6.5. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services, Chromecast, cloud sync and encrypted storage are not supported.
+
+Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. External subtitles are copied to the app cache. Clearing the app data in Android deletes all Kadr settings and the library.
+
+## Building and testing
+
+You need JDK 17 or 21, Android SDK Platform 35, Build Tools 35.0.0 and Platform Tools. Open the root folder in Android Studio, or set `ANDROID_HOME` and run the commands below.
+
+```sh
+./gradlew test lintDebug assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+The debug APK is signed with a test key. Publishing requires a separate release signature. On Windows, use `gradlew.bat`.
+
+| Suite | Command |
+| --- | --- |
+| Core without Android | `./gradlew :core:test` |
+| Interface, storage, service and Robolectric rendering | `./gradlew :app:testDebugUnitTest` |
+| Decoding on a connected Android test device | `./gradlew :app:connectedDebugAndroidTest` |
+
+The device tests open synthetic clips through a private FileProvider in the debug build and check LibVLC's count of decoded frames. To recreate the clips, use `scripts/samples.sh` with FFmpeg, libx264, libx265 and libvpx. The source test videos are already in the repository. Robolectric screens are saved to `app/build/screens`.
+
+## Architecture
+
+- **core** — a Java 17 module without Android. `Library` handles the catalog and positions, `Playlists` the collections, `Playback` the queue and repeat rules, `Session` transitions and saving, and `Controls` gesture calculations and subtitle limits.
+- **app** — Android adapters and the interface. `VideoStore` implements `Library.Store`, `VlcEngine` implements `Session.Engine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
+- **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlayerMenus`. For a new database, replacing the storage adapter is enough. Changing the video engine also means adapting the video output and the menus for LibVLC-specific features.
+- **Translations** — all interface text lives in `app/src/main/res/values*/strings.xml`, with English as the default. To add a language, add a `values-<code>` folder with the complete set of strings. Tests and Lint report anything missing.
+
+## Licenses
+
+The Kadr source code is distributed under the [MIT license](LICENSE). Third-party components have their own terms. The [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) engine is supplied through [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.6.5). Before distributing a binary build, check the licenses of the specific native libraries and the requirements for providing their source code.
