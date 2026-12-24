@@ -75,7 +75,7 @@ public class SessionTest {
         long time;
         boolean running;
 
-        public void load(String uri, long offset) {
+        public void load(String uri, long offset, MediaOptions options) {
             source = uri;
             time = offset;
             running = true;
@@ -104,5 +104,7 @@ public class SessionTest {
         public void seek(long value) {
             time = value;
         }
+
+        public void duck(boolean value) {}
     }
 }

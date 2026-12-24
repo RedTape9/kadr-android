@@ -9,6 +9,7 @@ import java.util.concurrent.Executors;
 public final class Kadr extends Application {
     Library library;
     Playlists playlists;
+    VideoEngine.Factory engines = VlcEngine::new;
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
 

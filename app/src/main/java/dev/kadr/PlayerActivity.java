@@ -11,12 +11,11 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 
-import org.videolan.libvlc.util.VLCVideoLayout;
-
 public final class PlayerActivity extends Screen {
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private VLCVideoLayout surface;
-    private FrameLayout stage, controls;
+    private FrameLayout stage, surface, controls;
+    private LinearLayout transport;
+    private PlayerNotice notice;
     private ImageButton play, unlock;
     private TextView title, position, duration, speed, feedback;
     private SeekBar seek;
@@ -49,7 +48,7 @@ public final class PlayerActivity extends Screen {
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         stage = new GestureSurface(this);
         stage.setBackgroundColor(0xff000000);
-        surface = new VLCVideoLayout(this);
+        surface = new FrameLayout(this);
         stage.addView(surface);
         controls = new FrameLayout(this);
         controls.setBackgroundColor(0x55000000);
@@ -57,6 +56,7 @@ public final class PlayerActivity extends Screen {
         stage.addView(controls);
         menus = new PlayerMenus(this);
         buildControls();
+        notice = new PlayerNotice(this, stage);
         feedback = heading("", 16);
         pad(feedback, 18, 12);
         feedback.setBackground(tile(0xdf202527, 15));
@@ -120,7 +120,7 @@ public final class PlayerActivity extends Screen {
         if (service != null) {
             if (!service.background) service.pause();
             service.engine.detach();
-            if (isFinishing() && (!service.background || !service.engine.playing()))
+            if (isFinishing() && (!service.background || !service.session.needsAudio()))
                 service.stopPlayback();
         }
         super.onStop();
@@ -135,7 +135,7 @@ public final class PlayerActivity extends Screen {
 
     public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
-        if (ready()) service.engine.player.updateVideoSurfaces();
+        if (ready()) service.engine.resized();
     }
 
     public void onPictureInPictureModeChanged(boolean pip, Configuration config) {
@@ -248,7 +248,7 @@ public final class PlayerActivity extends Screen {
         controls.addView(
                 header, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP));
 
-        LinearLayout transport = box(false);
+        transport = box(false);
         transport.addView(tool(R.drawable.ic_prev, R.string.previous, () -> service.step(-1)));
         for (int seconds : new int[] {-10, 10}) {
             if (seconds > 0) {
@@ -339,23 +339,24 @@ public final class PlayerActivity extends Screen {
 
     private void render() {
         if (!ready()) return;
-        VlcEngine engine = service.engine;
+        VideoEngine engine = service.engine;
+        Session session = service.session;
         Video video = service.current();
-        boolean playing = engine.playing();
+        boolean playing = session.active(), failed = session.failure() != null;
         stage.setKeepScreenOn(playing);
-        if ((engine.failed || service.session.ended()) && !locked && !isInPictureInPictureMode())
-            controls.setVisibility(View.VISIBLE);
-        if (video != null)
-            title.setText(
-                    engine.failed ? getString(R.string.error_retry) : Texts.title(this, video));
+        boolean quiet = locked || isInPictureInPictureMode();
+        if ((failed || session.ended()) && !quiet) controls.setVisibility(View.VISIBLE);
+        notice.render(session, PlaybackStatus.text(this, session), quiet);
+        transport.setVisibility(failed ? View.INVISIBLE : View.VISIBLE);
+        if (video != null) title.setText(Texts.title(this, video));
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
-        speed.setText(Texts.speed(this, engine.speed));
+        speed.setText(Texts.speed(this, engine.speed()));
         long length = engine.duration(), time = Math.max(0, engine.position());
         if (!dragging) {
             position.setText(Playback.time(time));
             duration.setText(length > 0 ? Playback.time(length) : " — ");
-            seek.setEnabled(length > 0 && engine.player.isSeekable());
+            seek.setEnabled(length > 0 && engine.seekable());
             seek.setProgress(length > 0 ? (int) (time * 10000 / length) : 0);
         }
     }
@@ -366,6 +367,8 @@ public final class PlayerActivity extends Screen {
                 service.toggle();
                 return true;
             }
+            // Left and right move between the buttons of the error message.
+            if (service.session.failure() != null) return super.onKeyDown(key, e);
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
                 jump(-10);
                 return true;

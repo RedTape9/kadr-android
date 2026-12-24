@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retry">Try again</string>
+    <string name="reconnecting">Connection lost. Reconnecting: attempt %1$d of %2$d</string>
+    <string name="failure_network">Couldn’t connect. Check the internet connection or try again later.</string>
+    <string name="failure_denied">The server refuses access. Check the login or subscription.</string>
+    <string name="failure_not_found">Nothing was found at this address. It may have been moved or deleted.</string>
+    <string name="failure_format">This video can’t be played. It may be damaged or in an unknown format.</string>
+    <string name="failure_audio_busy">A call or another app is using the sound right now.</string>
+</resources>

@@ -1,0 +1,44 @@
+package dev.kadr;
+
+import static dev.kadr.MediaOptions.DEFAULT;
+import static org.junit.Assert.*;
+
+import org.junit.Test;
+
+import java.util.List;
+
+public class VlcOptionsTest {
+    @Test
+    public void defaultsLeaveEverythingToLibVlc() {
+        assertEquals(List.of(), VlcOptions.media(DEFAULT));
+        assertEquals(
+                List.of("--audio-time-stretch", "--no-video-title-show"),
+                VlcOptions.instance(DEFAULT.deinterlace()));
+        assertTrue(VlcOptions.hardware(DEFAULT));
+    }
+
+    @Test
+    public void passesSourceOptions() {
+        assertEquals(
+                List.of(
+                        ":http-user-agent=My TV",
+                        ":http-referrer=https://a.example/",
+                        ":network-caching=3000",
+                        ":rtsp-tcp"),
+                VlcOptions.media(
+                        DEFAULT.withUserAgent("My TV")
+                                .withReferer("https://a.example/")
+                                .withNetworkBuffer(3000)
+                                .withRtspOverTcp(true)));
+    }
+
+    @Test
+    public void deinterlacingNeedsSoftwareDecoding() {
+        MediaOptions on = DEFAULT.withDeinterlace(MediaOptions.Deinterlace.ON);
+        assertTrue(VlcOptions.instance(on.deinterlace()).contains("--deinterlace=1"));
+        assertFalse(VlcOptions.hardware(on));
+        MediaOptions off = DEFAULT.withDeinterlace(MediaOptions.Deinterlace.OFF);
+        assertTrue(VlcOptions.instance(off.deinterlace()).contains("--deinterlace=0"));
+        assertTrue(VlcOptions.hardware(off));
+    }
+}
