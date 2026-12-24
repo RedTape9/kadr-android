@@ -84,8 +84,6 @@
     <string name="picture_in_picture">Картинка в картинці</string>
     <string name="picture_in_picture_unavailable">Режим недоступний на цьому пристрої</string>
     <string name="more">Більше</string>
-    <string name="error_retry">Помилка • Повторити</string>
-    <string name="playback_failed">Не вдалося почати відтворення. Перевірте файл, звук або з’єднання.</string>
     <string name="brightness_level">"Яскравість  %1$s"</string>
     <string name="volume_level">"Гучність  %1$s"</string>
 

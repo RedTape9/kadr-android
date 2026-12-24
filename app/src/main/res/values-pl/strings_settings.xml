@@ -23,6 +23,14 @@
     <string name="decoder_summary">Programowy pomaga przy trudnych plikach, ale zużywa więcej energii</string>
     <string name="decoder_option_auto">Automatyczny</string>
     <string name="decoder_option_software">Programowy</string>
+    <string name="reconnect">Próby ponownego połączenia</string>
+    <string name="reconnect_summary">Gdy strumień sieciowy zostanie przerwany</string>
+    <plurals name="attempts">
+        <item quantity="one">%1$d próba</item>
+        <item quantity="few">%1$d próby</item>
+        <item quantity="many">%1$d prób</item>
+        <item quantity="other">%1$d próby</item>
+    </plurals>
     <string name="resume">Wznawianie</string>
     <string name="resume_summary">Odtwarzaj filmy od miejsca przerwania</string>
     <string name="remember">Pamiętaj dla każdego filmu</string>

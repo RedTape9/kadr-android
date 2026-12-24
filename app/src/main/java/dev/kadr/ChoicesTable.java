@@ -12,7 +12,7 @@ final class ChoicesTable {
     static void create(SQLiteDatabase db) {
         db.execSQL(
                 "CREATE TABLE choices (video INTEGER PRIMARY KEY REFERENCES videos(id)"
-                        + " ON DELETE CASCADE, audio TEXT, subtitle TEXT,"
+                        + " ON DELETE CASCADE, audio INTEGER, subtitle INTEGER,"
                         + " audio_delay INTEGER NOT NULL, subtitle_delay INTEGER NOT NULL,"
                         + " scale TEXT, speed REAL)");
     }
@@ -28,8 +28,8 @@ final class ChoicesTable {
                 result.put(
                         c.getString(0),
                         new VideoChoices(
-                                c.getString(1),
-                                c.getString(2),
+                                c.isNull(1) ? null : c.getInt(1),
+                                c.isNull(2) ? null : c.getInt(2),
                                 c.getLong(3),
                                 c.getLong(4),
                                 scale(c.getString(5)),
@@ -38,8 +38,8 @@ final class ChoicesTable {
         return result;
     }
 
-    private static VideoScale scale(String name) {
-        for (VideoScale scale : VideoScale.values()) if (scale.name().equals(name)) return scale;
+    private static Aspect scale(String name) {
+        for (Aspect scale : Aspect.values()) if (scale.name().equals(name)) return scale;
         return null;
     }
 

@@ -81,8 +81,6 @@
     <string name="picture_in_picture">Image dans l’image</string>
     <string name="picture_in_picture_unavailable">Ce mode n’est pas disponible sur l’appareil</string>
     <string name="more">Plus</string>
-    <string name="error_retry">Erreur • Réessayer</string>
-    <string name="playback_failed">Impossible de démarrer la lecture. Vérifiez le fichier, le son ou la connexion.</string>
     <string name="brightness_level">"Luminosité  %1$s"</string>
     <string name="volume_level">"Volume  %1$s"</string>
 

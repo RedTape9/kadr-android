@@ -81,8 +81,6 @@
     <string name="picture_in_picture">Imagen en imagen</string>
     <string name="picture_in_picture_unavailable">Este modo no está disponible en el dispositivo</string>
     <string name="more">Más</string>
-    <string name="error_retry">Error • Reintentar</string>
-    <string name="playback_failed">No se pudo iniciar la reproducción. Compruebe el archivo, el audio o la conexión.</string>
     <string name="brightness_level">"Brillo  %1$s"</string>
     <string name="volume_level">"Volumen  %1$s"</string>
 

@@ -90,8 +90,6 @@
     <string name="picture_in_picture">صورة داخل صورة</string>
     <string name="picture_in_picture_unavailable">هذا الوضع غير متاح على الجهاز</string>
     <string name="more">المزيد</string>
-    <string name="error_retry">خطأ • إعادة المحاولة</string>
-    <string name="playback_failed">تعذّر بدء التشغيل. تحقق من الملف أو الصوت أو الاتصال.</string>
     <string name="brightness_level">"السطوع  %1$s"</string>
     <string name="volume_level">"مستوى الصوت  %1$s"</string>
 

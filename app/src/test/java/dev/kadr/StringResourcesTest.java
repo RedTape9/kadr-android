@@ -28,12 +28,12 @@ public class StringResourcesTest {
         File[] folders = RES.listFiles((dir, name) -> name.matches("values(-[a-z]{2})?"));
         assertNotNull(folders);
         for (File folder : folders) {
+            File[] files = folder.listFiles((dir, name) -> name.matches("strings.*\\.xml"));
+            if (files == null || files.length == 0) continue;
             Map<String, Element> entries = new TreeMap<>();
-            for (File file : folder.listFiles((dir, name) -> name.startsWith("strings")))
+            for (File file : files)
                 entries(file)
-                        .forEach(
-                                (name, entry) ->
-                                        assertNull("Duplicate " + name, entries.put(name, entry)));
+                        .forEach((key, entry) -> assertNull(key, entries.put(key, entry)));
             String name = folder.getName();
             languages.put(name.equals("values") ? "en" : name.substring(7), entries);
         }

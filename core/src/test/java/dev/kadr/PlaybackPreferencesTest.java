@@ -25,41 +25,39 @@ public class PlaybackPreferencesTest {
     private PlaybackPreferences preferences;
 
     private static final class Target implements PlaybackPreferences.Target {
-        boolean hardware;
+        boolean open = true;
         float speed;
-        VideoScale scale;
-        String audio = "a1", subtitle = "-1";
+        Aspect scale;
+        int audio = 1, subtitle = Track.NONE;
         long audioDelay, subtitleDelay;
-        Set<String> tracks = new HashSet<>(List.of("a1", "a2", "-1", "s1"));
-
-        public void hardware(boolean value) {
-            hardware = value;
-        }
+        Set<Integer> tracks = new HashSet<>(List.of(1, 2, Track.NONE, 3));
 
         public void speed(float value) {
             speed = value;
         }
 
-        public void scale(VideoScale value) {
+        public void scale(Aspect value) {
             scale = value;
         }
 
-        public boolean audioTrack(String id) {
+        public boolean audioTrack(int id) {
             if (tracks.contains(id)) audio = id;
             return tracks.contains(id);
         }
 
-        public boolean subtitleTrack(String id) {
+        public boolean subtitleTrack(int id) {
             if (tracks.contains(id)) subtitle = id;
             return tracks.contains(id);
         }
 
-        public void audioDelay(long millis) {
+        public boolean audioDelay(long millis) {
             audioDelay = millis;
+            return open;
         }
 
-        public void subtitleDelay(long millis) {
+        public boolean subtitleDelay(long millis) {
             subtitleDelay = millis;
+            return open;
         }
     }
 
@@ -69,8 +67,8 @@ public class PlaybackPreferencesTest {
     }
 
     private void open(String uri) {
-        target.audio = "a1";
-        target.subtitle = "-1";
+        target.audio = 1;
+        target.subtitle = Track.NONE;
         target.audioDelay = target.subtitleDelay = 0;
         preferences.opening(uri);
         preferences.playing();
@@ -79,12 +77,12 @@ public class PlaybackPreferencesTest {
     @Test
     public void newVideosUseTheDefaults() {
         settings.set(Preferences.SPEED, 1.5f);
-        settings.set(Preferences.SCALE, VideoScale.CROP);
+        settings.set(Preferences.SCALE, Aspect.CROP);
         settings.set(Preferences.HARDWARE, false);
         open("a");
         assertEquals(1.5f, target.speed, 0);
-        assertEquals(VideoScale.CROP, target.scale);
-        assertFalse(target.hardware);
+        assertEquals(Aspect.CROP, target.scale);
+        assertFalse(preferences.hardware());
         assertTrue(saved.isEmpty());
     }
 
@@ -92,21 +90,21 @@ public class PlaybackPreferencesTest {
     public void eachVideoKeepsItsOwnChoices() {
         open("a");
         preferences.chooseSpeed(2);
-        preferences.chooseScale(VideoScale.WIDE);
-        preferences.chooseAudioTrack("a2");
-        preferences.chooseSubtitleTrack("s1");
+        preferences.chooseScale(Aspect.RATIO_16_9);
+        preferences.chooseAudioTrack(2);
+        preferences.chooseSubtitleTrack(3);
         preferences.chooseAudioDelay(150);
         preferences.chooseSubtitleDelay(-50);
-        assertEquals(new VideoChoices("a2", "s1", 150, -50, VideoScale.WIDE, 2f), saved.get("a"));
+        assertEquals(new VideoChoices(2, 3, 150, -50, Aspect.RATIO_16_9, 2f), saved.get("a"));
         restart();
         open("b");
         assertEquals(1, target.speed, 0);
-        assertEquals("a1", target.audio);
+        assertEquals(1, target.audio);
         open("a");
         assertEquals(2, target.speed, 0);
-        assertEquals(VideoScale.WIDE, target.scale);
-        assertEquals("a2", target.audio);
-        assertEquals("s1", target.subtitle);
+        assertEquals(Aspect.RATIO_16_9, target.scale);
+        assertEquals(2, target.audio);
+        assertEquals(3, target.subtitle);
         assertEquals(150, target.audioDelay);
         assertEquals(-50, target.subtitleDelay);
         assertEquals(Set.of("a"), saved.keySet());
@@ -126,7 +124,7 @@ public class PlaybackPreferencesTest {
         open("a");
         preferences.chooseSpeed(2);
         settings.set(Preferences.REMEMBER, false);
-        preferences.chooseAudioTrack("a2");
+        preferences.chooseAudioTrack(2);
         assertNull(saved.get("a").audio());
         restart();
         open("a");
@@ -139,37 +137,37 @@ public class PlaybackPreferencesTest {
 
     @Test
     public void waitsForTracksThatAppearLate() {
-        remembered.load(Map.of("a", new VideoChoices("late", "s1", 0, 0, null, null)));
+        remembered.load(Map.of("a", new VideoChoices(4, 3, 0, 0, null, null)));
         open("a");
-        assertEquals("a1", target.audio);
-        assertEquals("s1", target.subtitle);
-        target.tracks.add("late");
+        assertEquals(1, target.audio);
+        assertEquals(3, target.subtitle);
+        target.tracks.add(4);
         preferences.playing();
-        assertEquals("late", target.audio);
+        assertEquals(4, target.audio);
     }
 
     @Test
     public void givesUpOnMissingTracksAndNeverOverridesANewChoice() {
-        remembered.load(Map.of("a", new VideoChoices("late", "gone", 0, 0, null, null)));
+        remembered.load(Map.of("a", new VideoChoices(4, 5, 0, 0, null, null)));
         open("a");
-        preferences.chooseAudioTrack("a2");
-        target.tracks.add("late");
+        preferences.chooseAudioTrack(2);
+        target.tracks.add(4);
         preferences.playing();
-        assertEquals("a2", target.audio);
+        assertEquals(2, target.audio);
         for (int i = 0; i < 100; i++) preferences.playing();
-        target.tracks.add("gone");
+        target.tracks.add(5);
         preferences.playing();
-        assertEquals("-1", target.subtitle);
+        assertEquals(Track.NONE, target.subtitle);
     }
 
     @Test
     public void restoresOnlyOncePerOpening() {
-        remembered.load(Map.of("a", new VideoChoices("a2", null, 70, 0, null, null)));
+        remembered.load(Map.of("a", new VideoChoices(2, null, 70, 0, null, null)));
         open("a");
-        target.audio = "a1";
+        target.audio = 1;
         target.audioDelay = 5;
         preferences.playing();
-        assertEquals("a1", target.audio);
+        assertEquals(1, target.audio);
         assertEquals(5, target.audioDelay);
     }
 
@@ -179,19 +177,29 @@ public class PlaybackPreferencesTest {
         preferences.chooseHardware(false);
         open("b");
         assertFalse(preferences.hardware());
-        assertFalse(target.hardware);
         restart();
         open("b");
-        assertTrue(target.hardware);
+        assertTrue(preferences.hardware());
     }
 
     @Test
-    public void newSurfaceGetsTheCurrentScale() {
+    public void reconnectingKeepsTheChoicesEvenIfNothingIsRemembered() {
+        settings.set(Preferences.REMEMBER, false);
         open("a");
-        preferences.chooseScale(VideoScale.STRETCH);
-        target.scale = null;
-        preferences.attached();
-        assertEquals(VideoScale.STRETCH, target.scale);
+        preferences.chooseAudioTrack(2);
+        preferences.chooseSubtitleDelay(100);
+        open("a");
+        assertEquals(2, target.audio);
+        assertEquals(100, target.subtitleDelay);
+        assertTrue(saved.isEmpty());
+    }
+
+    @Test
+    public void rejectedDelayIsNotRemembered() {
+        open("a");
+        target.open = false;
+        assertFalse(preferences.chooseAudioDelay(50));
+        assertTrue(saved.isEmpty());
     }
 
     @Test

@@ -84,8 +84,6 @@
     <string name="picture_in_picture">Obraz w obrazie</string>
     <string name="picture_in_picture_unavailable">Ten tryb nie jest dostępny na urządzeniu</string>
     <string name="more">Więcej</string>
-    <string name="error_retry">Błąd • Ponów</string>
-    <string name="playback_failed">Nie udało się rozpocząć odtwarzania. Sprawdź plik, dźwięk lub połączenie.</string>
     <string name="brightness_level">"Jasność  %1$s"</string>
     <string name="volume_level">"Głośność  %1$s"</string>
 

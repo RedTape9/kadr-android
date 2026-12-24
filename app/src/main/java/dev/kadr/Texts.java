@@ -29,14 +29,19 @@ final class Texts {
         return ltr(context, number(context, width) + "∶" + number(context, height));
     }
 
-    static String scale(Context context, VideoScale scale) {
+    static String scale(Context context, Aspect scale) {
         return switch (scale) {
             case FIT -> context.getString(R.string.scale_fit);
             case CROP -> context.getString(R.string.scale_crop);
             case STRETCH -> context.getString(R.string.scale_stretch);
-            case WIDE -> ratio(context, 16, 9);
-            case CLASSIC -> ratio(context, 4, 3);
-            case CINEMA -> ratio(context, 2.35);
+            case RATIO_16_9 -> ratio(context, 16, 9);
+            case RATIO_4_3 -> ratio(context, 4, 3);
+            case RATIO_16_10 -> ratio(context, 16, 10);
+            case RATIO_5_4 -> ratio(context, 5, 4);
+            case RATIO_2_1 -> ratio(context, 2);
+            case RATIO_221_1 -> ratio(context, 2.21);
+            case RATIO_235_1 -> ratio(context, 2.35);
+            case RATIO_239_1 -> ratio(context, 2.39);
             case ORIGINAL -> context.getString(R.string.scale_original);
         };
     }
@@ -52,6 +57,10 @@ final class Texts {
 
     static String shortSeconds(Context context, int value) {
         return context.getString(R.string.seconds_short, number(context, value));
+    }
+
+    static String attempts(Context context, int value) {
+        return context.getResources().getQuantityString(R.plurals.attempts, value, value);
     }
 
     static String seconds(Context context, int value) {

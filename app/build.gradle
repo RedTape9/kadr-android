@@ -2,7 +2,7 @@ plugins { id 'com.android.application' version '8.9.2' }
 
 android {
     namespace 'dev.kadr'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'dev.kadr.player'
         minSdk 27
@@ -31,9 +31,11 @@ android {
 
 dependencies {
     implementation project(':core')
-    implementation 'org.videolan.android:libvlc-all:3.6.5'
+    implementation 'org.videolan.android:libvlc-all:3.7.8'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation testFixtures(project(':core'))
+    testImplementation testFixtures(project(':core'))
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
 }

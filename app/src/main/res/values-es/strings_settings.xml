@@ -22,6 +22,13 @@
     <string name="decoder_summary">El software ayuda con archivos difíciles, pero consume más energía</string>
     <string name="decoder_option_auto">Automático</string>
     <string name="decoder_option_software">Software</string>
+    <string name="reconnect">Intentos de reconexión</string>
+    <string name="reconnect_summary">Cuando se corta una transmisión de red</string>
+    <plurals name="attempts">
+        <item quantity="one">%1$d intento</item>
+        <item quantity="many">%1$d de intentos</item>
+        <item quantity="other">%1$d intentos</item>
+    </plurals>
     <string name="resume">Reanudar</string>
     <string name="resume_summary">Continuar los vídeos donde se dejaron</string>
     <string name="remember">Recordar por vídeo</string>

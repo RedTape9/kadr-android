@@ -3,25 +3,25 @@ package dev.kadr;
 /**
  * What was picked for one video. Null means nothing was picked, so the general default applies.
  *
- * @param audio engine-specific identifier of the audio track
- * @param subtitle engine-specific identifier of the subtitle track
+ * @param audio id of the audio track, may be {@link Track#NONE}
+ * @param subtitle id of the subtitle track, may be {@link Track#NONE}
  * @param audioDelay in milliseconds
  * @param subtitleDelay in milliseconds
  */
 public record VideoChoices(
-        String audio,
-        String subtitle,
+        Integer audio,
+        Integer subtitle,
         long audioDelay,
         long subtitleDelay,
-        VideoScale scale,
+        Aspect scale,
         Float speed) {
     public static final VideoChoices NONE = new VideoChoices(null, null, 0, 0, null, null);
 
-    VideoChoices withAudio(String id) {
+    VideoChoices withAudio(int id) {
         return new VideoChoices(id, subtitle, audioDelay, subtitleDelay, scale, speed);
     }
 
-    VideoChoices withSubtitle(String id) {
+    VideoChoices withSubtitle(int id) {
         return new VideoChoices(audio, id, audioDelay, subtitleDelay, scale, speed);
     }
 
@@ -33,7 +33,7 @@ public record VideoChoices(
         return new VideoChoices(audio, subtitle, audioDelay, millis, scale, speed);
     }
 
-    VideoChoices withScale(VideoScale value) {
+    VideoChoices withScale(Aspect value) {
         return new VideoChoices(audio, subtitle, audioDelay, subtitleDelay, value, speed);
     }
 

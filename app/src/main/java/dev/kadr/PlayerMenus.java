@@ -5,9 +5,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.SystemClock;
 
-import org.videolan.libvlc.MediaPlayer;
-import org.videolan.libvlc.interfaces.IMedia;
-
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -39,8 +36,8 @@ final class PlayerMenus {
         return session().policy();
     }
 
-    private MediaPlayer player() {
-        return service().engine.player;
+    private VideoEngine engine() {
+        return service().engine;
     }
 
     private String text(int id, Object... values) {
@@ -83,26 +80,24 @@ final class PlayerMenus {
     }
 
     void scale() {
-        VideoScale[] values = VideoScale.values();
+        List<Aspect> values = Preferences.SCALE.options();
         choose(
                 text(R.string.scale),
-                Arrays.stream(values).map(v -> Texts.scale(screen, v)).toArray(String[]::new),
-                i -> service().preferences.chooseScale(values[i]));
+                values.stream().map(v -> Texts.scale(screen, v)).toArray(String[]::new),
+                i -> service().preferences.chooseScale(values.get(i)));
     }
 
     void tracks(boolean subtitle) {
-        MediaPlayer.TrackDescription[] tracks =
-                subtitle ? player().getSpuTracks() : player().getAudioTracks();
-        int n = tracks == null ? 0 : tracks.length;
-        String[] labels = new String[n + 2];
+        Track.Kind kind = subtitle ? Track.Kind.SUBTITLE : Track.Kind.AUDIO;
+        List<Track> tracks = new ArrayList<>(engine().tracks(kind));
+        if (!tracks.isEmpty()) tracks.add(0, new Track(kind, Track.NONE, text(R.string.turn_off)));
+        String[] labels = new String[tracks.size() + 2];
         labels[0] = text(subtitle ? R.string.subtitles_open : R.string.equalizer);
         labels[1] = text(subtitle ? R.string.subtitles_delay : R.string.audio_delay);
-        int current = subtitle ? player().getSpuTrack() : player().getAudioTrack();
-        for (int j = 0; j < n; j++) {
-            var track = tracks[j];
-            labels[j + 2] =
-                    (current == track.id ? "✓  " : "")
-                            + (track.id == -1 ? text(R.string.turn_off) : track.name);
+        int current = engine().selected(kind);
+        for (int j = 0; j < tracks.size(); j++) {
+            Track track = tracks.get(j);
+            labels[j + 2] = (current == track.id() ? "✓  " : "") + track.name();
         }
         choose(
                 text(subtitle ? R.string.subtitles : R.string.audio),
@@ -118,7 +113,7 @@ final class PlayerMenus {
                                 SUBTITLE);
                     } else if (i == 0) equalizer();
                     else {
-                        String id = Integer.toString(tracks[i - 2].id);
+                        int id = tracks.get(i - 2).id();
                         if (subtitle) service().preferences.chooseSubtitleTrack(id);
                         else service().preferences.chooseAudioTrack(id);
                     }
@@ -126,22 +121,18 @@ final class PlayerMenus {
     }
 
     private void equalizer() {
-        String[] presets = new String[MediaPlayer.Equalizer.getPresetCount() + 1];
-        presets[0] = text(R.string.turn_off);
-        for (int i = 1; i < presets.length; i++)
-            presets[i] = MediaPlayer.Equalizer.getPresetName(i - 1);
+        List<Equalizer.Preset> presets = engine().equalizerPresets();
+        String[] names = new String[presets.size() + 1];
+        names[0] = text(R.string.turn_off);
+        for (int i = 1; i < names.length; i++) names[i] = presets.get(i - 1).name();
         choose(
                 text(R.string.equalizer),
-                presets,
-                i ->
-                        player().setEqualizer(
-                                        i == 0
-                                                ? null
-                                                : MediaPlayer.Equalizer.createFromPreset(i - 1)));
+                names,
+                i -> engine().equalizer(i == 0 ? null : presets.get(i - 1).equalizer()));
     }
 
     private void delay(boolean subtitle) {
-        long current = (subtitle ? player().getSpuDelay() : player().getAudioDelay()) / 1000;
+        long current = subtitle ? engine().subtitleDelay() : engine().audioDelay();
         int[] steps = {-500, -100, -50, 0, 50, 100, 500};
         String[] labels = new String[steps.length];
         for (int i = 0; i < steps.length; i++)
@@ -154,9 +145,12 @@ final class PlayerMenus {
                 labels,
                 i -> {
                     long target = steps[i] == 0 ? 0 : current + steps[i];
-                    if (subtitle) service().preferences.chooseSubtitleDelay(target);
-                    else service().preferences.chooseAudioDelay(target);
-                    screen.message(Texts.milliseconds(screen, target));
+                    PlaybackPreferences preferences = service().preferences;
+                    boolean ok =
+                            subtitle
+                                    ? preferences.chooseSubtitleDelay(target)
+                                    : preferences.chooseAudioDelay(target);
+                    if (ok) screen.message(Texts.milliseconds(screen, target));
                 });
     }
 
@@ -179,10 +173,8 @@ final class PlayerMenus {
                                             && screen.ready()
                                             && session().current().equals(subtitleFor)) {
                                         boolean ok =
-                                                player().addSlave(
-                                                                IMedia.Slave.Type.Subtitle,
-                                                                Uri.fromFile(file),
-                                                                true);
+                                                engine().addSubtitles(
+                                                                Uri.fromFile(file).toString());
                                         screen.toast(
                                                 ok
                                                         ? R.string.subtitles_added
@@ -233,7 +225,7 @@ final class PlayerMenus {
                         case 0 -> bookmarks();
                         case 1 -> chapters();
                         case 2 -> {
-                            p.loopPoint(Math.max(0, service().engine.position()));
+                            p.loopPoint(Math.max(0, engine().position()));
                             screen.message(loopMessage(p));
                         }
                         case 3 ->
@@ -308,7 +300,7 @@ final class PlayerMenus {
                 i -> {
                     if (!video.uri().equals(session().current())) return;
                     if (i == 0) {
-                        long time = Math.max(0, service().engine.position());
+                        long time = Math.max(0, engine().position());
                         if (!marks.contains(time)) screen.app().library.mark(video.uri(), time);
                         screen.message(text(R.string.bookmark_added, Playback.time(time)));
                     } else {
@@ -327,19 +319,19 @@ final class PlayerMenus {
     }
 
     private void chapters() {
-        MediaPlayer.Chapter[] chapters = player().getChapters(-1);
-        if (chapters == null || chapters.length == 0) {
+        List<Chapter> chapters = engine().chapters();
+        if (chapters.isEmpty()) {
             screen.toast(R.string.chapters_empty);
             return;
         }
-        String[] names = new String[chapters.length];
+        String[] names = new String[chapters.size()];
         for (int i = 0; i < names.length; i++)
             names[i] =
-                    Playback.time(chapters[i].timeOffset)
+                    Playback.time(chapters.get(i).start())
                             + "  "
-                            + (chapters[i].name == null
+                            + (chapters.get(i).name().isEmpty()
                                     ? text(R.string.chapter_number, i + 1)
-                                    : chapters[i].name);
-        choose(text(R.string.chapters), names, i -> player().setChapter(i));
+                                    : chapters.get(i).name());
+        choose(text(R.string.chapters), names, i -> engine().chapter(i));
     }
 }

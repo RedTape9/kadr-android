@@ -129,8 +129,8 @@ public class SettingsActivityTest {
     @Test
     public void choicesAndSwitchesAreStored() {
         tap(R.string.playback, R.string.scale_default);
-        dialog().getListView().performItemClick(null, VideoScale.CINEMA.ordinal(), 0);
-        assertEquals(VideoScale.CINEMA, app.settings.get(Preferences.SCALE));
+        dialog().getListView().performItemClick(null, Preferences.SCALE.options().indexOf(Aspect.RATIO_235_1), 0);
+        assertEquals(Aspect.RATIO_235_1, app.settings.get(Preferences.SCALE));
         assertTrue(shown().contains("2.35∶1"));
         tap(R.string.decoder);
         dialog().getListView().performItemClick(null, 1, 0);

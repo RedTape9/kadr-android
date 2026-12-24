@@ -78,6 +78,8 @@ public class SessionTest {
                 new Session(
                         library,
                         decoder,
+                        () -> true,
+                        uri -> MediaOptions.DEFAULT,
                         new Session.Rules() {
                             public boolean resumes() {
                                 return false;
@@ -103,7 +105,7 @@ public class SessionTest {
         long time;
         boolean running;
 
-        public void load(String uri, long offset) {
+        public void load(String uri, long offset, MediaOptions options) {
             source = uri;
             time = offset;
             running = true;
@@ -132,5 +134,7 @@ public class SessionTest {
         public void seek(long value) {
             time = value;
         }
+
+        public void duck(boolean value) {}
     }
 }

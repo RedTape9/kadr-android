@@ -6,14 +6,12 @@ import android.content.*;
 import android.net.Uri;
 import android.os.SystemClock;
 
-import androidx.core.content.FileProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import org.junit.*;
 import org.junit.runner.RunWith;
 
-import java.io.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @RunWith(AndroidJUnit4.class)
@@ -71,15 +69,7 @@ public class DecodeTest {
     private void decode(String ext) throws Exception {
         var test = InstrumentationRegistry.getInstrumentation();
         Context context = test.getTargetContext();
-        File dir = new File(context.getCacheDir(), "fixtures");
-        dir.mkdirs();
-        File file = new File(dir, "clip." + ext);
-        try (InputStream in = test.getContext().getAssets().open(file.getName());
-                FileOutputStream out = new FileOutputStream(file)) {
-            byte[] data = new byte[8192];
-            for (int n; (n = in.read(data)) != -1; ) out.write(data, 0, n);
-        }
-        Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fixtures", file);
+        Uri uri = Fixtures.open("clip." + ext);
         Intent open =
                 new Intent(context, PlayerActivity.class)
                         .setData(uri)
@@ -93,14 +83,10 @@ public class DecodeTest {
                 test.runOnMainSync(
                         () -> {
                             if (!activity.ready()) return;
-                            var media = activity.service.engine.player.getMedia();
-                            if (media == null) return;
-                            try {
-                                var stats = media.getStats();
-                                if (stats != null) decoded.set(stats.decodedVideo);
-                            } finally {
-                                media.release();
-                            }
+                            activity.service
+                                    .engine
+                                    .statistics()
+                                    .ifPresent(s -> decoded.set(s.decodedVideo()));
                         });
             } while (decoded.get() < 2 && SystemClock.elapsedRealtime() < until);
             assertTrue("No video decoded for " + ext, decoded.get() >= 2);

@@ -28,19 +28,21 @@ Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch
 | Abschnitt wiederholen | Im Menü „Mehr“ Punkt A und dann B setzen. Erneutes Antippen hebt die Schleife auf |
 | Hardware- oder Softwaredecodierung | „Mehr“ → „Decoder“ |
 
-Die Einstellungen öffnet der letzte Knopf in der Kopfzeile der Mediathek; sie lassen sich durchsuchen. Dort liegen Sprache, Sprungweite (5 bis 60 Sekunden), Standardwerte für Geschwindigkeit, Bildformat und Decoder, Fortsetzen, Hintergrundton, Sortierung und das Zurücksetzen. Mit „Pro Video merken“ behält Kadr außerdem Spuren, Versatz, Bildformat und Geschwindigkeit für jedes Video.
+Die Einstellungen öffnet der letzte Knopf in der Kopfzeile der Mediathek; sie lassen sich durchsuchen. Dort liegen Sprache, Sprungweite (5 bis 60 Sekunden), Standardwerte für Geschwindigkeit, Bildformat und Decoder, Neuverbindungsversuche, Fortsetzen, Hintergrundton, Sortierung und das Zurücksetzen. Mit „Pro Video merken“ behält Kadr außerdem Spuren, Versatz, Bildformat und Geschwindigkeit für jedes Video.
 
 Die Position wird beim Pausieren, beim Wechsel zwischen Videos und regelmäßig während der Wiedergabe gespeichert. Die letzten 2 % gelten als Ende. Hintergrundton ist standardmäßig ausgeschaltet. Die Wiedergabe lässt sich über die Systembenachrichtigung und Medientasten steuern.
 
+Bricht ein Netzwerkstream ab, verbindet sich Kadr mit wachsendem Abstand von selbst neu und erklärt nach einer einstellbaren Zahl erfolgloser Versuche (Standard: fünf) das Problem. Als live gelten Streams ohne bekannte Dauer; für sie wird keine Position gespeichert. Anrufe pausieren die Wiedergabe, danach geht es weiter, sofern nicht selbst pausiert wurde.
+
 ### Kompatibilität und Daten
 
-Der Player verwendet LibVLC 3.6.5. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste, Chromecast, Cloud-Synchronisierung und verschlüsselter Speicher werden nicht unterstützt.
+Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste, Chromecast, Cloud-Synchronisierung und verschlüsselter Speicher werden nicht unterstützt.
 
 Videos werden über den Systemdialog von Android geöffnet, ohne Leseberechtigung für den gesamten Speicher. Aus einer anderen App geöffnete Dateien müssen eventuell erneut ausgewählt werden. Verlauf, vollständige URLs, Lesezeichen und Playlists werden lokal gespeichert. Keine geheimen Links verwenden. Für eine vertrauliche Verbindung HTTPS wählen. Externe Untertitel werden in den App-Cache kopiert. Das Löschen der App-Daten in Android entfernt alle Einstellungen und die Mediathek von Kadr.
 
 ## Build und Tests
 
-Benötigt werden JDK 17 oder 21, Android SDK Platform 35, Build Tools 35.0.0 und Platform Tools. Das Stammverzeichnis in Android Studio öffnen oder `ANDROID_HOME` setzen und die folgenden Befehle ausführen.
+Benötigt werden JDK 17 oder 21, Android SDK Platform 36, Build Tools 35.0.0 und Platform Tools. Das Stammverzeichnis in Android Studio öffnen oder `ANDROID_HOME` setzen und die folgenden Befehle ausführen.
 
 ```sh
 ./gradlew test lintDebug assembleDebug
@@ -60,10 +62,10 @@ Die Gerätetests öffnen synthetische Clips über einen privaten FileProvider de
 ## Architektur
 
 - **core** — ein Java-17-Modul ohne Android. `Library` ist für Katalog und Position zuständig, `Playlists` für Sammlungen, `Playback` für Warteschlange und Wiederholungsregeln, `Session` für Übergänge und Speicherung, `Controls` für Gestenberechnung und Untertitelgrenzen.
-- **app** — Android-Adapter und Oberfläche. `Storage` implementiert `Library.Store` und `Playlists.Store` in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `Session.Engine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
-- **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Einstellungen werden als typisiertes `Setting` in core angelegt und mit einer Zeile in `SettingsCatalog` angezeigt; Suche und Navigation ergeben sich daraus. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Bei einem Wechsel der Video-Engine müssen auch die Bildausgabe und die Menüs für LibVLC-spezifische Funktionen angepasst werden.
+- **app** — Android-Adapter und Oberfläche. `Storage` implementiert `Library.Store` und `Playlists.Store` in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `VideoEngine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
+- **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Einstellungen werden als typisiertes `Setting` in core angelegt und mit einer Zeile in `SettingsCatalog` angezeigt; Suche und Navigation ergeben sich daraus. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Nur `VlcEngine` und `VlcMedia` kennen LibVLC. Eine andere Video-Engine muss `VideoEngine` implementieren und `MediaEngineContract` bestehen.
 - **Übersetzungen** — alle Texte der Oberfläche liegen in `app/src/main/res/values*/strings*.xml`, Englisch ist der Standard. Eine neue Sprache braucht einen Ordner `values-<Code>` mit allen Texten sowie ihren Code in `Preferences.LANGUAGE` und `locales_config.xml`. `StringResourcesTest` listet jeden fehlenden Text mit dem englischen Original auf. Spanisch, Französisch, Italienisch, Polnisch, Türkisch, Ukrainisch und Arabisch sind maschinell übersetzt und noch nicht von Muttersprachlern geprüft.
 
 ## Lizenzen
 
-Der Quellcode von Kadr steht unter der [MIT-Lizenz](LICENSE). Für Komponenten Dritter gelten eigene Bedingungen. Die Engine [LibVLC für Android](https://code.videolan.org/videolan/vlc-android) wird über [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.6.5) bezogen. Vor der Weitergabe eines Binär-Builds die Lizenzen der einzelnen nativen Bibliotheken und die Vorgaben zur Bereitstellung ihres Quellcodes prüfen.
+Der Quellcode von Kadr steht unter der [MIT-Lizenz](LICENSE). Für Komponenten Dritter gelten eigene Bedingungen. Die Engine [LibVLC für Android](https://code.videolan.org/videolan/vlc-android) wird über [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8) bezogen. Vor der Weitergabe eines Binär-Builds die Lizenzen der einzelnen nativen Bibliotheken und die Vorgaben zur Bereitstellung ihres Quellcodes prüfen.

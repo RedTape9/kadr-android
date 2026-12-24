@@ -14,9 +14,10 @@ public class SettingsTest {
     public void unsetValuesUseTheirDefaults() {
         assertEquals(10, (int) settings.get(Preferences.SKIP));
         assertEquals(1f, settings.get(Preferences.SPEED), 0);
-        assertEquals(VideoScale.FIT, settings.get(Preferences.SCALE));
+        assertEquals(Aspect.FIT, settings.get(Preferences.SCALE));
         assertEquals(Sort.RECENT, settings.get(Preferences.SORT));
         assertEquals("", settings.get(Preferences.LANGUAGE));
+        assertEquals(Reconnect.ATTEMPTS, (int) settings.get(Preferences.RECONNECT));
         assertTrue(settings.get(Preferences.HARDWARE));
         assertTrue(settings.get(Preferences.RESUME));
         assertTrue(settings.get(Preferences.REMEMBER));
@@ -28,12 +29,12 @@ public class SettingsTest {
     public void valuesSurviveARestart() {
         settings.set(Preferences.SKIP, 30);
         settings.set(Preferences.SPEED, 1.25f);
-        settings.set(Preferences.SCALE, VideoScale.CINEMA);
+        settings.set(Preferences.SCALE, Aspect.RATIO_235_1);
         settings.set(Preferences.BACKGROUND, true);
         Settings restarted = new Settings(new MemorySettings(saved));
         assertEquals(30, (int) restarted.get(Preferences.SKIP));
         assertEquals(1.25f, restarted.get(Preferences.SPEED), 0);
-        assertEquals(VideoScale.CINEMA, restarted.get(Preferences.SCALE));
+        assertEquals(Aspect.RATIO_235_1, restarted.get(Preferences.SCALE));
         assertTrue(restarted.get(Preferences.BACKGROUND));
     }
 

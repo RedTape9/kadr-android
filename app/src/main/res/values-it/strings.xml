@@ -81,8 +81,6 @@
     <string name="picture_in_picture">Picture-in-picture</string>
     <string name="picture_in_picture_unavailable">Modalità non disponibile su questo dispositivo</string>
     <string name="more">Altro</string>
-    <string name="error_retry">Errore • Riprova</string>
-    <string name="playback_failed">Impossibile avviare la riproduzione. Controllare il file, l’audio o la connessione.</string>
     <string name="brightness_level">"Luminosità  %1$s"</string>
     <string name="volume_level">"Volume  %1$s"</string>
 

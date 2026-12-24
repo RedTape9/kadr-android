@@ -25,6 +25,16 @@
     <string name="decoder_summary">يساعد الوضع البرمجي مع الملفات الصعبة لكنه يستهلك طاقة أكبر</string>
     <string name="decoder_option_auto">تلقائي</string>
     <string name="decoder_option_software">برمجي</string>
+    <string name="reconnect">محاولات إعادة الاتصال</string>
+    <string name="reconnect_summary">عند انقطاع بث الشبكة</string>
+    <plurals name="attempts">
+        <item quantity="zero">%1$d محاولة</item>
+        <item quantity="one">محاولة واحدة (%1$d)</item>
+        <item quantity="two">محاولتان (%1$d)</item>
+        <item quantity="few">%1$d محاولات</item>
+        <item quantity="many">%1$d محاولة</item>
+        <item quantity="other">%1$d محاولة</item>
+    </plurals>
     <string name="resume">استئناف التشغيل</string>
     <string name="resume_summary">متابعة الفيديوهات من موضع التوقف</string>
     <string name="remember">التذكر لكل فيديو</string>

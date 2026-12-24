@@ -281,7 +281,7 @@ public class StorageTest {
         assertEquals(List.of("a"), uris(upgraded));
         assertEquals(List.of(5L), upgraded.videos().get(0).marks());
         assertEquals(Map.of("X", List.of("a")), upgraded.playlists());
-        VideoChoices choices = new VideoChoices("2", "-1", 150, -50, VideoScale.CINEMA, 1.25f);
+        VideoChoices choices = new VideoChoices(2, Track.NONE, 150, -50, Aspect.RATIO_235_1, 1.25f);
         remembered.put("a", choices);
         restart();
         assertEquals(choices, remembered.get("a"));
@@ -293,13 +293,13 @@ public class StorageTest {
         library.add("a", "A");
         library.add("b", "B");
         remembered.put("a", new VideoChoices(null, null, 0, 0, null, 2f));
-        remembered.put("a", new VideoChoices("1", null, 0, 0, null, null));
-        remembered.put("b", new VideoChoices("3", null, 0, 0, null, null));
-        remembered.put("unknown", new VideoChoices("4", null, 0, 0, null, null));
+        remembered.put("a", new VideoChoices(1, null, 0, 0, null, null));
+        remembered.put("b", new VideoChoices(3, null, 0, 0, null, null));
+        remembered.put("unknown", new VideoChoices(4, null, 0, 0, null, null));
         assertEquals(2, count("choices"));
         library.progress("a", 10, 100);
         restart();
-        assertEquals(new VideoChoices("1", null, 0, 0, null, null), remembered.get("a"));
+        assertEquals(new VideoChoices(1, null, 0, 0, null, null), remembered.get("a"));
         library.remove("a");
         assertEquals(1, count("choices"));
         remembered.forgetAll();

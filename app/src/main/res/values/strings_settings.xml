@@ -20,6 +20,12 @@
     <string name="decoder_summary">Software helps with difficult files but uses more power</string>
     <string name="decoder_option_auto">Automatic</string>
     <string name="decoder_option_software">Software</string>
+    <string name="reconnect">Reconnect attempts</string>
+    <string name="reconnect_summary">When a network stream breaks off</string>
+    <plurals name="attempts">
+        <item quantity="one">%1$d attempt</item>
+        <item quantity="other">%1$d attempts</item>
+    </plurals>
     <string name="resume">Resume playback</string>
     <string name="resume_summary">Continue videos where they were left</string>
     <string name="remember">Remember per video</string>

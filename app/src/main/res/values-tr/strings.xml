@@ -78,8 +78,6 @@
     <string name="picture_in_picture">Pencere içinde pencere</string>
     <string name="picture_in_picture_unavailable">Bu mod cihazda kullanılamıyor</string>
     <string name="more">Diğer</string>
-    <string name="error_retry">Hata • Yeniden dene</string>
-    <string name="playback_failed">Oynatma başlatılamadı. Dosyayı, sesi veya bağlantıyı kontrol edin.</string>
     <string name="brightness_level">"Parlaklık  %1$s"</string>
     <string name="volume_level">"Ses  %1$s"</string>
 

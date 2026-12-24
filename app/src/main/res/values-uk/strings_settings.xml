@@ -23,6 +23,14 @@
     <string name="decoder_summary">Програмний допомагає зі складними файлами, але споживає більше енергії</string>
     <string name="decoder_option_auto">Автоматичний</string>
     <string name="decoder_option_software">Програмний</string>
+    <string name="reconnect">Спроби повторного підключення</string>
+    <string name="reconnect_summary">Коли мережевий потік переривається</string>
+    <plurals name="attempts">
+        <item quantity="one">%1$d спроба</item>
+        <item quantity="few">%1$d спроби</item>
+        <item quantity="many">%1$d спроб</item>
+        <item quantity="other">%1$d спроби</item>
+    </plurals>
     <string name="resume">Продовжувати перегляд</string>
     <string name="resume_summary">Відтворювати відео з місця зупинки</string>
     <string name="remember">Запам’ятовувати для кожного відео</string>

@@ -77,8 +77,6 @@
     <string name="picture_in_picture">Bild-in-Bild</string>
     <string name="picture_in_picture_unavailable">Modus auf diesem Gerät nicht verfügbar</string>
     <string name="more">Mehr</string>
-    <string name="error_retry">Fehler • Wiederholen</string>
-    <string name="playback_failed">Wiedergabe konnte nicht gestartet werden. Datei, Ton oder Verbindung prüfen.</string>
     <string name="brightness_level">"Helligkeit  %1$s"</string>
     <string name="volume_level">"Lautstärke  %1$s"</string>
 

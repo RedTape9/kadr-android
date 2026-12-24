@@ -20,6 +20,12 @@
     <string name="decoder_summary">Software hilft bei schwierigen Dateien, verbraucht aber mehr Strom</string>
     <string name="decoder_option_auto">Automatisch</string>
     <string name="decoder_option_software">Software</string>
+    <string name="reconnect">Neuverbindungsversuche</string>
+    <string name="reconnect_summary">Wenn ein Netzwerkstream abbricht</string>
+    <plurals name="attempts">
+        <item quantity="one">%1$d Versuch</item>
+        <item quantity="other">%1$d Versuche</item>
+    </plurals>
     <string name="resume">Fortsetzen</string>
     <string name="resume_summary">Videos an der letzten Position weiterspielen</string>
     <string name="remember">Pro Video merken</string>
