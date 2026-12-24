@@ -54,12 +54,16 @@ final class RemoteText {
         throw new IOException("Too many redirects");
     }
 
-    static byte[] bytes(InputStream in) throws IOException {
+    private static byte[] bytes(InputStream in) throws IOException {
+        return bytes(in, PlaylistReader.MAX_BYTES);
+    }
+
+    static byte[] bytes(InputStream in, int limit) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[16384];
         for (int count; (count = in.read(buffer)) != -1; ) {
             out.write(buffer, 0, count);
-            if (out.size() > PlaylistReader.MAX_BYTES) throw new IOException("Too large");
+            if (out.size() > limit) throw new IOException("Too large");
         }
         return out.toByteArray();
     }

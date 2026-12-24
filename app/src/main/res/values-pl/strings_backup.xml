@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="backup">Kopia zapasowa</string>
+    <string name="backup_save">Utwórz kopię</string>
+    <string name="backup_save_summary">Ustawienia, biblioteka z historią i zakładkami, playlisty. Same filmy nie są zawarte.</string>
+    <string name="backup_open">Przywróć kopię</string>
+    <string name="backup_open_summary">Pokazuje zawartość pliku, zanim cokolwiek się zmieni</string>
+    <string name="backup_from">Kopia z %1$s</string>
+    <string name="backup_merge">Scal</string>
+    <string name="backup_replace">Zastąp</string>
+    <string name="backup_replace_confirm">Obecna zawartość wybranych obszarów zostanie najpierw usunięta.</string>
+    <string name="backup_secrets">Dołączyć dane logowania?</string>
+    <string name="backup_secrets_hint">Niektóre adresy zawierają dane logowania lub klucze. Są zapisywane tylko w postaci zaszyfrowanej hasłem i bez niego nie można ich przywrócić.</string>
+    <string name="backup_password">Hasło</string>
+    <string name="backup_repeat">Powtórz hasło</string>
+    <string name="backup_password_short">Minimalna długość: %1$d</string>
+    <string name="backup_password_differs">Hasła są różne</string>
+    <string name="backup_password_wrong">Błędne hasło</string>
+    <string name="backup_encrypt">Zaszyfruj</string>
+    <string name="backup_without">Pomiń</string>
+    <string name="backup_locked">Ta kopia zawiera zaszyfrowane dane logowania.</string>
+    <string name="backup_unlock">Odszyfruj</string>
+    <string name="backup_saved">Kopia zapisana</string>
+    <string name="backup_damaged">Ten plik nie jest kopią Kadr lub jest uszkodzony. Nic nie zmieniono.</string>
+    <string name="backup_newer">Ta kopia pochodzi z nowszej wersji Kadr. Najpierw zaktualizuj aplikację.</string>
+    <string name="backup_restored">Kopia przywrócona</string>
+    <string name="backup_restored_hint">Na nowym urządzeniu Android ponownie prosi o dostęp: dodaj te same foldery do biblioteki. Ich filmy odzyskają pozycję i zakładki.</string>
+</resources>

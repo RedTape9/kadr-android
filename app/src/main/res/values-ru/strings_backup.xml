@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup">Резервная копия</string>
+    <string name="backup_save">Создать копию</string>
+    <string name="backup_save_summary">Настройки, медиатека с историей и закладками, плейлисты. Сами видео не входят.</string>
+    <string name="backup_open">Восстановить копию</string>
+    <string name="backup_open_summary">Показывает содержимое файла до внесения изменений</string>
+    <string name="backup_from">Копия от %1$s</string>
+    <string name="backup_merge">Объединить</string>
+    <string name="backup_replace">Заменить</string>
+    <string name="backup_replace_confirm">Текущее содержимое выбранных разделов сначала будет удалено.</string>
+    <string name="backup_secrets">Включить данные для входа?</string>
+    <string name="backup_secrets_hint">Некоторые адреса содержат данные для входа или ключи. Они сохраняются только в зашифрованном паролем виде и без него не восстанавливаются.</string>
+    <string name="backup_password">Пароль</string>
+    <string name="backup_repeat">Повторите пароль</string>
+    <string name="backup_password_short">Минимальная длина: %1$d</string>
+    <string name="backup_password_differs">Пароли не совпадают</string>
+    <string name="backup_password_wrong">Неверный пароль</string>
+    <string name="backup_encrypt">Зашифровать</string>
+    <string name="backup_without">Без них</string>
+    <string name="backup_locked">Эта копия содержит зашифрованные данные для входа.</string>
+    <string name="backup_unlock">Расшифровать</string>
+    <string name="backup_saved">Копия сохранена</string>
+    <string name="backup_damaged">Этот файл не является копией Kadr или повреждён. Ничего не изменено.</string>
+    <string name="backup_newer">Эта копия создана более новой версией Kadr. Сначала обновите приложение.</string>
+    <string name="backup_restored">Копия восстановлена</string>
+    <string name="backup_restored_hint">На новом устройстве Android снова запрашивает доступ: добавьте те же папки в медиатеку. Их видео вернут позицию и закладки.</string>
+</resources>

@@ -234,6 +234,38 @@ public class LayoutTest {
     }
 
     @Test
+    public void backupDialogsFitOnSmallPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        app.library.add("https://h.example/a?token=1", "A");
+        app.settings.set(Preferences.SKIP, 45);
+        Uri file = Uri.parse("content://files/backup.json");
+        SettingsActivity screen = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        screen.backups.save();
+        shadowOf(screen)
+                .receiveResult(
+                        shadowOf(screen).getNextStartedActivity(),
+                        Activity.RESULT_OK,
+                        new Intent().setData(file));
+        layout(Views.dialog(), "dialog-backup-secrets");
+        String text = Backup.collect(Backups.parts(app), 0).write("langes Passwort".toCharArray());
+        shadowOf(app.getContentResolver())
+                .registerInputStream(file, new ByteArrayInputStream(text.getBytes("UTF-8")));
+        AlertDialog before = Views.dialog();
+        screen.backups.open();
+        shadowOf(screen)
+                .receiveResult(
+                        shadowOf(screen).getNextStartedActivity(),
+                        Activity.RESULT_OK,
+                        new Intent().setData(file));
+        Views.until(() -> Views.dialog() != before);
+        layout(Views.dialog(), "dialog-backup-locked");
+        Views.press(AlertDialog.BUTTON_NEUTRAL);
+        layout(Views.dialog(), "dialog-backup-preview");
+        Views.press(AlertDialog.BUTTON_POSITIVE);
+        layout(Views.dialog(), "dialog-backup-restored");
+    }
+
+    @Test
     public void playlistScreenFitsOnNarrowPhone() throws Exception {
         Kadr app = (Kadr) RuntimeEnvironment.getApplication();
         app.library.add("content://test/1", "A 1");

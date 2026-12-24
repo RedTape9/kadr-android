@@ -78,6 +78,40 @@ public final class MediaFiles implements Library.Listener {
         store.deleteFolder(folder);
     }
 
+    /** Forgets all folders, so that removing their videos is not remembered. */
+    void clear() {
+        for (String folder : new ArrayList<>(folders.keySet())) leave(folder);
+    }
+
+    /** Takes over folders and files from a backup and completes what is already known. */
+    void restore(List<MediaFolder> saved, Map<String, MediaFile> known) {
+        for (MediaFolder folder : saved)
+            if (folders.putIfAbsent(folder.uri(), folder) == null) store.saveFolder(folder);
+        Map<String, MediaFile> changes = new HashMap<>();
+        known.forEach(
+                (uri, file) -> {
+                    MediaFile present = get(uri);
+                    boolean placed = !present.folder().isEmpty();
+                    boolean measured = present.width() > 0;
+                    change(
+                            changes,
+                            uri,
+                            new MediaFile(
+                                    file.added() > 0 ? file.added() : present.added(),
+                                    placed ? present.folder() : folder(file),
+                                    placed ? present.path() : file.path(),
+                                    measured ? present.width() : file.width(),
+                                    measured ? present.height() : file.height(),
+                                    present.missing(),
+                                    present.watched() || file.watched()));
+                });
+        save(changes);
+    }
+
+    private String folder(MediaFile file) {
+        return folders.containsKey(file.folder()) ? file.folder() : "";
+    }
+
     /**
      * Brings the library in line with a folder: adds what is new and marks what is gone.
      *

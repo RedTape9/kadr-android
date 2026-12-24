@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="backup">النسخ الاحتياطي</string>
+    <string name="backup_save">إنشاء نسخة احتياطية</string>
+    <string name="backup_save_summary">الإعدادات والمكتبة مع السجل والإشارات المرجعية وقوائم التشغيل. الفيديوهات نفسها غير مشمولة.</string>
+    <string name="backup_open">استعادة نسخة احتياطية</string>
+    <string name="backup_open_summary">يعرض محتوى الملف قبل تغيير أي شيء</string>
+    <string name="backup_from">نسخة احتياطية من %1$s</string>
+    <string name="backup_merge">دمج</string>
+    <string name="backup_replace">استبدال</string>
+    <string name="backup_replace_confirm">سيُحذف المحتوى الحالي للأقسام المختارة أولًا.</string>
+    <string name="backup_secrets">هل تريد تضمين بيانات الدخول؟</string>
+    <string name="backup_secrets_hint">تحتوي بعض العناوين على بيانات دخول أو مفاتيح. لا تُحفظ إلا مشفّرة بكلمة مرور، ولا يمكن استعادتها بدونها.</string>
+    <string name="backup_password">كلمة المرور</string>
+    <string name="backup_repeat">أعد كلمة المرور</string>
+    <string name="backup_password_short">الحد الأدنى للأحرف: %1$d</string>
+    <string name="backup_password_differs">كلمتا المرور غير متطابقتين</string>
+    <string name="backup_password_wrong">كلمة المرور غير صحيحة</string>
+    <string name="backup_encrypt">تشفير</string>
+    <string name="backup_without">بدونها</string>
+    <string name="backup_locked">تحتوي هذه النسخة على بيانات دخول مشفّرة.</string>
+    <string name="backup_unlock">فك التشفير</string>
+    <string name="backup_saved">تم حفظ النسخة الاحتياطية</string>
+    <string name="backup_damaged">هذا الملف ليس نسخة احتياطية من Kadr أو أنه تالف. لم يتغير شيء.</string>
+    <string name="backup_newer">هذه النسخة من إصدار أحدث من Kadr. حدّث التطبيق أولًا.</string>
+    <string name="backup_restored">تمت استعادة النسخة</string>
+    <string name="backup_restored_hint">على جهاز جديد يطلب Android الإذن مجددًا: أضف المجلدات نفسها إلى المكتبة، فتستعيد فيديوهاتها مواضعها وإشاراتها المرجعية.</string>
+</resources>

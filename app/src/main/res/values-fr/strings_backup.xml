@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="backup">Sauvegarde</string>
+    <string name="backup_save">Créer une sauvegarde</string>
+    <string name="backup_save_summary">Réglages, bibliothèque avec historique et signets, playlists. Les vidéos ne sont pas incluses.</string>
+    <string name="backup_open">Restaurer une sauvegarde</string>
+    <string name="backup_open_summary">Montre le contenu d’un fichier avant toute modification</string>
+    <string name="backup_from">Sauvegarde du %1$s</string>
+    <string name="backup_merge">Fusionner</string>
+    <string name="backup_replace">Remplacer</string>
+    <string name="backup_replace_confirm">Le contenu actuel des zones choisies est d’abord supprimé.</string>
+    <string name="backup_secrets">Inclure les identifiants ?</string>
+    <string name="backup_secrets_hint">Certaines adresses contiennent des identifiants ou des clés. Elles ne sont enregistrées que chiffrées par un mot de passe et ne peuvent être restaurées sans lui.</string>
+    <string name="backup_password">Mot de passe</string>
+    <string name="backup_repeat">Répéter le mot de passe</string>
+    <string name="backup_password_short">Au moins %1$d caractères</string>
+    <string name="backup_password_differs">Les mots de passe diffèrent</string>
+    <string name="backup_password_wrong">Mot de passe incorrect</string>
+    <string name="backup_encrypt">Chiffrer</string>
+    <string name="backup_without">Ignorer</string>
+    <string name="backup_locked">Cette sauvegarde contient des identifiants chiffrés.</string>
+    <string name="backup_unlock">Déchiffrer</string>
+    <string name="backup_saved">Sauvegarde enregistrée</string>
+    <string name="backup_damaged">Ce fichier n’est pas une sauvegarde de Kadr ou il est endommagé. Rien n’a été modifié.</string>
+    <string name="backup_newer">Cette sauvegarde provient d’une version plus récente de Kadr. Mettez d’abord l’application à jour.</string>
+    <string name="backup_restored">Sauvegarde restaurée</string>
+    <string name="backup_restored_hint">Sur un nouvel appareil, Android redemande l’accès : ajoutez les mêmes dossiers à la bibliothèque. Leurs vidéos retrouvent alors position et signets.</string>
+</resources>

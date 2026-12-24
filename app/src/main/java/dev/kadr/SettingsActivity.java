@@ -2,6 +2,7 @@ package dev.kadr;
 
 import static android.view.ViewGroup.LayoutParams.*;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.*;
 import android.view.*;
@@ -17,6 +18,7 @@ public final class SettingsActivity extends Screen {
     private EditText search;
     private LinearLayout rows;
     private ScrollView scroll;
+    final Backups backups = new Backups(this);
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -74,6 +76,16 @@ public final class SettingsActivity extends Screen {
         int i = titles.length;
         for (SettingsEntry page : path) if (--i >= 0) titles[i] = page.title;
         state.putIntArray(PATH, titles);
+    }
+
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        backups.result(request, result, data);
+    }
+
+    protected void onDestroy() {
+        backups.close();
+        super.onDestroy();
     }
 
     void enter(SettingsEntry page) {

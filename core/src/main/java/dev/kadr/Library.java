@@ -173,6 +173,52 @@ public final class Library {
                 });
     }
 
+    public void clear() {
+        for (String uri : new ArrayList<>(items.keySet())) remove(uri);
+    }
+
+    /**
+     * Adds videos from a backup, least recent first. What is known about a present video is only
+     * completed.
+     */
+    public void restore(List<Video> videos) {
+        whenReady(
+                () -> {
+                    Map<String, Video> changed = new LinkedHashMap<>();
+                    List<String> added = new ArrayList<>();
+                    for (Video video : videos) {
+                        Entry entry = items.get(video.uri());
+                        Video result =
+                                entry == null
+                                        ? video.withProgress(
+                                                video.position(), video.duration(), ++seen)
+                                        : complete(entry.video(), video);
+                        if (entry != null && result.equals(entry.video())) continue;
+                        if (entry == null) added.add(video.uri());
+                        items.put(video.uri(), new Entry(result));
+                        changed.put(video.uri(), result);
+                    }
+                    if (changed.isEmpty()) return;
+                    store.upsert(changed.values());
+                    changed.forEach(
+                            (uri, video) -> {
+                                for (long time : video.marks()) store.mark(uri, time, true);
+                            });
+                    if (!added.isEmpty()) listeners.forEach(listener -> listener.added(added));
+                });
+    }
+
+    private static Video complete(Video present, Video saved) {
+        TreeSet<Long> marks = new TreeSet<>(present.marks());
+        marks.addAll(saved.marks());
+        return present.withProgress(
+                        present.position() > 0 ? present.position() : saved.position(),
+                        present.duration() > 0 ? present.duration() : saved.duration(),
+                        present.seen())
+                .withFavorite(present.favorite() || saved.favorite())
+                .withMarks(new ArrayList<>(marks));
+    }
+
     public List<Video> list(String query, boolean favorites) {
         String q = query.trim().toLowerCase(Locale.ROOT);
         List<Video> result =

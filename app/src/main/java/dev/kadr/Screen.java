@@ -43,6 +43,11 @@ abstract class Screen extends Activity {
     protected void onStart() {
         super.onStart();
         // The language may have changed on a screen above this one.
+        adoptLanguage();
+    }
+
+    /** Builds the screen again if another language was chosen. */
+    void adoptLanguage() {
         if (!language.equals(app().settings.get(Preferences.LANGUAGE))) recreate();
     }
 
