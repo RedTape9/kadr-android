@@ -6,14 +6,18 @@ import android.database.sqlite.SQLiteStatement;
 
 import java.util.*;
 
-/** Folders of the library and what is known about the files of its videos. */
+/** Folders, what is known about the files of videos, and the rules of dynamic playlists. */
 final class MediaTables {
     /**
      * @param ignored videos removed from the library, each with its folder
+     * @param rules of dynamic playlists by name
      */
     record Saved(
-            Map<String, MediaFile> files, List<MediaFolder> folders, Map<String, String> ignored) {
-        static final Saved NOTHING = new Saved(Map.of(), List.of(), Map.of());
+            Map<String, MediaFile> files,
+            List<MediaFolder> folders,
+            Map<String, String> ignored,
+            Map<String, Filter> rules) {
+        static final Saved NOTHING = new Saved(Map.of(), List.of(), Map.of(), Map.of());
     }
 
     private MediaTables() {}
@@ -33,6 +37,7 @@ final class MediaTables {
         db.execSQL(
                 "CREATE TABLE ignored (uri TEXT PRIMARY KEY, folder INTEGER NOT NULL"
                         + " REFERENCES folders(id) ON DELETE CASCADE) WITHOUT ROWID");
+        db.execSQL("CREATE TABLE rules (name TEXT PRIMARY KEY, rule TEXT NOT NULL) WITHOUT ROWID");
         // Folders imported before they were recorded: their address is part of every video's.
         db.execSQL(
                 "INSERT INTO folders (uri, name, available)"
@@ -78,7 +83,26 @@ final class MediaTables {
                         null)) {
             while (c.moveToNext()) ignored.put(c.getString(0), c.getString(1));
         }
-        return new Saved(files, folders, ignored);
+        return new Saved(files, folders, ignored, rules(db));
+    }
+
+    private static Map<String, Filter> rules(SQLiteDatabase db) {
+        Map<String, Filter> rules = new HashMap<>();
+        try (Cursor c = db.rawQuery("SELECT name, rule FROM rules", null)) {
+            while (c.moveToNext()) {
+                Filter rule = Filter.decode(c.getString(1));
+                if (rule != null) rules.put(c.getString(0), rule);
+            }
+        }
+        return rules;
+    }
+
+    static void saveRule(SQLiteDatabase db, String name, Filter rule) {
+        if (rule == null) db.execSQL("DELETE FROM rules WHERE name = ?", new Object[] {name});
+        else
+            db.execSQL(
+                    "INSERT OR REPLACE INTO rules (name, rule) VALUES (?, ?)",
+                    new Object[] {name, rule.encode()});
     }
 
     static void saveFiles(SQLiteDatabase db, Map<String, MediaFile> files) {

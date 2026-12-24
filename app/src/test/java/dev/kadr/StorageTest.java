@@ -278,7 +278,7 @@ public class StorageTest {
                         context.getDatabasePath("kadr.db").getPath(),
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
-            for (String table : List.of("choices", "ignored", "files", "folders"))
+            for (String table : List.of("choices", "ignored", "files", "folders", "rules"))
                 raw.execSQL("DROP TABLE " + table);
             raw.setVersion(1);
         }
@@ -397,7 +397,7 @@ public class StorageTest {
                         context.getDatabasePath("kadr.db").getPath(),
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
-            for (String table : List.of("ignored", "files", "folders"))
+            for (String table : List.of("ignored", "files", "folders", "rules"))
                 raw.execSQL("DROP TABLE " + table);
             raw.setVersion(2);
         }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_only">Только</string>
+    <string name="filter_keep">Как плейлист</string>
+    <string name="save">Сохранить</string>
+    <string name="playlist_dynamic">Умный плейлист</string>
+    <string name="playlist_dynamic_row">%1$s · умный</string>
+    <string name="playlist_name_taken">Это название уже занято</string>
+    <string name="playlist_edit_rule">Изменить правило</string>
+    <string name="playlist_rename">Переименовать</string>
+    <string name="playlist_duplicate">Дублировать</string>
+    <string name="playlist_copy_name">%1$s – копия</string>
+    <string name="playlist_delete">Удалить</string>
+    <string name="playlist_delete_confirm">Удалить этот плейлист? Видео останутся в медиатеке.</string>
+    <string name="playlist_import">Импорт</string>
+    <string name="playlist_import_nothing">Ни одна из записей не найдена. Локальные видео сначала должны быть в медиатеке, например после добавления их папки.</string>
+    <string name="playlist_unreadable">Не удалось прочитать плейлист</string>
+    <string name="playlist_export">Экспорт</string>
+    <string name="playlist_exported">Плейлист экспортирован</string>
+    <string name="playlist_export_failed">Не удалось сохранить файл</string>
+    <string name="playlist_nothing_to_play">Здесь нечего воспроизводить</string>
+    <string name="move">Изменить место</string>
+    <string name="move_first">В начало</string>
+    <string name="move_up">Выше</string>
+    <string name="move_down">Ниже</string>
+    <string name="move_last">В конец</string>
+    <plurals name="playlist_skipped">
+        <item quantity="one">Пропущена %1$d запись: видео нет в медиатеке или адрес не воспроизводится.</item>
+        <item quantity="few">Пропущено %1$d записи: видео нет в медиатеке или адреса не воспроизводятся.</item>
+        <item quantity="many">Пропущено %1$d записей: видео нет в медиатеке или адреса не воспроизводятся.</item>
+        <item quantity="other">Пропущено %1$d записи: видео нет в медиатеке или адреса не воспроизводятся.</item>
+    </plurals>
+</resources>

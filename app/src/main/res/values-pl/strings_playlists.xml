@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="filter_only">Tylko</string>
+    <string name="filter_keep">Jako playlista</string>
+    <string name="save">Zapisz</string>
+    <string name="playlist_dynamic">Playlista dynamiczna</string>
+    <string name="playlist_dynamic_row">%1$s · dynamiczna</string>
+    <string name="playlist_name_taken">Ta nazwa jest już używana</string>
+    <string name="playlist_edit_rule">Edytuj regułę</string>
+    <string name="playlist_rename">Zmień nazwę</string>
+    <string name="playlist_duplicate">Duplikuj</string>
+    <string name="playlist_copy_name">%1$s – kopia</string>
+    <string name="playlist_delete">Usuń</string>
+    <string name="playlist_delete_confirm">Usunąć tę playlistę? Filmy pozostaną w bibliotece.</string>
+    <string name="playlist_import">Importuj</string>
+    <string name="playlist_import_nothing">Nie znaleziono żadnej pozycji. Lokalne filmy muszą najpierw być w bibliotece, na przykład po dodaniu ich folderu.</string>
+    <string name="playlist_unreadable">Nie udało się odczytać playlisty</string>
+    <string name="playlist_export">Eksportuj</string>
+    <string name="playlist_exported">Wyeksportowano playlistę</string>
+    <string name="playlist_export_failed">Nie udało się zapisać pliku</string>
+    <string name="playlist_nothing_to_play">Nie ma nic do odtworzenia</string>
+    <string name="move">Zmień pozycję</string>
+    <string name="move_first">Na początek</string>
+    <string name="move_up">W górę</string>
+    <string name="move_down">W dół</string>
+    <string name="move_last">Na koniec</string>
+    <plurals name="playlist_skipped">
+        <item quantity="one">Pominięto %1$d pozycję: filmu nie ma w bibliotece lub adresu nie można odtworzyć.</item>
+        <item quantity="few">Pominięto %1$d pozycje: filmów nie ma w bibliotece lub adresów nie można odtworzyć.</item>
+        <item quantity="many">Pominięto %1$d pozycji: filmów nie ma w bibliotece lub adresów nie można odtworzyć.</item>
+        <item quantity="other">Pominięto %1$d pozycji: filmów nie ma w bibliotece lub adresów nie można odtworzyć.</item>
+    </plurals>
+</resources>

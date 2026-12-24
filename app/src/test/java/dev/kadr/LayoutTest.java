@@ -234,6 +234,26 @@ public class LayoutTest {
     }
 
     @Test
+    public void playlistScreenFitsOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        app.library.add("content://test/1", "A 1");
+        app.library.add("content://test/2", "A 2");
+        app.playlists.put("X", List.of("content://test/1", "content://test/2"));
+        app.smart.put("Y", Filter.NONE.with(Filter.Length.UNDER_30).withFavorites(true));
+        for (String name : List.of("X", "Y")) {
+            Intent intent = new Intent().putExtra("name", name);
+            PlaylistActivity screen =
+                    Robolectric.buildActivity(PlaylistActivity.class, intent).setup().get();
+            layout(screen, 360, 568, "playlist-" + name);
+            click(screen, R.string.more);
+            layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-playlist-menu-" + name);
+        }
+        LibraryActivity library = library();
+        click(library, R.string.playlists);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-playlists-filled");
+    }
+
+    @Test
     public void dialogsFitOnSmallPhone() throws Exception {
         LibraryActivity library = library();
         click(library, R.string.sort_order);

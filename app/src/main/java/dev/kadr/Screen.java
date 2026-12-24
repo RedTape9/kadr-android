@@ -4,13 +4,17 @@ import static android.view.ViewGroup.LayoutParams.*;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.*;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.*;
 import android.widget.*;
+
+import java.util.List;
 
 abstract class Screen extends Activity {
     static final int MINT = 0xffacf7c5,
@@ -44,6 +48,11 @@ abstract class Screen extends Activity {
 
     Kadr app() {
         return (Kadr) getApplication();
+    }
+
+    void play(String uri, List<String> queue) {
+        app().queue = queue;
+        startActivity(new Intent(this, PlayerActivity.class).setData(Uri.parse(uri)));
     }
 
     int dp(int value) {

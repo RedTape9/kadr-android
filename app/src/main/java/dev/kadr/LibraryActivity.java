@@ -132,11 +132,7 @@ public final class LibraryActivity extends Screen {
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         imports.result(request, result, data);
-    }
-
-    void play(String uri, List<String> queue) {
-        app().queue = queue;
-        startActivity(new Intent(this, PlayerActivity.class).setData(Uri.parse(uri)));
+        playlists.result(request, result, data);
     }
 
     /** Leaves search and filters, so that new videos can be seen. */
@@ -153,6 +149,7 @@ public final class LibraryActivity extends Screen {
     protected void onDestroy() {
         app().sync.unlisten(synced);
         imports.close();
+        playlists.close();
         super.onDestroy();
     }
 
@@ -303,12 +300,14 @@ public final class LibraryActivity extends Screen {
         }
 
         public void filter() {
-            dialogs.filter(
+            FilterDialog.show(
+                    LibraryActivity.this,
                     filter,
                     changed -> {
                         filter = changed;
                         refresh();
-                    });
+                    },
+                    playlists::create);
         }
 
         public void sort() {

@@ -11,7 +11,11 @@ import java.util.function.Consumer;
 
 /** Keeps database access off the main thread and in call order. */
 final class Storage
-        implements Library.Store, Playlists.Store, Remembered.Store, MediaFiles.Store {
+        implements Library.Store,
+                Playlists.Store,
+                Remembered.Store,
+                MediaFiles.Store,
+                SmartPlaylists.Store {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Executor io;
     private final LegacyData legacy;
@@ -146,5 +150,9 @@ final class Storage
 
     public void clearIgnored(String folder) {
         write(db -> MediaTables.clearIgnored(db, folder));
+    }
+
+    public void saveRule(String name, Filter rule) {
+        write(db -> MediaTables.saveRule(db, name, rule));
     }
 }

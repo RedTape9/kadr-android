@@ -1,5 +1,7 @@
 package dev.kadr;
 
+import static dev.kadr.Views.*;
+
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -7,7 +9,6 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.*;
 import android.view.*;
-import android.widget.TextView;
 
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -53,49 +54,20 @@ public class LibraryScreenTest {
         idle();
     }
 
-    private static void idle() {
-        shadowOf(Looper.getMainLooper()).idle();
-    }
-
-    private void collect(View view, List<View> found, String label) {
-        if (view.getVisibility() != View.VISIBLE) return;
-        if (label.contentEquals(
-                view.getContentDescription() != null
-                        ? view.getContentDescription()
-                        : view instanceof TextView text ? text.getText() : "")) found.add(view);
-        if (view instanceof ViewGroup group)
-            for (int i = 0; i < group.getChildCount(); i++)
-                collect(group.getChildAt(i), found, label);
-    }
-
     private List<View> views(String label) {
-        idle();
-        List<View> found = new ArrayList<>();
-        collect(screen.getWindow().getDecorView(), found, label);
-        return found;
+        return all(screen.getWindow().getDecorView(), label);
     }
 
     private boolean shows(String label) {
         return !views(label).isEmpty();
     }
 
-    /** The last one, because the shelves are above the list. */
     private View row(String label) {
-        List<View> found = views(label);
-        assertFalse(label, found.isEmpty());
-        View view = found.get(found.size() - 1);
-        while (!view.hasOnClickListeners()) view = (View) view.getParent();
-        return view;
+        return Views.row(screen.getWindow().getDecorView(), label);
     }
 
     private void tap(int label) {
         row(screen.getString(label)).performClick();
-        idle();
-    }
-
-    private void choose(int row) {
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        dialog.getListView().performItemClick(null, row, row);
         idle();
     }
 

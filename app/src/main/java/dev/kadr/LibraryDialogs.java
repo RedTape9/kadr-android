@@ -17,23 +17,10 @@ final class LibraryDialogs {
         this.screen = screen;
     }
 
-    private <T> void choose(
-            int title, List<T> options, T current, Function<T, String> label, Consumer<T> save) {
-        new AlertDialog.Builder(screen)
-                .setTitle(title)
-                .setSingleChoiceItems(
-                        options.stream().map(label).toArray(String[]::new),
-                        options.indexOf(current),
-                        (dialog, i) -> {
-                            dialog.dismiss();
-                            save.accept(options.get(i));
-                        })
-                .show();
-    }
-
     private <T> void choose(int title, Setting.Choice<T> setting, BiFunction<Context, T, String> label) {
         Settings settings = screen.app().settings;
-        choose(
+        Choice.show(
+                screen,
                 title,
                 setting.options(),
                 settings.get(setting),
@@ -50,80 +37,6 @@ final class LibraryDialogs {
 
     void view() {
         choose(R.string.view, LibraryPreferences.VIEW, FilterTexts::view);
-    }
-
-    void filter(Filter filter, Consumer<Filter> save) {
-        List<MediaFolder> folders = screen.app().files.folders();
-        int[] titles = {
-            R.string.filter_progress,
-            R.string.filter_quality,
-            R.string.filter_length,
-            R.string.filter_folder
-        };
-        String[] values = {
-            FilterTexts.progress(screen, filter.progress()),
-            FilterTexts.quality(screen, filter.quality()),
-            FilterTexts.length(screen, filter.length()),
-            FilterTexts.folder(screen, filter.folder())
-        };
-        String[] rows = new String[folders.isEmpty() ? 3 : 4];
-        for (int i = 0; i < rows.length; i++)
-            rows[i] = screen.getString(R.string.filter_row, screen.getString(titles[i]), values[i]);
-        // Every choice is applied at once and leads back here.
-        Consumer<Filter> next =
-                changed -> {
-                    save.accept(changed);
-                    filter(changed, save);
-                };
-        AlertDialog.Builder dialog =
-                new AlertDialog.Builder(screen)
-                        .setTitle(R.string.filter)
-                        .setItems(
-                                rows,
-                                (d, i) -> {
-                                    if (i == 0)
-                                        choose(
-                                                titles[0],
-                                                Arrays.asList(Filter.Progress.values()),
-                                                filter.progress(),
-                                                v -> FilterTexts.progress(screen, v),
-                                                v -> next.accept(filter.with(v)));
-                                    else if (i == 1)
-                                        choose(
-                                                titles[1],
-                                                Arrays.asList(Filter.Quality.values()),
-                                                filter.quality(),
-                                                v -> FilterTexts.quality(screen, v),
-                                                v -> next.accept(filter.with(v)));
-                                    else if (i == 2)
-                                        choose(
-                                                titles[2],
-                                                Arrays.asList(Filter.Length.values()),
-                                                filter.length(),
-                                                v -> FilterTexts.length(screen, v),
-                                                v -> next.accept(filter.with(v)));
-                                    else
-                                        choose(
-                                                titles[3],
-                                                options(folders),
-                                                filter.folder(),
-                                                v -> FilterTexts.folder(screen, v),
-                                                v -> next.accept(filter.withFolder(v)));
-                                })
-                        .setPositiveButton(R.string.done, null);
-        if (filter.active())
-            dialog.setNegativeButton(
-                    R.string.filter_reset,
-                    (d, button) ->
-                            save.accept(Filter.NONE.withFavorites(filter.favorites())));
-        dialog.show();
-    }
-
-    private static List<String> options(List<MediaFolder> folders) {
-        List<String> options = new ArrayList<>();
-        options.add("");
-        for (MediaFolder folder : folders) options.add(folder.uri());
-        return options;
     }
 
     void link() {

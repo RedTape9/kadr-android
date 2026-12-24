@@ -2,6 +2,8 @@ package dev.kadr;
 
 import android.content.Context;
 
+import java.util.StringJoiner;
+
 /** What views and filters of the library are called. */
 final class FilterTexts {
     private FilterTexts() {}
@@ -47,6 +49,18 @@ final class FilterTexts {
 
     private static String minutes(Context context, int value) {
         return context.getString(R.string.minutes, value);
+    }
+
+    /** The parts of a rule that narrow something down. */
+    static String summary(Context context, Filter filter) {
+        StringJoiner parts = new StringJoiner(" · ");
+        if (filter.favorites()) parts.add(context.getString(R.string.favorites));
+        if (filter.progress() != Filter.Progress.ANY)
+            parts.add(progress(context, filter.progress()));
+        if (filter.quality() != Filter.Quality.ANY) parts.add(quality(context, filter.quality()));
+        if (filter.length() != Filter.Length.ANY) parts.add(length(context, filter.length()));
+        if (!filter.folder().isEmpty()) parts.add(folder(context, filter.folder()));
+        return parts.length() == 0 ? context.getString(R.string.all_videos) : parts.toString();
     }
 
     static String folder(Context context, String uri) {

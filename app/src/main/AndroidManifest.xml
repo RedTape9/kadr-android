@@ -21,6 +21,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:supportsPictureInPicture="true" android:launchMode="singleTask"/>
         <activity android:name=".SettingsActivity" android:exported="false" android:windowSoftInputMode="stateHidden"/>
+        <activity android:name=".PlaylistActivity" android:exported="false"/>
         <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
     </application>
 </manifest>

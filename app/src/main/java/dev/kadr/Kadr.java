@@ -13,6 +13,7 @@ public final class Kadr extends Application {
     Settings settings;
     Remembered remembered;
     MediaFiles files;
+    SmartPlaylists smart;
     FolderSync sync;
     Thumbnails thumbnails;
     VideoEngine.Factory engines = VlcEngine::new;
@@ -39,11 +40,16 @@ public final class Kadr extends Application {
         remembered = new Remembered(storage);
         files = new MediaFiles(storage, System::currentTimeMillis);
         library.listen(files);
+        smart = new SmartPlaylists(storage);
         sync = new FolderSync(this, scans, details);
         thumbnails = new Thumbnails(this);
         // Before the videos, so that it is complete once the library is ready.
         storage.loadChoices(remembered::load);
-        storage.loadMedia(saved -> files.load(saved.files(), saved.folders(), saved.ignored()));
+        storage.loadMedia(
+                saved -> {
+                    files.load(saved.files(), saved.folders(), saved.ignored());
+                    smart.load(saved.rules());
+                });
         storage.load(
                 contents -> {
                     playlists.load(contents.playlists());

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="filter_only">Yalnızca</string>
+    <string name="filter_keep">Liste yap</string>
+    <string name="save">Kaydet</string>
+    <string name="playlist_dynamic">Dinamik liste</string>
+    <string name="playlist_dynamic_row">%1$s · dinamik</string>
+    <string name="playlist_name_taken">Bu ad zaten kullanılıyor</string>
+    <string name="playlist_edit_rule">Kuralı düzenle</string>
+    <string name="playlist_rename">Yeniden adlandır</string>
+    <string name="playlist_duplicate">Çoğalt</string>
+    <string name="playlist_copy_name">%1$s – kopya</string>
+    <string name="playlist_delete">Sil</string>
+    <string name="playlist_delete_confirm">Bu liste silinsin mi? Videolar kitaplıkta kalır.</string>
+    <string name="playlist_import">İçe aktar</string>
+    <string name="playlist_import_nothing">Girişlerin hiçbiri bulunamadı. Yerel videolar önce kitaplıkta olmalı, örneğin klasörleri eklenerek.</string>
+    <string name="playlist_unreadable">Liste okunamadı</string>
+    <string name="playlist_export">Dışa aktar</string>
+    <string name="playlist_exported">Liste dışa aktarıldı</string>
+    <string name="playlist_export_failed">Dosya kaydedilemedi</string>
+    <string name="playlist_nothing_to_play">Oynatılacak bir şey yok</string>
+    <string name="move">Konumu değiştir</string>
+    <string name="move_first">En üste</string>
+    <string name="move_up">Yukarı</string>
+    <string name="move_down">Aşağı</string>
+    <string name="move_last">En alta</string>
+    <plurals name="playlist_skipped">
+        <item quantity="one">%1$d giriş atlandı: videosu kitaplıkta değil veya adresi oynatılamıyor.</item>
+        <item quantity="other">%1$d giriş atlandı: videosu kitaplıkta değil veya adresi oynatılamıyor.</item>
+    </plurals>
+</resources>

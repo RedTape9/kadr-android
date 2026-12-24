@@ -199,12 +199,12 @@ public final class Library {
     }
 
     public static boolean stream(String url) {
+        if (!Protocols.playable(url)) return false;
+        if (Protocols.multicast(url)) return true;
         try {
             URI uri = URI.create(url);
-            return uri.getHost() != null
-                    && uri.getUserInfo() == null
-                    && Arrays.asList("https", "http", "rtsp")
-                            .contains(uri.getScheme().toLowerCase(Locale.ROOT));
+            // Without a login, because addresses in the library are not encrypted.
+            return uri.getHost() != null && uri.getUserInfo() == null;
         } catch (IllegalArgumentException e) {
             return false;
         }
