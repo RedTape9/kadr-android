@@ -16,7 +16,6 @@
     <string name="open_link">فتح رابط</string>
     <string name="link_hint">"https://…  أو  rtsp://…"</string>
     <string name="link_privacy">يُحفظ العنوان على هذا الجهاز. استخدم HTTPS لاتصال آمن.</string>
-    <string name="link_invalid">يلزم رابط HTTP أو HTTPS أو RTSP</string>
     <string name="open">فتح</string>
     <string name="cancel">إلغاء</string>
     <string name="got_it">حسنًا</string>

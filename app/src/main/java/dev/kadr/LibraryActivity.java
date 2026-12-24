@@ -3,7 +3,6 @@ package dev.kadr;
 import static android.view.ViewGroup.LayoutParams.*;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.*;
@@ -48,7 +47,6 @@ public final class LibraryActivity extends Screen {
         flex(root, body());
         root.addView(actions(), MATCH_PARENT, WRAP_CONTENT);
         setContentView(Navigation.frame(this, Destination.LIBRARY, root));
-        if (state == null) open(getIntent());
         app().sync.listen(synced);
         library.whenReady(this::refresh);
         app().sync.start();
@@ -66,15 +64,6 @@ public final class LibraryActivity extends Screen {
         state.putString(FILTER, filter.encode());
         state.putString(FOLDER, place.folder());
         state.putString(PATH, place.path());
-    }
-
-    private void open(Intent incoming) {
-        Uri file = incoming.getData();
-        if (!Intent.ACTION_VIEW.equals(incoming.getAction())
-                || file == null
-                || !"content".equals(file.getScheme())) return;
-        library.add(file.toString(), new Documents(getContentResolver()).title(file));
-        play(file.toString(), Collections.singletonList(file.toString()));
     }
 
     private View body() {

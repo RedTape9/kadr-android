@@ -15,7 +15,6 @@
     <string name="open_link">Открыть ссылку</string>
     <string name="link_hint">"https://…  или  rtsp://…"</string>
     <string name="link_privacy">Адрес сохранится на устройстве. Для защищённого соединения используйте HTTPS.</string>
-    <string name="link_invalid">Нужна ссылка HTTP, HTTPS или RTSP</string>
     <string name="open">Открыть</string>
     <string name="cancel">Отмена</string>
     <string name="got_it">Понятно</string>

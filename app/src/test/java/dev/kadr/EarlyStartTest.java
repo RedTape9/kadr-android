@@ -113,8 +113,7 @@ public class EarlyStartTest {
     @Test
     public void viewIntentKeepsSavedVideosAndIsSavedItself() {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://test/new.mkv"));
-        LibraryActivity screen =
-                Robolectric.buildActivity(LibraryActivity.class, intent).setup().get();
+        OpenActivity screen = Robolectric.buildActivity(OpenActivity.class, intent).create().get();
         assertEquals(intent.getData(), shadowOf(screen).getNextStartedActivity().getData());
         finishDisk();
         restart();

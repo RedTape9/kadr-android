@@ -1,6 +1,6 @@
 package dev.kadr;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.AlertDialog;
@@ -11,6 +11,7 @@ import android.widget.*;
 import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.util.*;
+import java.util.function.BooleanSupplier;
 
 /** Finds visible views the way a person or a screen reader does. */
 final class Views {
@@ -18,6 +19,17 @@ final class Views {
 
     static void idle() {
         shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /** For work that is done in the background. */
+    static void until(BooleanSupplier done) {
+        long end = System.nanoTime() + 10_000_000_000L;
+        while (!done.getAsBoolean()) {
+            assertTrue("Did not happen in time", System.nanoTime() < end);
+            idle();
+            Thread.yield();
+        }
+        idle();
     }
 
     static List<View> all(View root, String label) {

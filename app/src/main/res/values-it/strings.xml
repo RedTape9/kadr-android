@@ -16,7 +16,6 @@
     <string name="open_link">Apri link</string>
     <string name="link_hint">"https://…  o  rtsp://…"</string>
     <string name="link_privacy">L’indirizzo viene salvato su questo dispositivo. Per una connessione sicura usare HTTPS.</string>
-    <string name="link_invalid">Serve un link HTTP, HTTPS o RTSP</string>
     <string name="open">Apri</string>
     <string name="cancel">Annulla</string>
     <string name="got_it">OK</string>

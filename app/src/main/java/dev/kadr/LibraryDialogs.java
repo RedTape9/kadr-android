@@ -2,6 +2,7 @@ package dev.kadr;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.text.InputType;
 import android.widget.EditText;
@@ -56,20 +57,19 @@ final class LibraryDialogs {
                 .setOnClickListener(
                         v -> {
                             String value = url.getText().toString().trim();
-                            if (!Library.stream(value)) {
-                                url.setError(screen.getString(R.string.link_invalid));
+                            if (!Links.playable(value)) {
+                                url.setError(screen.getString(R.string.open_unsupported));
                                 return;
                             }
-                            Uri uri = Uri.parse(value);
-                            screen.app()
-                                    .library
-                                    .add(
-                                            value,
-                                            uri.getHost()
-                                                    + (uri.getPath() == null ? "" : uri.getPath()));
                             dialog.dismiss();
-                            screen.play(value, Collections.singletonList(value));
+                            open(Uri.parse(value));
                         });
+    }
+
+    /** Takes the same way as links from other apps, because it may be a playlist. */
+    private void open(Uri link) {
+        screen.startActivity(
+                new Intent(Intent.ACTION_VIEW, link).setClass(screen, OpenActivity.class));
     }
 
     void missing(Video video) {

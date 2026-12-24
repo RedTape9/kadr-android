@@ -6,4 +6,10 @@
         <item name="android:navigationBarColor">#101314</item>
         <item name="android:fontFamily">sans</item>
     </style>
+    <!-- Only seen while something is loading -->
+    <style name="Kadr.Open">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

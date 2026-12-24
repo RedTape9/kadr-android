@@ -99,6 +99,13 @@ final class LibraryImport {
 
     private void play(Map<String, String> found) {
         if (screen.isDestroyed()) return;
+        Map.Entry<String, String> first = found.entrySet().iterator().next();
+        if (found.size() == 1 && Links.isPlaylist(first.getValue(), null)) {
+            screen.startActivity(
+                    new Intent(Intent.ACTION_VIEW, Uri.parse(first.getKey()))
+                            .setClass(screen, OpenActivity.class));
+            return;
+        }
         screen.app().library.addAll(found);
         screen.showAll();
         List<String> queue = new ArrayList<>(found.keySet());

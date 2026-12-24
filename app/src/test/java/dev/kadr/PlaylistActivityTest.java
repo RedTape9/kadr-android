@@ -116,15 +116,6 @@ public class PlaylistActivityTest {
         assertTrue(out.toString().startsWith("[playlist]\nFile1=A\nTitle1=A"));
     }
 
-    private static void until(java.util.function.BooleanSupplier done) throws Exception {
-        for (int i = 0; i < 500 && !done.getAsBoolean(); i++) {
-            idle();
-            Thread.sleep(10);
-        }
-        idle();
-        assertTrue(done.getAsBoolean());
-    }
-
     @Test
     public void importMatchesTheLibraryAndReportsTheRest() throws Exception {
         LibraryActivity library = Robolectric.buildActivity(LibraryActivity.class).setup().get();
