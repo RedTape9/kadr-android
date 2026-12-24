@@ -411,7 +411,7 @@ public class StorageTest {
                         SQLiteDatabase.OPEN_READWRITE)) {
             for (String table : List.of("ignored", "files", "folders", "rules"))
                 raw.execSQL("DROP TABLE " + table);
-            raw.setVersion(4);
+            raw.setVersion(3);
         }
         assertEquals(3, restart().videos().size());
         assertEquals(
