@@ -39,6 +39,11 @@ final class SettingsCatalog {
                 choice(R.string.speed_default, 0, Preferences.SPEED, Texts::speed),
                 choice(R.string.scale_default, 0, Preferences.SCALE, Texts::scale),
                 choice(
+                        R.string.deinterlace,
+                        R.string.deinterlace_summary,
+                        PicturePreferences.DEINTERLACE,
+                        Texts::deinterlace),
+                choice(
                         R.string.decoder,
                         R.string.decoder_summary,
                         Arrays.asList(true, false),

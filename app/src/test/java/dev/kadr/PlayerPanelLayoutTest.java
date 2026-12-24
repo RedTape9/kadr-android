@@ -69,12 +69,25 @@ public class PlayerPanelLayoutTest {
 
     @Test
     public void equalizer() throws Exception {
-        rig.service.sound.equalizer(Equalizer.flat().withBand(2, 7.5f).withPreamp(-3));
+        rig.service.tuning.equalizer(Equalizer.flat().withBand(2, 7.5f).withPreamp(-3));
         new EqualizerProfiles(rig.app.settings).save("Mine", Equalizer.flat());
         rig.click(R.string.audio);
         rig.pick(R.string.equalizer);
         check("panel-equalizer");
         rig.click(R.string.equalizer_save);
         dialog("equalizer-save");
+    }
+
+    @Test
+    public void picture() throws Exception {
+        rig.app.settings.set(PicturePreferences.HUE, -90);
+        rig.click(R.string.scale);
+        dialog("scale");
+        rig.pick(R.string.picture_adjust);
+        check("panel-picture");
+        rig.screen.panel.close();
+        rig.click(R.string.scale);
+        rig.pick(R.string.scale_custom);
+        dialog("scale-custom");
     }
 }

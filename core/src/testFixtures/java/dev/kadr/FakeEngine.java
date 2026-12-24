@@ -16,6 +16,9 @@ public class FakeEngine implements MediaEngine {
     private boolean open, running, recording;
     private float speed = 1;
     private Zoom zoom = Zoom.NONE;
+    private Look look = Look.PLAIN;
+    private float ratio;
+    public PictureSize size = new PictureSize(1920, 1080);
     private int volume = 100;
     private long subtitleDelay, audioDelay;
     private Equalizer equalizer;
@@ -240,6 +243,31 @@ public class FakeEngine implements MediaEngine {
     @Override
     public void aspect(Aspect value) {
         aspect = value;
+    }
+
+    @Override
+    public float ratio() {
+        return ratio;
+    }
+
+    @Override
+    public void ratio(float value) {
+        ratio = value;
+    }
+
+    @Override
+    public Look look() {
+        return look;
+    }
+
+    @Override
+    public void look(Look value) {
+        look = value;
+    }
+
+    @Override
+    public PictureSize size() {
+        return open ? size : PictureSize.UNKNOWN;
     }
 
     @Override

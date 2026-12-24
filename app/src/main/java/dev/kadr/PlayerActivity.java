@@ -133,7 +133,7 @@ public final class PlayerActivity extends Screen {
         handler.removeCallbacks(update);
         if (service != null) {
             if (!service.background()) service.pause();
-            service.engine.detach();
+            service.engine.detach(surface);
             if (isFinishing() && (!service.background() || !service.session.needsAudio()))
                 service.stopPlayback();
         }
@@ -193,6 +193,10 @@ public final class PlayerActivity extends Screen {
 
     boolean ready() {
         return service != null && service.session.current() != null;
+    }
+
+    View videoArea() {
+        return surface;
     }
 
     boolean locked() {

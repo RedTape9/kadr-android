@@ -16,11 +16,22 @@ public record MediaOptions(
     public static final MediaOptions DEFAULT =
             new MediaOptions(true, "", "", 0, false, Deinterlace.AUTO);
 
-    /** ON needs software decoding, because hardware frames never pass through the filter. */
+    /** Whether and how fields are merged. ON leaves the method to the engine. */
     public enum Deinterlace {
         AUTO,
         ON,
-        OFF
+        OFF,
+        BLEND,
+        LINEAR,
+        BOB,
+        YADIF,
+        /** One picture per field, for smooth motion. */
+        YADIF2X;
+
+        /** Hardware frames never pass through the filter. */
+        public boolean needsSoftware() {
+            return this != AUTO && this != OFF;
+        }
     }
 
     public MediaOptions {

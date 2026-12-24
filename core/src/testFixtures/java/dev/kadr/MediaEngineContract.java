@@ -108,6 +108,7 @@ public abstract class MediaEngineContract {
                     assertEquals(-1, engine.chapter());
                     assertEquals(Optional.empty(), engine.statistics());
                     assertEquals(List.of(), engine.info().tracks());
+                    assertEquals(PictureSize.UNKNOWN, engine.size());
                     assertFalse(engine.startRecording(recordings()));
                     assertFalse(engine.recording());
                     for (Track.Kind kind : Track.Kind.values()) {
@@ -127,6 +128,12 @@ public abstract class MediaEngineContract {
         await("plays", () -> events.playing > 0 && engine.playing());
         await("moves on", () -> engine.position() > 0);
         await("knows its length", () -> engine.duration() >= 10_000);
+    }
+
+    @Test
+    public void knowsTheSizeOfThePicture() {
+        load();
+        await("knows the size", () -> engine.size().known());
     }
 
     @Test
@@ -184,6 +191,8 @@ public abstract class MediaEngineContract {
                     engine.sound(new Sound(true, -40));
                     engine.aspect(Aspect.CROP);
                     engine.zoom(new Zoom(2, .1f, 0));
+                    engine.look(new Look(90, true, 10, 0, -20, 0));
+                    engine.ratio(1.5f);
                 });
         load();
         run(
@@ -194,6 +203,8 @@ public abstract class MediaEngineContract {
                     assertEquals(new Sound(true, -40), engine.sound());
                     assertEquals(Aspect.CROP, engine.aspect());
                     assertEquals(new Zoom(2, .1f, 0), engine.zoom());
+                    assertEquals(new Look(90, true, 10, 0, -20, 0), engine.look());
+                    assertEquals(1.5f, engine.ratio(), 0);
                     engine.equalizer(null);
                     assertNull(engine.equalizer());
                 });

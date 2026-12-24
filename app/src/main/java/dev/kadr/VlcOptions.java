@@ -2,6 +2,7 @@ package dev.kadr;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Translates {@link MediaOptions} into LibVLC options. */
 final class VlcOptions {
@@ -13,9 +14,13 @@ final class VlcOptions {
         result.add("--audio-time-stretch");
         result.add("--no-video-title-show");
         switch (deinterlace) {
-            case ON -> result.add("--deinterlace=1");
-            case OFF -> result.add("--deinterlace=0");
             case AUTO -> {}
+            case OFF -> result.add("--deinterlace=0");
+            case ON -> result.add("--deinterlace=1");
+            default -> {
+                result.add("--deinterlace=1");
+                result.add("--deinterlace-mode=" + deinterlace.name().toLowerCase(Locale.ROOT));
+            }
         }
         return result;
     }
@@ -48,6 +53,6 @@ final class VlcOptions {
     }
 
     static boolean hardware(MediaOptions options) {
-        return options.hardware() && options.deinterlace() != MediaOptions.Deinterlace.ON;
+        return options.hardware() && !options.deinterlace().needsSoftware();
     }
 }

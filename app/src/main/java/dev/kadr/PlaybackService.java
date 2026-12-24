@@ -40,9 +40,11 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     VideoEngine engine;
     Session session;
     PlaybackPreferences preferences;
-    SoundControl sound;
+    Tuning tuning;
     private AudioRoute route;
     MediaOptions options = MediaOptions.DEFAULT;
+    /** What the current video was opened with. */
+    private MediaOptions opened;
 
     private final BroadcastReceiver unplugged =
             new BroadcastReceiver() {
@@ -61,7 +63,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     /** Decoding follows the settings and the menu. */
     private MediaOptions options() {
-        return options.withHardware(preferences.hardware());
+        return options.withHardware(preferences.hardware())
+                .withDeinterlace(settings.get(PicturePreferences.DEINTERLACE));
     }
 
     private final Runnable settingsChanged =
@@ -70,7 +73,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                 if (session == null) return;
                 session.attempts(settings.get(Preferences.RECONNECT));
                 delayFor(audioDevice());
-                if (sound.apply()) reload();
+                boolean reload = tuning.apply() || !options().equals(opened);
+                if (reload) reload();
             };
 
     /** Opens the current video again at its position, because the engine needs a fresh start. */
@@ -185,10 +189,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                             new EngineTarget(engine));
             session =
                     new Session(
-                            library, engine, this::requestFocus, uri -> options(), preferences);
+                            library, engine, this::requestFocus, uri -> opened = options(), preferences);
             session.attempts(settings.get(Preferences.RECONNECT));
-            sound = new SoundControl(settings, engine);
-            sound.apply();
+            tuning = new Tuning(settings, engine);
+            tuning.apply();
             route = new AudioRoute(this, handler, this::delayFor);
             network =
                     new NetworkMonitor(

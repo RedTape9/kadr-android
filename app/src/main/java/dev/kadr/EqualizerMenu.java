@@ -20,15 +20,15 @@ final class EqualizerMenu extends PlayerMenu {
     }
 
     private void rows(PlayerPanel panel) {
-        SoundControl sound = service().sound;
-        Equalizer current = sound.lastEqualizer();
+        Tuning tuning = service().tuning;
+        Equalizer current = tuning.lastEqualizer();
         boolean on = engine().equalizer() != null;
         panel.toggle(
                 text(R.string.equalizer),
                 null,
                 on,
                 value -> {
-                    sound.equalizer(value ? sound.lastEqualizer() : null);
+                    tuning.equalizer(value ? tuning.lastEqualizer() : null);
                     panel.refresh();
                 });
         if (!on) return;
@@ -68,10 +68,10 @@ final class EqualizerMenu extends PlayerMenu {
                 Math.round(value * 2),
                 half -> Texts.decibels(screen, half / 2f),
                 half -> {
-                    SoundControl sound = service().sound;
-                    sound.equalizer(change.apply(sound.lastEqualizer(), half / 2f));
+                    Tuning tuning = service().tuning;
+                    tuning.equalizer(change.apply(tuning.lastEqualizer(), half / 2f));
                 },
-                () -> profile.setText(name(service().sound.lastEqualizer())));
+                () -> profile.setText(name(service().tuning.lastEqualizer())));
     }
 
     private Map<String, Equalizer> known() {
@@ -95,7 +95,7 @@ final class EqualizerMenu extends PlayerMenu {
                                         new Row(
                                                 name,
                                                 () -> {
-                                                    service().sound.equalizer(equalizer);
+                                                    service().tuning.equalizer(equalizer);
                                                     screen.panel.refresh();
                                                 })));
         choose(text(R.string.equalizer_profile), rows);
@@ -112,7 +112,7 @@ final class EqualizerMenu extends PlayerMenu {
                 .setPositiveButton(
                         R.string.save,
                         (dialog, button) -> {
-                            Equalizer value = service().sound.lastEqualizer();
+                            Equalizer value = service().tuning.lastEqualizer();
                             if (!profiles.save(name.getText().toString(), value))
                                 screen.toast(
                                         text(

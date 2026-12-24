@@ -92,7 +92,7 @@ public class SoundMenuTest {
 
     @Test
     public void ownProfilesCanBeSavedChosenAndDeleted() {
-        rig.service.sound.equalizer(Equalizer.flat().withBand(0, 9));
+        rig.service.tuning.equalizer(Equalizer.flat().withBand(0, 9));
         open(R.string.equalizer);
         rig.click(R.string.equalizer_save);
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();

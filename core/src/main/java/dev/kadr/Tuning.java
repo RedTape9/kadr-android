@@ -1,11 +1,11 @@
 package dev.kadr;
 
-/** Carries the saved sound over to an engine. */
-public final class SoundControl {
+/** Carries the saved sound and picture over to an engine. */
+public final class Tuning {
     private final Settings settings;
     private final MediaEngine engine;
 
-    public SoundControl(Settings settings, MediaEngine engine) {
+    public Tuning(Settings settings, MediaEngine engine) {
         this.settings = settings;
         this.engine = engine;
     }
@@ -25,6 +25,15 @@ public final class SoundControl {
                 settings.get(SoundPreferences.EQUALIZER_ON) ? lastEqualizer() : null;
         if (equalizer == null ? engine.equalizer() != null : !equalizer.equals(engine.equalizer()))
             engine.equalizer(equalizer);
+        Look look =
+                engine.look()
+                        .withColours(
+                                settings.get(PicturePreferences.BRIGHTNESS),
+                                settings.get(PicturePreferences.CONTRAST),
+                                settings.get(PicturePreferences.SATURATION),
+                                settings.get(PicturePreferences.HUE));
+        if (!look.equals(engine.look())) engine.look(look);
+        engine.ratio(Ratio.parse(settings.get(PicturePreferences.RATIO)));
         Processing processing =
                 new Processing(
                         settings.get(PicturePreferences.GAMMA),

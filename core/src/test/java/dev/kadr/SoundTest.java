@@ -10,7 +10,7 @@ public class SoundTest {
     private final Map<String, String> saved = new HashMap<>();
     private final Settings settings = new Settings(new MemorySettings(saved));
     private final FakeEngine engine = new FakeEngine(null);
-    private final SoundControl control = new SoundControl(settings, engine);
+    private final Tuning control = new Tuning(settings, engine);
 
     @Test
     public void balanceLowersOnlyTheOtherSide() {
@@ -56,8 +56,8 @@ public class SoundTest {
         control.equalizer(loud);
         assertEquals(loud, engine.equalizer());
         FakeEngine next = new FakeEngine(null);
-        SoundControl restarted =
-                new SoundControl(new Settings(new MemorySettings(saved)), next);
+        Tuning restarted =
+                new Tuning(new Settings(new MemorySettings(saved)), next);
         restarted.apply();
         assertEquals(loud, next.equalizer());
         restarted.equalizer(null);

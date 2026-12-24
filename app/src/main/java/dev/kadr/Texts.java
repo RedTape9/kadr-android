@@ -39,7 +39,10 @@ final class Texts {
             case RATIO_4_3 -> ratio(context, 4, 3);
             case RATIO_16_10 -> ratio(context, 16, 10);
             case RATIO_5_4 -> ratio(context, 5, 4);
-            case RATIO_2_1 -> ratio(context, 2);
+            case RATIO_2_1 -> ratio(context, 18, 9);
+            case RATIO_1_1 -> ratio(context, 1);
+            case RATIO_21_9 -> ratio(context, 21, 9);
+            case CUSTOM -> context.getString(R.string.scale_custom);
             case RATIO_221_1 -> ratio(context, 2.21);
             case RATIO_235_1 -> ratio(context, 2.35);
             case RATIO_239_1 -> ratio(context, 2.39);
@@ -70,6 +73,23 @@ final class Texts {
 
     static String percent(Context context, float share) {
         return NumberFormat.getPercentInstance(locale(context)).format(share);
+    }
+
+    static String degrees(Context context, long value) {
+        return ltr(context, context.getString(R.string.degrees, signed(context, value)));
+    }
+
+    static String deinterlace(Context context, MediaOptions.Deinterlace value) {
+        return switch (value) {
+            case AUTO, ON -> context.getString(R.string.deinterlace_auto);
+            case OFF -> context.getString(R.string.setting_off);
+            // The names of the methods are the same everywhere.
+            case BLEND -> "Blend";
+            case LINEAR -> "Linear";
+            case BOB -> "Bob";
+            case YADIF -> "Yadif";
+            case YADIF2X -> "Yadif 2×";
+        };
     }
 
     static String decibels(Context context, float value) {

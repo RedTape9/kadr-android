@@ -24,8 +24,12 @@ public final class Preferences {
                             Aspect.STRETCH,
                             Aspect.RATIO_16_9,
                             Aspect.RATIO_4_3,
+                            Aspect.RATIO_1_1,
+                            Aspect.RATIO_2_1,
+                            Aspect.RATIO_21_9,
                             Aspect.RATIO_235_1,
-                            Aspect.ORIGINAL),
+                            Aspect.ORIGINAL,
+                            Aspect.CUSTOM),
                     Aspect.FIT);
 
     /** How often a lost stream is opened again before giving up. */
