@@ -94,9 +94,11 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener {
                 window.setAttributes(lp);
             } else audio.setStreamVolume(stream, Math.round(value * max), 0);
             screen.message(
-                    (mode == Mode.BRIGHTNESS ? "Яркость  " : "Звук  ")
-                            + Math.round(value * 100)
-                            + "%");
+                    screen.getString(
+                            mode == Mode.BRIGHTNESS
+                                    ? R.string.brightness_level
+                                    : R.string.volume_level,
+                            Texts.percent(screen, value)));
         }
         return true;
     }

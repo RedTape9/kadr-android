@@ -74,25 +74,25 @@ public class EarlyStartTest {
     public void emptyLibraryIsOnlyAnnouncedOnceKnown() {
         app.library = new Library(new Storage(app, disk::add));
         LibraryActivity screen = Robolectric.buildActivity(LibraryActivity.class).setup().get();
-        assertFalse(shows(screen, "Ваша медиатека"));
+        assertFalse(shows(screen, app.getString(R.string.library_title)));
         app.library.load(List.of());
-        assertTrue(shows(screen, "Ваша медиатека"));
+        assertTrue(shows(screen, app.getString(R.string.library_title)));
     }
 
     @Test
     public void savedVideosAppearAfterLoading() {
         LibraryActivity screen = Robolectric.buildActivity(LibraryActivity.class).setup().get();
         assertFalse(shows(screen, "Other"));
-        assertFalse(shows(screen, "Ваша медиатека"));
+        assertFalse(shows(screen, app.getString(R.string.library_title)));
         finishDisk();
         assertTrue(shows(screen, "Other"));
-        assertFalse(shows(screen, "Ваша медиатека"));
+        assertFalse(shows(screen, app.getString(R.string.library_title)));
     }
 
     @Test
     public void playlistsOpenAfterLoading() {
         LibraryActivity screen = Robolectric.buildActivity(LibraryActivity.class).setup().get();
-        views(screen, "Плейлисты").get(0).performClick();
+        views(screen, app.getString(R.string.playlists)).get(0).performClick();
         assertNull(ShadowAlertDialog.getLatestAlertDialog());
         finishDisk();
         assertEquals(
@@ -103,7 +103,7 @@ public class EarlyStartTest {
     public void closedScreenDoesNotOpenPlaylists() {
         ActivityController<LibraryActivity> screen =
                 Robolectric.buildActivity(LibraryActivity.class).setup();
-        views(screen.get(), "Плейлисты").get(0).performClick();
+        views(screen.get(), app.getString(R.string.playlists)).get(0).performClick();
         screen.pause().stop().destroy();
         finishDisk();
         assertNull(ShadowAlertDialog.getLatestAlertDialog());

@@ -25,6 +25,10 @@ abstract class Screen extends Activity {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    void toast(int message) {
+        toast(getString(message));
+    }
+
     void toast(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
@@ -78,10 +82,10 @@ abstract class Screen extends Activity {
         return new RippleDrawable(ColorStateList.valueOf(0x33ffffff), shape, null);
     }
 
-    ImageButton icon(int res, String label, Runnable action) {
+    ImageButton icon(int res, int label, Runnable action) {
         ImageButton button = new ImageButton(this);
         button.setImageResource(res);
-        button.setContentDescription(label);
+        button.setContentDescription(getString(label));
         button.setBackground(tile(0x01000000, 32));
         pad(button, 12, 12);
         button.setOnClickListener(v -> action.run());

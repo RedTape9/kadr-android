@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Library -->
+    <string name="playlists">Playlists</string>
+    <string name="search">Suchen</string>
+    <string name="sort_order">Sortierung</string>
+    <string name="sort_recent">Zuletzt verwendet</string>
+    <string name="sort_title">Nach Titel</string>
+    <string name="sort_duration">Nach Länge</string>
+    <string name="video_title_hint">Videotitel</string>
+    <string name="all_videos">Alle Videos</string>
+    <string name="favorites">Favoriten</string>
+    <string name="open_video">Video öffnen</string>
+    <string name="add_folder">Ordner hinzufügen</string>
+    <string name="open_link">Link öffnen</string>
+    <string name="link_hint">"https://…  oder  rtsp://…"</string>
+    <string name="link_privacy">Die Adresse wird auf dem Gerät gespeichert. Für eine sichere Verbindung HTTPS verwenden.</string>
+    <string name="link_invalid">HTTP-, HTTPS- oder RTSP-Link erforderlich</string>
+    <string name="open">Öffnen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="got_it">Verstanden</string>
+    <string name="access_temporary">Zugriff auf die Datei ist möglicherweise nur vorübergehend</string>
+    <string name="searching_folder">Ordner wird nach Videos durchsucht…</string>
+    <string name="folder_empty">Keine Videos im Ordner</string>
+    <string name="files_unreadable">Dateien konnten nicht gelesen werden</string>
+    <plurals name="videos_found">
+        <item quantity="one">%1$d Video gefunden</item>
+        <item quantity="other">%1$d Videos gefunden</item>
+    </plurals>
+    <string name="favorite_add">Zu Favoriten hinzufügen</string>
+    <string name="favorite_remove">Aus Favoriten entfernen</string>
+    <string name="watch_from_start">Von Anfang an ansehen</string>
+    <string name="remove_from_library">Aus Mediathek entfernen</string>
+    <string name="library_title">Mediathek</string>
+    <string name="library_hint">Video öffnen oder Ordner hinzufügen.\nKadr merkt sich die letzte Position.</string>
+    <string name="favorites_empty">Noch keine Favoriten</string>
+    <string name="favorites_hint">Auf das Herz neben einem Video tippen</string>
+    <string name="search_empty">Nichts gefunden</string>
+    <string name="search_hint">Einen anderen Titel versuchen</string>
+    <string name="video">Video</string>
+    <string name="stream">Stream</string>
+
+    <!-- Playlists -->
+    <string name="playlists_hint">Ein Video in der Mediathek gedrückt halten und „Zu Playlist hinzufügen“ wählen.</string>
+    <string name="playlist_add">Zu Playlist hinzufügen</string>
+    <string name="playlist_added">In Playlist • %1$s</string>
+    <string name="playlist_new">Neue Playlist</string>
+    <string name="playlist_name">Name</string>
+    <string name="playlist_name_missing">Name eingeben</string>
+    <string name="playlist_create">Erstellen</string>
+    <string name="playlist_play">Von Anfang an</string>
+    <string name="playlist_shuffle">Mischen</string>
+    <string name="playlist_remove">Aus Playlist entfernen?</string>
+    <string name="remove">Entfernen</string>
+
+    <!-- Player controls -->
+    <string name="playback">Wiedergabe</string>
+    <string name="back">Zurück</string>
+    <string name="play">Wiedergeben</string>
+    <string name="pause">Pause</string>
+    <string name="previous">Vorheriges Video</string>
+    <string name="next">Nächstes Video</string>
+    <plurals name="skip_back">
+        <item quantity="one">%1$d Sekunde zurück</item>
+        <item quantity="other">%1$d Sekunden zurück</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">%1$d Sekunde vor</item>
+        <item quantity="other">%1$d Sekunden vor</item>
+    </plurals>
+    <string name="seconds_short">%1$s\u00A0s</string>
+    <string name="position">Videoposition</string>
+    <string name="toggle_controls">Bedienelemente ein- oder ausblenden</string>
+    <string name="lock">Bedienung sperren</string>
+    <string name="unlock">Entsperren</string>
+    <string name="rotate">Bildschirm drehen</string>
+    <string name="picture_in_picture">Bild-in-Bild</string>
+    <string name="picture_in_picture_unavailable">Modus auf diesem Gerät nicht verfügbar</string>
+    <string name="more">Mehr</string>
+    <string name="error_retry">Fehler • Wiederholen</string>
+    <string name="playback_failed">Wiedergabe konnte nicht gestartet werden. Datei, Ton oder Verbindung prüfen.</string>
+    <string name="brightness_level">"Helligkeit  %1$s"</string>
+    <string name="volume_level">"Lautstärke  %1$s"</string>
+
+    <!-- Notification -->
+    <string name="notification_previous">Zurück</string>
+    <string name="notification_play">Abspielen</string>
+    <string name="notification_next">Weiter</string>
+    <string name="notification_close">Schließen</string>
+
+    <!-- Player menus -->
+    <string name="queue">Warteschlange</string>
+    <string name="queue_size">"Warteschlange  ·  %1$d"</string>
+    <string name="queue_shuffle">Warteschlange mischen</string>
+    <string name="speed">Geschwindigkeit</string>
+    <string name="scale">Bildformat</string>
+    <string name="scale_fit">Einpassen</string>
+    <string name="scale_crop">Ausfüllen und zuschneiden</string>
+    <string name="scale_stretch">Strecken</string>
+    <string name="scale_original">Original</string>
+    <string name="audio">Ton</string>
+    <string name="audio_delay">Ton synchronisieren</string>
+    <string name="equalizer">Equalizer</string>
+    <string name="subtitles">Untertitel</string>
+    <string name="subtitles_open">Untertiteldatei öffnen</string>
+    <string name="subtitles_delay">Untertitel synchronisieren</string>
+    <string name="subtitles_added">Untertitel hinzugefügt</string>
+    <string name="subtitles_failed">Untertitel konnten nicht eingebunden werden</string>
+    <string name="subtitles_unreadable">Untertitel konnten nicht geöffnet werden. Maximal 8\u00A0MB.</string>
+    <string name="turn_off">Ausschalten</string>
+    <string name="delay">"Versatz  ·  %1$s"</string>
+    <string name="delay_reset">Zurücksetzen</string>
+    <string name="milliseconds">%1$s\u00A0ms</string>
+    <string name="minutes">%1$d\u00A0min</string>
+    <string name="loop_set_a">Anfang A setzen</string>
+    <string name="loop_set_b">Ende B setzen</string>
+    <string name="loop_clear">A–B-Wiederholung aufheben</string>
+    <string name="loop_cleared">Wiederholung aufgehoben</string>
+    <string name="loop_from">"A  %1$s  ·  B wählen"</string>
+    <string name="loop_range">"A  %1$s   B  %2$s"</string>
+    <string name="repeat">Wiederholen</string>
+    <string name="repeat_mode">"Wiederholen  ·  %1$s"</string>
+    <string name="repeat_off">aus</string>
+    <string name="repeat_one">ein Video</string>
+    <string name="repeat_all">gesamte Warteschlange</string>
+    <string name="sleep_timer">Sleeptimer</string>
+    <string name="sleep_timer_left">"Sleeptimer  ·  %1$s"</string>
+    <string name="sleep_timer_off">Timer ausgeschaltet</string>
+    <string name="background_menu_on">"Hintergrundton  ·  an"</string>
+    <string name="background_menu_off">"Hintergrundton  ·  aus"</string>
+    <string name="background_on">Hintergrundton an</string>
+    <string name="background_off">Hintergrundton aus</string>
+    <string name="decoder_auto">"Decoder  ·  automatisch"</string>
+    <string name="decoder_software">"Decoder  ·  Software"</string>
+    <string name="gestures">Gesten</string>
+    <string name="gestures_menu">Gestensteuerung</string>
+    <string name="gestures_help">Doppeltippen am Rand springt ±10\u00A0Sekunden, in der Mitte pausiert es.\n\nHorizontal wischen, um zu spulen. Vertikal wischen ändert links die Helligkeit, rechts die Lautstärke.</string>
+    <string name="bookmarks">Lesezeichen</string>
+    <string name="bookmark_add">Lesezeichen hinzufügen</string>
+    <string name="bookmark_added">"Lesezeichen  ·  %1$s"</string>
+    <string name="bookmark_open">Dorthin springen</string>
+    <string name="bookmark_delete">Lesezeichen löschen</string>
+    <string name="chapters">Kapitel</string>
+    <string name="chapter_number">Kapitel %1$d</string>
+    <string name="chapters_empty">Das Video hat keine Kapitel</string>
+</resources>
