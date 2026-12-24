@@ -30,15 +30,17 @@ A video player for Android 8.1 and later. The interface is available in English,
 
 The position is saved on pause, when switching videos and periodically while watching. The last 2% count as finished. Background audio is off by default. Playback can be controlled from the system notification and with media buttons.
 
+If a network stream breaks off, Kadr reconnects by itself, waiting longer each time, and explains the problem after five failed attempts. Live streams are streams without a known length; no position is saved for them. Calls pause playback and it continues afterwards, unless it was paused by hand.
+
 ### Compatibility and data
 
-The player uses LibVLC 3.6.5. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services, Chromecast, cloud sync and encrypted storage are not supported.
+The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services, Chromecast, cloud sync and encrypted storage are not supported.
 
 Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. External subtitles are copied to the app cache. Clearing the app data in Android deletes all Kadr settings and the library.
 
 ## Building and testing
 
-You need JDK 17 or 21, Android SDK Platform 35, Build Tools 35.0.0 and Platform Tools. Open the root folder in Android Studio, or set `ANDROID_HOME` and run the commands below.
+You need JDK 17 or 21, Android SDK Platform 36, Build Tools 35.0.0 and Platform Tools. Open the root folder in Android Studio, or set `ANDROID_HOME` and run the commands below.
 
 ```sh
 ./gradlew test lintDebug assembleDebug
@@ -60,10 +62,10 @@ The device tests open synthetic clips through a private FileProvider in the debu
 
 - **core** — a Java 17 module without Android. `Library` handles the catalog and positions, `Playlists` the collections, `Playback` the queue and repeat rules, `Session` transitions and saving, and `Controls` gesture calculations and subtitle limits.
 - **iptv** — a Java 17 module without Android. `IptvSource` is the interface for every format, implemented by `M3uSource` and `XtreamSource`; `XmltvGuide` reads programme guides, `Http` downloads with limits. Everything is streamed. In the app, `Iptv` is the entry point; there are no screens for it yet.
-- **app** — Android adapters and the interface. `Storage` implements `Library.Store` and `Playlists.Store` on a background thread, using the SQLite schema in `Database`; `LegacyData` imports the data of version 0.1.0, `VlcEngine` implements `Session.Engine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
-- **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlayerMenus`. Schema changes go into a new step in `Database.migrate`. Changing the video engine also means adapting the video output and the menus for LibVLC-specific features.
-- **Translations** — all interface text lives in `app/src/main/res/values*/strings.xml`, with English as the default. To add a language, add a `values-<code>` folder with the complete set of strings. Tests and Lint report anything missing.
+- **app** — Android adapters and the interface. `Storage` implements `Library.Store` and `Playlists.Store` on a background thread, using the SQLite schema in `Database`; `LegacyData` imports the data of version 0.1.0, `VlcEngine` implements `VideoEngine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
+- **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlayerMenus`. Schema changes go into a new step in `Database.migrate`. Only `VlcEngine` and `VlcMedia` know LibVLC. Another video engine has to implement `VideoEngine` and pass `MediaEngineContract`.
+- **Translations** — all interface text lives in `app/src/main/res/values*/strings*.xml`, with English as the default. To add a language, add a `values-<code>` folder with the complete set of strings. Tests and Lint report anything missing.
 
 ## Licenses
 
-The Kadr source code is distributed under the [MIT license](LICENSE). Third-party components have their own terms. The [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) engine is supplied through [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.6.5). Before distributing a binary build, check the licenses of the specific native libraries and the requirements for providing their source code.
+The Kadr source code is distributed under the [MIT license](LICENSE). Third-party components have their own terms. The [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) engine is supplied through [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8). Before distributing a binary build, check the licenses of the specific native libraries and the requirements for providing their source code.

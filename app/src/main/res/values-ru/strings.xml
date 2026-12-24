@@ -83,8 +83,6 @@
     <string name="picture_in_picture">Картинка в картинке</string>
     <string name="picture_in_picture_unavailable">Режим недоступен на устройстве</string>
     <string name="more">Ещё</string>
-    <string name="error_retry">Ошибка • Повторить</string>
-    <string name="playback_failed">Не удалось начать просмотр. Проверьте файл, звук или подключение.</string>
     <string name="brightness_level">"Яркость  %1$s"</string>
     <string name="volume_level">"Звук  %1$s"</string>
 

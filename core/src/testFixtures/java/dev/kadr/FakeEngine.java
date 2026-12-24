@@ -1,0 +1,282 @@
+package dev.kadr;
+
+import java.util.*;
+
+/** Behaves like a real engine; {@link #advance} stands for the passing of time. */
+public class FakeEngine implements MediaEngine {
+    public static final String MISSING = "https://example.org/missing";
+    private final Listener listener;
+    private final Deque<Runnable> events = new ArrayDeque<>();
+    private final Map<Track.Kind, Integer> selected = new EnumMap<>(Track.Kind.class);
+    public final List<String> loaded = new ArrayList<>();
+    public final List<Long> offsets = new ArrayList<>();
+    public MediaOptions options;
+    public long length = 60_000, time;
+    public boolean ducked;
+    private boolean open, running, recording;
+    private float speed = 1, zoom = 1;
+    private int volume = 100;
+    private long subtitleDelay, audioDelay;
+    private Equalizer equalizer;
+    private Aspect aspect = Aspect.FIT;
+
+    public FakeEngine(Listener listener) {
+        this.listener = listener;
+    }
+
+    /** Delivers waiting events and plays on for the given time. */
+    public void advance(long milliseconds) {
+        for (int count = events.size(); count > 0; count--) events.remove().run();
+        if (!playing()) return;
+        time += milliseconds;
+        if (length > 0 && time >= length) end();
+    }
+
+    /** The media ends or the server closes the connection. */
+    public void end() {
+        running = false;
+        listener.ended();
+    }
+
+    public void fail(Failure cause) {
+        close();
+        listener.failed(cause);
+    }
+
+    private void close() {
+        open = running = recording = false;
+        subtitleDelay = audioDelay = time = 0;
+        events.clear();
+    }
+
+    @Override
+    public void load(String uri, long offset, MediaOptions options) {
+        close();
+        loaded.add(uri);
+        offsets.add(offset);
+        this.options = options;
+        if (uri.equals(MISSING)) {
+            events.add(() -> fail(Failure.NETWORK));
+            return;
+        }
+        events.add(
+                () -> {
+                    open = running = true;
+                    time = offset;
+                    selected.put(Track.Kind.AUDIO, 1);
+                    selected.put(Track.Kind.VIDEO, 0);
+                    selected.put(Track.Kind.SUBTITLE, Track.NONE);
+                    listener.playing();
+                });
+    }
+
+    @Override
+    public void play() {
+        if (!open || running) return;
+        running = true;
+        events.add(listener::playing);
+    }
+
+    @Override
+    public void pause() {
+        if (!running) return;
+        running = false;
+        events.add(listener::paused);
+    }
+
+    @Override
+    public boolean playing() {
+        return running;
+    }
+
+    @Override
+    public long position() {
+        return open ? time : -1;
+    }
+
+    @Override
+    public long duration() {
+        return open ? length : 0;
+    }
+
+    @Override
+    public void seek(long value) {
+        if (seekable()) time = value;
+    }
+
+    @Override
+    public void duck(boolean value) {
+        ducked = value;
+    }
+
+    @Override
+    public Set<Capability> capabilities() {
+        return EnumSet.complementOf(EnumSet.of(Capability.RENDERER));
+    }
+
+    @Override
+    public boolean seekable() {
+        return open && length > 0;
+    }
+
+    @Override
+    public float speed() {
+        return speed;
+    }
+
+    @Override
+    public void speed(float value) {
+        speed = Playback.speed(value);
+    }
+
+    @Override
+    public int volume() {
+        return volume;
+    }
+
+    @Override
+    public void volume(int percent) {
+        volume = Math.max(0, Math.min(MAX_VOLUME, percent));
+    }
+
+    @Override
+    public List<Track> tracks(Track.Kind kind) {
+        if (!open) return List.of();
+        return switch (kind) {
+            case VIDEO -> List.of(new Track(kind, 0, "Video"));
+            case AUDIO -> List.of(new Track(kind, 1, "One"), new Track(kind, 2, "Two"));
+            case SUBTITLE -> List.of(new Track(kind, 3, "Text"));
+        };
+    }
+
+    @Override
+    public int selected(Track.Kind kind) {
+        return open ? selected.get(kind) : Track.NONE;
+    }
+
+    @Override
+    public boolean select(Track.Kind kind, int id) {
+        if (id != Track.NONE && tracks(kind).stream().noneMatch(track -> track.id() == id))
+            return false;
+        if (open) selected.put(kind, id);
+        return open;
+    }
+
+    @Override
+    public boolean addSubtitles(String uri) {
+        return open;
+    }
+
+    @Override
+    public long subtitleDelay() {
+        return subtitleDelay;
+    }
+
+    @Override
+    public boolean subtitleDelay(long milliseconds) {
+        if (open) subtitleDelay = milliseconds;
+        return open;
+    }
+
+    @Override
+    public long audioDelay() {
+        return audioDelay;
+    }
+
+    @Override
+    public boolean audioDelay(long milliseconds) {
+        if (open) audioDelay = milliseconds;
+        return open;
+    }
+
+    @Override
+    public Equalizer equalizer() {
+        return equalizer;
+    }
+
+    @Override
+    public void equalizer(Equalizer value) {
+        equalizer = value;
+    }
+
+    @Override
+    public List<Equalizer.Preset> equalizerPresets() {
+        return List.of(new Equalizer.Preset("Flat", Equalizer.flat()));
+    }
+
+    @Override
+    public List<Float> equalizerFrequencies() {
+        return List.of(31f, 63f, 125f, 250f, 500f, 1000f, 2000f, 4000f, 8000f, 16000f);
+    }
+
+    @Override
+    public Aspect aspect() {
+        return aspect;
+    }
+
+    @Override
+    public void aspect(Aspect value) {
+        aspect = value;
+    }
+
+    @Override
+    public float zoom() {
+        return zoom;
+    }
+
+    @Override
+    public void zoom(float factor) {
+        zoom = Math.max(1, Math.min(MAX_ZOOM, factor));
+    }
+
+    @Override
+    public List<Chapter> chapters() {
+        if (!open || length <= 0) return List.of();
+        return List.of(new Chapter("One", 0, 5000), new Chapter("", 5000, length - 5000));
+    }
+
+    @Override
+    public int chapter() {
+        return chapters().isEmpty() ? -1 : time < 5000 ? 0 : 1;
+    }
+
+    @Override
+    public void chapter(int index) {
+        List<Chapter> chapters = chapters();
+        if (index >= 0 && index < chapters.size()) time = chapters.get(index).start();
+    }
+
+    @Override
+    public Optional<Statistics> statistics() {
+        return open
+                ? Optional.of(new Statistics(1_000_000, 900_000, 10, 10, 10, 0, 0, 0, 0))
+                : Optional.empty();
+    }
+
+    @Override
+    public MediaInfo info() {
+        List<Track> tracks = new ArrayList<>();
+        for (Track.Kind kind : Track.Kind.values()) tracks.addAll(tracks(kind));
+        return new MediaInfo("", "", "", tracks);
+    }
+
+    @Override
+    public boolean startRecording(String directory) {
+        if (!open || recording) return false;
+        recording = true;
+        events.add(() -> listener.recording(null));
+        return true;
+    }
+
+    @Override
+    public void stopRecording() {
+        if (!recording) return;
+        recording = false;
+        events.add(() -> listener.recording("recording.ts"));
+    }
+
+    @Override
+    public boolean recording() {
+        return recording;
+    }
+}

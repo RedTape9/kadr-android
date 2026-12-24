@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retry">Erneut versuchen</string>
+    <string name="reconnecting">Verbindung verloren. Neuer Versuch: %1$d von %2$d</string>
+    <string name="failure_network">Keine Verbindung möglich. Bitte die Internetverbindung prüfen oder es später erneut versuchen.</string>
+    <string name="failure_denied">Der Server verweigert den Zugriff. Bitte Zugangsdaten oder Abo prüfen.</string>
+    <string name="failure_not_found">Unter dieser Adresse wurde nichts gefunden. Vielleicht wurde der Inhalt verschoben oder gelöscht.</string>
+    <string name="failure_format">Dieses Video lässt sich nicht abspielen. Es ist beschädigt oder hat ein unbekanntes Format.</string>
+    <string name="failure_audio_busy">Ein Anruf oder eine andere App verwendet gerade den Ton.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retry">Повторить</string>
+    <string name="reconnecting">Соединение потеряно. Попытка %1$d из %2$d</string>
+    <string name="failure_network">Не удалось подключиться. Проверьте интернет или повторите попытку позже.</string>
+    <string name="failure_denied">Сервер отказал в доступе. Проверьте данные для входа или подписку.</string>
+    <string name="failure_not_found">По этому адресу ничего не найдено. Возможно, видео перемещено или удалено.</string>
+    <string name="failure_format">Это видео не воспроизводится. Оно повреждено или имеет неизвестный формат.</string>
+    <string name="failure_audio_busy">Звук сейчас занят звонком или другим приложением.</string>
+</resources>

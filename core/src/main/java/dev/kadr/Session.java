@@ -1,10 +1,13 @@
 package dev.kadr;
 
 import java.util.List;
+import java.util.function.Function;
 
+/** Plays a queue and keeps it going. The caller supplies the time in milliseconds. */
 public final class Session {
     public interface Engine {
-        void load(String uri, long offset);
+        /** Opens and plays the media. */
+        void load(String uri, long offset, MediaOptions options);
 
         void pause();
 
@@ -12,21 +15,50 @@ public final class Session {
 
         boolean playing();
 
+        /** -1 while nothing is open. */
         long position();
 
+        /** 0 for live streams and while unknown. */
         long duration();
 
         void seek(long value);
+
+        /** Lowers the volume for an announcement without changing the chosen volume. */
+        void duck(boolean value);
+    }
+
+    /** The system's permission to be heard. */
+    public interface Audio {
+        boolean request();
     }
 
     private final Library library;
     private final Engine engine;
+    private final Audio audio;
+    private final Function<String, MediaOptions> options;
+    private final AudioFocus focus = new AudioFocus();
+    private final StallDetector stall = new StallDetector();
+    private Reconnect reconnect = new Reconnect();
     private Playback policy;
-    private boolean ended;
+    private boolean ended, active, open, connected, played;
+    private long resume, length, network;
+    private Failure failure;
 
     public Session(Library library, Engine engine) {
+        this(library, engine, () -> true, uri -> MediaOptions.DEFAULT);
+    }
+
+    public Session(
+            Library library, Engine engine, Audio audio, Function<String, MediaOptions> options) {
         this.library = library;
         this.engine = engine;
+        this.audio = audio;
+        this.options = options;
+    }
+
+    /** Applies from the next lost connection on. */
+    public void reconnect(int attempts, long firstDelay) {
+        reconnect = new Reconnect(attempts, firstDelay);
     }
 
     public void start(List<String> items, String uri) {
@@ -47,17 +79,83 @@ public final class Session {
         return ended;
     }
 
+    /** Whether playback is wanted, even while the media is still opening or reconnecting. */
+    public boolean active() {
+        return active;
+    }
+
+    /** Whether the system has to keep telling this app about other sounds. */
+    public boolean needsAudio() {
+        return active || focus.interrupted();
+    }
+
+    /** A stream without a known length. */
+    public boolean live() {
+        String uri = current();
+        if (uri == null || !Library.stream(uri) || length > 0) return false;
+        Video entry = library.get(uri);
+        return entry == null || entry.duration() <= 0;
+    }
+
+    /** Null unless playback was given up. */
+    public Failure failure() {
+        return failure;
+    }
+
+    public boolean reconnecting() {
+        return active && reconnect.attempt() > 0 && !connected;
+    }
+
+    public Reconnect reconnect() {
+        return reconnect;
+    }
+
     private void load(String uri) {
         ended = uri == null;
-        if (!ended) {
-            Video entry = library.get(uri);
-            engine.load(uri, entry == null ? 0 : entry.position());
-        }
+        active = false;
+        close();
+        length = resume = 0;
+        failure = null;
+        focus.clear();
+        if (ended) return;
+        Video entry = library.get(uri);
+        if (entry != null && !live()) resume = entry.position();
+        open();
+    }
+
+    /** Opens the current media at the last known position. */
+    private void open() {
+        failure = null;
+        played = false;
+        reconnect.reset();
+        active = requestAudio();
+        if (active) connect();
+        else failure = Failure.AUDIO_BUSY;
+    }
+
+    private boolean requestAudio() {
+        if (!audio.request()) return false;
+        focus.granted();
+        engine.duck(false);
+        return true;
+    }
+
+    private void connect() {
+        stall.reset();
+        open = true;
+        connected = false;
+        engine.load(current(), live() ? 0 : resume, options.apply(current()));
     }
 
     public void checkpoint() {
-        if (!ended && current() != null && engine.position() >= 0)
-            library.progress(current(), engine.position(), engine.duration());
+        if (ended || !open || current() == null) return;
+        track();
+        if (!live() && engine.position() >= 0) library.progress(current(), resume, length);
+    }
+
+    private void track() {
+        length = Math.max(length, engine.duration());
+        if (engine.position() >= 0) resume = engine.position();
     }
 
     public void select(String uri) {
@@ -66,8 +164,8 @@ public final class Session {
     }
 
     public void step(int direction, boolean automatic) {
-        if (automatic) library.progress(current(), 0, engine.duration());
-        else checkpoint();
+        if (!automatic) checkpoint();
+        else if (!live()) library.progress(current(), 0, Math.max(length, engine.duration()));
         load(policy.advance(direction, automatic));
     }
 
@@ -76,20 +174,115 @@ public final class Session {
     }
 
     public void pause() {
+        focus.clear();
+        hold();
+    }
+
+    private void hold() {
+        active = false;
+        reconnect.reset();
         if (engine.playing()) engine.pause();
         checkpoint();
     }
 
     public void toggle() {
         if (ended) load(current());
-        else if (engine.playing()) pause();
-        else engine.play();
+        else if (active) pause();
+        else if (!open) open();
+        else if (requestAudio()) play();
+    }
+
+    private void play() {
+        active = true;
+        engine.play();
+    }
+
+    /** Another app or a call wants to be heard, or has finished. */
+    public void focus(AudioFocus.Change change) {
+        AudioFocus.Action action = focus.change(change, active);
+        engine.duck(focus.ducked());
+        if (action == AudioFocus.Action.PAUSE) hold();
+        if (action != AudioFocus.Action.RESUME) return;
+        if (open) play();
+        else {
+            active = true;
+            connect();
+        }
+    }
+
+    /** The engine has started or continued. */
+    public void playing(long now) {
+        if (!open) return;
+        connected = played = true;
+        reconnect.connected(now);
+        if (live()) library.progress(current(), 0, 0);
+        if (!active) engine.pause();
+    }
+
+    /** The engine reached the end, or the server closed the stream. */
+    public void completed(long now) {
+        if (!open) return;
+        length = Math.max(length, engine.duration());
+        if (live() || !active) lost(Failure.NETWORK, now);
+        else step(1, true);
+    }
+
+    public void failed(Failure cause, long now) {
+        if (open) lost(cause, now);
+    }
+
+    private void lost(Failure cause, long now) {
+        if (!live() && resume > 0) library.progress(current(), resume, length);
+        close();
+        if (!active) return;
+        boolean retry = cause == Failure.NETWORK && Library.stream(current());
+        if (!retry || !reconnect.lost(now)) giveUp(cause);
+    }
+
+    private void close() {
+        open = connected = false;
+    }
+
+    private void giveUp(Failure cause) {
+        active = false;
+        focus.clear();
+        failure = cause;
+    }
+
+    /**
+     * Replaces the engine's vague network error with the result of a closer look at the address.
+     * Sources that never played are given up if the reason is not going to change.
+     */
+    public void diagnosed(String uri, Failure cause) {
+        if (cause == Failure.NETWORK || !uri.equals(current())) return;
+        if (failure == Failure.NETWORK) failure = cause;
+        boolean certain = cause != Failure.FORMAT || reconnect.attempt() > 1;
+        if (active && reconnect.waiting() && !played && certain) giveUp(cause);
+    }
+
+    /** The device's connection; streams do not survive a change of network. */
+    public void network(long id, long now) {
+        boolean changed = network != 0 && network != id;
+        network = id;
+        if (!changed || !active) return;
+        if (open && live()) close();
+        else if (!reconnect.waiting()) return;
+        reconnect.now(now);
     }
 
     public void tick(long now) {
         if (policy == null || ended) return;
         if (policy.sleepDue(now)) {
             pause();
+            return;
+        }
+        if (active && reconnect.due(now)) connect();
+        if (!open) return;
+        track();
+        if (active
+                && Library.stream(current())
+                && stall.stalled(engine.position(), engine.playing(), now)) {
+            lost(Failure.NETWORK, now);
             return;
         }
         long target = policy.loopTarget(engine.position());

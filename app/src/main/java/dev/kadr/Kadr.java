@@ -12,6 +12,7 @@ public final class Kadr extends Application {
     Library library;
     Playlists playlists;
     Iptv iptv;
+    VideoEngine.Factory engines = VlcEngine::new;
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
 
