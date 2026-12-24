@@ -61,7 +61,6 @@
     <string name="software_note">Гамма та вибраний метод деінтерлейсингу вмикають програмне декодування. Воно споживає більше енергії й може гальмувати з 4K. Відео ненадовго завантажиться знову.</string>
     <string name="degrees">%1$s°</string>
     <string name="close">Закрити</string>
-    <string name="save">Зберегти</string>
     <string name="equalizer_profile">Профіль</string>
     <string name="equalizer_profile_own">Власне налаштування</string>
     <string name="equalizer_save">Зберегти як профіль</string>

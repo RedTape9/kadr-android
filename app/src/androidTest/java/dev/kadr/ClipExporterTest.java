@@ -44,7 +44,7 @@ public class ClipExporterTest {
     @Test
     public void savesIntoTheGallery() throws Exception {
         Uri saved =
-                MediaFiles.save(
+                GalleryFiles.save(
                         context,
                         "kadr-test.png",
                         "image/png",

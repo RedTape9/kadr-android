@@ -13,7 +13,7 @@ final class MiniPlayerHost implements Application.ActivityLifecycleCallbacks {
     }
 
     private static boolean suits(Activity activity) {
-        return activity instanceof LibraryActivity || activity instanceof SettingsActivity;
+        return activity instanceof Screen && !(activity instanceof PlayerActivity);
     }
 
     @Override
@@ -29,7 +29,7 @@ final class MiniPlayerHost implements Application.ActivityLifecycleCallbacks {
         shown.remove();
         shown = null;
         // Neither the player nor another of our screens has taken over.
-        if (app.player != null && app.player.mini && !app.player.background()) app.player.pause();
+        if (app.player != null && app.player.mini && !app.player.continues()) app.player.pause();
     }
 
     @Override

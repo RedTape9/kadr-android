@@ -46,6 +46,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     Episodes episodes;
     final KidsMode kids = new KidsMode();
     private AudioRoute route;
+    LiveTv live;
     MediaOptions options = MediaOptions.DEFAULT;
     /** What the current video was opened with. */
     private MediaOptions opened;
@@ -67,8 +68,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     /** Decoding follows the settings and the menu. */
     private MediaOptions options() {
-        return options.withHardware(preferences.hardware())
-                .withDeinterlace(settings.get(PicturePreferences.DEINTERLACE));
+        MediaOptions general =
+                options.withHardware(preferences.hardware())
+                        .withDeinterlace(settings.get(PicturePreferences.DEINTERLACE));
+        return live.options(general);
     }
 
     MediaOptions opened() {
@@ -134,7 +137,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     public void onCreate() {
         super.onCreate();
-        library = ((Kadr) getApplication()).library;
+        library = app().library;
         settings = Language.settings(this);
         settings.listen(settingsChanged);
         createChannel(getString(R.string.playback));
@@ -197,26 +200,37 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         return START_NOT_STICKY;
     }
 
+    private Kadr app() {
+        return (Kadr) getApplication();
+    }
+
     void prepare() {
         if (engine == null) {
-            engine = ((Kadr) getApplication()).engines.create(this, this);
+            engine = app().engines.create(this, this);
             preferences =
                     new PlaybackPreferences(
                             settings,
-                            ((Kadr) getApplication()).remembered,
-                            new EngineTarget(engine));
+                            app().remembered,
+                            new EngineTarget(engine),
+                            address -> live.name(address));
             session =
                     new Session(
-                            library, engine, this::requestFocus, uri -> opened = options(), preferences);
+                            library,
+                            engine,
+                            this::requestFocus,
+                            uri -> opened = options(),
+                            preferences);
+            live = new LiveTv(this, app().iptv, session, handler, this::changed);
             session.attempts(settings.get(Preferences.RECONNECT));
             session.allowance(kids);
             episodes =
                     new Episodes(
                             settings,
-                            ((Kadr) getApplication()).seriesMarks,
+                            app().seriesMarks,
                             library,
                             session,
-                            engine);
+                            engine,
+                            address -> live.name(address));
             tuning = new Tuning(settings, engine);
             tuning.apply();
             route = new AudioRoute(this, handler, this::delayFor);
@@ -235,6 +249,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                 public void run() {
                     session.tick(SystemClock.elapsedRealtime());
                     episodes.tick(SystemClock.elapsedRealtime());
+                    live.check(SystemClock.elapsedRealtime());
                     if (engine.playing()) preferences.playing();
                     if (!state().equals(shown)) changed();
                     if (++ticks % 40 == 0 && engine.playing()) {
@@ -250,8 +265,23 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         return session == null ? null : library.get(session.current());
     }
 
+    /** Whether playback goes on when the screen is left; nobody watches a radio channel. */
+    boolean continues() {
+        return background() || live != null && live.radio();
+    }
+
+    private boolean idle() {
+        return session == null || session.current() == null;
+    }
+
+    String title() {
+        if (live != null && live.active()) return live.request().title();
+        Video video = current();
+        return video == null ? getString(R.string.app_name) : Texts.title(this, video);
+    }
+
     void toggle() {
-        if (current() == null) return;
+        if (idle()) return;
         boolean start = !session.active();
         session.toggle();
         if (start && !session.active() && session.failure() == null)
@@ -263,7 +293,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     }
 
     void step(int direction) {
-        if (current() != null) session.step(direction, false);
+        if (live != null && live.active()) live.zap(direction);
+        else if (!idle()) session.step(direction, false);
     }
 
     private void skip(int direction) {
@@ -293,7 +324,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     public void playing() {
         session.playing(SystemClock.elapsedRealtime());
+        live.playing(SystemClock.elapsedRealtime());
         preferences.playing();
+        // What is broadcast now cannot be played faster than it arrives.
+        if (live.channel() && engine.speed() != 1) engine.speed(1);
         changed();
     }
 
@@ -303,15 +337,18 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     public void ended() {
         session.completed(SystemClock.elapsedRealtime());
+        live.check(SystemClock.elapsedRealtime());
         changed();
-        if (session.ended() && background()) stopPlayback();
+        if (session.ended() && continues()) stopPlayback();
     }
 
     public void failed(Failure cause) {
         String uri = session.current();
         session.failed(cause, SystemClock.elapsedRealtime());
+        live.check(SystemClock.elapsedRealtime());
         changed();
-        if (cause == Failure.NETWORK && uri != null) diagnose(uri);
+        boolean waits = uri != null && uri.equals(session.current()) && !live.exclusive();
+        if (cause == Failure.NETWORK && waits) diagnose(uri);
     }
 
     private void diagnose(String uri) {
@@ -345,11 +382,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     }
 
     private void updateState() {
-        Video video = current();
-        if (video == null) return;
+        if (idle()) return;
         media.setMetadata(
                 new MediaMetadata.Builder()
-                        .putString(MediaMetadata.METADATA_KEY_TITLE, Texts.title(this, video))
+                        .putString(MediaMetadata.METADATA_KEY_TITLE, title())
                         .putLong(MediaMetadata.METADATA_KEY_DURATION, engine.duration())
                         .build());
         String status = PlaybackStatus.text(this, session);
@@ -390,6 +426,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         boolean playing = session != null && session.active();
         String status = PlaybackStatus.text(this, session);
         Intent open = new Intent(this, PlayerActivity.class).setAction("resume");
+        // Addresses of TV sources contain a login and stay inside the service.
         if (video != null) open.setData(Uri.parse(video.uri()));
         PendingIntent pi =
                 PendingIntent.getActivity(
@@ -399,10 +436,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_play)
-                .setContentTitle(
-                        video == null
-                                ? getString(R.string.app_name)
-                                : Texts.title(this, video))
+                .setContentTitle(title())
                 .setContentText(status.isEmpty() ? null : status)
                 .setContentIntent(pi)
                 .setOnlyAlertOnce(true)
@@ -446,6 +480,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         checks.shutdownNow();
         if (network != null) network.stop();
         if (route != null) route.stop();
+        if (live != null) live.stop();
         if (session != null) session.checkpoint();
         if (engine != null) engine.release();
         if (wake.isHeld()) wake.release();

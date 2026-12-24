@@ -30,6 +30,7 @@ public final class PlaybackPreferences implements Session.Rules {
     private final Settings settings;
     private final Remembered remembered;
     private final Target target;
+    private final UnaryOperator<String> names;
     private String current;
     private Integer audio, subtitle;
     // Survives a reconnection even if nothing is remembered for good.
@@ -42,6 +43,19 @@ public final class PlaybackPreferences implements Session.Rules {
     private Boolean hardware;
 
     public PlaybackPreferences(Settings settings, Remembered remembered, Target target) {
+        this(settings, remembered, target, address -> address);
+    }
+
+    /**
+     * @param names turns an address into the name under which choices are remembered, for
+     *     addresses that change or contain a login
+     */
+    public PlaybackPreferences(
+            Settings settings,
+            Remembered remembered,
+            Target target,
+            UnaryOperator<String> names) {
+        this.names = names;
         this.settings = settings;
         this.remembered = remembered;
         this.target = target;
@@ -55,7 +69,8 @@ public final class PlaybackPreferences implements Session.Rules {
         return Resume.of(settings) == Resume.ASK;
     }
 
-    public void opening(String uri) {
+    public void opening(String address) {
+        String uri = names.apply(address);
         if (!uri.equals(current))
             own = settings.get(Preferences.REMEMBER) ? remembered.get(uri) : VideoChoices.NONE;
         current = uri;

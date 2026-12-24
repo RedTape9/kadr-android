@@ -23,7 +23,7 @@ final class CaptureMenu extends PlayerMenu {
     }
 
     private void withPermission(Runnable action) {
-        if (MediaFiles.allowed(screen)) {
+        if (GalleryFiles.allowed(screen)) {
             action.run();
             return;
         }
@@ -35,7 +35,7 @@ final class CaptureMenu extends PlayerMenu {
     void permissionAnswered() {
         Runnable action = waiting;
         waiting = null;
-        if (!MediaFiles.allowed(screen)) screen.toast(R.string.storage_needed);
+        if (!GalleryFiles.allowed(screen)) screen.toast(R.string.storage_needed);
         else if (action != null && screen.ready()) action.run();
     }
 
@@ -63,12 +63,12 @@ final class CaptureMenu extends PlayerMenu {
         }
     }
 
-    private void save(String name, String mime, MediaFiles.Writer writer) {
+    private void save(String name, String mime, GalleryFiles.Writer writer) {
         Context app = screen.getApplicationContext();
         screen.work(
                 () -> {
                     try {
-                        return MediaFiles.save(app, name, mime, writer);
+                        return GalleryFiles.save(app, name, mime, writer);
                     } catch (IOException | RuntimeException failed) {
                         return Uri.EMPTY;
                     }
@@ -81,7 +81,7 @@ final class CaptureMenu extends PlayerMenu {
 
     private void saved(Uri uri, String mime, String remark) {
         if (screen.isFinishing()) return;
-        String folder = text(R.string.saved_in, MediaFiles.folder(mime.startsWith("video/")));
+        String folder = text(R.string.saved_in, GalleryFiles.folder(mime.startsWith("video/")));
         new AlertDialog.Builder(screen)
                 .setMessage(remark == null ? folder : folder + "\n\n" + remark)
                 .setPositiveButton(android.R.string.ok, null)
@@ -141,7 +141,7 @@ final class CaptureMenu extends PlayerMenu {
             boolean webm = format.container() == ClipFormat.Container.WEBM;
             String mime = webm ? "video/webm" : "video/mp4";
             Uri saved =
-                    MediaFiles.save(
+                    GalleryFiles.save(
                             app,
                             MediaFormats.file(title, start, webm ? "webm" : "mp4"),
                             mime,

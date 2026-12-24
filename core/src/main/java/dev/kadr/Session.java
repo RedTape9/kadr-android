@@ -132,7 +132,9 @@ public final class Session {
 
     public void start(List<String> items, String uri) {
         checkpoint();
+        Playback previous = policy;
         policy = new Playback(items, uri);
+        if (previous != null) policy.keepTimer(previous);
         load(uri, rules.resumes(), rules.asks());
     }
 
@@ -161,7 +163,7 @@ public final class Session {
     /** A stream without a known length. */
     public boolean live() {
         String uri = current();
-        if (uri == null || !Library.stream(uri) || length > 0) return false;
+        if (uri == null || !Protocols.network(uri) || length > 0) return false;
         Video entry = library.get(uri);
         return entry == null || entry.duration() <= 0;
     }
@@ -262,7 +264,10 @@ public final class Session {
 
     public void step(int direction, boolean automatic) {
         if (!automatic) checkpoint();
-        else if (!live()) library.progress(current(), 0, Math.max(length, engine.duration()));
+        else if (!live()) {
+            long end = Math.max(length, engine.duration());
+            library.progress(current(), end, end);
+        }
         boolean stop =
                 automatic && last && policy.repeat != Playback.Repeat.ONE || !allowance.next();
         load(
@@ -339,7 +344,7 @@ public final class Session {
         if (!live() && resume > 0) library.progress(current(), resume, length);
         close();
         if (!active) return;
-        boolean retry = cause == Failure.NETWORK && Library.stream(current());
+        boolean retry = cause == Failure.NETWORK && Protocols.network(current());
         if (!retry || !reconnect.lost(now)) giveUp(cause);
     }
 
@@ -386,7 +391,7 @@ public final class Session {
         if (!open) return;
         track();
         if (active
-                && Library.stream(current())
+                && Protocols.network(current())
                 && stall.stalled(engine.position(), engine.playing(), now)) {
             lost(Failure.NETWORK, now);
             return;

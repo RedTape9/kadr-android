@@ -60,7 +60,6 @@
     <string name="software_note">La gamma y un método fijo de desentrelazado activan la decodificación por software. Consume más energía y puede dar tirones en 4K. El vídeo se recarga brevemente.</string>
     <string name="degrees">%1$s°</string>
     <string name="close">Cerrar</string>
-    <string name="save">Guardar</string>
     <string name="equalizer_profile">Perfil</string>
     <string name="equalizer_profile_own">Personalizado</string>
     <string name="equalizer_save">Guardar como perfil</string>

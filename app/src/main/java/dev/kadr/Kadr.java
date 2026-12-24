@@ -4,6 +4,8 @@ import android.app.Application;
 import android.content.Context;
 import android.os.*;
 
+import dev.kadr.iptv.Http;
+
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
@@ -14,6 +16,12 @@ public final class Kadr extends Application {
     Settings settings;
     Remembered remembered;
     SeriesMarks seriesMarks;
+    MediaFiles files;
+    SmartPlaylists smart;
+    FolderSync sync;
+    Thumbnails thumbnails;
+    Iptv iptv;
+    Logos logos;
     VideoEngine.Factory engines = VlcEngine::new;
     /** Shared by everything that needs protection. */
     Pin pin;
@@ -24,6 +32,9 @@ public final class Kadr extends Application {
     PlaybackService player;
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
+    LiveRequest live;
+    private final Executor scans = Workers.single();
+    private final Executor details = Workers.single();
 
     protected void attachBaseContext(Context base) {
         settings = new Settings(new PreferenceStore(base));
@@ -53,14 +64,43 @@ public final class Kadr extends Application {
         library = new Library(storage);
         playlists = new Playlists(storage, uri -> library.get(uri) != null);
         remembered = new Remembered(storage);
+        files = new MediaFiles(storage, System::currentTimeMillis);
+        library.listen(files);
+        smart = new SmartPlaylists(storage);
+        sync = new FolderSync(this, scans, details);
+        thumbnails = new Thumbnails(this);
         // Before the videos, so that it is complete once the library is ready.
         storage.loadChoices(remembered::load);
         seriesMarks = new SeriesMarks(storage);
         storage.loadMarks(seriesMarks::load);
+        logos = new Logos(this, new Http(), null);
+        iptv =
+                new Iptv(
+                        this,
+                        settings,
+                        storage.database(),
+                        new KeystoreSecrets(this),
+                        new Http(),
+                        Executors.newSingleThreadExecutor(),
+                        Executors.newSingleThreadExecutor(),
+                        Executors.newSingleThreadExecutor());
+        storage.loadMedia(
+                saved -> {
+                    files.load(saved.files(), saved.folders(), saved.ignored());
+                    smart.load(saved.rules());
+                });
         storage.load(
                 contents -> {
                     playlists.load(contents.playlists());
                     library.load(contents.videos());
                 });
+    }
+
+    /** Removes a video together with everything that was kept about it. */
+    void forget(String uri) {
+        playlists.forget(uri);
+        remembered.forget(uri);
+        thumbnails.forget(uri);
+        library.remove(uri);
     }
 }

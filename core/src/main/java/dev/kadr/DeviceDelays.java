@@ -10,7 +10,11 @@ public final class DeviceDelays {
     }
 
     private static Setting.Range setting(String device) {
-        return Setting.range("audio_delay:" + device, -LIMIT, LIMIT, 10, 0);
+        // Backups only accept plain keys, so the hash keeps similar names apart.
+        String plain = device.replaceAll("[^A-Za-z0-9]", "_");
+        if (plain.length() > 30) plain = plain.substring(0, 30);
+        String key = "audio_delay." + plain + "." + Integer.toHexString(device.hashCode());
+        return Setting.range(key, -LIMIT, LIMIT, 10, 0);
     }
 
     /**

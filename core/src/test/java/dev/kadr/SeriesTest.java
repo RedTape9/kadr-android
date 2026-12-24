@@ -19,20 +19,20 @@ public class SeriesTest {
         List<String> names =
                 new ArrayList<>(
                         List.of("Folge 10", "folge 2", "Folge 1", "Folge 02b", "Folge", "S2E1", "S1E12"));
-        names.sort(Series.NATURAL);
+        names.sort(SeriesRules.NATURAL);
         assertEquals(
                 List.of("Folge", "Folge 1", "folge 2", "Folge 02b", "Folge 10", "S1E12", "S2E1"),
                 names);
-        assertTrue(Series.NATURAL.compare("a99999999999999999999", "a100000000000000000000") < 0);
+        assertTrue(SeriesRules.NATURAL.compare("a99999999999999999999", "a100000000000000000000") < 0);
     }
 
     @Test
     public void foldersAreReadFromAddresses() {
-        assertEquals(Series.folder(file("A/1.mkv")), Series.folder(file("A/2.mkv")));
-        assertNotEquals(Series.folder(file("A/1.mkv")), Series.folder(file("B/1.mkv")));
-        assertEquals("", Series.folder("content://media/video/17"));
-        assertEquals("", Series.folder("content://x/document/%E0%A4%A"));
-        assertEquals("", Series.folder("https://a.example/live/1.ts"));
+        assertEquals(SeriesRules.folder(file("A/1.mkv")), SeriesRules.folder(file("A/2.mkv")));
+        assertNotEquals(SeriesRules.folder(file("A/1.mkv")), SeriesRules.folder(file("B/1.mkv")));
+        assertEquals("", SeriesRules.folder("content://media/video/17"));
+        assertEquals("", SeriesRules.folder("content://x/document/%E0%A4%A"));
+        assertEquals("", SeriesRules.folder("https://a.example/live/1.ts"));
     }
 
     @Test
@@ -45,34 +45,34 @@ public class SeriesTest {
         String second = file("Show/Show 2.mkv");
         List<String> episodes =
                 List.of(file("Show/Show 1.mkv"), second, file("Show/Show 10.mkv"));
-        assertEquals(episodes, Series.queue(List.of(second), second, library));
+        assertEquals(episodes, SeriesRules.queue(List.of(second), second, library));
         assertEquals(
-                episodes, Series.queue(new ArrayList<>(library.keySet()), second, library));
+                episodes, SeriesRules.queue(new ArrayList<>(library.keySet()), second, library));
         String alone = file("Film.mkv");
         assertEquals(
                 "nothing else in that folder",
                 List.of(second, alone),
-                Series.queue(List.of(second, alone), alone, library));
+                SeriesRules.queue(List.of(second, alone), alone, library));
         assertEquals(
                 List.of("https://a.example/1"),
-                Series.queue(List.of("https://a.example/1"), "https://a.example/1", library));
+                SeriesRules.queue(List.of("https://a.example/1"), "https://a.example/1", library));
     }
 
     @Test
     public void episodesShareOneKeyPerSeries() {
-        String one = Series.key(file("X/Show.S01E01.Pilot.mkv"), "Show.S01E01.Pilot.mkv");
-        assertEquals(one, Series.key(file("X/Show.S01E02.mkv"), "Show S01E02.mkv"));
-        assertNotEquals(one, Series.key(file("X/Else.S01E02.mkv"), "Else.S01E02.mkv"));
+        String one = SeriesRules.key(file("X/Show.S01E01.Pilot.mkv"), "Show.S01E01.Pilot.mkv");
+        assertEquals(one, SeriesRules.key(file("X/Show.S01E02.mkv"), "Show S01E02.mkv"));
+        assertNotEquals(one, SeriesRules.key(file("X/Else.S01E02.mkv"), "Else.S01E02.mkv"));
         assertEquals(
-                Series.key(file("Y/01 Start.mkv"), "01 Start.mkv"),
-                Series.key(file("Y/02 End.mkv"), "02 End.mkv"));
+                SeriesRules.key(file("Y/01 Start.mkv"), "01 Start.mkv"),
+                SeriesRules.key(file("Y/02 End.mkv"), "02 End.mkv"));
         assertNotEquals(
-                Series.key("content://media/1", "Film"), Series.key("content://media/2", "Movie"));
+                SeriesRules.key("content://media/1", "Film"), SeriesRules.key("content://media/2", "Movie"));
         assertNotEquals(
-                Series.key("content://media/1", "1.mp4"), Series.key("content://media/2", "2.mp4"));
+                SeriesRules.key("content://media/1", "1.mp4"), SeriesRules.key("content://media/2", "2.mp4"));
         assertEquals(
-                Series.key("content://media/1", "Show 1x01.mkv"),
-                Series.key("content://media/2", "Show 1x02.mkv"));
+                SeriesRules.key("content://media/1", "Show 1x01.mkv"),
+                SeriesRules.key("content://media/2", "Show 1x02.mkv"));
     }
 
     @Test

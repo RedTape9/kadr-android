@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="view">Vista</string>
+    <string name="view_list">Elenco</string>
+    <string name="view_grid">Griglia</string>
+    <string name="view_folders">Cartelle</string>
+    <string name="filter">Filtro</string>
+    <string name="filter_active">Filtro, attivo</string>
+    <string name="filter_row">%1$s: %2$s</string>
+    <string name="filter_progress">Visione</string>
+    <string name="filter_quality">Risoluzione</string>
+    <string name="filter_length">Durata</string>
+    <string name="filter_folder">Cartella</string>
+    <string name="filter_any">Qualsiasi</string>
+    <string name="filter_unseen">Non iniziati</string>
+    <string name="filter_started">Iniziati</string>
+    <string name="filter_finished">Terminati</string>
+    <string name="filter_under">Meno di %1$s</string>
+    <string name="filter_from">%1$s o più</string>
+    <string name="filter_reset">Reimposta</string>
+    <string name="filter_empty">Nessun video corrispondente</string>
+    <string name="filter_empty_hint">Modifica o reimposta il filtro</string>
+    <string name="done">Fine</string>
+    <string name="shelf_started">Continua a guardare</string>
+    <string name="shelf_added">Aggiunti di recente</string>
+    <string name="file_missing">Non trovato</string>
+    <string name="file_missing_hint">Il file è stato eliminato o spostato, oppure la memoria non è collegata. Posizione e segnalibri restano finché non viene rimosso dalla raccolta.</string>
+    <string name="folder_up">Torna alla cartella superiore</string>
+    <string name="folder_unavailable">Cartella non raggiungibile</string>
+    <string name="folder_remove_confirm">Rimuovere questa cartella e i suoi video dalla raccolta? Posizioni, preferiti e segnalibri di questi video andranno persi. I file restano sul dispositivo.</string>
+    <string name="selection_end">Termina selezione</string>
+    <string name="select_all">Seleziona tutto</string>
+    <string name="library_refresh">Aggiorna raccolta</string>
+    <string name="library_refresh_summary">Cerca file nuovi ed eliminati nelle cartelle aggiunte. Avviene anche a ogni avvio.</string>
+    <string name="library_refresh_started">Aggiornamento della raccolta…</string>
+    <plurals name="videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="many">%1$d di video</item>
+        <item quantity="other">%1$d video</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="one">%1$d selezionato</item>
+        <item quantity="many">%1$d di selezionati</item>
+        <item quantity="other">%1$d selezionati</item>
+    </plurals>
+    <plurals name="remove_confirm">
+        <item quantity="one">Rimuovere %1$d video dalla raccolta? Il file resta sul dispositivo.</item>
+        <item quantity="many">Rimuovere %1$d di video dalla raccolta? I file restano sul dispositivo.</item>
+        <item quantity="other">Rimuovere %1$d video dalla raccolta? I file restano sul dispositivo.</item>
+    </plurals>
+</resources>

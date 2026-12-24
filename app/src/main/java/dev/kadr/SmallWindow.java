@@ -55,7 +55,7 @@ final class SmallWindow {
                 Arrays.asList(
                         automatic(),
                         screen.service.session.active(),
-                        screen.service.session.policy().queue().size() > 1,
+                        several(),
                         shape(),
                         place());
         if (now.equals(shown)) return;
@@ -96,10 +96,15 @@ final class SmallWindow {
         return new Rect(place[0], place[1], place[2], place[3]);
     }
 
+    private boolean several() {
+        return screen.service.live.channel()
+                || screen.service.session.policy().queue().size() > 1;
+    }
+
     private List<RemoteAction> actions() {
         if (!screen.ready()) return List.of();
         Session session = screen.service.session;
-        boolean several = session.policy().queue().size() > 1, playing = session.active();
+        boolean several = several(), playing = session.active();
         List<RemoteAction> result = new ArrayList<>();
         int skip = screen.app().settings.get(Preferences.SKIP);
         var resources = screen.getResources();

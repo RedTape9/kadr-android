@@ -7,12 +7,12 @@ import java.util.regex.*;
 import java.util.stream.Collectors;
 
 /** Finds out which videos belong together and in which order. */
-public final class Series {
+public final class SeriesRules {
     private static final Pattern PARTS = Pattern.compile("\\d+|\\D+");
     private static final Pattern EPISODE =
             Pattern.compile("(?i)^(.*?)[\\W_]*(?:s\\d{1,2}[\\W_]*e\\d{1,3}|\\d{1,2}x\\d{2,3})(?!\\d)");
 
-    private Series() {}
+    private SeriesRules() {}
 
     /** 2 comes before 10; upper and lower case are the same. */
     public static final Comparator<String> NATURAL =

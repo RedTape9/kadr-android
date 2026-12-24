@@ -67,7 +67,7 @@ final class MiniPlayer {
             };
 
     private void render() {
-        String name = Texts.title(screen, service.current());
+        String name = service.title();
         String status = PlaybackStatus.text(screen, service.session);
         title.setText(status.isEmpty() ? name : status);
         bar.setContentDescription(screen.getString(R.string.mini_player_open, name));
@@ -82,10 +82,10 @@ final class MiniPlayer {
     }
 
     private void open() {
-        screen.startActivity(
-                new Intent(screen, PlayerActivity.class)
-                        .setAction("resume")
-                        .setData(Uri.parse(service.session.current())));
+        Intent player = new Intent(screen, PlayerActivity.class).setAction("resume");
+        // Addresses of TV sources contain a login and stay inside the service.
+        if (service.current() != null) player.setData(Uri.parse(service.session.current()));
+        screen.startActivity(player);
     }
 
     private void stop() {

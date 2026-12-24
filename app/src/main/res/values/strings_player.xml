@@ -60,7 +60,6 @@
     <string name="software_note">Gamma and a fixed deinterlacing method switch to software decoding. That uses more power and can stutter with 4K. The video is briefly reloaded.</string>
     <string name="degrees">%1$s°</string>
     <string name="close">Close</string>
-    <string name="save">Save</string>
     <string name="equalizer_profile">Profile</string>
     <string name="equalizer_profile_own">Custom</string>
     <string name="equalizer_save">Save as profile</string>

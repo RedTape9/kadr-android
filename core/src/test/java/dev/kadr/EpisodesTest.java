@@ -58,7 +58,7 @@ public class EpisodesTest {
 
                             public void opening(String uri) {}
                         });
-        episodes = new Episodes(settings, marks, library, session, engine);
+        episodes = new Episodes(settings, marks, library, session, engine, uri -> uri);
         engine.length = 600_000;
         session.start(List.of("content://a", "content://b"), "content://a");
         pass(0);

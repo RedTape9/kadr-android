@@ -19,14 +19,8 @@ final class PlaybackMenu extends PlayerMenu {
     }
 
     void queue() {
-        List<Row> rows = new ArrayList<>();
-        for (String uri : policy().queue())
-            rows.add(
-                    new Row(
-                            (uri.equals(session().current()) ? "▶  " : "")
-                                    + Texts.title(screen, screen.app().library.get(uri)),
-                            () -> session().select(uri)));
-        choose(text(R.string.queue_size, rows.size()), rows);
+        QueueDialog.show(screen, policy(), session()::select)
+                .setOnDismissListener(dialog -> screen.hideLater());
     }
 
     void speed() {
@@ -142,7 +136,7 @@ final class PlaybackMenu extends PlayerMenu {
                                 : text(R.string.loop_range, a, b));
     }
 
-    private void timer() {
+    void timer() {
         int[] minutes = {0, 5, 10, 15, 20, 30, 45, 60, 90, 120};
         String[] options = new String[minutes.length];
         options[0] = text(R.string.turn_off);

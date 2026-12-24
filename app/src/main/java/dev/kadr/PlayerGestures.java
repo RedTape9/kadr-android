@@ -8,24 +8,26 @@ import android.provider.Settings;
 import android.view.*;
 
 /** The gestures for videos. Each one follows its setting in {@link Gestures}. */
-final class PlayerGestures extends GestureDetector.SimpleOnGestureListener implements TouchLayer {
+class PlayerGestures extends GestureDetector.SimpleOnGestureListener implements TouchLayer {
     /** Width of the system's own area before Android can tell it. */
     private static final int EDGE = 24;
 
-    private final PlayerActivity screen;
+    final PlayerActivity screen;
     private final View surface;
     private final GestureDetector detector;
     private final PinchGesture pinch;
     private final AudioManager audio;
     private final Scrub scrub = new Scrub();
     private float initial;
-    private int width = 1, height = 1;
+    int width = 1, height = 1;
     private long target;
     private Float speedBefore;
     private boolean chained;
 
-    private enum Mode {
+    enum Mode {
         NONE,
+        /** Left to a subclass. */
+        OTHER,
         IGNORED,
         SEEK,
         BRIGHTNESS,
@@ -53,6 +55,7 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
         if (!pinching) detector.onTouchEvent(event);
         if (action == MotionEvent.ACTION_UP && mode == Mode.SEEK && usable())
             screen.service.session.seek(target);
+        if (action == MotionEvent.ACTION_UP && mode == Mode.OTHER && usable()) finished();
         if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
             mode = Mode.NONE;
             release();
@@ -70,7 +73,15 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
         release();
     }
 
-    private boolean usable() {
+    /** The finger of a swipe that began as {@link Mode#OTHER} has left the screen. */
+    void finished() {}
+
+    /** Whether there is a place to skip to and a speed to change. */
+    boolean seekable() {
+        return true;
+    }
+
+    boolean usable() {
         return screen.ready() && !screen.locked();
     }
 
@@ -83,6 +94,7 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
         mode = Mode.NONE;
         chained =
                 usable()
+                        && seekable()
                         && setting(Gestures.DOUBLE_TAP)
                         && screen.skips.continues(
                                 Controls.side(e.getX(), width), SystemClock.uptimeMillis());
@@ -105,7 +117,7 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
     @Override
     public boolean onDoubleTap(MotionEvent e) {
         if (!usable() || !setting(Gestures.DOUBLE_TAP)) return true;
-        int side = Controls.side(e.getX(), width);
+        int side = seekable() ? Controls.side(e.getX(), width) : 0;
         if (side == 0) screen.service.toggle();
         else screen.jump(side);
         return true;
@@ -114,7 +126,7 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
     @Override
     public void onLongPress(MotionEvent e) {
         float speed = setting(Gestures.HOLD);
-        if (speed == 0 || !usable() || !screen.service.engine.playing()) return;
+        if (speed == 0 || !usable() || !seekable() || !screen.service.engine.playing()) return;
         surface.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
         speedBefore = screen.service.engine.speed();
         screen.service.engine.speed(speed);
@@ -137,12 +149,16 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
             case SEEK -> seek(-dx / width, up);
             case BRIGHTNESS -> brightness(up);
             case VOLUME -> volume(up);
+            case OTHER -> swiped((next.getX() - down.getX()) / width, up);
             default -> {}
         }
         return true;
     }
 
-    private Mode begin(MotionEvent down, boolean horizontal) {
+    /** A swipe that began as {@link Mode#OTHER} has reached this far, as shares of the screen. */
+    void swiped(float across, float up) {}
+
+    Mode begin(MotionEvent down, boolean horizontal) {
         if (!clearOfEdges(down)) return Mode.IGNORED;
         if (horizontal) {
             if (setting(Gestures.SEEK) == Gestures.OFF || !screen.service.engine.seekable())
@@ -158,7 +174,7 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener imple
         return left ? Mode.BRIGHTNESS : Mode.VOLUME;
     }
 
-    private boolean clearOfEdges(MotionEvent down) {
+    final boolean clearOfEdges(MotionEvent down) {
         int edge = screen.dp(EDGE), left = edge, top = edge, right = edge, bottom = edge;
         WindowInsets insets = surface.getRootWindowInsets();
         if (Build.VERSION.SDK_INT >= 29 && insets != null) {

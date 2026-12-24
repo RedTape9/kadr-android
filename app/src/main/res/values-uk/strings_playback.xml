@@ -7,5 +7,6 @@
     <string name="failure_denied">Сервер відмовляє в доступі. Перевірте дані для входу або підписку.</string>
     <string name="failure_not_found">За цією адресою нічого не знайдено. Можливо, вміст переміщено або видалено.</string>
     <string name="failure_format">Це відео неможливо відтворити. Воно пошкоджене або має невідомий формат.</string>
+    <string name="failure_protocol">Цей потік використовує протокол, який програвач Kadr не підтримує, наприклад SRT або RTMPS.</string>
     <string name="failure_audio_busy">Звук зараз використовує дзвінок або інший застосунок.</string>
 </resources>

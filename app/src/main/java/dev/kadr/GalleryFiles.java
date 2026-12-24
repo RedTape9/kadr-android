@@ -10,14 +10,14 @@ import android.provider.MediaStore;
 import java.io.*;
 
 /** Puts new pictures and videos where the gallery finds them. */
-final class MediaFiles {
+final class GalleryFiles {
     static final String FOLDER = "Kadr";
 
     interface Writer {
         void write(ParcelFileDescriptor file) throws IOException;
     }
 
-    private MediaFiles() {}
+    private GalleryFiles() {}
 
     /** Before Android 10 an app has to ask before it may add something. */
     static boolean allowed(Context context) {

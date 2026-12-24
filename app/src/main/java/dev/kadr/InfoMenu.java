@@ -6,7 +6,7 @@ import java.util.StringJoiner;
 
 /** What the current media consists of. */
 final class InfoMenu extends PlayerMenu {
-    private FileDetails details = FileDetails.UNKNOWN;
+    private VideoDetails details = VideoDetails.UNKNOWN;
 
     InfoMenu(PlayerActivity screen) {
         super(screen);
@@ -14,10 +14,10 @@ final class InfoMenu extends PlayerMenu {
 
     void show() {
         String uri = session().current();
-        details = FileDetails.UNKNOWN;
+        details = VideoDetails.UNKNOWN;
         screen.panel.show(text(R.string.info), this::rows);
         screen.work(
-                () -> FileDetails.read(screen.getApplicationContext(), uri),
+                () -> VideoDetails.read(screen.getApplicationContext(), uri),
                 found -> {
                     if (!uri.equals(session().current())) return;
                     details = found;

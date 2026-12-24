@@ -78,7 +78,9 @@ final class SeekPreview {
         if (index >= 0) chapter.setText(Texts.chapter(screen, chapters.get(index), index));
         box.setVisibility(View.VISIBLE);
         long length = engine.duration();
-        if (uri.equals(unreadable) || !Preview.possible(uri, length, engine.seekable())) {
+        // A TV source may allow only the one connection that is playing.
+        boolean alone = screen.live() != null;
+        if (alone || uri.equals(unreadable) || !Preview.possible(uri, length, engine.seekable())) {
             image.setVisibility(View.GONE);
             place();
             return;

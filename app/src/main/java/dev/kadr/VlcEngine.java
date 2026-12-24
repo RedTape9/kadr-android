@@ -169,7 +169,11 @@ final class VlcEngine implements VideoEngine {
     public void load(String source, long start, MediaOptions options) {
         close();
         offset = start;
-        stream = Library.stream(source);
+        stream = Protocols.network(source);
+        if (stream && !Protocols.playable(source)) {
+            fail(Failure.PROTOCOL);
+            return;
+        }
         if (!instance(options).equals(instance)) recreate(instance(options));
         player.setAudioDigitalOutputEnabled(processing.passthrough());
         try {

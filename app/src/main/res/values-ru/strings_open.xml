@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open_unsupported">Kadr не может это открыть. Поддерживаются видео, плейлисты и ссылки без данных для входа.</string>
+</resources>

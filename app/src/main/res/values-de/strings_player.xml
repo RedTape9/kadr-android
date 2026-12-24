@@ -59,7 +59,6 @@
     <string name="software_note">Gamma und ein festes Deinterlacing-Verfahren schalten auf Software-Dekodierung um. Das braucht mehr Strom und kann bei 4K ruckeln. Das Video wird kurz neu geladen.</string>
     <string name="degrees">%1$s°</string>
     <string name="close">Schließen</string>
-    <string name="save">Speichern</string>
     <string name="equalizer_profile">Profil</string>
     <string name="equalizer_profile_own">Eigene Werte</string>
     <string name="equalizer_save">Als Profil speichern</string>

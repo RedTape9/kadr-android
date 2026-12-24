@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="view">Vista</string>
+    <string name="view_list">Lista</string>
+    <string name="view_grid">Cuadrícula</string>
+    <string name="view_folders">Carpetas</string>
+    <string name="filter">Filtro</string>
+    <string name="filter_active">Filtro, activo</string>
+    <string name="filter_row">%1$s: %2$s</string>
+    <string name="filter_progress">Visto</string>
+    <string name="filter_quality">Resolución</string>
+    <string name="filter_length">Duración</string>
+    <string name="filter_folder">Carpeta</string>
+    <string name="filter_any">Cualquiera</string>
+    <string name="filter_unseen">Sin empezar</string>
+    <string name="filter_started">Empezado</string>
+    <string name="filter_finished">Terminado</string>
+    <string name="filter_under">Menos de %1$s</string>
+    <string name="filter_from">%1$s o más</string>
+    <string name="filter_reset">Restablecer</string>
+    <string name="filter_empty">No hay vídeos que coincidan</string>
+    <string name="filter_empty_hint">Cambie o restablezca el filtro</string>
+    <string name="done">Listo</string>
+    <string name="shelf_started">Seguir viendo</string>
+    <string name="shelf_added">Añadidos recientemente</string>
+    <string name="file_missing">No encontrado</string>
+    <string name="file_missing_hint">El archivo se eliminó o se movió, o su almacenamiento no está conectado. La posición y los marcadores se conservan hasta que se quite de la biblioteca.</string>
+    <string name="folder_up">Volver a la carpeta superior</string>
+    <string name="folder_unavailable">Carpeta no accesible</string>
+    <string name="folder_remove_confirm">¿Quitar esta carpeta y sus vídeos de la biblioteca? Se perderán las posiciones, los favoritos y los marcadores de estos vídeos. Los archivos permanecen en el dispositivo.</string>
+    <string name="selection_end">Terminar selección</string>
+    <string name="select_all">Seleccionar todo</string>
+    <string name="library_refresh">Actualizar biblioteca</string>
+    <string name="library_refresh_summary">Busca archivos nuevos y eliminados en las carpetas añadidas. También ocurre en cada inicio.</string>
+    <string name="library_refresh_started">Actualizando biblioteca…</string>
+    <plurals name="videos">
+        <item quantity="one">%1$d vídeo</item>
+        <item quantity="many">%1$d de vídeos</item>
+        <item quantity="other">%1$d vídeos</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="one">%1$d seleccionado</item>
+        <item quantity="many">%1$d de seleccionados</item>
+        <item quantity="other">%1$d seleccionados</item>
+    </plurals>
+    <plurals name="remove_confirm">
+        <item quantity="one">¿Quitar %1$d vídeo de la biblioteca? El archivo permanece en el dispositivo.</item>
+        <item quantity="many">¿Quitar %1$d de vídeos de la biblioteca? Los archivos permanecen en el dispositivo.</item>
+        <item quantity="other">¿Quitar %1$d vídeos de la biblioteca? Los archivos permanecen en el dispositivo.</item>
+    </plurals>
+</resources>

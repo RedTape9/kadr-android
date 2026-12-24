@@ -60,7 +60,6 @@
     <string name="software_note">Gamma e un metodo fisso di deinterlacciamento attivano la decodifica software. Consuma più energia e può andare a scatti in 4K. Il video viene ricaricato brevemente.</string>
     <string name="degrees">%1$s°</string>
     <string name="close">Chiudi</string>
-    <string name="save">Salva</string>
     <string name="equalizer_profile">Profilo</string>
     <string name="equalizer_profile_own">Personalizzato</string>
     <string name="equalizer_save">Salva come profilo</string>

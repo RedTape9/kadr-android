@@ -63,7 +63,6 @@
     <string name="software_note">تؤدي غاما أو اختيار طريقة ثابتة لإزالة التشابك إلى فك الترميز برمجيًا. يستهلك ذلك طاقة أكبر وقد يتقطع مع 4K. يُعاد تحميل الفيديو لحظات.</string>
     <string name="degrees">%1$s°</string>
     <string name="close">إغلاق</string>
-    <string name="save">حفظ</string>
     <string name="equalizer_profile">ملف الضبط</string>
     <string name="equalizer_profile_own">مخصص</string>
     <string name="equalizer_save">حفظ كملف ضبط</string>

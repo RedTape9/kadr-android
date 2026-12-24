@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="filter_only">Solo</string>
+    <string name="filter_keep">Come playlist</string>
+    <string name="save">Salva</string>
+    <string name="playlist_dynamic">Playlist dinamica</string>
+    <string name="playlist_dynamic_row">%1$s · dinamica</string>
+    <string name="playlist_name_taken">Questo nome è già in uso</string>
+    <string name="playlist_edit_rule">Modifica regola</string>
+    <string name="playlist_rename">Rinomina</string>
+    <string name="playlist_duplicate">Duplica</string>
+    <string name="playlist_copy_name">%1$s – copia</string>
+    <string name="playlist_delete">Elimina</string>
+    <string name="playlist_delete_confirm">Eliminare questa playlist? I video restano nella raccolta.</string>
+    <string name="playlist_import">Importa</string>
+    <string name="playlist_import_nothing">Nessuna voce trovata. I video locali devono prima essere nella raccolta, ad esempio aggiungendo la loro cartella.</string>
+    <string name="playlist_unreadable">Impossibile leggere la playlist</string>
+    <string name="playlist_export">Esporta</string>
+    <string name="playlist_exported">Playlist esportata</string>
+    <string name="playlist_export_failed">Impossibile salvare il file</string>
+    <string name="playlist_nothing_to_play">Niente da riprodurre</string>
+    <string name="move">Cambia posizione</string>
+    <string name="move_first">In cima</string>
+    <string name="move_up">Su</string>
+    <string name="move_down">Giù</string>
+    <string name="move_last">In fondo</string>
+    <plurals name="playlist_skipped">
+        <item quantity="one">%1$d voce saltata: il video non è nella raccolta o l’indirizzo non è riproducibile.</item>
+        <item quantity="many">%1$d di voci saltate: i video non sono nella raccolta o gli indirizzi non sono riproducibili.</item>
+        <item quantity="other">%1$d voci saltate: i video non sono nella raccolta o gli indirizzi non sono riproducibili.</item>
+    </plurals>
+</resources>

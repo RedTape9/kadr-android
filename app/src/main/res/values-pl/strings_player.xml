@@ -61,7 +61,6 @@
     <string name="software_note">Gamma i stała metoda usuwania przeplotu włączają dekodowanie programowe. Zużywa ono więcej energii i może się zacinać przy 4K. Film zostanie na chwilę wczytany ponownie.</string>
     <string name="degrees">%1$s°</string>
     <string name="close">Zamknij</string>
-    <string name="save">Zapisz</string>
     <string name="equalizer_profile">Profil</string>
     <string name="equalizer_profile_own">Własny</string>
     <string name="equalizer_save">Zapisz jako profil</string>

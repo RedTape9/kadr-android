@@ -1,6 +1,7 @@
 package dev.kadr;
 
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /** Offers to skip intros and leads over to the next episode. */
 public final class Episodes {
@@ -12,18 +13,24 @@ public final class Episodes {
     private final Library library;
     private final Session session;
     private final MediaEngine engine;
+    private final UnaryOperator<String> names;
     private String current;
     private long last, left = -1;
     private boolean cancelled, introSkipped;
     private ChapterKind skippable;
     private long skipTo;
 
+    /**
+     * @param names replaces addresses that must not be saved
+     */
     public Episodes(
             Settings settings,
             SeriesMarks marks,
             Library library,
             Session session,
-            MediaEngine engine) {
+            MediaEngine engine,
+            UnaryOperator<String> names) {
+        this.names = names;
         this.settings = settings;
         this.marks = marks;
         this.library = library;
@@ -150,7 +157,7 @@ public final class Episodes {
     public String series() {
         String uri = session.current();
         Video video = library.get(uri);
-        return Series.key(uri, video == null ? "" : video.title());
+        return SeriesRules.key(names.apply(uri), video == null ? "" : video.title());
     }
 
     public SeriesMarks.Marks marks() {

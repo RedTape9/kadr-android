@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase;
 
 import java.util.*;
 
-/** Marks per series, see {@link Series#key}. */
+/** Marks per series, see {@link SeriesRules#key}. */
 final class SeriesTable {
     private SeriesTable() {}
 

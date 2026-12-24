@@ -2,309 +2,132 @@ package dev.kadr;
 
 import static android.view.ViewGroup.LayoutParams.*;
 
-import android.app.*;
-import android.content.*;
-import android.graphics.Bitmap;
-import android.media.MediaMetadataRetriever;
-import android.net.Uri;
-import android.os.*;
-import android.text.*;
-import android.util.LruCache;
-import android.view.*;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
 import android.widget.*;
 
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
 import java.util.*;
-import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
+/** Puts the parts of the library together and keeps what is chosen on the screen. */
 public final class LibraryActivity extends Screen {
-    private static final int FILES = 1, FOLDER = 2;
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private final LruCache<String, Bitmap> images = new LruCache<>(32);
-    private final Rows rows = new Rows();
-    private List<Video> visible = new ArrayList<>();
+    private static final int SHELF = 12;
+    private static final String FILTER = "filter", FOLDER = "folder", PATH = "path";
+    private final Set<String> selection = new LinkedHashSet<>();
+    private final Runnable synced = this::synced;
     private Library library;
-    private EditText search;
-    private LinearLayout empty;
-    private TextView title, hint, all, stars;
-    private boolean favorites;
-    private Documents documents;
+    private Catalog catalog;
+    private Filter filter = Filter.NONE;
+    private Catalog.Place place = Catalog.Place.ROOT;
+    private List<Video> visible = List.of();
+    private LibraryHeader header;
+    private LibraryAdapter rows;
+    private LibraryDialogs dialogs;
+    private LibraryImport imports;
     private PlaylistDialogs playlists;
+    private SwipeRefreshLayout pull;
+    private RecyclerView list;
+    private ScrollView empty;
+    private TextView title, hint;
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         library = app().library;
+        catalog = new Catalog(library, app().files);
         playlists = new PlaylistDialogs(this);
-        documents = new Documents(getContentResolver());
+        dialogs = new LibraryDialogs(this);
+        imports = new LibraryImport(this);
+        restore(state);
         LinearLayout root = box(true);
-        safeArea(root);
-        LinearLayout header = box(false);
-        header.setPaddingRelative(dp(16), dp(13), dp(4), dp(10));
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.brand);
-        header.addView(logo, dp(35), dp(35));
-        TextView word = heading(getString(R.string.app_name), 24);
-        single(word);
-        word.setPaddingRelative(dp(8), 0, 0, 0);
-        flex(header, word);
-        header.addView(icon(R.drawable.ic_queue, R.string.playlists, playlists::browse));
-        header.addView(icon(R.drawable.ic_search, R.string.search, this::toggleSearch));
-        header.addView(icon(R.drawable.ic_sort, R.string.sort_order, this::sortDialog));
-        header.addView(
-                icon(
-                        R.drawable.ic_settings,
-                        R.string.settings,
-                        () -> startActivity(new Intent(this, SettingsActivity.class))));
-        root.addView(header, MATCH_PARENT, WRAP_CONTENT);
-        search = new EditText(this);
-        search.setHint(R.string.video_title_hint);
-        search.setSingleLine();
-        search.setVisibility(View.GONE);
-        pad(search, 20, 12);
-        search.addTextChangedListener(
-                new TextWatcher() {
-                    public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+        header = new LibraryHeader(this, root, new HeaderActions());
+        flex(root, body());
+        root.addView(actions(), MATCH_PARENT, WRAP_CONTENT);
+        setContentView(Navigation.frame(this, Destination.LIBRARY, root));
+        app().sync.listen(synced);
+        library.whenReady(this::refresh);
+        app().sync.start();
+    }
 
-                    public void onTextChanged(CharSequence s, int a, int b, int c) {}
+    private void restore(Bundle state) {
+        if (state == null) return;
+        Filter saved = Filter.decode(state.getString(FILTER));
+        if (saved != null) filter = saved;
+        place = new Catalog.Place(state.getString(FOLDER, ""), state.getString(PATH, ""));
+    }
 
-                    public void afterTextChanged(Editable s) {
-                        refresh();
-                    }
-                });
-        root.addView(search, MATCH_PARENT, WRAP_CONTENT);
-        LinearLayout tabs = box(false);
-        pad(tabs, 18, 8);
-        all = tab(R.string.all_videos, false);
-        stars = tab(R.string.favorites, true);
-        flex(tabs, all);
-        flex(tabs, stars);
-        root.addView(tabs, MATCH_PARENT, WRAP_CONTENT);
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString(FILTER, filter.encode());
+        state.putString(FOLDER, place.folder());
+        state.putString(PATH, place.path());
+    }
 
+    private View body() {
         FrameLayout body = new FrameLayout(this);
-        flex(root, body);
-        ListView list = new ListView(this);
+        list = new RecyclerView(this);
+        rows = new LibraryAdapter(this, new RowActions());
+        list.setLayoutManager(rows.layout(this));
+        list.setItemAnimator(null);
         list.setAdapter(rows);
-        list.setDivider(null);
-        list.setOnItemClickListener(
-                (parent, v, index, id) ->
-                        play(
-                                visible.get(index).uri(),
-                                visible.stream().map(Video::uri).collect(Collectors.toList())));
-        list.setOnItemLongClickListener(
-                (parent, v, index, id) -> {
-                    options(visible.get(index));
-                    return true;
-                });
-        body.addView(list);
-        empty = box(true);
-        empty.addView(new FilmArt(this), MATCH_PARENT, dp(182));
+        body.addView(list, MATCH_PARENT, MATCH_PARENT);
+        LinearLayout texts = box(true);
+        texts.addView(new FilmArt(this), MATCH_PARENT, dp(182));
         title = heading("", 24);
         pad(title, 10, 14);
-        empty.addView(title);
+        texts.addView(title);
         hint = text("", 15, MUTED);
         hint.setLineSpacing(dp(4), 1);
         pad(hint, 18, 0);
-        empty.addView(hint);
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.addView(empty);
-        body.addView(scroll);
-        list.setEmptyView(scroll);
+        texts.addView(hint);
+        empty = new ScrollView(this);
+        empty.setFillViewport(true);
+        empty.addView(texts);
+        body.addView(empty);
+        pull = new SwipeRefreshLayout(this);
+        pull.setColorSchemeColors(INK);
+        pull.setProgressBackgroundColorSchemeColor(MINT);
+        pull.setOnChildScrollUpCallback(
+                (layout, child) ->
+                        (empty.isShown() ? empty : list).canScrollVertically(-1));
+        pull.setOnRefreshListener(() -> app().sync.refresh());
+        pull.addView(body);
+        return pull;
+    }
 
+    private View actions() {
         LinearLayout actions = box(false);
-        pad(actions, 16, 16);
+        pad(actions, 16, 10);
         TextView open = heading(getString(R.string.open_video), 16);
         open.setTextColor(INK);
         open.setMinHeight(dp(54));
         open.setBackground(tile(MINT, 18));
-        open.setOnClickListener(v -> choose(false));
+        open.setOnClickListener(v -> imports.files());
         flex(actions, open);
-        ImageButton folder = icon(R.drawable.ic_folder, R.string.add_folder, () -> choose(true));
-        ImageButton link = icon(R.drawable.ic_link, R.string.open_link, this::urlDialog);
-        for (ImageButton b : new ImageButton[] {folder, link}) {
-            b.setBackground(tile(PANEL, 18));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(54), dp(54));
-            lp.setMarginStart(dp(10));
-            actions.addView(b, lp);
+        ImageButton folder = icon(R.drawable.ic_folder, R.string.add_folder, imports::folder);
+        ImageButton link = icon(R.drawable.ic_link, R.string.open_link, dialogs::link);
+        for (ImageButton button : new ImageButton[] {folder, link}) {
+            button.setBackground(tile(PANEL, 18));
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(54), dp(54));
+            size.setMarginStart(dp(10));
+            actions.addView(button, size);
         }
-        root.addView(actions, MATCH_PARENT, WRAP_CONTENT);
-        setContentView(root);
-        Intent incoming = getIntent();
-        Uri file = incoming.getData();
-        if (state == null
-                && Intent.ACTION_VIEW.equals(incoming.getAction())
-                && file != null
-                && "content".equals(file.getScheme())) {
-            library.add(file.toString(), documents.title(file));
-            play(file.toString(), Collections.singletonList(file.toString()));
-        }
-        library.whenReady(this::refresh);
-    }
-
-    private TextView tab(int label, boolean onlyStars) {
-        TextView t = heading(getString(label), 15);
-        t.setMinHeight(dp(46));
-        t.setOnClickListener(
-                v -> {
-                    favorites = onlyStars;
-                    refresh();
-                });
-        return t;
-    }
-
-    private void toggleSearch() {
-        boolean show = search.getVisibility() != View.VISIBLE;
-        search.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (show) search.requestFocus();
-        else search.setText("");
-    }
-
-    private void sortDialog() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.sort_order)
-                .setSingleChoiceItems(
-                        Arrays.stream(Sort.values())
-                                .map(sort -> Texts.sort(this, sort))
-                                .toArray(String[]::new),
-                        app().settings.get(Preferences.SORT).ordinal(),
-                        (dialog, i) -> {
-                            app().settings.set(Preferences.SORT, Sort.values()[i]);
-                            refresh();
-                            dialog.dismiss();
-                        })
-                .show();
-    }
-
-    private void urlDialog() {
-        EditText url = new EditText(this);
-        url.setHint(R.string.link_hint);
-        url.setSingleLine();
-        url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        AlertDialog dialog =
-                new AlertDialog.Builder(this)
-                        .setTitle(R.string.open_link)
-                        .setMessage(R.string.link_privacy)
-                        .setView(url)
-                        .setNegativeButton(R.string.cancel, null)
-                        .setPositiveButton(R.string.open, null)
-                        .show();
-        dialog.getButton(-1)
-                .setOnClickListener(
-                        v -> {
-                            String value = url.getText().toString().trim();
-                            if (!Library.stream(value)) {
-                                url.setError(getString(R.string.link_invalid));
-                                return;
-                            }
-                            Uri uri = Uri.parse(value);
-                            library.add(
-                                    value,
-                                    uri.getHost() + (uri.getPath() == null ? "" : uri.getPath()));
-                            dialog.dismiss();
-                            play(value, Collections.singletonList(value));
-                        });
-    }
-
-    private void choose(boolean folder) {
-        Intent intent =
-                new Intent(folder ? Intent.ACTION_OPEN_DOCUMENT_TREE : Intent.ACTION_OPEN_DOCUMENT);
-        if (!folder)
-            intent.addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("*/*")
-                    .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-        intent.addFlags(
-                Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        startActivityForResult(intent, folder ? FOLDER : FILES);
+        return actions;
     }
 
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (result != RESULT_OK || data == null) return;
-        List<Uri> uris = new ArrayList<>();
-        ClipData clips = data.getClipData();
-        if (clips != null)
-            for (int i = 0; i < clips.getItemCount(); i++) uris.add(clips.getItemAt(i).getUri());
-        else if (data.getData() != null) uris.add(data.getData());
-        if (uris.isEmpty()) return;
-        for (Uri uri : uris) {
-            try {
-                getContentResolver()
-                        .takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            } catch (SecurityException ignored) {
-                toast(R.string.access_temporary);
-            }
-        }
-        if (request == FOLDER) toast(R.string.searching_folder);
-        worker.execute(
-                () -> {
-                    try {
-                        Map<String, String> found = new LinkedHashMap<>();
-                        if (request == FOLDER) found.putAll(documents.folder(uris.get(0)));
-                        else for (Uri uri : uris) found.put(uri.toString(), documents.title(uri));
-                        runWhenReady(
-                                () -> {
-                                    if (isDestroyed()) return;
-                                    if (found.isEmpty()) {
-                                        toast(R.string.folder_empty);
-                                        return;
-                                    }
-                                    library.addAll(found);
-                                    favorites = false;
-                                    search.setText("");
-                                    refresh();
-                                    List<String> queue = new ArrayList<>(found.keySet());
-                                    if (request == FILES) play(queue.get(0), queue);
-                                    else
-                                        toast(
-                                                getResources()
-                                                        .getQuantityString(
-                                                                R.plurals.videos_found,
-                                                                found.size(),
-                                                                found.size()));
-                                });
-                    } catch (RuntimeException denied) {
-                        runOnUiThread(() -> toast(R.string.files_unreadable));
-                    }
-                });
+        imports.result(request, result, data);
+        playlists.result(request, result, data);
     }
 
-    private void runWhenReady(Runnable action) {
-        runOnUiThread(() -> library.whenReady(action));
-    }
-
-    void play(String uri, List<String> queue) {
-        app().queue = queue;
-        startActivity(new Intent(this, PlayerActivity.class).setData(Uri.parse(uri)));
-    }
-
-    private void options(Video item) {
-        new AlertDialog.Builder(this)
-                .setTitle(Texts.title(this, item))
-                .setItems(
-                        new String[] {
-                            getString(
-                                    item.favorite()
-                                            ? R.string.favorite_remove
-                                            : R.string.favorite_add),
-                            getString(R.string.watch_from_start),
-                            getString(R.string.playlist_add),
-                            getString(R.string.remove_from_library)
-                        },
-                        (d, i) -> {
-                            if (i == 0) library.star(item.uri());
-                            else if (i == 1) {
-                                library.progress(item.uri(), 0, item.duration());
-                                play(item.uri(), Collections.singletonList(item.uri()));
-                            } else if (i == 2) playlists.add(item.uri());
-                            else {
-                                playlists.forget(item.uri());
-                                app().remembered.forget(item.uri());
-                                library.remove(item.uri());
-                            }
-                            refresh();
-                        })
-                .show();
+    /** Leaves search and filters, so that new videos can be seen. */
+    void showAll() {
+        filter = Filter.NONE;
+        if (!header.closeSearch()) refresh();
     }
 
     protected void onResume() {
@@ -313,140 +136,220 @@ public final class LibraryActivity extends Screen {
     }
 
     protected void onDestroy() {
-        worker.shutdownNow();
+        app().sync.unlisten(synced);
+        imports.close();
+        playlists.close();
         super.onDestroy();
     }
 
-    private void refresh() {
-        String q = search.getText().toString();
-        visible = library.list(q, favorites);
-        Sort sort = app().settings.get(Preferences.SORT);
-        if (sort == Sort.TITLE)
-            visible.sort(
-                    Comparator.comparing(
-                            v -> Texts.title(this, v), String.CASE_INSENSITIVE_ORDER));
-        if (sort == Sort.DURATION) visible.sort(Comparator.comparingLong(Video::duration).reversed());
-        for (TextView t : new TextView[] {all, stars}) {
-            boolean active = (t == stars) == favorites;
-            t.setBackground(tile(active ? PANEL : INK, 15));
-            t.setTextColor(active ? MINT : MUTED);
-        }
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (!selection.isEmpty()) endSelection();
+        else if (header.closeSearch()) return;
+        else if (!place.equals(Catalog.Place.ROOT) && mode() == LibraryPreferences.View.FOLDERS)
+            enter(place.parent());
+        else super.onBackPressed();
+    }
+
+    private void synced() {
+        if (!app().sync.running()) pull.setRefreshing(false);
+        refresh();
+    }
+
+    private LibraryPreferences.View mode() {
+        return app().settings.get(LibraryPreferences.VIEW);
+    }
+
+    void refresh() {
+        selection.removeIf(uri -> library.get(uri) == null);
+        String query = header.search.getText().toString().trim();
+        LibraryPreferences.View mode = mode();
+        List<Video> found =
+                catalog.find(
+                        query,
+                        filter,
+                        app().settings.get(Preferences.SORT),
+                        video -> Texts.title(this, video));
+        List<Object> items = new ArrayList<>();
+        if (mode == LibraryPreferences.View.FOLDERS && query.isEmpty()) folders(items, found);
+        else visible = found;
+        if (query.isEmpty() && filter.equals(Filter.NONE) && !isInside()) shelves(items);
+        items.addAll(visible);
+        rows.show(items, mode == LibraryPreferences.View.GRID);
+        header.show(filter, mode, selection.size(), allStarred());
         title.setText(
-                !q.isEmpty()
+                !query.isEmpty()
                         ? R.string.search_empty
-                        : favorites ? R.string.favorites_empty : R.string.library_title);
+                        : filter.active()
+                                ? R.string.filter_empty
+                                : filter.favorites()
+                                        ? R.string.favorites_empty
+                                        : R.string.library_title);
         hint.setText(
-                !q.isEmpty()
+                !query.isEmpty()
                         ? R.string.search_hint
-                        : favorites
-                                ? R.string.favorites_hint
-                                : R.string.library_hint);
-        empty.setVisibility(library.ready() ? View.VISIBLE : View.INVISIBLE);
-        rows.notifyDataSetChanged();
+                        : filter.active()
+                                ? R.string.filter_empty_hint
+                                : filter.favorites()
+                                        ? R.string.favorites_hint
+                                        : R.string.library_hint);
+        list.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
+        empty.setVisibility(
+                !items.isEmpty()
+                        ? View.GONE
+                        : library.ready() ? View.VISIBLE : View.INVISIBLE);
     }
 
-    private final class Rows extends BaseAdapter {
-        public int getCount() {
-            return visible.size();
+    private boolean isInside() {
+        return mode() == LibraryPreferences.View.FOLDERS && !place.equals(Catalog.Place.ROOT);
+    }
+
+    private void folders(List<Object> items, List<Video> found) {
+        if (app().files.folder(place.folder()) == null) place = Catalog.Place.ROOT;
+        if (isInside()) items.add(new LibraryAdapter.Up(place.parent(), catalog.name(place)));
+        Catalog.Listing listing = catalog.list(place, found);
+        items.addAll(listing.directories());
+        visible = listing.videos();
+    }
+
+    private void shelves(List<Object> items) {
+        List<Video> started = catalog.started(SHELF), added = catalog.added(SHELF);
+        List<Object> shelves = new ArrayList<>();
+        if (!started.isEmpty())
+            shelves.add(new LibraryAdapter.Shelf(R.string.shelf_started, started));
+        if (!added.isEmpty()) shelves.add(new LibraryAdapter.Shelf(R.string.shelf_added, added));
+        items.addAll(0, shelves);
+    }
+
+    private void enter(Catalog.Place target) {
+        place = target;
+        refresh();
+        list.scrollToPosition(0);
+    }
+
+    private void select(String uri) {
+        if (!selection.remove(uri)) selection.add(uri);
+        refresh();
+    }
+
+    private void endSelection() {
+        selection.clear();
+        refresh();
+    }
+
+    private boolean allStarred() {
+        return !selection.isEmpty()
+                && selection.stream().allMatch(uri -> library.get(uri).favorite());
+    }
+
+    private final class RowActions implements LibraryAdapter.Actions {
+        public void open(Video video) {
+            if (!selection.isEmpty()) select(video.uri());
+            else if (app().files.get(video.uri()).missing()) dialogs.missing(video);
+            else play(video.uri(), queue(video));
         }
 
-        public Video getItem(int i) {
-            return visible.get(i);
+        private List<String> queue(Video first) {
+            List<String> queue =
+                    visible.stream()
+                            .map(Video::uri)
+                            .filter(uri -> !app().files.get(uri).missing())
+                            .collect(Collectors.toList());
+            // A shelf can offer videos from other folders.
+            return queue.contains(first.uri()) ? queue : List.of(first.uri());
         }
 
-        public long getItemId(int i) {
-            return i;
+        public void hold(Video video) {
+            select(video.uri());
         }
 
-        public View getView(int i, View recycled, ViewGroup parent) {
-            Video v = getItem(i);
-            LinearLayout row = box(false);
-            row.setPaddingRelative(dp(16), dp(9), dp(5), dp(9));
-            ImageView image = new ImageView(LibraryActivity.this);
-            image.setBackground(tile(PANEL, 11));
-            image.setClipToOutline(true);
-            image.setImageResource(R.drawable.ic_play);
-            image.setScaleType(ImageView.ScaleType.CENTER);
-            row.addView(image, dp(101), dp(65));
-            thumbnail(image, v.uri());
-            LinearLayout details = box(true);
-            pad(details, 12, 0);
-            TextView name = heading(Texts.title(LibraryActivity.this, v), 16);
-            single(name);
-            details.addView(name, MATCH_PARENT, WRAP_CONTENT);
-            String length =
-                    v.duration() > 0
-                            ? Playback.time(v.duration())
-                            : getString(
-                                    Library.stream(v.uri()) ? R.string.stream : R.string.video);
-            TextView time =
-                    text(
-                            (v.position() > 0 ? Playback.time(v.position()) + "  /  " : "")
-                                    + length,
-                            13,
-                            MUTED);
-            single(time);
-            time.setTextDirection(View.TEXT_DIRECTION_LTR);
-            pad(time, 0, 5);
-            details.addView(time, MATCH_PARENT, WRAP_CONTENT);
-            if (v.position() > 0 && v.duration() > 0) {
-                ProgressBar progress =
-                        new ProgressBar(
-                                LibraryActivity.this,
-                                null,
-                                android.R.attr.progressBarStyleHorizontal);
-                progress.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-                progress.setProgress((int) (100.0 * v.position() / v.duration()));
-                details.addView(progress, MATCH_PARENT, dp(5));
+        public void star(Video video) {
+            library.star(video.uri());
+            refresh();
+        }
+
+        public void enter(Catalog.Place target) {
+            LibraryActivity.this.enter(target);
+        }
+
+        public void hold(Catalog.Directory directory) {
+            if (!directory.place().path().isEmpty()) return;
+            MediaFolder folder = app().files.folder(directory.place().folder());
+            if (folder != null) dialogs.leave(folder);
+        }
+
+        public boolean selected(String uri) {
+            return selection.contains(uri);
+        }
+    }
+
+    private final class HeaderActions implements LibraryHeader.Actions {
+        public void playlists() {
+            playlists.browse();
+        }
+
+        public void filter() {
+            FilterDialog.show(
+                    LibraryActivity.this,
+                    filter,
+                    changed -> {
+                        filter = changed;
+                        refresh();
+                    },
+                    playlists::create);
+        }
+
+        public void sort() {
+            dialogs.sort();
+        }
+
+        public void view() {
+            dialogs.view();
+        }
+
+        public void favorites(boolean only) {
+            filter = filter.withFavorites(only);
+            refresh();
+        }
+
+        public void search(String query) {
+            refresh();
+        }
+
+        public void endSelection() {
+            LibraryActivity.this.endSelection();
+        }
+
+        public void selectAll() {
+            for (Video video : visible) selection.add(video.uri());
+            refresh();
+        }
+
+        public void selectionToPlaylist() {
+            playlists.add(new ArrayList<>(selection), LibraryActivity.this::endSelection);
+        }
+
+        public void starSelection() {
+            boolean remove = allStarred();
+            for (String uri : selection)
+                if (library.get(uri).favorite() == remove) library.star(uri);
+            endSelection();
+        }
+
+        public void removeSelection() {
+            dialogs.remove(selection, LibraryActivity.this::endSelection);
+        }
+
+        public void restartSelected() {
+            Video video = library.get(selection.iterator().next());
+            selection.clear();
+            if (app().files.get(video.uri()).missing()) {
+                refresh();
+                dialogs.missing(video);
+                return;
             }
-            flex(row, details);
-            ImageButton heart =
-                    icon(
-                            R.drawable.ic_heart,
-                            v.favorite() ? R.string.favorite_remove : R.string.favorite_add,
-                            () -> {
-                                library.star(v.uri());
-                                refresh();
-                            });
-            heart.setColorFilter(v.favorite() ? MINT : 0xff697070);
-            heart.setFocusable(false);
-            row.addView(heart);
-            return row;
+            library.progress(video.uri(), 0, video.duration());
+            play(video.uri(), List.of(video.uri()));
         }
-    }
-
-    private void thumbnail(ImageView image, String uri) {
-        if (Library.stream(uri)) return;
-        Bitmap cached = images.get(uri);
-        if (cached != null) {
-            show(image, cached);
-            return;
-        }
-        worker.execute(
-                () -> {
-                    MediaMetadataRetriever reader = new MediaMetadataRetriever();
-                    try {
-                        reader.setDataSource(this, Uri.parse(uri));
-                        Bitmap frame =
-                                reader.getScaledFrameAtTime(
-                                        -1, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 320, 200);
-                        if (frame != null) {
-                            images.put(uri, frame);
-                            runOnUiThread(() -> show(image, frame));
-                        }
-                    } catch (Exception ignored) {
-                        /* LibVLC may still decode this format. */
-                    } finally {
-                        try {
-                            reader.release();
-                        } catch (Exception ignored) {
-                        }
-                    }
-                });
-    }
-
-    private void show(ImageView image, Bitmap frame) {
-        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setImageBitmap(frame);
     }
 }

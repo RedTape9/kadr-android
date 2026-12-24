@@ -7,5 +7,6 @@
     <string name="failure_denied">Sunucu erişimi reddediyor. Giriş bilgilerini veya aboneliği kontrol edin.</string>
     <string name="failure_not_found">Bu adreste bir şey bulunamadı. Taşınmış veya silinmiş olabilir.</string>
     <string name="failure_format">Bu video oynatılamıyor. Bozuk veya bilinmeyen bir biçimde olabilir.</string>
+    <string name="failure_protocol">Bu yayın, Kadr oynatıcısının desteklemediği bir protokol kullanıyor (örneğin SRT veya RTMPS).</string>
     <string name="failure_audio_busy">Ses şu anda bir arama veya başka bir uygulama tarafından kullanılıyor.</string>
 </resources>
