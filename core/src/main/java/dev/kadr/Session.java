@@ -32,10 +32,29 @@ public final class Session {
         boolean request();
     }
 
+    /** Lets preferences take part in opening a video. */
+    public interface Rules {
+        /** Whether a video opened anew continues where it was left. */
+        boolean resumes();
+
+        /** Called right before the engine loads the video, also when it reconnects. */
+        void opening(String uri);
+    }
+
+    private static final Rules DEFAULTS =
+            new Rules() {
+                public boolean resumes() {
+                    return true;
+                }
+
+                public void opening(String uri) {}
+            };
+
     private final Library library;
     private final Engine engine;
     private final Audio audio;
     private final Function<String, MediaOptions> options;
+    private final Rules rules;
     private final AudioFocus focus = new AudioFocus();
     private final StallDetector stall = new StallDetector();
     private Reconnect reconnect = new Reconnect();
@@ -50,10 +69,20 @@ public final class Session {
 
     public Session(
             Library library, Engine engine, Audio audio, Function<String, MediaOptions> options) {
+        this(library, engine, audio, options, DEFAULTS);
+    }
+
+    public Session(
+            Library library,
+            Engine engine,
+            Audio audio,
+            Function<String, MediaOptions> options,
+            Rules rules) {
         this.library = library;
         this.engine = engine;
         this.audio = audio;
         this.options = options;
+        this.rules = rules;
     }
 
     /** Applies from the next lost connection on. */
@@ -61,10 +90,15 @@ public final class Session {
         reconnect = new Reconnect(attempts, firstDelay);
     }
 
+    /** Applies at once, without disturbing a running reconnection. */
+    public void attempts(int count) {
+        reconnect.limit(count);
+    }
+
     public void start(List<String> items, String uri) {
         checkpoint();
         policy = new Playback(items, uri);
-        load(uri);
+        load(uri, rules.resumes());
     }
 
     public Playback policy() {
@@ -110,7 +144,7 @@ public final class Session {
         return reconnect;
     }
 
-    private void load(String uri) {
+    private void load(String uri, boolean keep) {
         ended = uri == null;
         active = false;
         close();
@@ -119,7 +153,7 @@ public final class Session {
         focus.clear();
         if (ended) return;
         Video entry = library.get(uri);
-        if (entry != null && !live()) resume = entry.position();
+        if (keep && entry != null && !live()) resume = entry.position();
         open();
     }
 
@@ -144,6 +178,7 @@ public final class Session {
         stall.reset();
         open = true;
         connected = false;
+        rules.opening(current());
         engine.load(current(), live() ? 0 : resume, options.apply(current()));
     }
 
@@ -160,13 +195,14 @@ public final class Session {
 
     public void select(String uri) {
         checkpoint();
-        load(policy.select(uri));
+        boolean reload = uri.equals(current());
+        load(policy.select(uri), reload || rules.resumes());
     }
 
     public void step(int direction, boolean automatic) {
         if (!automatic) checkpoint();
         else if (!live()) library.progress(current(), 0, Math.max(length, engine.duration()));
-        load(policy.advance(direction, automatic));
+        load(policy.advance(direction, automatic), rules.resumes());
     }
 
     public void seek(long time) {
@@ -186,7 +222,7 @@ public final class Session {
     }
 
     public void toggle() {
-        if (ended) load(current());
+        if (ended) load(current(), true);
         else if (active) pause();
         else if (!open) open();
         else if (requestAudio()) play();

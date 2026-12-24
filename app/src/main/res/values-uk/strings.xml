@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <!-- Library -->
+    <string name="playlists">Плейлисти</string>
+    <string name="search">Пошук</string>
+    <string name="sort_order">Сортування</string>
+    <string name="sort_recent">Нещодавні</string>
+    <string name="sort_title">За назвою</string>
+    <string name="sort_duration">За тривалістю</string>
+    <string name="video_title_hint">Назва відео</string>
+    <string name="all_videos">Усі відео</string>
+    <string name="favorites">Вибране</string>
+    <string name="open_video">Відкрити відео</string>
+    <string name="add_folder">Додати папку</string>
+    <string name="open_link">Відкрити посилання</string>
+    <string name="link_hint">"https://…  або  rtsp://…"</string>
+    <string name="link_privacy">Адреса зберігається на пристрої. Для захищеного з’єднання використовуйте HTTPS.</string>
+    <string name="link_invalid">Потрібне посилання HTTP, HTTPS або RTSP</string>
+    <string name="open">Відкрити</string>
+    <string name="cancel">Скасувати</string>
+    <string name="got_it">Зрозуміло</string>
+    <string name="access_temporary">Доступ до файлу може бути тимчасовим</string>
+    <string name="searching_folder">Пошук відео в папці…</string>
+    <string name="folder_empty">У папці немає відео</string>
+    <string name="files_unreadable">Не вдалося прочитати файли</string>
+    <plurals name="videos_found">
+        <item quantity="one">Знайдено %1$d відео</item>
+        <item quantity="few">Знайдено %1$d відео</item>
+        <item quantity="many">Знайдено %1$d відео</item>
+        <item quantity="other">Знайдено %1$d відео</item>
+    </plurals>
+    <string name="favorite_add">Додати до вибраного</string>
+    <string name="favorite_remove">Вилучити з вибраного</string>
+    <string name="watch_from_start">Дивитися спочатку</string>
+    <string name="remove_from_library">Вилучити з медіатеки</string>
+    <string name="library_title">Ваша медіатека</string>
+    <string name="library_hint">Відкрийте відео або додайте папку.\nKadr запам’ятає, де ви зупинилися.</string>
+    <string name="favorites_empty">Вибраного ще немає</string>
+    <string name="favorites_hint">Торкніться серця поруч із відео</string>
+    <string name="search_empty">Нічого не знайдено</string>
+    <string name="search_hint">Спробуйте іншу назву</string>
+    <string name="video">Відео</string>
+    <string name="stream">Потік</string>
+
+    <!-- Playlists -->
+    <string name="playlists_hint">Утримуйте відео в медіатеці й виберіть «Додати до плейлиста».</string>
+    <string name="playlist_add">Додати до плейлиста</string>
+    <string name="playlist_added">Додано до плейлиста • %1$s</string>
+    <string name="playlist_new">Новий плейлист</string>
+    <string name="playlist_name">Назва</string>
+    <string name="playlist_name_missing">Введіть назву</string>
+    <string name="playlist_create">Створити</string>
+    <string name="playlist_play">З початку</string>
+    <string name="playlist_shuffle">Перемішати</string>
+    <string name="playlist_remove">Вилучити з плейлиста?</string>
+    <string name="remove">Вилучити</string>
+
+    <!-- Player controls -->
+    <string name="playback">Відтворення</string>
+    <string name="back">Назад</string>
+    <string name="play">Відтворити</string>
+    <string name="pause">Пауза</string>
+    <string name="previous">Попереднє</string>
+    <string name="next">Наступне</string>
+    <plurals name="skip_back">
+        <item quantity="one">Назад на %1$d секунду</item>
+        <item quantity="few">Назад на %1$d секунди</item>
+        <item quantity="many">Назад на %1$d секунд</item>
+        <item quantity="other">Назад на %1$d секунди</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">Вперед на %1$d секунду</item>
+        <item quantity="few">Вперед на %1$d секунди</item>
+        <item quantity="many">Вперед на %1$d секунд</item>
+        <item quantity="other">Вперед на %1$d секунди</item>
+    </plurals>
+    <string name="seconds_short">%1$s\u00A0с</string>
+    <string name="position">Позиція відео</string>
+    <string name="toggle_controls">Показати або сховати керування</string>
+    <string name="lock">Заблокувати керування</string>
+    <string name="unlock">Розблокувати</string>
+    <string name="rotate">Повернути екран</string>
+    <string name="picture_in_picture">Картинка в картинці</string>
+    <string name="picture_in_picture_unavailable">Режим недоступний на цьому пристрої</string>
+    <string name="more">Більше</string>
+    <string name="brightness_level">"Яскравість  %1$s"</string>
+    <string name="volume_level">"Гучність  %1$s"</string>
+
+    <!-- Notification -->
+    <string name="notification_previous">Попереднє</string>
+    <string name="notification_play">Відтворити</string>
+    <string name="notification_next">Наступне</string>
+    <string name="notification_close">Закрити</string>
+
+    <!-- Player menus -->
+    <string name="queue">Черга</string>
+    <string name="queue_size">"Черга  ·  %1$d"</string>
+    <string name="queue_shuffle">Перемішати чергу</string>
+    <string name="speed">Швидкість</string>
+    <string name="scale">Формат зображення</string>
+    <string name="scale_fit">Умістити</string>
+    <string name="scale_crop">Заповнити з обрізанням</string>
+    <string name="scale_stretch">Розтягнути</string>
+    <string name="scale_original">Оригінал</string>
+    <string name="audio">Звук</string>
+    <string name="audio_delay">Синхронізація звуку</string>
+    <string name="equalizer">Еквалайзер</string>
+    <string name="subtitles">Субтитри</string>
+    <string name="subtitles_open">Відкрити файл субтитрів</string>
+    <string name="subtitles_delay">Синхронізація субтитрів</string>
+    <string name="subtitles_added">Субтитри додано</string>
+    <string name="subtitles_failed">Не вдалося під’єднати субтитри</string>
+    <string name="subtitles_unreadable">Не вдалося відкрити субтитри. Максимум 8\u00A0МБ.</string>
+    <string name="turn_off">Вимкнути</string>
+    <string name="delay">"Зсув  ·  %1$s"</string>
+    <string name="delay_reset">Скинути</string>
+    <string name="milliseconds">%1$s\u00A0мс</string>
+    <string name="minutes">%1$d\u00A0хв</string>
+    <string name="loop_set_a">Задати початок A</string>
+    <string name="loop_set_b">Задати кінець B</string>
+    <string name="loop_clear">Зняти повтор A–B</string>
+    <string name="loop_cleared">Повтор знято</string>
+    <string name="loop_from">"A  %1$s  ·  виберіть B"</string>
+    <string name="loop_range">"A  %1$s   B  %2$s"</string>
+    <string name="repeat">Повтор</string>
+    <string name="repeat_mode">"Повтор  ·  %1$s"</string>
+    <string name="repeat_off">вимк.</string>
+    <string name="repeat_one">одне відео</string>
+    <string name="repeat_all">уся черга</string>
+    <string name="sleep_timer">Таймер сну</string>
+    <string name="sleep_timer_left">"Таймер сну  ·  %1$s"</string>
+    <string name="sleep_timer_off">Таймер вимкнено</string>
+    <string name="background_menu_on">"Фоновий звук  ·  увімк."</string>
+    <string name="background_menu_off">"Фоновий звук  ·  вимк."</string>
+    <string name="background_on">Фоновий звук увімкнено</string>
+    <string name="background_off">Фоновий звук вимкнено</string>
+    <string name="decoder_auto">"Декодер  ·  авто"</string>
+    <string name="decoder_software">"Декодер  ·  програмний"</string>
+    <string name="gestures">Жести</string>
+    <string name="gestures_menu">Керування жестами</string>
+    <string name="gestures_help">Подвійний дотик біля краю перемотує на %1$s, у центрі — ставить на паузу.\n\nПроведіть горизонтально, щоб перемотати. Вертикальний рух ліворуч змінює яскравість, праворуч — гучність.</string>
+    <string name="bookmarks">Закладки</string>
+    <string name="bookmark_add">Додати закладку</string>
+    <string name="bookmark_added">"Закладка  ·  %1$s"</string>
+    <string name="bookmark_open">Перейти</string>
+    <string name="bookmark_delete">Видалити закладку</string>
+    <string name="chapters">Розділи</string>
+    <string name="chapter_number">Розділ %1$d</string>
+    <string name="chapters_empty">У відео немає розділів</string>
+</resources>

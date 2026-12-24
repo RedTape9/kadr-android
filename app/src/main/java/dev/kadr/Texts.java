@@ -1,6 +1,8 @@
 package dev.kadr;
 
 import android.content.Context;
+import android.text.BidiFormatter;
+import android.text.TextDirectionHeuristics;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -16,11 +18,53 @@ final class Texts {
     }
 
     static String speed(Context context, float value) {
-        return context.getString(R.string.playback_speed, number(context, value));
+        return ltr(context, context.getString(R.string.playback_speed, number(context, value)));
     }
 
     static String ratio(Context context, double width) {
-        return number(context, width) + "∶" + number(context, 1);
+        return ratio(context, width, 1);
+    }
+
+    private static String ratio(Context context, double width, double height) {
+        return ltr(context, number(context, width) + "∶" + number(context, height));
+    }
+
+    static String scale(Context context, Aspect scale) {
+        return switch (scale) {
+            case FIT -> context.getString(R.string.scale_fit);
+            case CROP -> context.getString(R.string.scale_crop);
+            case STRETCH -> context.getString(R.string.scale_stretch);
+            case RATIO_16_9 -> ratio(context, 16, 9);
+            case RATIO_4_3 -> ratio(context, 4, 3);
+            case RATIO_16_10 -> ratio(context, 16, 10);
+            case RATIO_5_4 -> ratio(context, 5, 4);
+            case RATIO_2_1 -> ratio(context, 2);
+            case RATIO_221_1 -> ratio(context, 2.21);
+            case RATIO_235_1 -> ratio(context, 2.35);
+            case RATIO_239_1 -> ratio(context, 2.39);
+            case ORIGINAL -> context.getString(R.string.scale_original);
+        };
+    }
+
+    static String sort(Context context, Sort sort) {
+        return context.getString(
+                switch (sort) {
+                    case RECENT -> R.string.sort_recent;
+                    case TITLE -> R.string.sort_title;
+                    case DURATION -> R.string.sort_duration;
+                });
+    }
+
+    static String shortSeconds(Context context, int value) {
+        return context.getString(R.string.seconds_short, number(context, value));
+    }
+
+    static String attempts(Context context, int value) {
+        return context.getResources().getQuantityString(R.plurals.attempts, value, value);
+    }
+
+    static String seconds(Context context, int value) {
+        return context.getResources().getQuantityString(R.plurals.seconds, value, value);
     }
 
     static String percent(Context context, float share) {
@@ -33,7 +77,13 @@ final class Texts {
 
     static String signed(Context context, long value) {
         String sign = value > 0 ? "+" : value < 0 ? "−" : "";
-        return sign + number(context, Math.abs(value));
+        return ltr(context, sign + number(context, Math.abs(value)));
+    }
+
+    /** Keeps signs and symbols on their side of a number in right-to-left text. */
+    static String ltr(Context context, String text) {
+        return BidiFormatter.getInstance(locale(context))
+                .unicodeWrap(text, TextDirectionHeuristics.LTR);
     }
 
     private static String number(Context context, double value) {

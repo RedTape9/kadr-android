@@ -51,8 +51,8 @@ final class PlayerGestures extends GestureDetector.SimpleOnGestureListener {
 
     public boolean onDoubleTap(MotionEvent e) {
         if (screen.locked() || !screen.ready()) return true;
-        if (e.getX() < width * .35) screen.jump(-10);
-        else if (e.getX() > width * .65) screen.jump(10);
+        if (e.getX() < width * .35) screen.jump(-1);
+        else if (e.getX() > width * .65) screen.jump(1);
         else screen.service.toggle();
         return true;
     }

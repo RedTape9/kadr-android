@@ -9,7 +9,7 @@ public final class Reconnect {
     public static final long STABLE = 10_000;
 
     private static final long NEVER = -1;
-    private final int attempts;
+    private int attempts;
     private final long firstDelay;
     private int attempt;
     private long due = NEVER, connected = NEVER;
@@ -21,6 +21,10 @@ public final class Reconnect {
     public Reconnect(int attempts, long firstDelay) {
         this.attempts = attempts;
         this.firstDelay = firstDelay;
+    }
+
+    void limit(int count) {
+        attempts = count;
     }
 
     /** Schedules the next attempt; false if there is none left. */
@@ -69,7 +73,8 @@ public final class Reconnect {
         return attempt;
     }
 
+    /** At least the current attempt, in case the limit was lowered meanwhile. */
     public int attempts() {
-        return attempts;
+        return Math.max(attempts, attempt);
     }
 }

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="settings">Налаштування</string>
+    <string name="settings_search">Пошук у налаштуваннях</string>
+    <string name="settings_nothing">Налаштувань не знайдено</string>
+    <string name="settings_general">Загальні</string>
+    <string name="settings_library">Медіатека</string>
+    <string name="settings_about">Про застосунок</string>
+    <string name="language">Мова</string>
+    <string name="language_system">Мова системи</string>
+    <string name="skip_length">Крок перемотування</string>
+    <string name="skip_length_summary">Для кнопок, подвійного дотику та клавіш зі стрілками</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунди</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунди</item>
+    </plurals>
+    <string name="speed_default">Типова швидкість</string>
+    <string name="scale_default">Типовий формат зображення</string>
+    <string name="decoder">Декодер</string>
+    <string name="decoder_summary">Програмний допомагає зі складними файлами, але споживає більше енергії</string>
+    <string name="decoder_option_auto">Автоматичний</string>
+    <string name="decoder_option_software">Програмний</string>
+    <string name="reconnect">Спроби повторного підключення</string>
+    <string name="reconnect_summary">Коли мережевий потік переривається</string>
+    <plurals name="attempts">
+        <item quantity="one">%1$d спроба</item>
+        <item quantity="few">%1$d спроби</item>
+        <item quantity="many">%1$d спроб</item>
+        <item quantity="other">%1$d спроби</item>
+    </plurals>
+    <string name="resume">Продовжувати перегляд</string>
+    <string name="resume_summary">Відтворювати відео з місця зупинки</string>
+    <string name="remember">Запам’ятовувати для кожного відео</string>
+    <string name="remember_summary">Доріжки, субтитри, синхронізація, формат і швидкість</string>
+    <string name="remember_clear">Забути збережений вибір</string>
+    <string name="remember_clear_confirm">Збережені доріжки, синхронізацію, формат і швидкість буде видалено для всіх відео.</string>
+    <string name="remember_clear_done">Збережений вибір видалено</string>
+    <string name="background_audio">Фоновий звук</string>
+    <string name="background_audio_summary">Продовжувати відтворення після виходу з плеєра</string>
+    <string name="settings_reset">Скинути налаштування</string>
+    <string name="settings_reset_confirm">Усі налаштування повернуться до типових значень. Медіатека, плейлисти та вибір для окремих відео залишаться.</string>
+    <string name="settings_reset_done">Налаштування скинуто</string>
+    <string name="version">Версія</string>
+    <string name="licenses">Ліцензії</string>
+</resources>

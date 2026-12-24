@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="retry">Yeniden dene</string>
+    <string name="reconnecting">Bağlantı koptu. Yeniden bağlanılıyor: deneme %1$d / %2$d</string>
+    <string name="failure_network">Bağlanılamadı. İnternet bağlantısını kontrol edin veya daha sonra yeniden deneyin.</string>
+    <string name="failure_denied">Sunucu erişimi reddediyor. Giriş bilgilerini veya aboneliği kontrol edin.</string>
+    <string name="failure_not_found">Bu adreste bir şey bulunamadı. Taşınmış veya silinmiş olabilir.</string>
+    <string name="failure_format">Bu video oynatılamıyor. Bozuk veya bilinmeyen bir biçimde olabilir.</string>
+    <string name="failure_audio_busy">Ses şu anda bir arama veya başka bir uygulama tarafından kullanılıyor.</string>
+</resources>

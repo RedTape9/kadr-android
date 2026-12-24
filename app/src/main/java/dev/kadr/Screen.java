@@ -3,9 +3,11 @@ package dev.kadr;
 import static android.view.ViewGroup.LayoutParams.*;
 
 import android.app.Activity;
-import android.content.res.ColorStateList;
+import android.content.Context;
+import android.content.res.*;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.*;
 import android.widget.*;
@@ -16,6 +18,29 @@ abstract class Screen extends Activity {
             PANEL = 0xff202527,
             WHITE = 0xfff4f6f5,
             MUTED = 0xffa0abaa;
+
+    private String language;
+
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        Settings settings = Language.settings(base);
+        language = settings.get(Preferences.LANGUAGE);
+        Configuration override = Language.override(base, settings);
+        if (override != null) applyOverrideConfiguration(override);
+    }
+
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow()
+                .getDecorView()
+                .setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
+    }
+
+    protected void onStart() {
+        super.onStart();
+        // The language may have changed on a screen above this one.
+        if (!language.equals(app().settings.get(Preferences.LANGUAGE))) recreate();
+    }
 
     Kadr app() {
         return (Kadr) getApplication();
@@ -71,8 +96,12 @@ abstract class Screen extends Activity {
 
     void single(TextView t) {
         t.setSingleLine();
+        // Otherwise right-to-left text is laid out far wider than the view and has to scroll.
+        t.setHorizontallyScrolling(false);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        // Gravity alone would follow the direction of the text instead of the screen.
+        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
     }
 
     Drawable tile(int color, int radius) {

@@ -10,7 +10,7 @@ import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 /** Keeps database access off the main thread and in call order. */
-final class Storage implements Library.Store, Playlists.Store {
+final class Storage implements Library.Store, Playlists.Store, Remembered.Store {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Executor io;
     private final LegacyData legacy;
@@ -33,6 +33,21 @@ final class Storage implements Library.Store, Playlists.Store {
                 () -> {
                     Contents contents = read();
                     main.post(() -> loaded.accept(contents));
+                });
+    }
+
+    /** Delivers the choices per video; without a readable database there are none. */
+    void loadChoices(Consumer<Map<String, VideoChoices>> loaded) {
+        io.execute(
+                () -> {
+                    Map<String, VideoChoices> choices = Map.of();
+                    try {
+                        choices = ChoicesTable.read(database.getWritableDatabase());
+                    } catch (RuntimeException failure) {
+                        report("read", failure);
+                    }
+                    Map<String, VideoChoices> result = choices;
+                    main.post(() -> loaded.accept(result));
                 });
     }
 
@@ -86,5 +101,13 @@ final class Storage implements Library.Store, Playlists.Store {
 
     public void save(String name, List<String> uris) {
         write(db -> Database.save(db, name, uris));
+    }
+
+    public void remember(String uri, VideoChoices choices) {
+        write(db -> ChoicesTable.save(db, uri, choices));
+    }
+
+    public void forgetChoices() {
+        write(ChoicesTable::clear);
     }
 }

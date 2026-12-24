@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /** Schema and statements. Every method blocks, so only {@link Storage} may call them. */
 final class Database extends SQLiteOpenHelper {
-    private static final int VERSION = 1;
+    static final int VERSION = 2;
     private final Supplier<Contents> initial;
 
     /**
@@ -60,6 +60,7 @@ final class Database extends SQLiteOpenHelper {
                                 + " PRIMARY KEY (playlist, position), UNIQUE (playlist, uri))"
                                 + " WITHOUT ROWID");
             }
+            case 2 -> ChoicesTable.create(db);
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }
     }

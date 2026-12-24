@@ -1,5 +1,6 @@
 package dev.kadr;
 
+/** Names are stored, so they must not change. */
 public enum Aspect {
     FIT,
     CROP,

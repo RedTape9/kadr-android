@@ -28,7 +28,6 @@ public final class LibraryActivity extends Screen {
     private LinearLayout empty;
     private TextView title, hint, all, stars;
     private boolean favorites;
-    private int sort;
     private Documents documents;
     private PlaylistDialogs playlists;
 
@@ -40,17 +39,22 @@ public final class LibraryActivity extends Screen {
         LinearLayout root = box(true);
         safeArea(root);
         LinearLayout header = box(false);
-        header.setPadding(dp(20), dp(13), dp(8), dp(10));
+        header.setPaddingRelative(dp(16), dp(13), dp(4), dp(10));
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.brand);
         header.addView(logo, dp(35), dp(35));
-        TextView word = heading(getString(R.string.app_name), 27);
+        TextView word = heading(getString(R.string.app_name), 24);
         single(word);
-        pad(word, 10, 0);
+        word.setPaddingRelative(dp(8), 0, 0, 0);
         flex(header, word);
         header.addView(icon(R.drawable.ic_queue, R.string.playlists, playlists::browse));
         header.addView(icon(R.drawable.ic_search, R.string.search, this::toggleSearch));
         header.addView(icon(R.drawable.ic_sort, R.string.sort_order, this::sortDialog));
+        header.addView(
+                icon(
+                        R.drawable.ic_settings,
+                        R.string.settings,
+                        () -> startActivity(new Intent(this, SettingsActivity.class))));
         root.addView(header, MATCH_PARENT, WRAP_CONTENT);
         search = new EditText(this);
         search.setHint(R.string.video_title_hint);
@@ -120,7 +124,7 @@ public final class LibraryActivity extends Screen {
         for (ImageButton b : new ImageButton[] {folder, link}) {
             b.setBackground(tile(PANEL, 18));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(54), dp(54));
-            lp.leftMargin = dp(10);
+            lp.setMarginStart(dp(10));
             actions.addView(b, lp);
         }
         root.addView(actions, MATCH_PARENT, WRAP_CONTENT);
@@ -159,14 +163,12 @@ public final class LibraryActivity extends Screen {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.sort_order)
                 .setSingleChoiceItems(
-                        new String[] {
-                            getString(R.string.sort_recent),
-                            getString(R.string.sort_title),
-                            getString(R.string.sort_duration)
-                        },
-                        sort,
+                        Arrays.stream(Sort.values())
+                                .map(sort -> Texts.sort(this, sort))
+                                .toArray(String[]::new),
+                        app().settings.get(Preferences.SORT).ordinal(),
                         (dialog, i) -> {
-                            sort = i;
+                            app().settings.set(Preferences.SORT, Sort.values()[i]);
                             refresh();
                             dialog.dismiss();
                         })
@@ -297,6 +299,7 @@ public final class LibraryActivity extends Screen {
                             } else if (i == 2) playlists.add(item.uri());
                             else {
                                 playlists.forget(item.uri());
+                                app().remembered.forget(item.uri());
                                 library.remove(item.uri());
                             }
                             refresh();
@@ -317,11 +320,12 @@ public final class LibraryActivity extends Screen {
     private void refresh() {
         String q = search.getText().toString();
         visible = library.list(q, favorites);
-        if (sort == 1)
+        Sort sort = app().settings.get(Preferences.SORT);
+        if (sort == Sort.TITLE)
             visible.sort(
                     Comparator.comparing(
                             v -> Texts.title(this, v), String.CASE_INSENSITIVE_ORDER));
-        if (sort == 2) visible.sort(Comparator.comparingLong(Video::duration).reversed());
+        if (sort == Sort.DURATION) visible.sort(Comparator.comparingLong(Video::duration).reversed());
         for (TextView t : new TextView[] {all, stars}) {
             boolean active = (t == stars) == favorites;
             t.setBackground(tile(active ? PANEL : INK, 15));
@@ -357,7 +361,7 @@ public final class LibraryActivity extends Screen {
         public View getView(int i, View recycled, ViewGroup parent) {
             Video v = getItem(i);
             LinearLayout row = box(false);
-            row.setPadding(dp(16), dp(9), dp(5), dp(9));
+            row.setPaddingRelative(dp(16), dp(9), dp(5), dp(9));
             ImageView image = new ImageView(LibraryActivity.this);
             image.setBackground(tile(PANEL, 11));
             image.setClipToOutline(true);
@@ -382,6 +386,7 @@ public final class LibraryActivity extends Screen {
                             13,
                             MUTED);
             single(time);
+            time.setTextDirection(View.TEXT_DIRECTION_LTR);
             pad(time, 0, 5);
             details.addView(time, MATCH_PARENT, WRAP_CONTENT);
             if (v.position() > 0 && v.duration() > 0) {
@@ -390,6 +395,7 @@ public final class LibraryActivity extends Screen {
                                 LibraryActivity.this,
                                 null,
                                 android.R.attr.progressBarStyleHorizontal);
+                progress.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
                 progress.setProgress((int) (100.0 * v.position() / v.duration()));
                 details.addView(progress, MATCH_PARENT, dp(5));
             }

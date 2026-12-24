@@ -4,7 +4,6 @@ import static org.junit.Assert.*;
 
 import android.content.*;
 import android.net.Uri;
-import android.os.IBinder;
 import android.os.SystemClock;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -13,8 +12,6 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import org.junit.*;
 import org.junit.runner.RunWith;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @RunWith(AndroidJUnit4.class)
@@ -73,27 +70,12 @@ public class DecodeTest {
 
     private void withSoftwareDecoder(String ext) throws Exception {
         var test = InstrumentationRegistry.getInstrumentation();
-        Context context = test.getTargetContext();
-        var bound = new CompletableFuture<PlaybackService>();
-        ServiceConnection connection =
-                new ServiceConnection() {
-                    public void onServiceConnected(ComponentName name, IBinder binder) {
-                        bound.complete(((PlaybackService.Connection) binder).service());
-                    }
-
-                    public void onServiceDisconnected(ComponentName name) {}
-                };
-        assertTrue(
-                context.bindService(
-                        new Intent(context, PlaybackService.class),
-                        connection,
-                        Context.BIND_AUTO_CREATE));
+        Kadr app = (Kadr) test.getTargetContext().getApplicationContext();
+        test.runOnMainSync(() -> app.settings.set(Preferences.HARDWARE, false));
         try {
-            PlaybackService service = bound.get(10, TimeUnit.SECONDS);
-            test.runOnMainSync(() -> service.options = service.options.withHardware(false));
             decode(ext);
         } finally {
-            context.unbindService(connection);
+            test.runOnMainSync(() -> app.settings.set(Preferences.HARDWARE, true));
         }
     }
 

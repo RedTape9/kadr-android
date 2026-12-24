@@ -1,0 +1,134 @@
+package dev.kadr;
+
+import java.util.function.UnaryOperator;
+
+/**
+ * Applies defaults and remembered choices to the player and records new choices. A choice also
+ * continues with the next videos of the queue unless they have one of their own.
+ */
+public final class PlaybackPreferences implements Session.Rules {
+    /** What an engine must offer. Tracks and delays are only set while a video is playing. */
+    public interface Target {
+        void speed(float value);
+
+        void scale(Aspect value);
+
+        /** Returns whether the track exists. */
+        boolean audioTrack(int id);
+
+        /** Returns whether the track exists. */
+        boolean subtitleTrack(int id);
+
+        boolean audioDelay(long millis);
+
+        boolean subtitleDelay(long millis);
+    }
+
+    /** Tracks can show up shortly after playback has started. */
+    private static final int ATTEMPTS = 20;
+
+    private final Settings settings;
+    private final Remembered remembered;
+    private final Target target;
+    private String current;
+    private Integer audio, subtitle;
+    // Survives a reconnection even if nothing is remembered for good.
+    private VideoChoices own = VideoChoices.NONE;
+    private VideoChoices restoring;
+    private int attempts;
+    private Float speed;
+    private Aspect scale;
+    private Boolean hardware;
+
+    public PlaybackPreferences(Settings settings, Remembered remembered, Target target) {
+        this.settings = settings;
+        this.remembered = remembered;
+        this.target = target;
+    }
+
+    public boolean resumes() {
+        return settings.get(Preferences.RESUME);
+    }
+
+    public void opening(String uri) {
+        if (!uri.equals(current))
+            own = settings.get(Preferences.REMEMBER) ? remembered.get(uri) : VideoChoices.NONE;
+        current = uri;
+        restoring = own;
+        audio = restoring.audio();
+        subtitle = restoring.subtitle();
+        attempts = ATTEMPTS;
+        target.speed(first(restoring.speed(), speed, settings.get(Preferences.SPEED)));
+        target.scale(first(restoring.scale(), scale, settings.get(Preferences.SCALE)));
+    }
+
+    private static <T> T first(T own, T session, T fallback) {
+        return own != null ? own : session != null ? session : fallback;
+    }
+
+    /** Call repeatedly while the current video is playing. */
+    public void playing() {
+        if (restoring != null) {
+            if (restoring.audioDelay() != 0) target.audioDelay(restoring.audioDelay());
+            if (restoring.subtitleDelay() != 0) target.subtitleDelay(restoring.subtitleDelay());
+            restoring = null;
+        }
+        if (attempts == 0) return;
+        attempts--;
+        if (audio != null && target.audioTrack(audio)) audio = null;
+        if (subtitle != null && target.subtitleTrack(subtitle)) subtitle = null;
+    }
+
+    public boolean hardware() {
+        return hardware != null ? hardware : settings.get(Preferences.HARDWARE);
+    }
+
+    /** Takes effect with the next video and lasts until the player is closed. */
+    public void chooseHardware(boolean enabled) {
+        hardware = enabled;
+    }
+
+    public void chooseSpeed(float value) {
+        speed = value;
+        target.speed(value);
+        remember(choices -> choices.withSpeed(value));
+    }
+
+    public void chooseScale(Aspect value) {
+        scale = value;
+        target.scale(value);
+        remember(choices -> choices.withScale(value));
+    }
+
+    public void chooseAudioTrack(int id) {
+        audio = null;
+        target.audioTrack(id);
+        remember(choices -> choices.withAudio(id));
+    }
+
+    public void chooseSubtitleTrack(int id) {
+        subtitle = null;
+        target.subtitleTrack(id);
+        remember(choices -> choices.withSubtitle(id));
+    }
+
+    /** Returns whether the delay could be set. */
+    public boolean chooseAudioDelay(long millis) {
+        if (!target.audioDelay(millis)) return false;
+        remember(choices -> choices.withAudioDelay(millis));
+        return true;
+    }
+
+    /** Returns whether the delay could be set. */
+    public boolean chooseSubtitleDelay(long millis) {
+        if (!target.subtitleDelay(millis)) return false;
+        remember(choices -> choices.withSubtitleDelay(millis));
+        return true;
+    }
+
+    private void remember(UnaryOperator<VideoChoices> change) {
+        own = change.apply(own);
+        if (current != null && settings.get(Preferences.REMEMBER))
+            remembered.put(current, change.apply(remembered.get(current)));
+    }
+}

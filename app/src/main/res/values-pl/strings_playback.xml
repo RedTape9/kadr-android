@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="retry">Spróbuj ponownie</string>
+    <string name="reconnecting">Utracono połączenie. Ponowne łączenie: próba %1$d z %2$d</string>
+    <string name="failure_network">Nie udało się połączyć. Sprawdź połączenie z internetem lub spróbuj później.</string>
+    <string name="failure_denied">Serwer odmawia dostępu. Sprawdź dane logowania lub abonament.</string>
+    <string name="failure_not_found">Pod tym adresem nic nie znaleziono. Treść mogła zostać przeniesiona lub usunięta.</string>
+    <string name="failure_format">Nie można odtworzyć tego filmu. Może być uszkodzony lub mieć nieznany format.</string>
+    <string name="failure_audio_busy">Dźwięku używa teraz połączenie telefoniczne lub inna aplikacja.</string>
+</resources>

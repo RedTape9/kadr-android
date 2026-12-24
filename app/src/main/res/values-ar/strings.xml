@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <!-- Library -->
+    <string name="playlists">قوائم التشغيل</string>
+    <string name="search">بحث</string>
+    <string name="sort_order">الترتيب حسب</string>
+    <string name="sort_recent">الأحدث</string>
+    <string name="sort_title">العنوان</string>
+    <string name="sort_duration">المدة</string>
+    <string name="video_title_hint">عنوان الفيديو</string>
+    <string name="all_videos">كل الفيديوهات</string>
+    <string name="favorites">المفضلة</string>
+    <string name="open_video">فتح فيديو</string>
+    <string name="add_folder">إضافة مجلد</string>
+    <string name="open_link">فتح رابط</string>
+    <string name="link_hint">"https://…  أو  rtsp://…"</string>
+    <string name="link_privacy">يُحفظ العنوان على هذا الجهاز. استخدم HTTPS لاتصال آمن.</string>
+    <string name="link_invalid">يلزم رابط HTTP أو HTTPS أو RTSP</string>
+    <string name="open">فتح</string>
+    <string name="cancel">إلغاء</string>
+    <string name="got_it">حسنًا</string>
+    <string name="access_temporary">قد يكون الوصول إلى الملف مؤقتًا</string>
+    <string name="searching_folder">جارٍ البحث عن فيديوهات في المجلد…</string>
+    <string name="folder_empty">لا توجد فيديوهات في هذا المجلد</string>
+    <string name="files_unreadable">تعذّرت قراءة الملفات</string>
+    <plurals name="videos_found">
+        <item quantity="zero">تم العثور على %1$d فيديو</item>
+        <item quantity="one">تم العثور على فيديو واحد (%1$d)</item>
+        <item quantity="two">تم العثور على فيديوهين (%1$d)</item>
+        <item quantity="few">تم العثور على %1$d فيديوهات</item>
+        <item quantity="many">تم العثور على %1$d فيديو</item>
+        <item quantity="other">تم العثور على %1$d فيديو</item>
+    </plurals>
+    <string name="favorite_add">إضافة إلى المفضلة</string>
+    <string name="favorite_remove">إزالة من المفضلة</string>
+    <string name="watch_from_start">المشاهدة من البداية</string>
+    <string name="remove_from_library">إزالة من المكتبة</string>
+    <string name="library_title">مكتبتك</string>
+    <string name="library_hint">افتح فيديو أو أضف مجلدًا.\nيتذكر Kadr موضع التوقف.</string>
+    <string name="favorites_empty">لا توجد مفضلة بعد</string>
+    <string name="favorites_hint">اضغط على القلب بجانب الفيديو</string>
+    <string name="search_empty">لا توجد نتائج</string>
+    <string name="search_hint">جرّب عنوانًا آخر</string>
+    <string name="video">فيديو</string>
+    <string name="stream">بث</string>
+
+    <!-- Playlists -->
+    <string name="playlists_hint">اضغط مطوّلًا على فيديو في المكتبة واختر «إضافة إلى قائمة تشغيل».</string>
+    <string name="playlist_add">إضافة إلى قائمة تشغيل</string>
+    <string name="playlist_added">أُضيف إلى القائمة • %1$s</string>
+    <string name="playlist_new">قائمة تشغيل جديدة</string>
+    <string name="playlist_name">الاسم</string>
+    <string name="playlist_name_missing">أدخل اسمًا</string>
+    <string name="playlist_create">إنشاء</string>
+    <string name="playlist_play">من البداية</string>
+    <string name="playlist_shuffle">عشوائي</string>
+    <string name="playlist_remove">إزالة من قائمة التشغيل؟</string>
+    <string name="remove">إزالة</string>
+
+    <!-- Player controls -->
+    <string name="playback">التشغيل</string>
+    <string name="back">رجوع</string>
+    <string name="play">تشغيل</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="previous">السابق</string>
+    <string name="next">التالي</string>
+    <plurals name="skip_back">
+        <item quantity="zero">الرجوع %1$d ثانية</item>
+        <item quantity="one">الرجوع ثانية واحدة (%1$d)</item>
+        <item quantity="two">الرجوع ثانيتين (%1$d)</item>
+        <item quantity="few">الرجوع %1$d ثوانٍ</item>
+        <item quantity="many">الرجوع %1$d ثانية</item>
+        <item quantity="other">الرجوع %1$d ثانية</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="zero">التقديم %1$d ثانية</item>
+        <item quantity="one">التقديم ثانية واحدة (%1$d)</item>
+        <item quantity="two">التقديم ثانيتين (%1$d)</item>
+        <item quantity="few">التقديم %1$d ثوانٍ</item>
+        <item quantity="many">التقديم %1$d ثانية</item>
+        <item quantity="other">التقديم %1$d ثانية</item>
+    </plurals>
+    <string name="seconds_short">%1$s\u00A0ث</string>
+    <string name="position">موضع الفيديو</string>
+    <string name="toggle_controls">إظهار عناصر التحكم أو إخفاؤها</string>
+    <string name="lock">قفل عناصر التحكم</string>
+    <string name="unlock">إلغاء القفل</string>
+    <string name="rotate">تدوير الشاشة</string>
+    <string name="picture_in_picture">صورة داخل صورة</string>
+    <string name="picture_in_picture_unavailable">هذا الوضع غير متاح على الجهاز</string>
+    <string name="more">المزيد</string>
+    <string name="brightness_level">"السطوع  %1$s"</string>
+    <string name="volume_level">"مستوى الصوت  %1$s"</string>
+
+    <!-- Notification -->
+    <string name="notification_previous">السابق</string>
+    <string name="notification_play">تشغيل</string>
+    <string name="notification_next">التالي</string>
+    <string name="notification_close">إغلاق</string>
+
+    <!-- Player menus -->
+    <string name="queue">قائمة الانتظار</string>
+    <string name="queue_size">"قائمة الانتظار  ·  %1$d"</string>
+    <string name="queue_shuffle">خلط قائمة الانتظار</string>
+    <string name="speed">السرعة</string>
+    <string name="scale">أبعاد الصورة</string>
+    <string name="scale_fit">ملاءمة</string>
+    <string name="scale_crop">ملء مع اقتصاص</string>
+    <string name="scale_stretch">تمديد</string>
+    <string name="scale_original">الأصلي</string>
+    <string name="audio">الصوت</string>
+    <string name="audio_delay">مزامنة الصوت</string>
+    <string name="equalizer">معادل الصوت</string>
+    <string name="subtitles">الترجمة</string>
+    <string name="subtitles_open">فتح ملف ترجمة</string>
+    <string name="subtitles_delay">مزامنة الترجمة</string>
+    <string name="subtitles_added">أُضيفت الترجمة</string>
+    <string name="subtitles_failed">تعذّر إرفاق الترجمة</string>
+    <string name="subtitles_unreadable">تعذّر فتح الترجمة. الحد الأقصى للحجم: 8\u00A0م.ب.</string>
+    <string name="turn_off">إيقاف</string>
+    <string name="delay">"الإزاحة  ·  %1$s"</string>
+    <string name="delay_reset">إعادة ضبط</string>
+    <string name="milliseconds">%1$s\u00A0م.ث</string>
+    <string name="minutes">%1$d\u00A0د</string>
+    <string name="loop_set_a">تعيين البداية A</string>
+    <string name="loop_set_b">تعيين النهاية B</string>
+    <string name="loop_clear">إلغاء تكرار A–B</string>
+    <string name="loop_cleared">أُلغي التكرار</string>
+    <string name="loop_from">"A  %1$s  ·  اختر B"</string>
+    <string name="loop_range">"A  %1$s   B  %2$s"</string>
+    <string name="repeat">التكرار</string>
+    <string name="repeat_mode">"التكرار  ·  %1$s"</string>
+    <string name="repeat_off">متوقف</string>
+    <string name="repeat_one">فيديو واحد</string>
+    <string name="repeat_all">القائمة كلها</string>
+    <string name="sleep_timer">مؤقت النوم</string>
+    <string name="sleep_timer_left">"مؤقت النوم  ·  %1$s"</string>
+    <string name="sleep_timer_off">أُوقف المؤقت</string>
+    <string name="background_menu_on">"الصوت في الخلفية  ·  مفعّل"</string>
+    <string name="background_menu_off">"الصوت في الخلفية  ·  متوقف"</string>
+    <string name="background_on">الصوت في الخلفية مفعّل</string>
+    <string name="background_off">الصوت في الخلفية متوقف</string>
+    <string name="decoder_auto">"وحدة فك الترميز  ·  تلقائي"</string>
+    <string name="decoder_software">"وحدة فك الترميز  ·  برمجي"</string>
+    <string name="gestures">الإيماءات</string>
+    <string name="gestures_menu">التحكم بالإيماءات</string>
+    <string name="gestures_help">اضغط مرتين على الحافتين للانتقال %1$s، وفي الوسط للإيقاف المؤقت.\n\nمرّر أفقيًا للتقديم أو الترجيع. مرّر عموديًا على اليسار لتغيير السطوع وعلى اليمين لتغيير مستوى الصوت.</string>
+    <string name="bookmarks">الإشارات المرجعية</string>
+    <string name="bookmark_add">إضافة إشارة مرجعية</string>
+    <string name="bookmark_added">"إشارة مرجعية  ·  %1$s"</string>
+    <string name="bookmark_open">انتقال إلى</string>
+    <string name="bookmark_delete">حذف الإشارة المرجعية</string>
+    <string name="chapters">الفصول</string>
+    <string name="chapter_number">الفصل %1$d</string>
+    <string name="chapters_empty">لا يحتوي هذا الفيديو على فصول</string>
+</resources>
