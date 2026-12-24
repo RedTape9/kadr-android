@@ -42,9 +42,8 @@ public final class LiveActivity extends Screen {
         super.onCreate(state);
         iptv = app().iptv;
         menus = new EntryMenus(this, this::reload, this::move);
-        wide = getResources().getConfiguration().screenWidthDp >= WIDE;
+        wide = Navigation.contentWidth(this) >= WIDE;
         LinearLayout root = box(true);
-        safeArea(root);
         root.addView(header = header(), MATCH_PARENT, dp(56));
         root.addView(selection = selection(), MATCH_PARENT, dp(56));
         search = new EditText(this);
@@ -78,7 +77,7 @@ public final class LiveActivity extends Screen {
         bar.setVisibility(wide ? View.GONE : View.VISIBLE);
         choices.addView(bar, MATCH_PARENT, WRAP_CONTENT);
         root.addView(content(), new LinearLayout.LayoutParams(MATCH_PARENT, 0, 1));
-        setContentView(root);
+        setContentView(Navigation.frame(this, Destination.LIVE, root));
         results = new SearchResults(this);
         body.addView(results.view);
         choose(0);

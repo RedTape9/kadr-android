@@ -16,7 +16,7 @@
     <string name="iptv_address">Адреса</string>
     <string name="iptv_server">Сервер</string>
     <string name="iptv_user">Ім’я користувача</string>
-    <string name="iptv_password">Пароль</string>
+    <string name="iptv_lock">Пароль</string>
     <string name="iptv_format">Передавання</string>
     <string name="iptv_format_ts">MPEG-TS, швидше</string>
     <string name="iptv_format_hls">HLS, слабкий зв’язок</string>

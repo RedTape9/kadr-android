@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="backup">Yedekleme</string>
+    <string name="backup_save">Yedek oluştur</string>
+    <string name="backup_save_summary">Ayarlar, geçmiş ve yer işaretleriyle kitaplık, listeler, favorileriyle TV kaynakları. Videolar ve yapıştırılan kanal listeleri dahil değildir.</string>
+    <string name="backup_open">Yedeği geri yükle</string>
+    <string name="backup_open_summary">Bir şey değişmeden önce dosyanın içeriğini gösterir</string>
+    <string name="backup_from">%1$s tarihli yedek</string>
+    <string name="backup_merge">Birleştir</string>
+    <string name="backup_replace">Değiştir</string>
+    <string name="backup_replace_confirm">Seçilen alanların mevcut içeriği önce silinir.</string>
+    <string name="backup_secrets">Oturum bilgileri eklensin mi?</string>
+    <string name="backup_secrets_hint">Bazı adresler oturum bilgileri veya anahtarlar içeriyor. Yalnızca bir parolayla şifrelenerek kaydedilir ve parola olmadan geri yüklenemez.</string>
+    <string name="backup_lock">Parola</string>
+    <string name="backup_repeat">Parolayı tekrarla</string>
+    <string name="backup_lock_short">En az %1$d karakter</string>
+    <string name="backup_lock_differs">Parolalar farklı</string>
+    <string name="backup_lock_wrong">Yanlış parola</string>
+    <string name="backup_encrypt">Şifrele</string>
+    <string name="backup_without">Atla</string>
+    <string name="backup_locked">Bu yedek şifrelenmiş oturum bilgileri içeriyor.</string>
+    <string name="backup_unlock">Şifreyi çöz</string>
+    <string name="backup_saved">Yedek kaydedildi</string>
+    <string name="backup_damaged">Bu dosya bir Kadr yedeği değil veya hasarlı. Hiçbir şey değiştirilmedi.</string>
+    <string name="backup_newer">Bu yedek Kadr’ın daha yeni bir sürümünden. Önce uygulamayı güncelleyin.</string>
+    <string name="backup_restored">Yedek geri yüklendi</string>
+    <string name="backup_restored_hint">Yeni bir cihazda Android yeniden erişim ister: aynı klasörleri kitaplığa ekleyin. Videoları konumlarını ve yer işaretlerini geri alır.</string>
+</resources>

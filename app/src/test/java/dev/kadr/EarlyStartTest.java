@@ -22,6 +22,7 @@ import java.util.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(
         sdk = 34,
+        qualifiers = "w360dp-h720dp",
         instrumentedPackages = "org.videolan.libvlc",
         shadows = {FakeVlc.Core.class, FakeVlc.Player.class})
 public class EarlyStartTest {
@@ -112,8 +113,7 @@ public class EarlyStartTest {
     @Test
     public void viewIntentKeepsSavedVideosAndIsSavedItself() {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://test/new.mkv"));
-        LibraryActivity screen =
-                Robolectric.buildActivity(LibraryActivity.class, intent).setup().get();
+        OpenActivity screen = Robolectric.buildActivity(OpenActivity.class, intent).create().get();
         assertEquals(intent.getData(), shadowOf(screen).getNextStartedActivity().getData());
         finishDisk();
         restart();

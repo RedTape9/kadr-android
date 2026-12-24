@@ -3,6 +3,9 @@ package dev.kadr;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.Map;
+import java.util.TreeMap;
+
 /** Settings are needed before the first screen is drawn, so they stay out of the database. */
 final class PreferenceStore implements Settings.Store {
     private final SharedPreferences saved;
@@ -21,5 +24,16 @@ final class PreferenceStore implements Settings.Store {
 
     public void clear() {
         saved.edit().clear().apply();
+    }
+
+    /** Everything written so far. */
+    Map<String, String> all() {
+        Map<String, String> result = new TreeMap<>();
+        saved.getAll()
+                .forEach(
+                        (key, value) -> {
+                            if (value instanceof String text) result.put(key, text);
+                        });
+        return result;
     }
 }

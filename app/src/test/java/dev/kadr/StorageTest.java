@@ -25,6 +25,7 @@ public class StorageTest {
     private Library library;
     private Playlists playlists;
     private Remembered remembered;
+    private MediaFiles files;
 
     private Contents restart() {
         Contents[] loaded = new Contents[1];
@@ -32,7 +33,10 @@ public class StorageTest {
         library = new Library(storage);
         playlists = new Playlists(storage, uri -> library.get(uri) != null);
         remembered = new Remembered(storage);
+        files = new MediaFiles(storage, () -> 7);
+        library.listen(files);
         storage.loadChoices(remembered::load);
+        storage.loadMedia(saved -> files.load(saved.files(), saved.folders(), saved.ignored()));
         storage.load(
                 contents -> {
                     loaded[0] = contents;
@@ -354,5 +358,65 @@ public class StorageTest {
         assertEquals("content://video/0", saved.get(0).uri());
         assertEquals("content://video/49999", saved.get(49999).uri());
         assertEquals(1, library.list("серия 49999", false).size());
+    }
+
+    private static final MediaFolder FOLDER =
+            new MediaFolder("content://docs/tree/primary%3AFilme", "Filme", true);
+
+    private static FolderScan scan(String... names) {
+        List<FolderScan.Item> items = new ArrayList<>();
+        for (String name : names)
+            items.add(new FolderScan.Item(FOLDER.uri() + "/document/" + name, name, "Серии/1"));
+        return new FolderScan(FOLDER, items, true);
+    }
+
+    @Test
+    public void foldersAndFilesSurviveRestart() {
+        restart();
+        files.welcome(FOLDER);
+        files.scanned(scan("a", "b", "c"), library);
+        String a = FOLDER.uri() + "/document/a", b = FOLDER.uri() + "/document/b";
+        files.examined(a, 1920, 1080);
+        library.length(a, 90000);
+        library.progress(a, 90000, 90000);
+        library.remove(b);
+        files.scanned(scan("a", "b"), library);
+        restart();
+        assertEquals(List.of(FOLDER), files.folders());
+        assertEquals(
+                new MediaFile(7, FOLDER.uri(), "Серии/1", 1920, 1080, false, true), files.get(a));
+        assertTrue(files.get(FOLDER.uri() + "/document/c").missing());
+        assertEquals(90000, library.get(a).duration());
+        assertEquals(0, files.scanned(scan("a", "b"), library));
+        assertEquals(1, count("ignored"));
+        files.leave(FOLDER.uri());
+        assertEquals(0, count("ignored"));
+        restart();
+        assertEquals(List.of(), files.folders());
+        assertEquals("", files.get(a).folder());
+        assertEquals(1920, files.get(a).width());
+    }
+
+    @Test
+    public void foldersImportedByOlderVersionsAreRecognized() {
+        restart();
+        String inside = "content://docs/tree/primary%3AFilme/document/primary%3AFilme%2Fa.mkv";
+        library.add(inside, "a.mkv");
+        library.add("content://docs/document/primary%3Ab.mkv", "b.mkv");
+        library.add("https://host/tree/x/document/y", "c");
+        try (SQLiteDatabase raw =
+                SQLiteDatabase.openDatabase(
+                        context.getDatabasePath("kadr.db").getPath(),
+                        null,
+                        SQLiteDatabase.OPEN_READWRITE)) {
+            for (String table : List.of("ignored", "files", "folders", "rules"))
+                raw.execSQL("DROP TABLE " + table);
+            raw.setVersion(3);
+        }
+        assertEquals(3, restart().videos().size());
+        assertEquals(
+                List.of(new MediaFolder("content://docs/tree/primary%3AFilme", "", true)),
+                files.folders());
+        assertEquals(Set.of(inside), files.in("content://docs/tree/primary%3AFilme"));
     }
 }

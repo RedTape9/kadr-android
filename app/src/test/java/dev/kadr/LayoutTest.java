@@ -13,129 +13,16 @@ import android.view.*;
 import android.widget.*;
 
 import org.junit.*;
-import org.junit.runner.RunWith;
 import org.robolectric.*;
-import org.robolectric.annotation.*;
 import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.io.*;
 import java.time.Duration;
 import java.util.*;
 
-@RunWith(ParameterizedRobolectricTestRunner.class)
-@Config(sdk = 34, qualifiers = "w360dp-h720dp-mdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-public class LayoutTest {
-    private final String language;
-
+public class LayoutTest extends Layouts {
     public LayoutTest(String language) {
-        this.language = language;
-    }
-
-    @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-    public static List<Object[]> languages() {
-        return Preferences.LANGUAGE.options().stream()
-                .filter(tag -> !tag.isEmpty())
-                .map(tag -> new Object[] {tag})
-                .toList();
-    }
-
-    @Before
-    public void prepare() {
-        RuntimeEnvironment.setQualifiers("+" + language);
-        Startup.finish(RuntimeEnvironment.getApplication());
-    }
-
-    private View layout(Activity activity, int w, int h, String name) throws Exception {
-        View v = ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
-        v.measure(
-                View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
-        return draw(v, name);
-    }
-
-    private View layout(AlertDialog dialog, String name) throws Exception {
-        View v = dialog.getWindow().getDecorView();
-        // The window does this when it is shown on a device.
-        v.setLayoutDirection(
-                dialog.getContext().getResources().getConfiguration().getLayoutDirection());
-        v.measure(
-                View.MeasureSpec.makeMeasureSpec(328, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.AT_MOST));
-        return draw(v, name);
-    }
-
-    private View draw(View v, String name) throws Exception {
-        int w = v.getMeasuredWidth(), h = v.getMeasuredHeight();
-        v.layout(0, 0, w, h);
-        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bmp);
-        canvas.drawColor(0xff101314);
-        // Scrolls single-line fields to their start, as on a device.
-        v.getViewTreeObserver().dispatchOnPreDraw();
-        v.draw(canvas);
-        File out = new File("build/screens");
-        out.mkdirs();
-        try (FileOutputStream file =
-                new FileOutputStream(new File(out, name + "-" + language + ".png"))) {
-            assertTrue(bmp.compress(Bitmap.CompressFormat.PNG, 100, file));
-        }
-        assertTextFits(v);
-        return v;
-    }
-
-    private void assertTextFits(View view) {
-        if (view.getVisibility() != View.VISIBLE) return;
-        if (view instanceof ViewGroup group)
-            for (int i = 0; i < group.getChildCount(); i++) assertTextFits(group.getChildAt(i));
-        if (!(view instanceof TextView text) || text.getText().length() == 0) return;
-        String label = language + ": " + text.getText();
-        var lines = text.getLayout();
-        assertNotNull(label, lines);
-        int width = text.getWidth() - text.getTotalPaddingLeft() - text.getTotalPaddingRight();
-        int height = text.getHeight() - text.getTotalPaddingTop() - text.getTotalPaddingBottom();
-        assertTrue(label + " is too tall", lines.getHeight() <= height);
-        for (int i = 0; i < lines.getLineCount(); i++) {
-            assertEquals(label + " is shortened", 0, lines.getEllipsisCount(i));
-            assertTrue(label + " is too wide", lines.getLineMax(i) <= width + 1);
-            int end = lines.getLineEnd(i);
-            assertTrue(
-                    label + " breaks inside a word",
-                    end == text.length()
-                            || !Character.isLetterOrDigit(text.getText().charAt(end - 1))
-                            || !Character.isLetterOrDigit(text.getText().charAt(end)));
-        }
-    }
-
-    private Rect bounds(View root, String label) {
-        ArrayList<View> views = new ArrayList<>();
-        root.findViewsWithText(
-                views, label, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION | View.FIND_VIEWS_WITH_TEXT);
-        views.removeIf(v -> !label.contentEquals(name(v)));
-        assertFalse(label, views.isEmpty());
-        Rect area = new Rect();
-        assertTrue(label, views.get(0).getGlobalVisibleRect(area));
-        return area;
-    }
-
-    private CharSequence name(View view) {
-        if (view.getContentDescription() != null) return view.getContentDescription();
-        return ((TextView) view).getText();
-    }
-
-    private void click(Activity activity, int label) {
-        ArrayList<View> views = new ArrayList<>();
-        activity.getWindow()
-                .getDecorView()
-                .findViewsWithText(
-                        views,
-                        activity.getString(label),
-                        View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION | View.FIND_VIEWS_WITH_TEXT);
-        views.get(0).performClick();
-    }
-
-    private boolean rtl() {
-        return language.equals("ar");
+        super(language);
     }
 
     private LibraryActivity library() {
@@ -167,16 +54,6 @@ public class LayoutTest {
         layout(library, 320, 568, "search");
     }
 
-    private View find(View view, Class<?> type) {
-        if (type.isInstance(view)) return view;
-        if (view instanceof ViewGroup group)
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View result = find(group.getChildAt(i), type);
-                if (result != null) return result;
-            }
-        return null;
-    }
-
     @Test
     public void untitledVideosAreListedInTheAppLanguage() throws Exception {
         LibraryActivity library = library();
@@ -188,6 +65,102 @@ public class LayoutTest {
         View root = layout(library, 360, 720, "videos");
         bounds(root, library.getString(R.string.video));
         bounds(root, library.getString(R.string.stream));
+    }
+
+    @Test
+    public void viewsAndSelectionFitOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        FakeDocuments.install("Filme/A 1.mkv", "Filme/A 2.mkv", "Filme/Serien/B.mkv", "Alt/C.mkv");
+        app.sync = new FolderSync(app, Runnable::run, Runnable::run);
+        LibraryActivity library = library();
+        app.sync.add(FakeDocuments.TREE, added -> {});
+        shadowOf(Looper.getMainLooper()).idle();
+        app.library.progress(FakeDocuments.uri("Filme/A 1.mkv"), 65_000, 5_400_000);
+        app.library.star(FakeDocuments.uri("Filme/A 2.mkv"));
+        app.library.add("content://gone/1", "Gone");
+        app.files.checked(Map.of("content://gone/1", true));
+        for (LibraryPreferences.View view : LibraryPreferences.View.values()) {
+            app.settings.set(LibraryPreferences.VIEW, view);
+            library.refresh();
+            layout(library, 320, 900, "library-" + view.name().toLowerCase(Locale.ROOT));
+        }
+        app.settings.set(LibraryPreferences.VIEW, LibraryPreferences.View.LIST);
+        library.refresh();
+        ArrayList<View> names = new ArrayList<>();
+        library.getWindow()
+                .getDecorView()
+                .findViewsWithText(names, "A 1.mkv", View.FIND_VIEWS_WITH_TEXT);
+        View row = names.get(0);
+        while (!row.isLongClickable()) row = (View) row.getParent();
+        row.performLongClick();
+        layout(library, 320, 900, "library-selection");
+        click(library, R.string.remove_from_library);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-remove");
+        click(library, R.string.selection_end);
+        click(library, R.string.view);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-view");
+        click(library, R.string.filter);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-filter");
+        for (int index = 0; index < 4; index++) {
+            click(library, R.string.filter);
+            ShadowAlertDialog.getLatestAlertDialog()
+                    .getListView()
+                    .performItemClick(null, index, index);
+            layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-filter-" + index);
+        }
+    }
+
+    @Test
+    public void backupDialogsFitOnSmallPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        app.library.add("https://h.example/a?token=1", "A");
+        app.settings.set(Preferences.SKIP, 45);
+        Uri file = Uri.parse("content://files/backup.json");
+        SettingsActivity screen = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        screen.backups.save();
+        shadowOf(screen)
+                .receiveResult(
+                        shadowOf(screen).getNextStartedActivity(),
+                        Activity.RESULT_OK,
+                        new Intent().setData(file));
+        Views.until(() -> Views.dialog() != null);
+        layout(Views.dialog(), "dialog-backup-secrets");
+        String text = Backup.collect(Backups.parts(app, new IptvArchive.Content(Map.of(), null)), 0).write("langes Passwort".toCharArray());
+        shadowOf(app.getContentResolver())
+                .registerInputStream(file, new ByteArrayInputStream(text.getBytes("UTF-8")));
+        AlertDialog before = Views.dialog();
+        screen.backups.open();
+        shadowOf(screen)
+                .receiveResult(
+                        shadowOf(screen).getNextStartedActivity(),
+                        Activity.RESULT_OK,
+                        new Intent().setData(file));
+        Views.until(() -> Views.dialog() != before);
+        layout(Views.dialog(), "dialog-backup-locked");
+        Views.press(AlertDialog.BUTTON_NEUTRAL);
+        layout(Views.dialog(), "dialog-backup-preview");
+        Views.press(AlertDialog.BUTTON_POSITIVE);
+        layout(Views.dialog(), "dialog-backup-restored");
+    }
+
+    @Test
+    public void playlistScreenFitsOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        app.library.add("content://test/1", "A 1");
+        app.library.add("content://test/2", "A 2");
+        app.playlists.put("X", List.of("content://test/1", "content://test/2"));
+        app.smart.put("Y", Filter.NONE.with(Filter.Length.UNDER_30).withFavorites(true));
+        for (String name : List.of("X", "Y")) {
+            Intent intent = new Intent().putExtra("name", name);
+            PlaylistActivity screen =
+                    Robolectric.buildActivity(PlaylistActivity.class, intent).setup().get();
+            layout(screen, 360, 568, "playlist-" + name);
+            click(screen, R.string.more);
+            layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-playlist-menu-" + name);
+        }
+        LibraryActivity library = library();
+        click(library, R.string.playlists);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-playlists-filled");
     }
 
     @Test

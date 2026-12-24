@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="view">Widok</string>
+    <string name="view_list">Lista</string>
+    <string name="view_grid">Siatka</string>
+    <string name="view_folders">Foldery</string>
+    <string name="filter">Filtr</string>
+    <string name="filter_active">Filtr, włączony</string>
+    <string name="filter_row">%1$s: %2$s</string>
+    <string name="filter_progress">Obejrzane</string>
+    <string name="filter_quality">Rozdzielczość</string>
+    <string name="filter_length">Długość</string>
+    <string name="filter_folder">Folder</string>
+    <string name="filter_any">Dowolne</string>
+    <string name="filter_unseen">Nierozpoczęte</string>
+    <string name="filter_started">Rozpoczęte</string>
+    <string name="filter_finished">Obejrzane do końca</string>
+    <string name="filter_under">Poniżej %1$s</string>
+    <string name="filter_from">Od %1$s</string>
+    <string name="filter_reset">Resetuj</string>
+    <string name="filter_empty">Brak pasujących filmów</string>
+    <string name="filter_empty_hint">Zmień lub zresetuj filtr</string>
+    <string name="done">Gotowe</string>
+    <string name="shelf_started">Oglądaj dalej</string>
+    <string name="shelf_added">Ostatnio dodane</string>
+    <string name="file_missing">Nie znaleziono</string>
+    <string name="file_missing_hint">Plik został usunięty lub przeniesiony albo pamięć nie jest podłączona. Pozycja i zakładki pozostają do czasu usunięcia z biblioteki.</string>
+    <string name="folder_up">Wróć do folderu nadrzędnego</string>
+    <string name="folder_unavailable">Folder niedostępny</string>
+    <string name="folder_remove_confirm">Usunąć ten folder i jego filmy z biblioteki? Pozycje, ulubione i zakładki tych filmów zostaną utracone. Pliki pozostaną na urządzeniu.</string>
+    <string name="selection_end">Zakończ zaznaczanie</string>
+    <string name="select_all">Zaznacz wszystko</string>
+    <string name="library_refresh">Odśwież bibliotekę</string>
+    <string name="library_refresh_summary">Szuka nowych i usuniętych plików w dodanych folderach. Dzieje się to też przy każdym uruchomieniu.</string>
+    <string name="library_refresh_started">Odświeżanie biblioteki…</string>
+    <plurals name="videos">
+        <item quantity="one">%1$d film</item>
+        <item quantity="few">%1$d filmy</item>
+        <item quantity="many">%1$d filmów</item>
+        <item quantity="other">%1$d filmu</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="one">Zaznaczono: %1$d</item>
+        <item quantity="few">Zaznaczono: %1$d</item>
+        <item quantity="many">Zaznaczono: %1$d</item>
+        <item quantity="other">Zaznaczono: %1$d</item>
+    </plurals>
+    <plurals name="remove_confirm">
+        <item quantity="one">Usunąć %1$d film z biblioteki? Plik pozostanie na urządzeniu.</item>
+        <item quantity="few">Usunąć %1$d filmy z biblioteki? Pliki pozostaną na urządzeniu.</item>
+        <item quantity="many">Usunąć %1$d filmów z biblioteki? Pliki pozostaną na urządzeniu.</item>
+        <item quantity="other">Usunąć %1$d filmu z biblioteki? Pliki pozostaną na urządzeniu.</item>
+    </plurals>
+</resources>

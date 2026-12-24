@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="backup">Copia de seguridad</string>
+    <string name="backup_save">Crear copia</string>
+    <string name="backup_save_summary">Ajustes, biblioteca con historial y marcadores, listas, fuentes de TV con favoritos. Los vídeos y las listas de canales pegadas no se incluyen.</string>
+    <string name="backup_open">Restaurar copia</string>
+    <string name="backup_open_summary">Muestra el contenido de un archivo antes de cambiar nada</string>
+    <string name="backup_from">Copia del %1$s</string>
+    <string name="backup_merge">Combinar</string>
+    <string name="backup_replace">Reemplazar</string>
+    <string name="backup_replace_confirm">Antes se elimina el contenido actual de las áreas elegidas.</string>
+    <string name="backup_secrets">¿Incluir datos de acceso?</string>
+    <string name="backup_secrets_hint">Algunas direcciones contienen datos de acceso o claves. Solo se guardan cifradas con una contraseña y no se pueden restaurar sin ella.</string>
+    <string name="backup_lock">Contraseña</string>
+    <string name="backup_repeat">Repetir contraseña</string>
+    <string name="backup_lock_short">Mínimo de caracteres: %1$d</string>
+    <string name="backup_lock_differs">Las contraseñas no coinciden</string>
+    <string name="backup_lock_wrong">Contraseña incorrecta</string>
+    <string name="backup_encrypt">Cifrar</string>
+    <string name="backup_without">Omitir</string>
+    <string name="backup_locked">Esta copia contiene datos de acceso cifrados.</string>
+    <string name="backup_unlock">Descifrar</string>
+    <string name="backup_saved">Copia guardada</string>
+    <string name="backup_damaged">Este archivo no es una copia de Kadr o está dañado. No se ha cambiado nada.</string>
+    <string name="backup_newer">Esta copia procede de una versión más reciente de Kadr. Actualice primero la aplicación.</string>
+    <string name="backup_restored">Copia restaurada</string>
+    <string name="backup_restored_hint">En un dispositivo nuevo, Android vuelve a pedir acceso: añada las mismas carpetas a la biblioteca. Sus vídeos recuperarán la posición y los marcadores.</string>
+</resources>

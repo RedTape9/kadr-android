@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="filter_only">Лише</string>
+    <string name="filter_keep">Як плейлист</string>
+    <string name="save">Зберегти</string>
+    <string name="playlist_dynamic">Розумний плейлист</string>
+    <string name="playlist_dynamic_row">%1$s · розумний</string>
+    <string name="playlist_name_taken">Ця назва вже використовується</string>
+    <string name="playlist_edit_rule">Змінити правило</string>
+    <string name="playlist_rename">Перейменувати</string>
+    <string name="playlist_duplicate">Дублювати</string>
+    <string name="playlist_copy_name">%1$s – копія</string>
+    <string name="playlist_delete">Видалити</string>
+    <string name="playlist_delete_confirm">Видалити цей плейлист? Відео залишаться в медіатеці.</string>
+    <string name="playlist_import">Імпорт</string>
+    <string name="playlist_import_nothing">Жодного запису не знайдено. Локальні відео спершу мають бути в медіатеці, наприклад після додавання їхньої папки.</string>
+    <string name="playlist_unreadable">Не вдалося прочитати плейлист</string>
+    <string name="playlist_export">Експорт</string>
+    <string name="playlist_exported">Плейлист експортовано</string>
+    <string name="playlist_export_failed">Не вдалося зберегти файл</string>
+    <string name="playlist_nothing_to_play">Тут нічого відтворювати</string>
+    <string name="move">Змінити місце</string>
+    <string name="move_first">На початок</string>
+    <string name="move_up">Вище</string>
+    <string name="move_down">Нижче</string>
+    <string name="move_last">У кінець</string>
+    <plurals name="playlist_skipped">
+        <item quantity="one">Пропущено %1$d запис: відео немає в медіатеці або адреса не відтворюється.</item>
+        <item quantity="few">Пропущено %1$d записи: відео немає в медіатеці або адреси не відтворюються.</item>
+        <item quantity="many">Пропущено %1$d записів: відео немає в медіатеці або адреси не відтворюються.</item>
+        <item quantity="other">Пропущено %1$d запису: відео немає в медіатеці або адреси не відтворюються.</item>
+    </plurals>
+</resources>

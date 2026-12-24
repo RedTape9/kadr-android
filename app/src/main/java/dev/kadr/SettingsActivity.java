@@ -2,6 +2,7 @@ package dev.kadr;
 
 import static android.view.ViewGroup.LayoutParams.*;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.*;
 import android.view.*;
@@ -17,11 +18,11 @@ public final class SettingsActivity extends Screen {
     private EditText search;
     private LinearLayout rows;
     private ScrollView scroll;
+    final Backups backups = new Backups(this);
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         LinearLayout root = box(true);
-        safeArea(root);
         LinearLayout header = box(false);
         pad(header, 6, 10);
         header.addView(icon(R.drawable.ic_back, R.string.back, this::onBackPressed));
@@ -42,7 +43,7 @@ public final class SettingsActivity extends Screen {
         scroll = new ScrollView(this);
         scroll.addView(rows);
         flex(root, scroll);
-        setContentView(root);
+        setContentView(Navigation.frame(this, Destination.SETTINGS, root));
         restore(state == null ? null : state.getIntArray(PATH));
         search.addTextChangedListener(
                 new TextWatcher() {
@@ -75,6 +76,16 @@ public final class SettingsActivity extends Screen {
         int i = titles.length;
         for (SettingsEntry page : path) if (--i >= 0) titles[i] = page.title;
         state.putIntArray(PATH, titles);
+    }
+
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        backups.result(request, result, data);
+    }
+
+    protected void onDestroy() {
+        backups.close();
+        super.onDestroy();
     }
 
     void enter(SettingsEntry page) {

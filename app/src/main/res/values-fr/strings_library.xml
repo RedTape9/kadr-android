@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="view">Affichage</string>
+    <string name="view_list">Liste</string>
+    <string name="view_grid">Grille</string>
+    <string name="view_folders">Dossiers</string>
+    <string name="filter">Filtre</string>
+    <string name="filter_active">Filtre, actif</string>
+    <string name="filter_row">%1$s : %2$s</string>
+    <string name="filter_progress">Vu</string>
+    <string name="filter_quality">Résolution</string>
+    <string name="filter_length">Durée</string>
+    <string name="filter_folder">Dossier</string>
+    <string name="filter_any">Tous</string>
+    <string name="filter_unseen">Pas commencé</string>
+    <string name="filter_started">Commencé</string>
+    <string name="filter_finished">Terminé</string>
+    <string name="filter_under">Moins de %1$s</string>
+    <string name="filter_from">%1$s ou plus</string>
+    <string name="filter_reset">Réinitialiser</string>
+    <string name="filter_empty">Aucune vidéo correspondante</string>
+    <string name="filter_empty_hint">Modifiez ou réinitialisez le filtre</string>
+    <string name="done">Terminé</string>
+    <string name="shelf_started">Reprendre la lecture</string>
+    <string name="shelf_added">Ajouts récents</string>
+    <string name="file_missing">Introuvable</string>
+    <string name="file_missing_hint">Le fichier a été supprimé ou déplacé, ou son stockage n’est pas connecté. La position et les signets sont conservés jusqu’à son retrait de la bibliothèque.</string>
+    <string name="folder_up">Retour au dossier parent</string>
+    <string name="folder_unavailable">Dossier inaccessible</string>
+    <string name="folder_remove_confirm">Retirer ce dossier et ses vidéos de la bibliothèque ? Les positions, favoris et signets de ces vidéos seront perdus. Les fichiers restent sur l’appareil.</string>
+    <string name="selection_end">Terminer la sélection</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="library_refresh">Actualiser la bibliothèque</string>
+    <string name="library_refresh_summary">Recherche les fichiers nouveaux et supprimés dans les dossiers ajoutés. Se fait aussi à chaque démarrage.</string>
+    <string name="library_refresh_started">Actualisation de la bibliothèque…</string>
+    <plurals name="videos">
+        <item quantity="one">%1$d vidéo</item>
+        <item quantity="many">%1$d de vidéos</item>
+        <item quantity="other">%1$d vidéos</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="one">%1$d sélectionnée</item>
+        <item quantity="many">%1$d de sélectionnées</item>
+        <item quantity="other">%1$d sélectionnées</item>
+    </plurals>
+    <plurals name="remove_confirm">
+        <item quantity="one">Retirer %1$d vidéo de la bibliothèque ? Le fichier reste sur l’appareil.</item>
+        <item quantity="many">Retirer %1$d de vidéos de la bibliothèque ? Les fichiers restent sur l’appareil.</item>
+        <item quantity="other">Retirer %1$d vidéos de la bibliothèque ? Les fichiers restent sur l’appareil.</item>
+    </plurals>
+</resources>

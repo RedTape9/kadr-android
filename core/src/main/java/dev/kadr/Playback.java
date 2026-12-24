@@ -43,6 +43,24 @@ public final class Playback {
         return select(items.get(Math.floorMod(next, items.size())));
     }
 
+    /** Brings the queue into this order; the running video keeps running. */
+    public void arrange(List<String> order) {
+        if (order.size() != items.size() || !new HashSet<>(order).equals(new HashSet<>(items)))
+            return;
+        String playing = current();
+        items.clear();
+        items.addAll(order);
+        index = items.indexOf(playing);
+    }
+
+    /** Takes an entry out of the queue; the running video cannot be removed. */
+    public boolean remove(String uri) {
+        String playing = current();
+        if (uri.equals(playing) || !items.remove(uri)) return false;
+        index = items.indexOf(playing);
+        return true;
+    }
+
     public void shuffle(Random random) {
         String playing = items.remove(index);
         Collections.shuffle(items, random);
