@@ -58,8 +58,8 @@ Die Gerätetests öffnen synthetische Clips über einen privaten FileProvider de
 ## Architektur
 
 - **core** — ein Java-17-Modul ohne Android. `Library` ist für Katalog und Position zuständig, `Playlists` für Sammlungen, `Playback` für Warteschlange und Wiederholungsregeln, `Session` für Übergänge und Speicherung, `Controls` für Gestenberechnung und Untertitelgrenzen.
-- **app** — Android-Adapter und Oberfläche. `VideoStore` implementiert `Library.Store`, `VlcEngine` implementiert `Session.Engine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
-- **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Für eine neue Datenbank genügt es, den Speicheradapter zu ersetzen. Bei einem Wechsel der Video-Engine müssen auch die Bildausgabe und die Menüs für LibVLC-spezifische Funktionen angepasst werden.
+- **app** — Android-Adapter und Oberfläche. `Storage` implementiert `Library.Store` und `Playlists.Store` in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `Session.Engine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
+- **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Bei einem Wechsel der Video-Engine müssen auch die Bildausgabe und die Menüs für LibVLC-spezifische Funktionen angepasst werden.
 - **Übersetzungen** — alle Texte der Oberfläche liegen in `app/src/main/res/values*/strings.xml`, Englisch ist der Standard. Für eine neue Sprache genügt ein Ordner `values-<Code>` mit allen Texten. Tests und Lint melden Lücken.
 
 ## Lizenzen

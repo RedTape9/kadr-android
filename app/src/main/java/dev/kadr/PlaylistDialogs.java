@@ -1,50 +1,33 @@
 package dev.kadr;
 
 import android.app.AlertDialog;
-import android.content.SharedPreferences;
 import android.widget.EditText;
-
-import org.json.*;
 
 import java.util.*;
 
 final class PlaylistDialogs {
     private final LibraryActivity screen;
-    private final SharedPreferences preferences;
-    private final Map<String, List<String>> saved = new HashMap<>();
-    private final Playlists lists = new Playlists(saved);
+    private final Playlists lists;
 
     PlaylistDialogs(LibraryActivity screen) {
         this.screen = screen;
-        preferences = screen.getSharedPreferences("playlists", 0);
-        preferences
-                .getAll()
-                .forEach(
-                        (name, raw) -> {
-                            try {
-                                JSONArray entries = new JSONArray((String) raw);
-                                for (int i = 0; i < entries.length(); i++) {
-                                    String uri = entries.getString(i);
-                                    if (screen.app().library.get(uri) != null) lists.add(name, uri);
-                                }
-                            } catch (JSONException e) {
-                                android.util.Log.w("Kadr", "Invalid playlist", e);
-                            }
-                        });
-    }
-
-    private void save() {
-        SharedPreferences.Editor edit = preferences.edit().clear();
-        saved.forEach((name, uris) -> edit.putString(name, new JSONArray(uris).toString()));
-        edit.apply();
+        lists = screen.app().playlists;
     }
 
     void forget(String uri) {
         lists.forget(uri);
-        save();
     }
 
     void browse() {
+        screen.app()
+                .library
+                .whenReady(
+                        () -> {
+                            if (!screen.isDestroyed()) show();
+                        });
+    }
+
+    private void show() {
         List<String> names = lists.names();
         AlertDialog.Builder dialog = new AlertDialog.Builder(screen).setTitle(R.string.playlists);
         if (names.isEmpty())
@@ -84,7 +67,6 @@ final class PlaylistDialogs {
                                             R.string.remove,
                                             (d, button) -> {
                                                 lists.remove(name, queue.get(index));
-                                                save();
                                                 dialog.dismiss();
                                                 if (!lists.items(name).isEmpty()) open(name);
                                             })
@@ -128,7 +110,6 @@ final class PlaylistDialogs {
             return;
         }
         lists.add(name, uri);
-        save();
         screen.toast(screen.getString(R.string.playlist_added, name.trim()));
     }
 }

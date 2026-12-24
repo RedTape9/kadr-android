@@ -7,15 +7,7 @@ import org.junit.*;
 import java.util.*;
 
 public class SessionTest {
-    private final Library library =
-            new Library(
-                    new Library.Store() {
-                        public List<Video> read() {
-                            return Collections.emptyList();
-                        }
-
-                        public void save(List<Video> items) {}
-                    });
+    private final Library library = new MemoryStore().open();
     private final Decoder decoder = new Decoder();
     private final Session session = new Session(library, decoder);
 

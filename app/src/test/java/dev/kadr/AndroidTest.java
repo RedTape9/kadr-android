@@ -22,21 +22,6 @@ public class AndroidTest {
     private final Context context = RuntimeEnvironment.getApplication();
 
     @Test
-    public void reloadsNamesAndLongBookmarksWithoutLoss() {
-        var list =
-                List.of(
-                        new Video(
-                                "content://a/1",
-                                "Море \"🌊\"",
-                                4200,
-                                5000000000L,
-                                true,
-                                List.of(7L, 4000000000L)));
-        new VideoStore(context).save(list);
-        assertEquals(list, new VideoStore(context).read());
-    }
-
-    @Test
     public void viewIntentOpensContentInInternalPlayer() {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://test/film.mkv"));
         LibraryActivity library =
@@ -111,10 +96,18 @@ public class AndroidTest {
     @Test
     @Config(qualifiers = "ru")
     public void untitledVideoIsStoredWithoutText() {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        restart(app);
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://test"));
-        LibraryActivity library =
-                Robolectric.buildActivity(LibraryActivity.class, intent).setup().get();
-        assertEquals("", library.app().library.get("content://test").title());
-        assertEquals("", new VideoStore(context).read().get(0).title());
+        Robolectric.buildActivity(LibraryActivity.class, intent).setup();
+        assertEquals("", app.library.get("content://test").title());
+        restart(app);
+        assertEquals("", app.library.get("content://test").title());
+    }
+
+    private static void restart(Kadr app) {
+        Startup.finish(app);
+        app.open(Runnable::run);
+        Startup.finish(app);
     }
 }

@@ -34,8 +34,9 @@ public class LayoutTest {
     }
 
     @Before
-    public void useLanguage() {
+    public void prepare() {
         RuntimeEnvironment.setQualifiers("+" + language);
+        Startup.finish(RuntimeEnvironment.getApplication());
     }
 
     private View layout(Activity activity, int w, int h, String name) throws Exception {
@@ -180,10 +181,7 @@ public class LayoutTest {
         click(library, R.string.playlists);
         layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-playlists");
         library.app().library.add("content://test/1", "");
-        library.getSharedPreferences("playlists", 0)
-                .edit()
-                .putString("A", "[\"content://test/1\"]")
-                .commit();
+        library.app().playlists.add("A", "content://test/1");
         LibraryActivity filled = library();
         click(filled, R.string.playlists);
         AlertDialog names = ShadowAlertDialog.getLatestAlertDialog();

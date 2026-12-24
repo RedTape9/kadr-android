@@ -17,7 +17,7 @@ public class TextsTest {
     private final Context context = RuntimeEnvironment.getApplication();
 
     private Video video(String uri, String title) {
-        return new Video(uri, title, 0, 0, false, List.of());
+        return new Video(uri, title, 0, 0, false, List.of(), 1);
     }
 
     @Test

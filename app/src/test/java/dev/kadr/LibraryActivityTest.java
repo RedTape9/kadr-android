@@ -20,6 +20,7 @@ public class LibraryActivityTest {
 
     @Before
     public void launch() {
+        Startup.finish(RuntimeEnvironment.getApplication());
         activity = Robolectric.buildActivity(LibraryActivity.class).setup().get();
     }
 
