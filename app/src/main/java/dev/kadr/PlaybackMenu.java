@@ -43,6 +43,7 @@ final class PlaybackMenu extends PlayerMenu {
         List<Row> rows = new ArrayList<>();
         rows.add(row(R.string.bookmarks, this::bookmarks));
         rows.add(row(R.string.chapters, this::chapters));
+        if (engine().duration() > 0) rows.add(row(R.string.marks, new MarksMenu(screen)::show));
         rows.add(row(loopLabel(p), this::loop));
         rows.add(
                 new Row(

@@ -50,6 +50,15 @@ final class Texts {
         };
     }
 
+    static String resume(Context context, Resume resume) {
+        return context.getString(
+                switch (resume) {
+                    case CONTINUE -> R.string.resume_continue;
+                    case ASK -> R.string.resume_ask;
+                    case START -> R.string.resume_start;
+                });
+    }
+
     static String sort(Context context, Sort sort) {
         return context.getString(
                 switch (sort) {

@@ -2,7 +2,8 @@ package dev.kadr;
 
 import static org.junit.Assert.*;
 
-import android.view.View;
+import android.graphics.Rect;
+import android.view.*;
 
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -89,5 +90,53 @@ public class PlayerPanelLayoutTest {
         rig.click(R.string.scale);
         rig.pick(R.string.scale_custom);
         dialog("scale-custom");
+    }
+
+    private void checkCard(String name, int label) throws Exception {
+        for (int[] size : new int[][] {{640, 360}, {320, 568}}) {
+            View root = ScreenCheck.layout(rig.screen, size[0], size[1], name + "-" + size[0]);
+            Rect card = place(root, label);
+            assertTrue(card.left >= 0 && card.right <= size[0]);
+            for (int button : new int[] {R.string.position, R.string.lock, R.string.pause})
+                assertFalse(
+                        name + " covers a button", Rect.intersects(card, place(root, button)));
+        }
+    }
+
+    private Rect place(View root, int label) {
+        View view = rig.view(label);
+        Rect place = new Rect(0, 0, view.getWidth(), view.getHeight());
+        ((ViewGroup) root).offsetDescendantRectToMyCoords(view, place);
+        return place;
+    }
+
+    @Test
+    public void episodeCards() throws Exception {
+        rig.app.library.add(FILM + "2", "B");
+        rig.close();
+        rig.play(FILM, FILM, FILM + "2");
+        rig.engine.length = 600_000;
+        rig.service.episodes.marks(SeriesMarks.NONE.withIntro(0, 60_000));
+        rig.pass(700);
+        checkCard("card-intro", R.string.skip_intro);
+        rig.engine.time = 590_500;
+        rig.pass(700);
+        checkCard("card-next", R.string.next_now);
+        rig.service.pause();
+        rig.click(R.string.more);
+        dialog("more");
+        rig.pick(R.string.marks);
+        check("panel-marks");
+    }
+
+    @Test
+    public void resumeQuestion() throws Exception {
+        rig.close();
+        Resume.ASK.save(rig.app.settings);
+        rig.app.library.progress(FILM, 3_661_000, 7_000_000);
+        rig.play(FILM);
+        ScreenCheck.layout(rig.screen, 640, 360, "card-resume-640");
+        ScreenCheck.layout(rig.screen, 320, 568, "card-resume-320");
+        assertTrue(rig.view(R.string.resume_start).isShown());
     }
 }

@@ -37,6 +37,11 @@ public final class Session {
         /** Whether a video opened anew continues where it was left. */
         boolean resumes();
 
+        /** Whether to ask before continuing. */
+        default boolean asks() {
+            return false;
+        }
+
         /** Called right before the engine loads the video, also when it reconnects. */
         void opening(String uri);
     }
@@ -60,7 +65,8 @@ public final class Session {
     private Reconnect reconnect = new Reconnect();
     private Playback policy;
     private boolean ended, active, open, connected, played;
-    private long resume, length, network;
+    private long resume, length, network, question;
+    private boolean last;
     private Failure failure;
 
     public Session(Library library, Engine engine) {
@@ -98,7 +104,7 @@ public final class Session {
     public void start(List<String> items, String uri) {
         checkpoint();
         policy = new Playback(items, uri);
-        load(uri, rules.resumes());
+        load(uri, rules.resumes(), rules.asks());
     }
 
     public Playback policy() {
@@ -144,17 +150,43 @@ public final class Session {
         return reconnect;
     }
 
+    /**
+     * The position a video was left at, while it waits for {@link #answer} whether to go on
+     * there; otherwise 0.
+     */
+    public long question() {
+        return question;
+    }
+
+    public void answer(boolean goOn) {
+        if (question == 0) return;
+        question = 0;
+        if (!goOn) resume = 0;
+        open();
+    }
+
+    /** Whether the queue ends with the current video. */
+    public void stopAfterThis(boolean value) {
+        last = value;
+    }
+
     private void load(String uri, boolean keep) {
+        load(uri, keep, false);
+    }
+
+    private void load(String uri, boolean keep, boolean ask) {
         ended = uri == null;
         active = false;
         close();
-        length = resume = 0;
+        length = resume = question = 0;
+        last = false;
         failure = null;
         focus.clear();
         if (ended) return;
         Video entry = library.get(uri);
         if (keep && entry != null && !live()) resume = entry.position();
-        open();
+        if (ask && resume > 0) question = resume;
+        else open();
     }
 
     /** Opens the current media at the last known position. */
@@ -196,13 +228,17 @@ public final class Session {
     public void select(String uri) {
         checkpoint();
         boolean reload = uri.equals(current());
-        load(policy.select(uri), reload || rules.resumes());
+        load(policy.select(uri), reload || rules.resumes(), !reload && rules.asks());
     }
 
     public void step(int direction, boolean automatic) {
         if (!automatic) checkpoint();
         else if (!live()) library.progress(current(), 0, Math.max(length, engine.duration()));
-        load(policy.advance(direction, automatic), rules.resumes());
+        boolean stop = automatic && last && policy.repeat != Playback.Repeat.ONE;
+        load(
+                stop ? null : policy.advance(direction, automatic),
+                rules.resumes(),
+                !automatic && rules.asks());
     }
 
     public void seek(long time) {
@@ -222,7 +258,8 @@ public final class Session {
     }
 
     public void toggle() {
-        if (ended) load(current(), true);
+        if (question > 0) answer(true);
+        else if (ended) load(current(), true);
         else if (active) pause();
         else if (!open) open();
         else if (requestAudio()) play();

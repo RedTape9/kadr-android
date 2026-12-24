@@ -51,6 +51,10 @@ public final class PlaybackPreferences implements Session.Rules {
         return settings.get(Preferences.RESUME);
     }
 
+    public boolean asks() {
+        return Resume.of(settings) == Resume.ASK;
+    }
+
     public void opening(String uri) {
         if (!uri.equals(current))
             own = settings.get(Preferences.REMEMBER) ? remembered.get(uri) : VideoChoices.NONE;

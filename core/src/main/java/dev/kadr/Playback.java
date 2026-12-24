@@ -36,6 +36,13 @@ public final class Playback {
         return current();
     }
 
+    /** What comes after the current item by itself, or null if nothing new does. */
+    public String following() {
+        if (repeat == Repeat.ONE || items.size() < 2) return null;
+        if (index + 1 < items.size()) return items.get(index + 1);
+        return repeat == Repeat.ALL ? items.get(0) : null;
+    }
+
     public String advance(int direction, boolean automatic) {
         if (automatic && repeat == Repeat.ONE) return current();
         int next = index + direction;

@@ -43,6 +43,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     Session session;
     PlaybackPreferences preferences;
     Tuning tuning;
+    Episodes episodes;
     private AudioRoute route;
     MediaOptions options = MediaOptions.DEFAULT;
     /** What the current video was opened with. */
@@ -195,6 +196,13 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                     new Session(
                             library, engine, this::requestFocus, uri -> opened = options(), preferences);
             session.attempts(settings.get(Preferences.RECONNECT));
+            episodes =
+                    new Episodes(
+                            settings,
+                            ((Kadr) getApplication()).seriesMarks,
+                            library,
+                            session,
+                            engine);
             tuning = new Tuning(settings, engine);
             tuning.apply();
             route = new AudioRoute(this, handler, this::delayFor);
@@ -212,6 +220,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
             new Runnable() {
                 public void run() {
                     session.tick(SystemClock.elapsedRealtime());
+                    episodes.tick(SystemClock.elapsedRealtime());
                     if (engine.playing()) preferences.playing();
                     if (!state().equals(shown)) changed();
                     if (++ticks % 40 == 0 && engine.playing()) {

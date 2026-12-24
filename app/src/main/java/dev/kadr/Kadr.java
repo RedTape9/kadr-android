@@ -12,6 +12,7 @@ public final class Kadr extends Application {
     Playlists playlists;
     Settings settings;
     Remembered remembered;
+    SeriesMarks seriesMarks;
     VideoEngine.Factory engines = VlcEngine::new;
     /** The running player or null. */
     PlaybackService player;
@@ -37,6 +38,8 @@ public final class Kadr extends Application {
         remembered = new Remembered(storage);
         // Before the videos, so that it is complete once the library is ready.
         storage.loadChoices(remembered::load);
+        seriesMarks = new SeriesMarks(storage);
+        storage.loadMarks(seriesMarks::load);
         storage.load(
                 contents -> {
                     playlists.load(contents.playlists());

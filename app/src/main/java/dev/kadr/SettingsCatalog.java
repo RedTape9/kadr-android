@@ -65,7 +65,25 @@ final class SettingsCatalog {
                         R.string.mini_player,
                         R.string.mini_player_summary,
                         Preferences.MINI_PLAYER),
-                toggle(R.string.resume, R.string.resume_summary, Preferences.RESUME),
+                choice(
+                        R.string.resume_mode,
+                        0,
+                        Arrays.asList(Resume.values()),
+                        Texts::resume,
+                        screen -> Resume.of(screen.app().settings),
+                        (screen, value) -> value.save(screen.app().settings)),
+                toggle(
+                        R.string.announce_next,
+                        R.string.announce_next_summary,
+                        EpisodePreferences.ANNOUNCE),
+                toggle(
+                        R.string.queue_folder,
+                        R.string.queue_folder_summary,
+                        EpisodePreferences.FOLDER),
+                toggle(
+                        R.string.skip_intro_auto,
+                        R.string.skip_intro_auto_summary,
+                        EpisodePreferences.SKIP_INTRO),
                 toggle(R.string.remember, R.string.remember_summary, Preferences.REMEMBER),
                 action(R.string.remember_clear, 0, SettingsCatalog::forget));
     }

@@ -11,6 +11,8 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 
+import java.util.*;
+
 public final class PlayerActivity extends Screen {
     private final Handler handler = new Handler(Looper.getMainLooper());
     final Skips skips = new Skips();
@@ -18,6 +20,7 @@ public final class PlayerActivity extends Screen {
     private FrameLayout surface, controls;
     private LinearLayout transport;
     private PlayerNotice notice;
+    private EpisodeCards cards;
     private ImageButton play, unlock;
     private TextView title, position, duration, speed, feedback;
     private SeekBar seek;
@@ -64,6 +67,7 @@ public final class PlayerActivity extends Screen {
         window = new SmallWindow(this);
         buildControls();
         notice = new PlayerNotice(this, stage);
+        cards = new EpisodeCards(this, stage);
         panel = new PlayerPanel(this);
         stage.addView(panel);
         feedback = heading("", 16);
@@ -103,11 +107,22 @@ public final class PlayerActivity extends Screen {
         boolean resume = restored || "resume".equals(getIntent().getAction());
         if (!resume || session.current() == null) {
             if (app().library.get(uri) == null) app().library.add(uri, "");
-            session.start(app().queue, uri);
+            session.start(queue(uri), uri);
         }
         startForegroundService(new Intent(this, PlaybackService.class));
         render();
         hideLater();
+    }
+
+    /** Playlists keep their order; everything else is joined by the rest of its folder. */
+    private List<String> queue(String uri) {
+        List<String> given = app().queue;
+        if (!app().settings.get(EpisodePreferences.FOLDER)) return given;
+        for (String name : app().playlists.names())
+            if (app().playlists.items(name).equals(given)) return given;
+        Map<String, String> titles = new HashMap<>();
+        for (Video video : app().library.list("", false)) titles.put(video.uri(), video.title());
+        return Series.queue(given, uri, titles);
     }
 
     protected void onNewIntent(Intent intent) {
@@ -211,6 +226,7 @@ public final class PlayerActivity extends Screen {
     /** The controls make room for a panel. */
     void panelChanged() {
         controls.setVisibility(panel.open() || locked ? View.GONE : View.VISIBLE);
+        render();
         hideLater();
     }
 
@@ -406,7 +422,9 @@ public final class PlayerActivity extends Screen {
         boolean quiet = locked || panel.open() || isInPictureInPictureMode();
         if ((failed || session.ended()) && !quiet) controls.setVisibility(View.VISIBLE);
         notice.render(session, PlaybackStatus.text(this, session), quiet);
-        transport.setVisibility(failed ? View.INVISIBLE : View.VISIBLE);
+        cards.render(quiet);
+        boolean covered = failed || session.question() > 0;
+        transport.setVisibility(covered ? View.INVISIBLE : View.VISIBLE);
         if (video != null) title.setText(Texts.title(this, video));
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
@@ -427,7 +445,7 @@ public final class PlayerActivity extends Screen {
                 return true;
             }
             // Left and right move between the buttons of the error message or a panel.
-            if (service.session.failure() != null || panel.open()) return super.onKeyDown(key, e);
+            if (service.session.failure() != null || panel.open() || cards.focused()) return super.onKeyDown(key, e);
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
                 jump(-1);
                 return true;
