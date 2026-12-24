@@ -91,6 +91,7 @@ public class LiveTvTest extends Layouts {
 
     @Test
     public void channelPlaysWithoutEnteringTheLibrary() {
+        oneLanguageIsEnough();
         three();
         play(0);
         assertEquals("http://h/1", loaded());
@@ -108,6 +109,7 @@ public class LiveTvTest extends Layouts {
 
     @Test
     public void keysAndNumbersChangeTheChannel() {
+        oneLanguageIsEnough();
         three();
         play(0);
         player.onKeyDown(KeyEvent.KEYCODE_CHANNEL_UP, null);
@@ -136,6 +138,7 @@ public class LiveTvTest extends Layouts {
 
     @Test
     public void failingStreamIsReplacedByTheNextVariant() {
+        oneLanguageIsEnough();
         list(entry("", "ARD", "http://h/a"), entry("", "ARD", "http://h/b"));
         play(0);
         assertEquals("http://h/a", loaded());
@@ -153,6 +156,7 @@ public class LiveTvTest extends Layouts {
 
     @Test
     public void headersBufferAndLimitsReachTheEngine() {
+        oneLanguageIsEnough();
         String options = "#EXTVLCOPT:http-user-agent=TV\n#EXTVLCOPT:http-referrer=http://r/\n";
         list(
                 "#EXTINF:-1,A\n" + options + "http://h/1|Cookie=a%3Db\n",
@@ -193,7 +197,19 @@ public class LiveTvTest extends Layouts {
     }
 
     @Test
+    public void notificationWithoutChannelDoesNotShowAnEmptyPlayer() {
+        oneLanguageIsEnough();
+        PlayerActivity empty =
+                Robolectric.buildActivity(PlayerActivity.class, new Intent().setAction("resume"))
+                        .setup()
+                        .get();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(empty.isFinishing());
+    }
+
+    @Test
     public void ordinaryVideoTakesThePlayerBack() {
+        oneLanguageIsEnough();
         three();
         play(0);
         app.library.add("content://a/1", "Film");

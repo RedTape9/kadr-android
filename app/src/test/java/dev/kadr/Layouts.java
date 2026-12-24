@@ -1,6 +1,7 @@
 package dev.kadr;
 
 import static org.junit.Assert.*;
+import static org.junit.Assume.assumeTrue;
 
 import android.app.*;
 import android.graphics.*;
@@ -24,6 +25,11 @@ public abstract class Layouts {
 
     Layouts(String language) {
         this.language = language;
+    }
+
+    /** For behaviour that has nothing to do with the language. */
+    void oneLanguageIsEnough() {
+        assumeTrue(language.equals("en"));
     }
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

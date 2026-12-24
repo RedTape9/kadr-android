@@ -99,7 +99,13 @@ public final class PlayerActivity extends Screen {
         boolean resume = restored || resuming();
         if (LiveLayer.wanted(getIntent())) {
             if (!restored || !service.live.active()) layer.start();
-        } else if (uri != null && (!resume || session.current() == null)) {
+        } else if (uri == null) {
+            // The notification outlived the channel it belonged to.
+            if (session.current() == null) {
+                finish();
+                return;
+            }
+        } else if (!resume || session.current() == null) {
             service.live.stop();
             if (app().library.get(uri) == null) app().library.add(uri, "");
             session.start(app().queue, uri);

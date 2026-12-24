@@ -262,6 +262,7 @@ public class LiveActivityTest extends Layouts {
 
     @Test
     public void lastChannelComesBackIfWanted() {
+        oneLanguageIsEnough();
         fill();
         IptvEntry fifth = fixture.page(CHANNELS).get(4);
         fixture.<Boolean>await(
