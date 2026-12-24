@@ -70,6 +70,8 @@ final class IptvSources {
     void remove(long id) {
         db.execSQL("UPDATE iptv_sources SET generation = -1 WHERE id = ?", new Object[] {id});
         secrets.remove(secret(id));
+        db.execSQL("UPDATE guides SET generation = -1 WHERE source = ?", new Object[] {id});
+        cleanGuides();
         IptvImport.clean(db, id);
         db.execSQL("DELETE FROM iptv_sources WHERE id = ?", new Object[] {id});
     }
@@ -98,6 +100,73 @@ final class IptvSources {
             case M3U_FILE -> new M3uSource(files.apply(access.address()), "");
             case M3U_TEXT -> new M3uSource(Content.text(text == null ? "" : text), "");
         };
+    }
+
+    /** Adds a programme guide for the channels of all sources. */
+    long createGuide(String name, IptvAccess access) {
+        long[] id = new long[1];
+        Transactions.run(
+                db,
+                () -> {
+                    try (var insert =
+                            db.compileStatement(
+                                    "INSERT INTO guides (name, address, priority) SELECT ?, '',"
+                                            + " coalesce(MIN(priority), 0) - 1 FROM guides")) {
+                        insert.bindString(1, name);
+                        id[0] = insert.executeInsert();
+                    }
+                    secrets.put(guideSecret(id[0]), access.write());
+                });
+        return id[0];
+    }
+
+    /**
+     * @param language preferred one for titles and descriptions
+     */
+    XmltvGuide openGuide(long id, String language) throws IptvException {
+        IptvAccess access;
+        try (Cursor c =
+                db.rawQuery(
+                        "SELECT source, address FROM guides WHERE id = ? AND generation >= 0",
+                        new String[] {"" + id})) {
+            if (!c.moveToFirst()) throw new IptvException(IptvException.Reason.EMPTY);
+            if (c.isNull(0)) {
+                String saved = secrets.get(guideSecret(id));
+                if (saved == null) throw new IptvException(IptvException.Reason.UNAUTHORIZED);
+                access = IptvAccess.read(saved);
+            } else {
+                Stream address = open(c.getLong(0), null).resolve(new Stream(c.getString(1)));
+                access =
+                        new IptvAccess(address.address(), "", "", access(c.getLong(0)).headers());
+            }
+        }
+        Content content =
+                access.address().startsWith("content:")
+                        ? files.apply(access.address())
+                        : http.content(access.address(), access.headers(), XmltvGuide.LIMIT);
+        return new XmltvGuide(content, language);
+    }
+
+    void removeGuide(long id) {
+        db.execSQL("UPDATE guides SET generation = -1 WHERE id = ?", new Object[] {id});
+        secrets.remove(guideSecret(id));
+        cleanGuides();
+    }
+
+    /** Removes the content of guides that were given up. */
+    void cleanGuides() {
+        List<Long> gone = new ArrayList<>();
+        try (Cursor c = db.rawQuery("SELECT id FROM guides WHERE generation < 0", null)) {
+            while (c.moveToNext()) gone.add(c.getLong(0));
+        }
+        for (long id : gone) {
+            GuideImport.clean(db, id);
+            db.execSQL("DELETE FROM guides WHERE id = ?", new Object[] {id});
+        }
+    }
+
+    private static String guideSecret(long id) {
+        return "guide/" + id;
     }
 
     private IptvType type(long id) throws IptvException {

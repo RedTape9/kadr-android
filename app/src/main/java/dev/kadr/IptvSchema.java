@@ -105,7 +105,8 @@ final class IptvSchema {
         db.execSQL(
                 "CREATE TABLE guide_channels (id INTEGER PRIMARY KEY, guide INTEGER NOT NULL"
                         + " REFERENCES guides(id), generation INTEGER NOT NULL, key TEXT NOT NULL,"
-                        + " name TEXT NOT NULL, stored INTEGER NOT NULL DEFAULT 0,"
+                        + " name TEXT NOT NULL, search TEXT NOT NULL, stored INTEGER NOT NULL"
+                        + " DEFAULT 0,"
                         + " UNIQUE (guide, generation, key))");
         db.execSQL("CREATE INDEX guide_channels_key ON guide_channels (key)");
         db.execSQL(

@@ -116,6 +116,7 @@ final class Iptv {
             if (next.empty()) throw new IptvException(Reason.EMPTY);
             task.check();
             next.commit(skipped, System.currentTimeMillis());
+            sources().cleanGuides();
             return new IptvResult(
                     id,
                     next.count(IptvKind.CHANNEL),
@@ -183,6 +184,82 @@ final class Iptv {
                 },
                 List.of(),
                 result);
+    }
+
+    /**
+     * Reads what is on, for example {@code guides -> guides.programmes(channels, now, now + 1)},
+     * or changes the order and time shift of guides.
+     */
+    <T> void guides(Function<IptvGuides, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new IptvGuides(db())), fallback, result);
+    }
+
+    /**
+     * Adds a programme guide in XMLTV format for all channels and loads it. If that fails, it is
+     * not kept. Guides that a source names are added by itself.
+     *
+     * @param access a web address, or a content:// address of a file
+     */
+    Task addGuide(String name, IptvAccess access, IptvListener<GuideResult> listener) {
+        return start(
+                listener,
+                task -> {
+                    long id = sources().createGuide(name, access);
+                    boolean complete = false;
+                    try {
+                        GuideResult result = loadGuide(id, task);
+                        complete = true;
+                        return result;
+                    } finally {
+                        if (!complete) sources().removeGuide(id);
+                    }
+                });
+    }
+
+    /** Loads a programme guide again. The old one stays visible until the new one is complete. */
+    Task updateGuide(long guide, IptvListener<GuideResult> listener) {
+        return start(listener, task -> loadGuide(guide, task));
+    }
+
+    /**
+     * Loads all guides that lack programmes for some channel. Call it after adding or updating a
+     * source and after assigning a guide channel by hand. Reports the first failure after trying
+     * all guides.
+     */
+    Task completeGuides(IptvListener<List<GuideResult>> listener) {
+        return start(
+                listener,
+                task -> {
+                    List<GuideResult> results = new ArrayList<>();
+                    Exception first = null;
+                    for (long guide : new IptvGuides(db()).incomplete()) {
+                        try {
+                            results.add(loadGuide(guide, task));
+                        } catch (Exception failure) {
+                            task.check();
+                            if (first == null) first = failure;
+                        }
+                    }
+                    if (first != null) throw first;
+                    return results;
+                });
+    }
+
+    private GuideResult loadGuide(long id, Task task) throws Exception {
+        String language = Locale.getDefault().getLanguage();
+        try (GuideImport next = new GuideImport(db(), id, System.currentTimeMillis())) {
+            int skipped = sources().openGuide(id, language).load(next, task);
+            task.check();
+            return next.commit(skipped);
+        }
+    }
+
+    void removeGuide(long guide, Runnable done) {
+        updates.execute(
+                () -> {
+                    attempt("remove guide", () -> sources().removeGuide(guide));
+                    main.post(done);
+                });
     }
 
     private <T> Task start(IptvListener<T> listener, Work<T> work) {
