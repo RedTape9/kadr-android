@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network">Netzwerk</string>
+    <string name="network_servers">Server und Freigaben</string>
+    <string name="network_servers_summary">Videos vom NAS oder PC ohne Kopieren abspielen</string>
+    <string name="network_add">Server hinzufügen</string>
+    <string name="network_found">Im Netzwerk gefunden</string>
+    <string name="network_empty">Noch keine Server. Kadr sucht im lokalen Netzwerk. Andere lassen sich über ihre Adresse hinzufügen.</string>
+    <string name="network_folder_empty">Hier sind keine Videos oder Ordner</string>
+    <string name="network_smb">Windows-Freigabe (SMB)</string>
+    <string name="network_ftps">FTP mit TLS</string>
+    <string name="network_address">Adresse</string>
+    <string name="network_name">Name (optional)</string>
+    <string name="network_user">Benutzername</string>
+    <string name="network_user_missing">Der Benutzername fehlt</string>
+    <string name="network_password">Passwort</string>
+    <string name="network_password_kept">Unverändert</string>
+    <string name="network_note">Die Zugangsdaten werden verschlüsselt auf diesem Gerät gespeichert.</string>
+    <string name="network_note_open">Dieses Protokoll überträgt alles unverschlüsselt. Nur in vertrauenswürdigen Netzwerken verwenden.</string>
+    <string name="network_connect">Verbinden</string>
+    <string name="network_connecting">Verbindung wird hergestellt …</string>
+    <string name="network_change">Zugang ändern</string>
+    <string name="network_remove_hint">Der Server wird mit seinen Zugangsdaten entfernt, seine Videos verschwinden aus der Mediathek. Dateien auf dem Server bleiben unverändert.</string>
+    <string name="network_to_library">In die Mediathek aufnehmen</string>
+    <string name="network_added">In die Mediathek aufgenommen</string>
+    <string name="network_folder_to_library">Ordner in die Mediathek aufnehmen</string>
+    <string name="network_error_cancelled">Abgebrochen.</string>
+    <string name="network_error_address">Diese Adresse ist ungültig. Server und Ordner ohne Zugangsdaten eingeben.</string>
+    <string name="network_error_unreachable">Der Server ist nicht erreichbar. Adresse prüfen und ob er eingeschaltet ist.</string>
+    <string name="network_error_timeout">Der Server antwortet nicht.</string>
+    <string name="network_error_untrusted">Die sichere Verbindung ist fehlgeschlagen. Dieses Gerät vertraut dem Zertifikat des Servers nicht.</string>
+    <string name="network_error_login">Der Server verweigert den Zugriff. Benutzername und Passwort prüfen.</string>
+    <string name="network_error_not_found">Diesen Ordner oder diese Datei gibt es auf dem Server nicht mehr.</string>
+    <string name="network_error_server">Der Server meldet einen Fehler. Später erneut versuchen.</string>
+    <string name="network_error_format">Die Antwort passt nicht zu dieser Serverart. Art und Adresse prüfen.</string>
+    <string name="network_error_large">Dieser Ordner ist zu groß für die Anzeige.</string>
+    <string name="network_error_unsupported">Das kann dieser Server nicht.</string>
+    <string name="network_error_protected">Dieses Video ist geschützt oder besteht aus vielen Teilen und kann nicht geladen werden.</string>
+    <string name="network_error_space">Der freie Speicher reicht nicht aus.</string>
+    <string name="network_error_storage">Die Daten konnten auf diesem Gerät nicht gespeichert werden.</string>
+</resources>

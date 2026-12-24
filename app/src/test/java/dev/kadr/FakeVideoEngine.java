@@ -2,7 +2,7 @@ package dev.kadr;
 
 import android.view.ViewGroup;
 
-final class FakeVideoEngine extends FakeEngine implements VideoEngine {
+class FakeVideoEngine extends FakeEngine implements VideoEngine {
     boolean released;
 
     FakeVideoEngine(Listener listener) {

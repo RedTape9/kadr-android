@@ -420,7 +420,7 @@ public final class LibraryActivity extends Screen {
     }
 
     private void thumbnail(ImageView image, String uri) {
-        if (Library.stream(uri)) return;
+        if (Protocols.network(uri)) return;
         Bitmap cached = images.get(uri);
         if (cached != null) {
             show(image, cached);

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network">Rete</string>
+    <string name="network_servers">Server e condivisioni</string>
+    <string name="network_servers_summary">Riprodurre video da un NAS o PC senza copiarli</string>
+    <string name="network_add">Aggiungi server</string>
+    <string name="network_found">Trovati nella rete</string>
+    <string name="network_empty">Ancora nessun server. Kadr cerca nella rete locale. Altri si possono aggiungere tramite indirizzo.</string>
+    <string name="network_folder_empty">Qui non ci sono video né cartelle</string>
+    <string name="network_smb">Condivisione Windows (SMB)</string>
+    <string name="network_ftps">FTP con TLS</string>
+    <string name="network_address">Indirizzo</string>
+    <string name="network_name">Nome (facoltativo)</string>
+    <string name="network_user">Nome utente</string>
+    <string name="network_user_missing">Manca il nome utente</string>
+    <string name="network_password">Password</string>
+    <string name="network_password_kept">Invariata</string>
+    <string name="network_note">I dati di accesso sono salvati cifrati su questo dispositivo.</string>
+    <string name="network_note_open">Questo protocollo trasmette tutto senza cifratura. Da usare solo in una rete affidabile.</string>
+    <string name="network_connect">Connetti</string>
+    <string name="network_connecting">Connessione…</string>
+    <string name="network_change">Modifica accesso</string>
+    <string name="network_remove_hint">Il server viene rimosso con i dati di accesso e i suoi video spariscono dalla libreria. I file sul server non cambiano.</string>
+    <string name="network_to_library">Aggiungi alla libreria</string>
+    <string name="network_added">Aggiunto alla libreria</string>
+    <string name="network_folder_to_library">Aggiungi cartella alla libreria</string>
+    <string name="network_error_cancelled">Annullato.</string>
+    <string name="network_error_address">Questo indirizzo non è valido. Indicare server e cartella senza dati di accesso.</string>
+    <string name="network_error_unreachable">Il server non è raggiungibile. Controllare l’indirizzo e se è acceso.</string>
+    <string name="network_error_timeout">Il server non risponde.</string>
+    <string name="network_error_untrusted">Connessione sicura non riuscita. Questo dispositivo non considera attendibile il certificato del server.</string>
+    <string name="network_error_login">Il server nega l’accesso. Controllare nome utente e password.</string>
+    <string name="network_error_not_found">Questa cartella o questo file non esiste più sul server.</string>
+    <string name="network_error_server">Il server segnala un errore. Riprovare più tardi.</string>
+    <string name="network_error_format">La risposta non corrisponde a questo tipo di server. Controllare tipo e indirizzo.</string>
+    <string name="network_error_large">Questa cartella è troppo grande per essere mostrata.</string>
+    <string name="network_error_unsupported">Questo server non lo consente.</string>
+    <string name="network_error_protected">Questo video è protetto o composto da molte parti e non può essere scaricato.</string>
+    <string name="network_error_space">Lo spazio libero non basta.</string>
+    <string name="network_error_storage">Impossibile salvare i dati su questo dispositivo.</string>
+</resources>

@@ -61,6 +61,14 @@ public class LiveLogicTest {
     }
 
     @Test
+    public void videosOnServersNeedAnotherAddressFirst() {
+        for (String address : List.of("smb://nas/a", "sftp://nas/a", "nfs://nas/a"))
+            assertTrue(address, Protocols.playable(address));
+        assertTrue(Protocols.network("kadr://12/a"));
+        assertFalse(Protocols.playable("kadr://12/a"));
+    }
+
+    @Test
     public void multicastCanBeRelayed() {
         String relay = "http://192.168.1.1:4022/";
         assertEquals(

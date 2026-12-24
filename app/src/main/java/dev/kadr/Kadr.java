@@ -4,6 +4,7 @@ import android.app.Application;
 import android.content.Context;
 
 import dev.kadr.iptv.Http;
+import dev.kadr.sources.Web;
 
 import java.util.*;
 import java.util.concurrent.Executor;
@@ -16,6 +17,8 @@ public final class Kadr extends Application {
     Remembered remembered;
     Iptv iptv;
     Logos logos;
+    Network network;
+    ServerFinder.Factory finders = ServerFinder::new;
     VideoEngine.Factory engines = VlcEngine::new;
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
@@ -50,6 +53,13 @@ public final class Kadr extends Application {
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor());
+        network =
+                new Network(
+                        storage.database(),
+                        new KeystoreSecrets(this),
+                        new Web(),
+                        new VlcShares(this),
+                        Executors.newFixedThreadPool(4));
         storage.load(
                 contents -> {
                     playlists.load(contents.playlists());

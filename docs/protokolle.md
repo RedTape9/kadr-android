@@ -28,3 +28,24 @@ DRM-geschützte Streams werden nicht unterstützt.
 - **Proxy je Quelle:** Listen und Programmdaten laufen über den Proxy. Für die Wiedergabe wird er als `:http-proxy` übergeben; ob LibVLC ihn bei jedem HTTP-Stream beachtet, ist ungeprüft.
 - **Multicast:** Während ein Multicast-Stream läuft, hält Kadr einen `MulticastLock`. Ist bei der Quelle eine udpxy-Adresse eingetragen, wird aus `udp://@239.1.2.3:1234` die Adresse `http://<udpxy>/udp/239.1.2.3:1234`.
 - **Verbindungen:** Es läuft nie mehr als ein Stream gleichzeitig. Vor dem Umschalten wird der alte geschlossen. Erlaubt eine Quelle nur eine Verbindung, unterbleibt auch die Nachfrage nach der Fehlerursache.
+
+## Netzlaufwerke
+
+Belege: Durchsicht der `libvlc.so` (arm64) aus `libvlc-all:3.7.8`, die auf VLC 3.0.25 beruht. Gefunden wurden die Modulbeschreibungen, die Optionsnamen (`smb-user`, `sftp-pwd` …) und die Quelldateien der eingebauten Bibliotheken. Die Java-Schnittstelle enthält `Media.parseAsync` mit `subItems`, `MediaBrowser`, `MediaDiscoverer`, `RendererDiscoverer` und `Dialog`.
+
+| Protokoll | In LibVLC 3.7.8 | In Kadr | Geprüft |
+| --- | --- | --- | --- |
+| SMB 2/3 | ja (`access/smb2`, libsmb2) | LibVLC | gegen Samba 4.19, siehe unten |
+| SMB 1 | ja (libdsm), nur mit `smb-force-v1` | nicht angeboten, unsicher | nein |
+| SFTP | ja (`access/sftp`, libssh2) | LibVLC | gegen OpenSSH 9.6, siehe unten |
+| NFS 3/4 | ja (`access/nfs`, libnfs) | LibVLC | nein, hier war kein Server möglich |
+| FTP, FTP mit TLS | ja, liefert aber nur Dateinamen ohne Art und Größe | eigener Client | gegen vsftpd 3.0 (ohne TLS); TLS ungeprüft |
+| WebDAV | **nein**, kein `PROPFIND` | eigener Client | gegen Apache 2.4 `mod_dav` |
+
+„Geprüft“ heißt: auf dem Entwicklungsrechner, nicht auf einem Android-Gerät. Für SMB und SFTP lief dort VLC 3.0.20 für Linux mit denselben Medienoptionen, die Kadr setzt (Anmelden, Ordner lesen, abspielen, spulen, Untertitel nachladen). Der SMB-Teil ist dort anders gebaut (libsmbclient statt libsmb2).
+
+- **Anmeldung:** Sie liegt verschlüsselt im `SecretStore` und geht als Medienoption an LibVLC, nie in der Adresse. Lehnt der Server sie ab, fragt LibVLC über `Dialog` nach; daran erkennt Kadr falsche Zugangsdaten.
+- **Weiterleitung:** LibVLC kann keine eigenen HTTP-Kopfzeilen senden. Inhalte von WebDAV und FTP reicht deshalb ein kleiner Server auf `127.0.0.1` weiter (`Relay`). Seine Adressen enthalten einen Zufallswert statt der Anmeldung.
+- **In der Mediathek** steht `kadr://<Server>/<Pfad>`. Wie das Video erreichbar ist, klärt `SourceEngine` direkt vor dem Abspielen.
+- **Suche im Heimnetz:** mDNS über `NsdManager` (SMB, SFTP, FTP, NFS, WebDAV) und NetBIOS über das LibVLC-Modul `dsm-sd`. Beides ist nur auf einem Gerät im Heimnetz prüfbar und bisher ungeprüft.
+- **Grenzen:** Ein Server, der nur einen Ed25519-Schlüssel anbietet, wird vom SFTP-Modul abgelehnt. WebDAV beherrscht nur die Anmeldung „Basic“, nicht „Digest“. Zertifikate, denen Android nicht vertraut, werden abgelehnt.

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network">Réseau</string>
+    <string name="network_servers">Serveurs et partages</string>
+    <string name="network_servers_summary">Lire les vidéos d’un NAS ou d’un PC sans les copier</string>
+    <string name="network_add">Ajouter un serveur</string>
+    <string name="network_found">Trouvés sur le réseau</string>
+    <string name="network_empty">Aucun serveur pour l’instant. Kadr cherche sur le réseau local. D’autres peuvent être ajoutés par leur adresse.</string>
+    <string name="network_folder_empty">Aucune vidéo ni aucun dossier ici</string>
+    <string name="network_smb">Partage Windows (SMB)</string>
+    <string name="network_ftps">FTP avec TLS</string>
+    <string name="network_address">Adresse</string>
+    <string name="network_name">Nom (facultatif)</string>
+    <string name="network_user">Nom d’utilisateur</string>
+    <string name="network_user_missing">Le nom d’utilisateur manque</string>
+    <string name="network_password">Mot de passe</string>
+    <string name="network_password_kept">Inchangé</string>
+    <string name="network_note">Les identifiants sont enregistrés chiffrés sur cet appareil.</string>
+    <string name="network_note_open">Ce protocole transmet tout sans chiffrement. À utiliser uniquement sur un réseau de confiance.</string>
+    <string name="network_connect">Connecter</string>
+    <string name="network_connecting">Connexion…</string>
+    <string name="network_change">Modifier l’accès</string>
+    <string name="network_remove_hint">Le serveur est supprimé avec ses identifiants et ses vidéos disparaissent de la bibliothèque. Les fichiers du serveur ne changent pas.</string>
+    <string name="network_to_library">Ajouter à la bibliothèque</string>
+    <string name="network_added">Ajouté à la bibliothèque</string>
+    <string name="network_folder_to_library">Ajouter le dossier à la bibliothèque</string>
+    <string name="network_error_cancelled">Annulé.</string>
+    <string name="network_error_address">Cette adresse n’est pas valide. Indiquez le serveur et le dossier sans identifiants.</string>
+    <string name="network_error_unreachable">Le serveur est injoignable. Vérifiez l’adresse et s’il est allumé.</string>
+    <string name="network_error_timeout">Le serveur ne répond pas.</string>
+    <string name="network_error_untrusted">La connexion sécurisée a échoué. Cet appareil ne fait pas confiance au certificat du serveur.</string>
+    <string name="network_error_login">Le serveur refuse l’accès. Vérifiez le nom d’utilisateur et le mot de passe.</string>
+    <string name="network_error_not_found">Ce dossier ou ce fichier n’existe plus sur le serveur.</string>
+    <string name="network_error_server">Le serveur signale une erreur. Réessayez plus tard.</string>
+    <string name="network_error_format">La réponse ne correspond pas à ce type de serveur. Vérifiez le type et l’adresse.</string>
+    <string name="network_error_large">Ce dossier est trop volumineux pour être affiché.</string>
+    <string name="network_error_unsupported">Ce serveur ne le permet pas.</string>
+    <string name="network_error_protected">Cette vidéo est protégée ou composée de nombreux fragments et ne peut pas être téléchargée.</string>
+    <string name="network_error_space">L’espace libre est insuffisant.</string>
+    <string name="network_error_storage">Les données n’ont pas pu être enregistrées sur cet appareil.</string>
+</resources>

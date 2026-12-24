@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network">الشبكة</string>
+    <string name="network_servers">الخوادم والمجلدات المشتركة</string>
+    <string name="network_servers_summary">تشغيل الفيديو من NAS أو الكمبيوتر دون نسخه</string>
+    <string name="network_add">إضافة خادم</string>
+    <string name="network_found">عُثر عليها في الشبكة</string>
+    <string name="network_empty">لا توجد خوادم بعد. يبحث Kadr في الشبكة المحلية، ويمكن إضافة خوادم أخرى بعناوينها.</string>
+    <string name="network_folder_empty">لا توجد مقاطع فيديو أو مجلدات هنا</string>
+    <string name="network_smb">مشاركة Windows ‏(SMB)</string>
+    <string name="network_ftps">FTP مع TLS</string>
+    <string name="network_address">العنوان</string>
+    <string name="network_name">الاسم (اختياري)</string>
+    <string name="network_user">اسم المستخدم</string>
+    <string name="network_user_missing">اسم المستخدم مفقود</string>
+    <string name="network_password">كلمة المرور</string>
+    <string name="network_password_kept">دون تغيير</string>
+    <string name="network_note">تُحفظ بيانات الدخول مشفّرة على هذا الجهاز.</string>
+    <string name="network_note_open">ينقل هذا البروتوكول كل شيء دون تشفير. يُستخدم فقط في شبكة موثوقة.</string>
+    <string name="network_connect">اتصال</string>
+    <string name="network_connecting">جارٍ الاتصال…</string>
+    <string name="network_change">تغيير بيانات الوصول</string>
+    <string name="network_remove_hint">يُزال الخادم مع بيانات الدخول وتختفي مقاطعه من المكتبة. لا تتغير الملفات على الخادم.</string>
+    <string name="network_to_library">إضافة إلى المكتبة</string>
+    <string name="network_added">أُضيف إلى المكتبة</string>
+    <string name="network_folder_to_library">إضافة المجلد إلى المكتبة</string>
+    <string name="network_error_cancelled">أُلغي.</string>
+    <string name="network_error_address">هذا العنوان غير صالح. أدخل الخادم والمجلد دون بيانات الدخول.</string>
+    <string name="network_error_unreachable">يتعذر الوصول إلى الخادم. تحقق من العنوان ومن أنه قيد التشغيل.</string>
+    <string name="network_error_timeout">الخادم لا يستجيب.</string>
+    <string name="network_error_untrusted">فشل الاتصال الآمن. لا يثق هذا الجهاز بشهادة الخادم.</string>
+    <string name="network_error_login">يرفض الخادم الوصول. تحقق من اسم المستخدم وكلمة المرور.</string>
+    <string name="network_error_not_found">لم يعد هذا المجلد أو الملف موجودًا على الخادم.</string>
+    <string name="network_error_server">أبلغ الخادم عن خطأ. حاول مرة أخرى لاحقًا.</string>
+    <string name="network_error_format">الرد لا يناسب هذا النوع من الخوادم. تحقق من النوع والعنوان.</string>
+    <string name="network_error_large">هذا المجلد كبير جدًا بحيث يتعذر عرضه.</string>
+    <string name="network_error_unsupported">لا يستطيع هذا الخادم القيام بذلك.</string>
+    <string name="network_error_protected">هذا الفيديو محمي أو مكوّن من أجزاء كثيرة ولا يمكن تنزيله.</string>
+    <string name="network_error_space">لا توجد مساحة خالية كافية.</string>
+    <string name="network_error_storage">تعذر حفظ البيانات على هذا الجهاز.</string>
+</resources>

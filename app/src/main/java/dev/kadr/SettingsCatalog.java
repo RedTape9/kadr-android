@@ -12,7 +12,7 @@ final class SettingsCatalog {
     private SettingsCatalog() {}
 
     static SettingsEntry root() {
-        return page(R.string.settings, general(), playback(), audio(), library(), tv(), about());
+        return page(R.string.settings, general(), playback(), audio(), library(), tv(), network(), about());
     }
 
     private static SettingsEntry general() {
@@ -114,6 +114,18 @@ final class SettingsCatalog {
                                 R.string.iptv_names_words,
                                 R.string.iptv_names_words_summary,
                                 IptvPreferences.WORDS)));
+    }
+
+    private static SettingsEntry network() {
+        return page(
+                R.string.network,
+                action(
+                        R.string.network_servers,
+                        R.string.network_servers_summary,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(
+                                                screen, NetworkActivity.class))));
     }
 
     private static SettingsEntry about() {

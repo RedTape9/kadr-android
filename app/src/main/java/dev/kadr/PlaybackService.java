@@ -172,7 +172,11 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                             address -> live.name(address));
             session =
                     new Session(
-                            library, engine, this::requestFocus, uri -> options(), preferences);
+                            library,
+                            new SourceEngine(engine, app().network, library, this),
+                            this::requestFocus,
+                            uri -> options(),
+                            preferences);
             live = new LiveTv(this, app().iptv, session, handler, this::changed);
             session.attempts(settings.get(Preferences.RECONNECT));
             network =

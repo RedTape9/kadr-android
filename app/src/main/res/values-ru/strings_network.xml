@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network">Сеть</string>
+    <string name="network_servers">Серверы и общие папки</string>
+    <string name="network_servers_summary">Видео с NAS или компьютера без копирования</string>
+    <string name="network_add">Добавить сервер</string>
+    <string name="network_found">Найдено в сети</string>
+    <string name="network_empty">Серверов пока нет. Kadr ищет их в локальной сети. Другие можно добавить по адресу.</string>
+    <string name="network_folder_empty">Здесь нет видео и папок</string>
+    <string name="network_smb">Общая папка Windows (SMB)</string>
+    <string name="network_ftps">FTP с TLS</string>
+    <string name="network_address">Адрес</string>
+    <string name="network_name">Название (необязательно)</string>
+    <string name="network_user">Имя пользователя</string>
+    <string name="network_user_missing">Не указано имя пользователя</string>
+    <string name="network_password">Пароль</string>
+    <string name="network_password_kept">Без изменений</string>
+    <string name="network_note">Данные для входа хранятся на устройстве в зашифрованном виде.</string>
+    <string name="network_note_open">Этот протокол передаёт всё без шифрования. Используйте его только в доверенной сети.</string>
+    <string name="network_connect">Подключить</string>
+    <string name="network_connecting">Подключение…</string>
+    <string name="network_change">Изменить доступ</string>
+    <string name="network_remove_hint">Сервер будет удалён вместе с данными для входа, а его видео исчезнут из медиатеки. Файлы на сервере не изменятся.</string>
+    <string name="network_to_library">Добавить в медиатеку</string>
+    <string name="network_added">Добавлено в медиатеку</string>
+    <string name="network_folder_to_library">Добавить папку в медиатеку</string>
+    <string name="network_error_cancelled">Отменено.</string>
+    <string name="network_error_address">Недопустимый адрес. Укажите сервер и папку без данных для входа.</string>
+    <string name="network_error_unreachable">Сервер недоступен. Проверьте адрес и включён ли он.</string>
+    <string name="network_error_timeout">Сервер не отвечает.</string>
+    <string name="network_error_untrusted">Не удалось установить защищённое соединение. Устройство не доверяет сертификату сервера.</string>
+    <string name="network_error_login">Сервер отказывает в доступе. Проверьте имя пользователя и пароль.</string>
+    <string name="network_error_not_found">Этой папки или файла больше нет на сервере.</string>
+    <string name="network_error_server">Сервер сообщает об ошибке. Повторите попытку позже.</string>
+    <string name="network_error_format">Ответ не соответствует этому типу сервера. Проверьте тип и адрес.</string>
+    <string name="network_error_large">Эта папка слишком велика для показа.</string>
+    <string name="network_error_unsupported">Этот сервер так не умеет.</string>
+    <string name="network_error_protected">Это видео защищено или состоит из множества частей, его нельзя скачать.</string>
+    <string name="network_error_space">Недостаточно свободного места.</string>
+    <string name="network_error_storage">Не удалось сохранить данные на устройстве.</string>
+</resources>

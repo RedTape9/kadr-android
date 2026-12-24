@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network">Мережа</string>
+    <string name="network_servers">Сервери та спільні теки</string>
+    <string name="network_servers_summary">Відео з NAS або комп’ютера без копіювання</string>
+    <string name="network_add">Додати сервер</string>
+    <string name="network_found">Знайдено в мережі</string>
+    <string name="network_empty">Серверів ще немає. Kadr шукає їх у локальній мережі. Інші можна додати за адресою.</string>
+    <string name="network_folder_empty">Тут немає відео чи тек</string>
+    <string name="network_smb">Спільна тека Windows (SMB)</string>
+    <string name="network_ftps">FTP з TLS</string>
+    <string name="network_address">Адреса</string>
+    <string name="network_name">Назва (необов’язково)</string>
+    <string name="network_user">Ім’я користувача</string>
+    <string name="network_user_missing">Не вказано ім’я користувача</string>
+    <string name="network_password">Пароль</string>
+    <string name="network_password_kept">Без змін</string>
+    <string name="network_note">Дані для входу зберігаються на пристрої зашифрованими.</string>
+    <string name="network_note_open">Цей протокол передає все без шифрування. Використовуйте його лише в надійній мережі.</string>
+    <string name="network_connect">Під’єднати</string>
+    <string name="network_connecting">З’єднання…</string>
+    <string name="network_change">Змінити доступ</string>
+    <string name="network_remove_hint">Сервер буде вилучено разом із даними для входу, а його відео зникнуть із медіатеки. Файли на сервері не зміняться.</string>
+    <string name="network_to_library">Додати до медіатеки</string>
+    <string name="network_added">Додано до медіатеки</string>
+    <string name="network_folder_to_library">Додати теку до медіатеки</string>
+    <string name="network_error_cancelled">Скасовано.</string>
+    <string name="network_error_address">Ця адреса недійсна. Укажіть сервер і теку без даних для входу.</string>
+    <string name="network_error_unreachable">Сервер недоступний. Перевірте адресу та чи він увімкнений.</string>
+    <string name="network_error_timeout">Сервер не відповідає.</string>
+    <string name="network_error_untrusted">Не вдалося встановити захищене з’єднання. Пристрій не довіряє сертифікату сервера.</string>
+    <string name="network_error_login">Сервер відмовляє в доступі. Перевірте ім’я користувача та пароль.</string>
+    <string name="network_error_not_found">Цієї теки або файлу більше немає на сервері.</string>
+    <string name="network_error_server">Сервер повідомляє про помилку. Спробуйте пізніше.</string>
+    <string name="network_error_format">Відповідь не відповідає цьому типу сервера. Перевірте тип і адресу.</string>
+    <string name="network_error_large">Ця тека завелика для показу.</string>
+    <string name="network_error_unsupported">Цей сервер цього не вміє.</string>
+    <string name="network_error_protected">Це відео захищене або складається з багатьох частин, його не можна завантажити.</string>
+    <string name="network_error_space">Недостатньо вільного місця.</string>
+    <string name="network_error_storage">Не вдалося зберегти дані на пристрої.</string>
+</resources>

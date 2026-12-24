@@ -32,6 +32,7 @@ final class VlcEngine implements VideoEngine {
     private int volume = 100;
     private Equalizer equalizer;
     private Aspect aspect = Aspect.FIT;
+    private Access access = Access.NONE;
 
     VlcEngine(Context context, Listener listener) {
         this.context = context;
@@ -90,8 +91,15 @@ final class VlcEngine implements VideoEngine {
     }
 
     @Override
+    public void access(Access access) {
+        this.access = access;
+    }
+
+    @Override
     public void load(String source, long start, MediaOptions options) {
         close();
+        Access access = this.access;
+        this.access = Access.NONE;
         offset = start;
         stream = Protocols.network(source);
         if (stream && !Protocols.playable(source)) {
@@ -103,6 +111,8 @@ final class VlcEngine implements VideoEngine {
             Media media = media(Uri.parse(source));
             try {
                 VlcOptions.media(options).forEach(media::addOption);
+                VlcOptions.login(source, access.login()).forEach(media::addOption);
+                VlcMedia.subtitles(access.subtitles()).forEach(media::addSlave);
                 media.setHWDecoderEnabled(VlcOptions.hardware(options), false);
                 player.setMedia(media);
             } finally {

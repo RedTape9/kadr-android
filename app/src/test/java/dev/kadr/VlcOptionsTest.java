@@ -3,6 +3,8 @@ package dev.kadr;
 import static dev.kadr.MediaOptions.DEFAULT;
 import static org.junit.Assert.*;
 
+import dev.kadr.sources.Login;
+
 import org.junit.Test;
 
 import java.util.List;
@@ -50,5 +52,18 @@ public class VlcOptionsTest {
         MediaOptions off = DEFAULT.withDeinterlace(MediaOptions.Deinterlace.OFF);
         assertTrue(VlcOptions.instance(off.deinterlace()).contains("--deinterlace=0"));
         assertTrue(VlcOptions.hardware(off));
+    }
+
+    @Test
+    public void loginsOfSharesAreOptionsAndNeverPartOfTheAddress() {
+        Login login = new Login("HOME\\anna", "a b:@/");
+        assertEquals(
+                List.of(":smb-domain=HOME", ":smb-user=anna", ":smb-pwd=a b:@/"),
+                VlcOptions.login("smb://nas/a", login));
+        assertEquals(
+                List.of(":sftp-user=HOME\\anna", ":sftp-pwd=a b:@/"),
+                VlcOptions.login("sftp://nas/a", login));
+        assertEquals(List.of(), VlcOptions.login("http://nas/a", login));
+        assertEquals(List.of(), VlcOptions.login("smb://nas/a", Login.NONE));
     }
 }

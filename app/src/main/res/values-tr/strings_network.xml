@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network">Ağ</string>
+    <string name="network_servers">Sunucular ve paylaşımlar</string>
+    <string name="network_servers_summary">NAS veya PC’deki videoları kopyalamadan oynatma</string>
+    <string name="network_add">Sunucu ekle</string>
+    <string name="network_found">Ağda bulunanlar</string>
+    <string name="network_empty">Henüz sunucu yok. Kadr yerel ağda arıyor. Diğerleri adresleriyle eklenebilir.</string>
+    <string name="network_folder_empty">Burada video veya klasör yok</string>
+    <string name="network_smb">Windows paylaşımı (SMB)</string>
+    <string name="network_ftps">TLS ile FTP</string>
+    <string name="network_address">Adres</string>
+    <string name="network_name">Ad (isteğe bağlı)</string>
+    <string name="network_user">Kullanıcı adı</string>
+    <string name="network_user_missing">Kullanıcı adı eksik</string>
+    <string name="network_password">Parola</string>
+    <string name="network_password_kept">Değişmedi</string>
+    <string name="network_note">Giriş bilgileri bu cihazda şifreli olarak saklanır.</string>
+    <string name="network_note_open">Bu protokol her şeyi şifrelemeden gönderir. Yalnızca güvenilir ağlarda kullanın.</string>
+    <string name="network_connect">Bağlan</string>
+    <string name="network_connecting">Bağlanıyor…</string>
+    <string name="network_change">Erişimi değiştir</string>
+    <string name="network_remove_hint">Sunucu giriş bilgileriyle birlikte kaldırılır, videoları kitaplıktan silinir. Sunucudaki dosyalar değişmez.</string>
+    <string name="network_to_library">Kitaplığa ekle</string>
+    <string name="network_added">Kitaplığa eklendi</string>
+    <string name="network_folder_to_library">Klasörü kitaplığa ekle</string>
+    <string name="network_error_cancelled">İptal edildi.</string>
+    <string name="network_error_address">Bu adres geçersiz. Sunucuyu ve klasörü giriş bilgileri olmadan girin.</string>
+    <string name="network_error_unreachable">Sunucuya ulaşılamıyor. Adresi ve açık olup olmadığını kontrol edin.</string>
+    <string name="network_error_timeout">Sunucu yanıt vermiyor.</string>
+    <string name="network_error_untrusted">Güvenli bağlantı kurulamadı. Bu cihaz sunucunun sertifikasına güvenmiyor.</string>
+    <string name="network_error_login">Sunucu erişimi reddediyor. Kullanıcı adını ve parolayı kontrol edin.</string>
+    <string name="network_error_not_found">Bu klasör veya dosya artık sunucuda yok.</string>
+    <string name="network_error_server">Sunucu bir hata bildiriyor. Daha sonra yeniden deneyin.</string>
+    <string name="network_error_format">Yanıt bu sunucu türüne uymuyor. Türü ve adresi kontrol edin.</string>
+    <string name="network_error_large">Bu klasör gösterilemeyecek kadar büyük.</string>
+    <string name="network_error_unsupported">Bu sunucu bunu yapamaz.</string>
+    <string name="network_error_protected">Bu video korumalı veya birçok parçadan oluşuyor ve indirilemez.</string>
+    <string name="network_error_space">Yeterli boş alan yok.</string>
+    <string name="network_error_storage">Veriler bu cihaza kaydedilemedi.</string>
+</resources>

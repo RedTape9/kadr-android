@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network">Network</string>
+    <string name="network_servers">Servers and shares</string>
+    <string name="network_servers_summary">Play videos from a NAS or PC without copying them</string>
+    <string name="network_add">Add server</string>
+    <string name="network_found">Found in the network</string>
+    <string name="network_empty">No servers yet. Kadr is looking for servers in the local network. Others can be added by address.</string>
+    <string name="network_folder_empty">No videos or folders here</string>
+    <string name="network_smb">Windows share (SMB)</string>
+    <string name="network_sftp" translatable="false">SFTP (SSH)</string>
+    <string name="network_ftp" translatable="false">FTP</string>
+    <string name="network_ftps">FTP with TLS</string>
+    <string name="network_webdav" translatable="false">WebDAV</string>
+    <string name="network_nfs" translatable="false">NFS</string>
+    <string name="network_address">Address</string>
+    <string name="network_example" translatable="false">192.168.1.10/videos</string>
+    <string name="network_example_web" translatable="false">https://cloud.example.com/dav</string>
+    <string name="network_name">Name (optional)</string>
+    <string name="network_user">User name</string>
+    <string name="network_user_missing">User name is missing</string>
+    <string name="network_password">Password</string>
+    <string name="network_password_kept">Unchanged</string>
+    <string name="network_note">The login is stored encrypted on this device.</string>
+    <string name="network_note_open">This protocol sends everything unencrypted. Use it only in a trusted network.</string>
+    <string name="network_connect">Connect</string>
+    <string name="network_connecting">Connecting…</string>
+    <string name="network_change">Change access</string>
+    <string name="network_remove_hint">The server is removed with its login, and its videos disappear from the library. Files on the server are not changed.</string>
+    <string name="network_to_library">Add to library</string>
+    <string name="network_added">Added to library</string>
+    <string name="network_folder_to_library">Add folder to library</string>
+    <string name="network_error_cancelled">Cancelled.</string>
+    <string name="network_error_address">This address isn’t valid. Enter the server and folder without a login.</string>
+    <string name="network_error_unreachable">The server can’t be reached. Check the address and whether it is switched on.</string>
+    <string name="network_error_timeout">The server doesn’t answer.</string>
+    <string name="network_error_untrusted">The secure connection failed. The server’s certificate isn’t trusted by this device.</string>
+    <string name="network_error_login">The server refuses access. Check user name and password.</string>
+    <string name="network_error_not_found">This folder or file no longer exists on the server.</string>
+    <string name="network_error_server">The server reports an error. Try again later.</string>
+    <string name="network_error_format">The answer isn’t what this kind of server sends. Check the kind and address.</string>
+    <string name="network_error_large">This folder is too large to show.</string>
+    <string name="network_error_unsupported">This server can’t do that.</string>
+    <string name="network_error_protected">This video is protected or consists of many pieces and can’t be downloaded.</string>
+    <string name="network_error_space">There isn’t enough free storage.</string>
+    <string name="network_error_storage">The data couldn’t be saved on this device.</string>
+</resources>

@@ -37,12 +37,14 @@ androidComponents {
 dependencies {
     implementation project(':core')
     implementation project(':iptv')
+    implementation project(':sources')
     implementation 'org.videolan.android:libvlc-all:3.7.8'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation testFixtures(project(':core'))
     testImplementation testFixtures(project(':core'))
     testImplementation testFixtures(project(':iptv'))
+    testImplementation testFixtures(project(':sources'))
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
 }

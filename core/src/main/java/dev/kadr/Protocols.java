@@ -9,7 +9,11 @@ public final class Protocols {
     private static final Set<String> PLAYABLE =
             Set.of(
                     "http", "https", "rtsp", "rtp", "udp", "rtmp", "rtmpt", "mms", "mmsh", "mmst",
-                    "rist");
+                    "rist", "smb", "sftp", "nfs");
+
+    /** Videos on saved servers; how to reach them is found out right before playback. */
+    private static final String SERVER = "kadr";
+
 
     /** Common ones that the bundled LibVLC was built without. */
     private static final Set<String> MISSING = Set.of("srt", "rtmps", "rtmpe", "rtmpte", "rtsps");
@@ -32,7 +36,7 @@ public final class Protocols {
     /** Whether it is a network address at all, playable or not. */
     public static boolean network(String address) {
         String scheme = scheme(address);
-        return PLAYABLE.contains(scheme) || MISSING.contains(scheme);
+        return PLAYABLE.contains(scheme) || MISSING.contains(scheme) || SERVER.equals(scheme);
     }
 
     public static boolean playable(String address) {
