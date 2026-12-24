@@ -267,6 +267,19 @@ public class StorageTest {
         }
     }
 
+    private static List<String> tablesSinceVersionTwo(SQLiteDatabase raw) {
+        List<String> result = new ArrayList<>();
+        try (var c =
+                raw.rawQuery(
+                        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT IN"
+                                + " ('videos', 'marks', 'playlists', 'playlist_items',"
+                                + " 'android_metadata')",
+                        null)) {
+            while (c.moveToNext()) result.add(c.getString(0));
+        }
+        return result;
+    }
+
     @Test
     public void versionOneGainsChoicesAndKeepsItsData() {
         restart();
@@ -278,8 +291,7 @@ public class StorageTest {
                         context.getDatabasePath("kadr.db").getPath(),
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
-            for (String table : List.of("choices", "ignored", "files", "folders", "rules"))
-                raw.execSQL("DROP TABLE " + table);
+            for (String table : tablesSinceVersionTwo(raw)) raw.execSQL("DROP TABLE " + table);
             raw.setVersion(1);
         }
         Contents upgraded = restart();
@@ -399,7 +411,7 @@ public class StorageTest {
                         SQLiteDatabase.OPEN_READWRITE)) {
             for (String table : List.of("ignored", "files", "folders", "rules"))
                 raw.execSQL("DROP TABLE " + table);
-            raw.setVersion(2);
+            raw.setVersion(4);
         }
         assertEquals(3, restart().videos().size());
         assertEquals(

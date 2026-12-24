@@ -3,7 +3,7 @@
 <resources>
     <string name="backup">Резервна копія</string>
     <string name="backup_save">Створити копію</string>
-    <string name="backup_save_summary">Налаштування, медіатека з історією та закладками, плейлисти. Самі відео не входять.</string>
+    <string name="backup_save_summary">Налаштування, медіатека з історією та закладками, плейлисти, ТВ-джерела з вибраним. Відео та вставлені текстом списки каналів не входять.</string>
     <string name="backup_open">Відновити копію</string>
     <string name="backup_open_summary">Показує вміст файлу, перш ніж щось зміниться</string>
     <string name="backup_from">Копія від %1$s</string>

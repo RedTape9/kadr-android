@@ -22,7 +22,10 @@ public final class OpenActivity extends Screen {
         super.onCreate(state);
         documents = new Documents(getContentResolver());
         Shared shared = Shared.of(this, getIntent());
-        if (!shared.files().isEmpty()) files(shared);
+        if (shared.files().isEmpty() && shared.text().contains("#EXTINF")) {
+            ChannelLists.open(this, shared.text());
+            finish();
+        } else if (!shared.files().isEmpty()) files(shared);
         else if (!shared.links().isEmpty()) links(shared);
         else {
             toast(R.string.open_unsupported);
@@ -94,6 +97,7 @@ public final class OpenActivity extends Screen {
                         PlaylistReader.Kind kind = PlaylistReader.kind(loaded.text());
                         PlaylistFile list =
                                 kind == PlaylistReader.Kind.HLS
+                                                || kind == PlaylistReader.Kind.CHANNELS
                                         ? new PlaylistFile("", List.of())
                                         : PlaylistReader.read(loaded.text());
                         deliver(() -> open(uri, title, kind, list, loaded.address()));
@@ -106,11 +110,16 @@ public final class OpenActivity extends Screen {
     private void open(
             Uri uri, String title, PlaylistReader.Kind kind, PlaylistFile list, String base) {
         boolean file = "content".equals(uri.getScheme());
-        if (kind == PlaylistReader.Kind.CHANNELS && ChannelLists.open(this, uri)) finish();
-        else if (kind == PlaylistReader.Kind.HLS || kind == PlaylistReader.Kind.UNKNOWN && !file)
+        boolean unknown = kind == PlaylistReader.Kind.UNKNOWN;
+        // An address with a login must not end up in the library, where it is not encrypted.
+        if (kind == PlaylistReader.Kind.CHANNELS
+                || unknown && !file && Links.confidential(uri.toString())) {
+            ChannelLists.open(this, uri);
+            finish();
+        } else if (kind == PlaylistReader.Kind.HLS || unknown && !file)
             // The player explains why an address cannot be reached.
             play(List.of(new Item(uri.toString(), title)), file);
-        else if (kind == PlaylistReader.Kind.UNKNOWN && (list == null || !file)) fail();
+        else if (unknown && list == null) fail();
         else app().library.whenReady(() -> play(list, base));
     }
 

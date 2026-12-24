@@ -6,5 +6,6 @@
     <string name="failure_denied">The server refuses access. Check the login or subscription.</string>
     <string name="failure_not_found">Nothing was found at this address. It may have been moved or deleted.</string>
     <string name="failure_format">This video can’t be played. It may be damaged or in an unknown format.</string>
+    <string name="failure_protocol">This stream uses a protocol that Kadr’s player engine doesn’t support, such as SRT or RTMPS.</string>
     <string name="failure_audio_busy">A call or another app is using the sound right now.</string>
 </resources>

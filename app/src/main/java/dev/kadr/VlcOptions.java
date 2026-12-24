@@ -28,6 +28,11 @@ final class VlcOptions {
         if (options.networkBuffer() > 0)
             result.add(":network-caching=" + options.networkBuffer());
         if (options.rtspOverTcp()) result.add(":rtsp-tcp");
+        if (!options.proxy().isEmpty()) result.add(":http-proxy=http://" + options.proxy());
+        if (options.maxHeight() > 0) {
+            result.add(":preferred-resolution=" + options.maxHeight());
+            result.add(":adaptive-maxheight=" + options.maxHeight());
+        }
         return result;
     }
 

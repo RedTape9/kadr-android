@@ -7,5 +7,6 @@
     <string name="failure_denied">El servidor deniega el acceso. Compruebe los datos de acceso o la suscripción.</string>
     <string name="failure_not_found">No se encontró nada en esta dirección. Quizá se haya movido o eliminado.</string>
     <string name="failure_format">Este vídeo no se puede reproducir. Puede estar dañado o tener un formato desconocido.</string>
+    <string name="failure_protocol">Esta emisión usa un protocolo que el reproductor de Kadr no admite, como SRT o RTMPS.</string>
     <string name="failure_audio_busy">Una llamada u otra aplicación está usando el sonido.</string>
 </resources>

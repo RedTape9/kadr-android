@@ -3,7 +3,7 @@
 <resources>
     <string name="backup">Copia de seguridad</string>
     <string name="backup_save">Crear copia</string>
-    <string name="backup_save_summary">Ajustes, biblioteca con historial y marcadores, listas. Los vídeos no se incluyen.</string>
+    <string name="backup_save_summary">Ajustes, biblioteca con historial y marcadores, listas, fuentes de TV con favoritos. Los vídeos y las listas de canales pegadas no se incluyen.</string>
     <string name="backup_open">Restaurar copia</string>
     <string name="backup_open_summary">Muestra el contenido de un archivo antes de cambiar nada</string>
     <string name="backup_from">Copia del %1$s</string>

@@ -13,6 +13,17 @@ A video player for Android 8.1 and later. The interface is available in English,
 3. Open playlists with the list button in the header. Inside a playlist, drag entries by their handle; tapping the handle with a D-pad or screen reader opens a menu instead. Playlists can be renamed, copied, and imported or exported as M3U, XSPF and PLS. A filter can be kept as a dynamic playlist.
 4. Kadr also opens videos, links and playlist files from other apps, and accepts shared links and files. Entries of foreign lists lead into the network or to videos already in the library, never to other local files.
 
+## Live TV
+
+Kadr does not include any channels. Under **Live TV**, add your own M3U list (address, file, text or via the share menu) or an Xtream account. Logins are encrypted with the Android Keystore.
+
+- **Finding:** groups, search across channels, programmes, films and series, favorites, own groups and recently watched channels. Touch and hold a channel to change it, or to select several.
+- **Watching:** swipe sideways, use the channel or arrow keys, or type a number. The list button shows channels and programme over the picture. If a stream fails, Kadr tries the next variant.
+- **Programme guide:** XMLTV as an address or file, also gz, xz and zip. Many lists bring their own.
+- **Sources:** update automatically, optionally only on Wi-Fi, with a quality limit, buffer, proxy and udpxy.
+
+[docs/protokolle.md](docs/protokolle.md) (German) lists the supported protocols.
+
 ## Playback
 
 | Action | Where to find it |
@@ -37,7 +48,7 @@ If a network stream breaks off, Kadr reconnects by itself, waiting longer each t
 
 ### Backup
 
-Settings → Backup saves settings, history, favorites, bookmarks, folders and playlists to a file and restores all or some of them, completing or replacing the present state. Addresses that seem to contain login data are only included on request and encrypted with a password (PBKDF2, AES-256-GCM). On a new device, add the same folders again so that Android grants access.
+Settings → Backup saves settings, history, favorites, bookmarks, folders, playlists and TV sources to a file and restores all or some of them, completing or replacing the present state. Addresses that seem to contain login data are only included on request and encrypted with a password (PBKDF2, AES-256-GCM). On a new device, add the same folders again so that Android grants access.
 
 ### Compatibility and data
 
@@ -59,6 +70,7 @@ The debug APK is signed with a test key. Publishing requires a separate release 
 | Suite | Command |
 | --- | --- |
 | Core without Android | `./gradlew :core:test` |
+| IPTV without Android | `./gradlew :iptv:test` |
 | Interface, storage, service and Robolectric rendering | `./gradlew :app:testDebugUnitTest` |
 | Decoding on a connected Android test device | `./gradlew :app:connectedDebugAndroidTest` |
 
@@ -67,6 +79,7 @@ The device tests open synthetic clips through a private FileProvider in the debu
 ## Architecture
 
 - **core** — a Java 17 module without Android. `Library` handles the catalog and positions, `MediaFiles` folders and missing files, `Catalog` views and filters, `Backup` backups made of independent `BackupPart`s, `Playlists` the collections, `Playback` the queue and repeat rules, `Session` transitions and saving, and `Controls` gesture calculations and subtitle limits.
+- **iptv** — a Java 17 module without Android. `IptvSource` is the interface for every format, implemented by `M3uSource` and `XtreamSource`; `XmltvGuide` reads programme guides, `Http` downloads with limits. Everything is streamed. In the app, `Iptv` is the entry point for the screens, and `LiveTv` plays channels through the same `PlaybackService`.
 - **app** — Android adapters and the interface. `Storage` implements the stores of the core on a background thread, using the SQLite schema in `Database`; `LegacyData` imports the data of version 0.1.0, `VlcEngine` implements `VideoEngine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
 - **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlayerMenus`. Settings are declared as a typed `Setting` in core and shown by one line in `SettingsCatalog`; search and navigation follow from that. Schema changes go into a new step in `Database.migrate`. Only `VlcEngine` and `VlcMedia` know LibVLC. Another video engine has to implement `VideoEngine` and pass `MediaEngineContract`.
 - **Translations** — all interface text lives in `app/src/main/res/values*/strings*.xml`, with English as the default. To add a language, add a `values-<code>` folder with the complete set of strings and its code to `Preferences.LANGUAGE` and `locales_config.xml`. `StringResourcesTest` lists every missing text with its English original. Spanish, French, Italian, Polish, Turkish, Ukrainian and Arabic are machine translations that native speakers have not reviewed yet.

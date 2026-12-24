@@ -3,23 +3,23 @@ package dev.kadr;
 import android.content.Intent;
 import android.net.Uri;
 
-/**
- * The place where opened lists of television channels are handed over. The television area takes
- * them as soon as it is part of the app; until then they are opened like any other playlist.
- */
+/** Hands opened lists of television channels over to the TV sources, which ask before adding. */
 final class ChannelLists {
-    static final String SCREEN = "dev.kadr.SourcesActivity";
-
     private ChannelLists() {}
 
-    /** Returns false if there is nobody to take the list. */
-    static boolean open(Screen screen, Uri list) {
-        Intent intent =
+    static void open(Screen screen, Uri list) {
+        screen.startActivity(
                 new Intent(Intent.ACTION_VIEW, list)
-                        .setClassName(screen, SCREEN)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        if (screen.getPackageManager().resolveActivity(intent, 0) == null) return false;
-        screen.startActivity(intent);
-        return true;
+                        .setClass(screen, SourcesActivity.class)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }
+
+    /** For a list that was shared as text. */
+    static void open(Screen screen, String text) {
+        screen.startActivity(
+                new Intent(Intent.ACTION_SEND)
+                        .setClass(screen, SourcesActivity.class)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, text));
     }
 }

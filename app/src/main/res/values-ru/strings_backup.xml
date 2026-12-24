@@ -2,7 +2,7 @@
 <resources>
     <string name="backup">Резервная копия</string>
     <string name="backup_save">Создать копию</string>
-    <string name="backup_save_summary">Настройки, медиатека с историей и закладками, плейлисты. Сами видео не входят.</string>
+    <string name="backup_save_summary">Настройки, медиатека с историей и закладками, плейлисты, ТВ-источники с избранным. Видео и вставленные текстом списки каналов не входят.</string>
     <string name="backup_open">Восстановить копию</string>
     <string name="backup_open_summary">Показывает содержимое файла до внесения изменений</string>
     <string name="backup_from">Копия от %1$s</string>
@@ -10,7 +10,7 @@
     <string name="backup_replace">Заменить</string>
     <string name="backup_replace_confirm">Текущее содержимое выбранных разделов сначала будет удалено.</string>
     <string name="backup_secrets">Включить данные для входа?</string>
-    <string name="backup_secrets_hint">Некоторые адреса содержат данные для входа или ключи. Они сохраняются только в зашифрованном паролем виде и без него не восстанавливаются.</string>
+    <string name="backup_secrets_hint">Некоторые записи содержат данные для входа или личные адреса. Они сохраняются только в зашифрованном паролем виде и без него не восстанавливаются.</string>
     <string name="backup_password">Пароль</string>
     <string name="backup_repeat">Повторите пароль</string>
     <string name="backup_password_short">Минимальная длина: %1$d</string>

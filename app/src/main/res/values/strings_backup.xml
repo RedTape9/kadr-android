@@ -2,7 +2,7 @@
 <resources>
     <string name="backup">Backup</string>
     <string name="backup_save">Create backup</string>
-    <string name="backup_save_summary">Settings, library with history and bookmarks, playlists. The videos themselves are not included.</string>
+    <string name="backup_save_summary">Settings, library with history and bookmarks, playlists, TV sources with favorites. Videos and pasted channel lists are not included.</string>
     <string name="backup_open">Restore backup</string>
     <string name="backup_open_summary">Shows what a file contains before anything changes</string>
     <string name="backup_from">Backup from %1$s</string>
@@ -10,7 +10,7 @@
     <string name="backup_replace">Replace</string>
     <string name="backup_replace_confirm">The present content of the chosen areas is deleted first.</string>
     <string name="backup_secrets">Include login data?</string>
-    <string name="backup_secrets_hint">Some addresses contain login data or keys. They are only saved encrypted with a password, and cannot be restored without it.</string>
+    <string name="backup_secrets_hint">Some entries contain login data or private addresses. They are only saved encrypted with a password, and cannot be restored without it.</string>
     <string name="backup_password">Password</string>
     <string name="backup_repeat">Repeat password</string>
     <string name="backup_password_short">At least %1$d characters</string>

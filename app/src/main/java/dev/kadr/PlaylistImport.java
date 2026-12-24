@@ -23,11 +23,15 @@ final class PlaylistImport {
                 () -> {
                     try {
                         String file = new Documents(screen.getContentResolver()).title(uri);
-                        PlaylistFile list =
-                                PlaylistReader.read(
-                                        RemoteText.read(screen.getContentResolver(), uri).text());
-                        String name = list.name().isEmpty() ? plain(file) : list.name();
-                        deliver(new Read(name, list));
+                        String text = RemoteText.read(screen.getContentResolver(), uri).text();
+                        PlaylistReader.Kind kind = PlaylistReader.kind(text);
+                        if (kind == PlaylistReader.Kind.CHANNELS) {
+                            screen.runOnUiThread(() -> ChannelLists.open(screen, uri));
+                            return;
+                        }
+                        if (kind == PlaylistReader.Kind.HLS) throw new IOException("A stream");
+                        PlaylistFile list = PlaylistReader.read(text);
+                        deliver(new Read(list.name().isEmpty() ? plain(file) : list.name(), list));
                     } catch (IOException unreadable) {
                         deliver(null);
                     }

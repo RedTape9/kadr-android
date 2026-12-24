@@ -3,7 +3,7 @@
 <resources>
     <string name="backup">النسخ الاحتياطي</string>
     <string name="backup_save">إنشاء نسخة احتياطية</string>
-    <string name="backup_save_summary">الإعدادات والمكتبة مع السجل والإشارات المرجعية وقوائم التشغيل. الفيديوهات نفسها غير مشمولة.</string>
+    <string name="backup_save_summary">الإعدادات والمكتبة مع السجل والإشارات المرجعية وقوائم التشغيل ومصادر التلفاز مع المفضلة. الفيديوهات وقوائم القنوات الملصقة غير مشمولة.</string>
     <string name="backup_open">استعادة نسخة احتياطية</string>
     <string name="backup_open_summary">يعرض محتوى الملف قبل تغيير أي شيء</string>
     <string name="backup_from">نسخة احتياطية من %1$s</string>

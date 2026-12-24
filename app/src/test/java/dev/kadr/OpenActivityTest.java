@@ -150,32 +150,35 @@ public class OpenActivityTest {
         assertEquals(list, view(list).getDataString()); // The player explains the problem.
     }
 
-    private Intent channels() {
-        Uri file = Uri.parse("content://files/tv.m3u");
-        shadowOf(app.getContentResolver())
-                .registerInputStream(
-                        file,
-                        new ByteArrayInputStream(
-                                "#EXTM3U\n#EXTINF:-1 tvg-id=\"1\" group-title=\"N\",Eins\nhttp://h.example/1\n"
-                                        .getBytes(StandardCharsets.UTF_8)));
-        return open(new Intent(Intent.ACTION_VIEW).setDataAndType(file, "audio/x-mpegurl"));
+    private void handed(Intent intent, String address) {
+        assertEquals(SourcesActivity.class.getName(), intent.getComponent().getClassName());
+        assertEquals(address, intent.getDataString());
+        assertTrue(app.library.list("", false).isEmpty());
     }
 
     @Test
-    public void channelListsGoToTheTelevisionAreaIfThereIsOne() {
-        assertEquals("http://h.example/1", channels().getDataString());
-        assertEquals("Eins", app.library.get("http://h.example/1").title());
-        ResolveInfo television = new ResolveInfo();
-        television.activityInfo = new ActivityInfo();
-        television.activityInfo.packageName = app.getPackageName();
-        television.activityInfo.name = ChannelLists.SCREEN;
-        Intent expected =
-                new Intent(Intent.ACTION_VIEW, Uri.parse("content://files/tv.m3u"))
-                        .setClassName(app, ChannelLists.SCREEN);
-        shadowOf(app.getPackageManager()).addResolveInfoForIntent(expected, television);
-        Intent handed = channels();
-        assertEquals(ChannelLists.SCREEN, handed.getComponent().getClassName());
-        assertEquals("content://files/tv.m3u", handed.getDataString());
+    public void channelListsGoToTheTelevisionArea() {
+        String list = "#EXTM3U\n#EXTINF:-1 tvg-id=\"1\" group-title=\"N\",Eins\nhttp://h.example/1\n";
+        Uri file = Uri.parse("content://files/tv.m3u");
+        shadowOf(app.getContentResolver())
+                .registerInputStream(
+                        file, new ByteArrayInputStream(list.getBytes(StandardCharsets.UTF_8)));
+        Intent typed = new Intent(Intent.ACTION_VIEW).setDataAndType(file, "audio/x-mpegurl");
+        handed(open(typed), file.toString());
+        // Far larger than any playlist would be accepted.
+        String huge = serve("/tv.m3u", ok(list + "#\n".repeat(5 << 20)));
+        handed(view(huge), huge);
+        String shared = serve("/tv.m3u8", ok(list));
+        handed(open(share("Liste: " + shared)), shared);
+        Intent text = open(share(list));
+        handed(text, null);
+        assertEquals(list, text.getStringExtra(Intent.EXTRA_TEXT));
+    }
+
+    @Test
+    public void unreachableListWithAKeyIsNotStored() {
+        String list = serve("/tv.m3u?token=x", "HTTP/1.1 403 No\r\nConnection: close\r\n\r\n");
+        handed(view(list), list);
     }
 
     private boolean accepts(Intent intent) {
@@ -199,6 +202,23 @@ public class OpenActivityTest {
                                         .setDataAndType(Uri.parse(address), type)));
         assertTrue(accepts(new Intent(Intent.ACTION_SEND).setType("text/plain")));
         assertTrue(accepts(new Intent(Intent.ACTION_SEND_MULTIPLE).setType("video/*")));
+    }
+
+    @Test
+    public void onlyOneScreenAnswersOtherApps() {
+        for (Intent intent :
+                List.of(
+                        share("x"),
+                        new Intent(Intent.ACTION_VIEW)
+                                .setDataAndType(Uri.parse("content://a/1"), "audio/x-mpegurl")))
+            assertEquals(
+                    1,
+                    app.getPackageManager()
+                            .queryIntentActivities(
+                                    intent.addCategory(Intent.CATEGORY_DEFAULT)
+                                            .setPackage(app.getPackageName()),
+                                    0)
+                            .size());
     }
 
     @Test

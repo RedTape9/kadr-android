@@ -32,6 +32,10 @@ final class Storage
         database = new Database(context, legacy::read);
     }
 
+    Database database() {
+        return database;
+    }
+
     /** Reads everything in the background and delivers it on the main thread. */
     void load(Consumer<Contents> loaded) {
         io.execute(

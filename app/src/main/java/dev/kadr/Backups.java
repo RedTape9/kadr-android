@@ -31,12 +31,17 @@ final class Backups {
         worker.shutdown();
     }
 
-    /** Areas that take part. A new one adds a line here and its title in {@link #title}. */
-    static List<BackupPart> parts(Kadr app) {
+    /**
+     * Areas that take part. A new one adds a line here and its title in {@link #title}.
+     *
+     * @param tv what was read for saving; null for restoring
+     */
+    static List<BackupPart> parts(Kadr app, IptvArchive.Content tv) {
         return List.of(
                 new SettingsBackup(app.settings, new PreferenceStore(app)::all),
                 new LibraryBackup(app.library, app.files, app.remembered),
-                new PlaylistsBackup(app.playlists, app.smart));
+                new PlaylistsBackup(app.playlists, app.smart),
+                new IptvBackup(app.iptv, tv));
     }
 
     private static int title(BackupPart part) {
@@ -44,6 +49,7 @@ final class Backups {
             case "settings" -> R.string.settings;
             case "library" -> R.string.settings_library;
             case "playlists" -> R.string.playlists;
+            case "iptv" -> R.string.iptv_sources;
             default -> throw new IllegalArgumentException(part.name());
         };
     }
@@ -94,8 +100,23 @@ final class Backups {
     }
 
     private void collect(Uri file) {
+        screen.app()
+                .iptv
+                .archive(
+                        tv -> {
+                            if (screen.isDestroyed()) return;
+                            if (tv != null) collect(file, tv);
+                            else {
+                                // Better none than one that silently lacks something.
+                                discard(file);
+                                screen.toast(R.string.playlist_export_failed);
+                            }
+                        });
+    }
+
+    private void collect(Uri file, IptvArchive.Content tv) {
         Backup.Content content =
-                Backup.collect(parts(screen.app()), System.currentTimeMillis());
+                Backup.collect(parts(screen.app(), tv), System.currentTimeMillis());
         if (content.secrets().isEmpty()) write(file, content, null);
         else askForNewPassword(file, content);
     }
@@ -260,7 +281,7 @@ final class Backups {
 
     private void preview(Backup backup) {
         List<BackupPart> parts = new ArrayList<>();
-        for (BackupPart part : parts(screen.app())) if (backup.count(part) > 0) parts.add(part);
+        for (BackupPart part : parts(screen.app(), null)) if (backup.count(part) > 0) parts.add(part);
         if (parts.isEmpty()) {
             explain(BackupException.Reason.DAMAGED);
             return;

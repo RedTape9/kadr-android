@@ -9,7 +9,7 @@ import android.widget.*;
 
 /** The bar between the main areas: below the content, or beside it where there is more width. */
 final class Navigation {
-    private static final int RAIL = 88, WIDE = 600;
+    private static final int RAIL = 108, WIDE = 600;
 
     private Navigation() {}
 

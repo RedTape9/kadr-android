@@ -93,7 +93,11 @@ final class VlcEngine implements VideoEngine {
     public void load(String source, long start, MediaOptions options) {
         close();
         offset = start;
-        stream = Library.stream(source);
+        stream = Protocols.network(source);
+        if (stream && !Protocols.playable(source)) {
+            fail(Failure.PROTOCOL);
+            return;
+        }
         if (options.deinterlace() != deinterlace) recreate(options.deinterlace());
         try {
             Media media = media(Uri.parse(source));

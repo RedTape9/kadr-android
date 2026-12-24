@@ -3,7 +3,7 @@
 <resources>
     <string name="backup">Sauvegarde</string>
     <string name="backup_save">Créer une sauvegarde</string>
-    <string name="backup_save_summary">Réglages, bibliothèque avec historique et signets, playlists. Les vidéos ne sont pas incluses.</string>
+    <string name="backup_save_summary">Réglages, bibliothèque avec historique et signets, playlists, sources TV avec favoris. Les vidéos et les listes de chaînes collées ne sont pas incluses.</string>
     <string name="backup_open">Restaurer une sauvegarde</string>
     <string name="backup_open_summary">Montre le contenu d’un fichier avant toute modification</string>
     <string name="backup_from">Sauvegarde du %1$s</string>

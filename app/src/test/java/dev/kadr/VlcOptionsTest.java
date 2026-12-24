@@ -33,6 +33,16 @@ public class VlcOptionsTest {
     }
 
     @Test
+    public void passesProxyAndQualityLimit() {
+        assertEquals(
+                List.of(
+                        ":http-proxy=http://p:80",
+                        ":preferred-resolution=720",
+                        ":adaptive-maxheight=720"),
+                VlcOptions.media(DEFAULT.withProxy("p:80").withMaxHeight(720)));
+    }
+
+    @Test
     public void deinterlacingNeedsSoftwareDecoding() {
         MediaOptions on = DEFAULT.withDeinterlace(MediaOptions.Deinterlace.ON);
         assertTrue(VlcOptions.instance(on.deinterlace()).contains("--deinterlace=1"));

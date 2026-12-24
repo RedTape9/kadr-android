@@ -3,7 +3,7 @@
 <resources>
     <string name="backup">Yedekleme</string>
     <string name="backup_save">Yedek oluştur</string>
-    <string name="backup_save_summary">Ayarlar, geçmiş ve yer işaretleriyle kitaplık, listeler. Videoların kendisi dahil değildir.</string>
+    <string name="backup_save_summary">Ayarlar, geçmiş ve yer işaretleriyle kitaplık, listeler, favorileriyle TV kaynakları. Videolar ve yapıştırılan kanal listeleri dahil değildir.</string>
     <string name="backup_open">Yedeği geri yükle</string>
     <string name="backup_open_summary">Bir şey değişmeden önce dosyanın içeriğini gösterir</string>
     <string name="backup_from">%1$s tarihli yedek</string>

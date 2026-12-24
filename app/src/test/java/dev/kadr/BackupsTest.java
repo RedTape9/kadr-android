@@ -117,6 +117,7 @@ public class BackupsTest {
     public void secretsNeedAPassword() {
         app.library.add(SECRET, "Geheim");
         ByteArrayOutputStream out = save();
+        until(() -> dialog() != null);
         assertEquals(0, out.size());
         inputs().get(0).setText("kurz");
         press(AlertDialog.BUTTON_POSITIVE);

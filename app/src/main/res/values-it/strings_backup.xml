@@ -3,7 +3,7 @@
 <resources>
     <string name="backup">Backup</string>
     <string name="backup_save">Crea backup</string>
-    <string name="backup_save_summary">Impostazioni, raccolta con cronologia e segnalibri, playlist. I video non sono inclusi.</string>
+    <string name="backup_save_summary">Impostazioni, raccolta con cronologia e segnalibri, playlist, sorgenti TV con preferiti. I video e gli elenchi di canali incollati non sono inclusi.</string>
     <string name="backup_open">Ripristina backup</string>
     <string name="backup_open_summary">Mostra il contenuto di un file prima di modificare qualcosa</string>
     <string name="backup_from">Backup del %1$s</string>

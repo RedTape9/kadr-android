@@ -3,7 +3,7 @@
 <resources>
     <string name="backup">Kopia zapasowa</string>
     <string name="backup_save">Utwórz kopię</string>
-    <string name="backup_save_summary">Ustawienia, biblioteka z historią i zakładkami, playlisty. Same filmy nie są zawarte.</string>
+    <string name="backup_save_summary">Ustawienia, biblioteka z historią i zakładkami, playlisty, źródła TV z ulubionymi. Filmy i wklejone listy kanałów nie są zawarte.</string>
     <string name="backup_open">Przywróć kopię</string>
     <string name="backup_open_summary">Pokazuje zawartość pliku, zanim cokolwiek się zmieni</string>
     <string name="backup_from">Kopia z %1$s</string>

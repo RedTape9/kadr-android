@@ -5,10 +5,11 @@ import android.net.Uri;
 
 import java.io.*;
 import java.net.*;
+import java.nio.charset.StandardCharsets;
 
 /** Reads playlist files of limited size from other apps or the network. */
 final class RemoteText {
-    private static final int TIMEOUT = 10_000, REDIRECTS = 5;
+    private static final int TIMEOUT = 10_000, REDIRECTS = 5, HEAD = 1 << 16;
 
     /**
      * @param address where the text finally came from; empty for a file
@@ -22,7 +23,7 @@ final class RemoteText {
         if (!"content".equals(uri.getScheme())) return fetch(uri.toString());
         try (InputStream in = resolver.openInputStream(uri)) {
             if (in == null) throw new IOException("No content");
-            return new Loaded(PlaylistReader.text(bytes(in)), "");
+            return new Loaded(text(in), "");
         } catch (RuntimeException denied) {
             throw new IOException("Not readable");
         }
@@ -44,7 +45,7 @@ final class RemoteText {
                     address = new URL(new URL(address), target).toString();
                 else if (status == HttpURLConnection.HTTP_OK)
                     try (InputStream in = connection.getInputStream()) {
-                        return new Loaded(PlaylistReader.text(bytes(in)), address);
+                        return new Loaded(text(in), address);
                     }
                 else throw new IOException("Status " + status);
             } finally {
@@ -54,8 +55,19 @@ final class RemoteText {
         throw new IOException("Too many redirects");
     }
 
-    private static byte[] bytes(InputStream in) throws IOException {
-        return bytes(in, PlaylistReader.MAX_BYTES);
+    /** Only the start of streams and channel lists, which others will load; those can be huge. */
+    private static String text(InputStream in) throws IOException {
+        PushbackInputStream whole = new PushbackInputStream(in, HEAD);
+        byte[] head = new byte[HEAD];
+        int length = 0;
+        for (int count; length < HEAD && (count = whole.read(head, length, HEAD - length)) != -1; )
+            length += count;
+        // The cut may go through a character, which does not matter for telling the kind.
+        String start = new String(head, 0, length, StandardCharsets.UTF_8);
+        PlaylistReader.Kind kind = PlaylistReader.kind(start);
+        if (kind == PlaylistReader.Kind.HLS || kind == PlaylistReader.Kind.CHANNELS) return start;
+        whole.unread(head, 0, length);
+        return PlaylistReader.text(bytes(whole, PlaylistReader.MAX_BYTES));
     }
 
     static byte[] bytes(InputStream in, int limit) throws IOException {

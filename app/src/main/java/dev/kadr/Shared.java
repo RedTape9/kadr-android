@@ -11,8 +11,9 @@ import java.util.*;
  * @param files readable through that app's permission
  * @param links checked network addresses
  * @param title of a single video; empty if unknown
+ * @param text as shared; may be empty
  */
-record Shared(List<Uri> files, List<String> links, String title) {
+record Shared(List<Uri> files, List<String> links, String title, String text) {
     private static final int MOST = 500;
 
     static Shared of(Context context, Intent intent) {
@@ -36,7 +37,16 @@ record Shared(List<Uri> files, List<String> links, String title) {
         if (files.isEmpty()) links.addAll(Links.find(text));
         String title = intent.getStringExtra("title");
         return new Shared(
-                new ArrayList<>(files), new ArrayList<>(links), title == null ? "" : title.trim());
+                new ArrayList<>(files),
+                new ArrayList<>(links),
+                title == null ? "" : title.trim(),
+                text);
+    }
+
+    /** Whether it is a file of another app. */
+    static boolean foreign(Context context, String address) {
+        Uri uri = Uri.parse(address);
+        return "content".equals(uri.getScheme()) && !own(context, uri);
     }
 
     /** Another app must not make this one open its own private files. */

@@ -6,6 +6,8 @@ public enum Failure {
     DENIED,
     NOT_FOUND,
     FORMAT,
+    /** The engine cannot speak the protocol of the address. */
+    PROTOCOL,
     AUDIO_BUSY;
 
     /** Reads an HTTP status after the engine gave up on the same address. */
