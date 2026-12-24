@@ -20,7 +20,8 @@ public final class PlayerActivity extends Screen {
     private ImageButton play, unlock;
     private TextView title, position, duration, speed, feedback;
     private SeekBar seek;
-    private boolean locked, bound, started, dragging, pending = true;
+    private SkipButton[] skips;
+    private boolean locked, bound, started, dragging, restored, pending = true;
     private PlayerMenus menus;
     PlaybackService service;
 
@@ -46,6 +47,7 @@ public final class PlayerActivity extends Screen {
             finish();
             return;
         }
+        restored = state != null;
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         stage = new GestureSurface(this);
         stage.setBackgroundColor(0xff000000);
@@ -68,7 +70,7 @@ public final class PlayerActivity extends Screen {
         unlock.setVisibility(View.GONE);
         FrameLayout.LayoutParams lp =
                 new FrameLayout.LayoutParams(dp(54), dp(54), Gravity.END | Gravity.CENTER_VERTICAL);
-        lp.rightMargin = dp(18);
+        lp.setMarginEnd(dp(18));
         stage.addView(unlock, lp);
         stage.setOnClickListener(v -> tap());
         stage.setContentDescription(getString(R.string.toggle_controls));
@@ -87,11 +89,13 @@ public final class PlayerActivity extends Screen {
 
     private void startSession() {
         service.engine.attach(surface);
+        service.preferences.attached();
         if (!pending) return;
         pending = false;
         String uri = getIntent().getDataString();
         Session session = service.session;
-        if (!"resume".equals(getIntent().getAction()) || session.current() == null) {
+        boolean resume = restored || "resume".equals(getIntent().getAction());
+        if (!resume || session.current() == null) {
             if (app().library.get(uri) == null) app().library.add(uri, "");
             session.start(app().queue, uri);
         }
@@ -104,6 +108,7 @@ public final class PlayerActivity extends Screen {
         super.onNewIntent(intent);
         setIntent(intent);
         pending = true;
+        restored = false;
         if (started && service != null) connect();
     }
 
@@ -114,13 +119,18 @@ public final class PlayerActivity extends Screen {
         handler.post(update);
     }
 
+    protected void onResume() {
+        super.onResume();
+        if (skips != null) for (SkipButton skip : skips) skip.refresh();
+    }
+
     protected void onStop() {
         started = false;
         handler.removeCallbacks(update);
         if (service != null) {
-            if (!service.background) service.pause();
+            if (!service.background()) service.pause();
             service.engine.detach();
-            if (isFinishing() && (!service.background || !service.engine.playing()))
+            if (isFinishing() && (!service.background() || !service.engine.playing()))
                 service.stopPlayback();
         }
         super.onStop();
@@ -219,8 +229,9 @@ public final class PlayerActivity extends Screen {
         handler.postDelayed(clear, 1000);
     }
 
-    void jump(int seconds) {
+    void jump(int direction) {
         if (!ready()) return;
+        int seconds = direction * app().settings.get(Preferences.SKIP);
         service.session.seek(service.engine.position() + seconds * 1000L);
         message(getString(R.string.seconds_short, Texts.signed(this, seconds)));
     }
@@ -249,9 +260,11 @@ public final class PlayerActivity extends Screen {
                 header, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP));
 
         LinearLayout transport = box(false);
+        transport.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        skips = new SkipButton[] {new SkipButton(this, -1), new SkipButton(this, 1)};
         transport.addView(tool(R.drawable.ic_prev, R.string.previous, () -> service.step(-1)));
-        for (int seconds : new int[] {-10, 10}) {
-            if (seconds > 0) {
+        for (SkipButton skip : skips) {
+            if (skip == skips[1]) {
                 play = tool(R.drawable.ic_pause, R.string.pause, () -> service.toggle());
                 play.setColorFilter(INK);
                 play.setBackground(tile(MINT, 38));
@@ -259,19 +272,6 @@ public final class PlayerActivity extends Screen {
                 play.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 transport.addView(play, dp(66), dp(66));
             }
-            TextView skip = heading(Texts.signed(this, seconds), 18);
-            int length = Math.abs(seconds);
-            skip.setContentDescription(
-                    getResources()
-                            .getQuantityString(
-                                    seconds < 0 ? R.plurals.skip_back : R.plurals.skip_forward,
-                                    length,
-                                    length));
-            skip.setOnClickListener(
-                    v -> {
-                        jump(seconds);
-                        hideLater();
-                    });
             transport.addView(skip, dp(64), dp(52));
         }
         transport.addView(tool(R.drawable.ic_next, R.string.next, () -> service.step(1)));
@@ -282,6 +282,7 @@ public final class PlayerActivity extends Screen {
         LinearLayout footer = box(true);
         pad(footer, 10, 6);
         LinearLayout timeline = box(false);
+        timeline.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         position = text("00:00", 13, WHITE);
         duration = text("00:00", 13, WHITE);
         seek = new SeekBar(this);
@@ -367,11 +368,11 @@ public final class PlayerActivity extends Screen {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
-                jump(-10);
+                jump(-1);
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                jump(10);
+                jump(1);
                 return true;
             }
         }

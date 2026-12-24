@@ -24,12 +24,15 @@ public class StorageTest {
     private final Context context = RuntimeEnvironment.getApplication();
     private Library library;
     private Playlists playlists;
+    private Remembered remembered;
 
     private Contents restart() {
         Contents[] loaded = new Contents[1];
         Storage storage = new Storage(context, Runnable::run);
         library = new Library(storage);
         playlists = new Playlists(storage, uri -> library.get(uri) != null);
+        remembered = new Remembered(storage);
+        storage.loadChoices(remembered::load);
         storage.load(
                 contents -> {
                     loaded[0] = contents;
@@ -246,7 +249,7 @@ public class StorageTest {
         assertEquals(NOTHING, restart());
         library.add("a", "Again");
         library.remove("a");
-        setVersion(1);
+        setVersion(Database.VERSION);
         assertEquals(500, restart().videos().get(0).position());
     }
 
@@ -258,6 +261,51 @@ public class StorageTest {
                         SQLiteDatabase.OPEN_READWRITE)) {
             raw.setVersion(version);
         }
+    }
+
+    @Test
+    public void versionOneGainsChoicesAndKeepsItsData() {
+        restart();
+        library.add("a", "A");
+        library.mark("a", 5);
+        playlists.add("X", "a");
+        try (SQLiteDatabase raw =
+                SQLiteDatabase.openDatabase(
+                        context.getDatabasePath("kadr.db").getPath(),
+                        null,
+                        SQLiteDatabase.OPEN_READWRITE)) {
+            raw.execSQL("DROP TABLE choices");
+            raw.setVersion(1);
+        }
+        Contents upgraded = restart();
+        assertEquals(List.of("a"), uris(upgraded));
+        assertEquals(List.of(5L), upgraded.videos().get(0).marks());
+        assertEquals(Map.of("X", List.of("a")), upgraded.playlists());
+        VideoChoices choices = new VideoChoices("2", "-1", 150, -50, VideoScale.CINEMA, 1.25f);
+        remembered.put("a", choices);
+        restart();
+        assertEquals(choices, remembered.get("a"));
+    }
+
+    @Test
+    public void choicesAreReplacedAndRemovedWithTheirVideo() {
+        restart();
+        library.add("a", "A");
+        library.add("b", "B");
+        remembered.put("a", new VideoChoices(null, null, 0, 0, null, 2f));
+        remembered.put("a", new VideoChoices("1", null, 0, 0, null, null));
+        remembered.put("b", new VideoChoices("3", null, 0, 0, null, null));
+        remembered.put("unknown", new VideoChoices("4", null, 0, 0, null, null));
+        assertEquals(2, count("choices"));
+        library.progress("a", 10, 100);
+        restart();
+        assertEquals(new VideoChoices("1", null, 0, 0, null, null), remembered.get("a"));
+        library.remove("a");
+        assertEquals(1, count("choices"));
+        remembered.forgetAll();
+        assertEquals(0, count("choices"));
+        restart();
+        assertEquals(VideoChoices.NONE, remembered.get("b"));
     }
 
     @Test

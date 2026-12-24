@@ -2,7 +2,7 @@
 
 [English](README.md) · **Deutsch** · [Русский](README.ru.md)
 
-Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch, Deutsch und Russisch, ohne Werbung, Konten oder Analysedienste.
+Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch, Deutsch, Spanisch, Französisch, Italienisch, Polnisch, Türkisch, Russisch, Ukrainisch und Arabisch, ohne Werbung, Konten oder Analysedienste.
 
 <img src="docs/library.de.png" width="216" alt="Mediathek von Kadr"> <img src="docs/player.png" width="470" alt="Videosteuerung im Querformat">
 
@@ -16,7 +16,7 @@ Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch
 
 | Aktion | Wo zu finden |
 | --- | --- |
-| Spulen | Zeitleiste, horizontales Wischen, Doppeltippen am Rand für ±10 Sekunden |
+| Spulen | Zeitleiste, horizontales Wischen, Doppeltippen am Rand oder Pfeiltasten (Sprungweite einstellbar) |
 | Pause | Mittlere Taste, Doppeltippen in der Mitte, Leertaste |
 | Helligkeit und Lautstärke | Vertikales Wischen links beziehungsweise rechts |
 | Geschwindigkeit von 0,25× bis 4× | Geschwindigkeitstaste unten |
@@ -27,6 +27,8 @@ Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch
 | Lesezeichen, Kapitel, Mischen, Wiederholung, Sleeptimer und Hintergrundton | Menü „Mehr“ |
 | Abschnitt wiederholen | Im Menü „Mehr“ Punkt A und dann B setzen. Erneutes Antippen hebt die Schleife auf |
 | Hardware- oder Softwaredecodierung | „Mehr“ → „Decoder“ |
+
+Die Einstellungen öffnet der letzte Knopf in der Kopfzeile der Mediathek; sie lassen sich durchsuchen. Dort liegen Sprache, Sprungweite (5 bis 60 Sekunden), Standardwerte für Geschwindigkeit, Bildformat und Decoder, Fortsetzen, Hintergrundton, Sortierung und das Zurücksetzen. Mit „Pro Video merken“ behält Kadr außerdem Spuren, Versatz, Bildformat und Geschwindigkeit für jedes Video.
 
 Die Position wird beim Pausieren, beim Wechsel zwischen Videos und regelmäßig während der Wiedergabe gespeichert. Die letzten 2 % gelten als Ende. Hintergrundton ist standardmäßig ausgeschaltet. Die Wiedergabe lässt sich über die Systembenachrichtigung und Medientasten steuern.
 
@@ -59,8 +61,8 @@ Die Gerätetests öffnen synthetische Clips über einen privaten FileProvider de
 
 - **core** — ein Java-17-Modul ohne Android. `Library` ist für Katalog und Position zuständig, `Playlists` für Sammlungen, `Playback` für Warteschlange und Wiederholungsregeln, `Session` für Übergänge und Speicherung, `Controls` für Gestenberechnung und Untertitelgrenzen.
 - **app** — Android-Adapter und Oberfläche. `Storage` implementiert `Library.Store` und `Playlists.Store` in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `Session.Engine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
-- **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Bei einem Wechsel der Video-Engine müssen auch die Bildausgabe und die Menüs für LibVLC-spezifische Funktionen angepasst werden.
-- **Übersetzungen** — alle Texte der Oberfläche liegen in `app/src/main/res/values*/strings.xml`, Englisch ist der Standard. Für eine neue Sprache genügt ein Ordner `values-<Code>` mit allen Texten. Tests und Lint melden Lücken.
+- **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Einstellungen werden als typisiertes `Setting` in core angelegt und mit einer Zeile in `SettingsCatalog` angezeigt; Suche und Navigation ergeben sich daraus. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Bei einem Wechsel der Video-Engine müssen auch die Bildausgabe und die Menüs für LibVLC-spezifische Funktionen angepasst werden.
+- **Übersetzungen** — alle Texte der Oberfläche liegen in `app/src/main/res/values*/strings*.xml`, Englisch ist der Standard. Eine neue Sprache braucht einen Ordner `values-<Code>` mit allen Texten sowie ihren Code in `Preferences.LANGUAGE` und `locales_config.xml`. `StringResourcesTest` listet jeden fehlenden Text mit dem englischen Original auf. Spanisch, Französisch, Italienisch, Polnisch, Türkisch, Ukrainisch und Arabisch sind maschinell übersetzt und noch nicht von Muttersprachlern geprüft.
 
 ## Lizenzen
 

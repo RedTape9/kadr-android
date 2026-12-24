@@ -28,10 +28,14 @@ public class StringResourcesTest {
         File[] folders = RES.listFiles((dir, name) -> name.matches("values(-[a-z]{2})?"));
         assertNotNull(folders);
         for (File folder : folders) {
-            File file = new File(folder, "strings.xml");
-            if (!file.exists()) continue;
+            Map<String, Element> entries = new TreeMap<>();
+            for (File file : folder.listFiles((dir, name) -> name.startsWith("strings")))
+                entries(file)
+                        .forEach(
+                                (name, entry) ->
+                                        assertNull("Duplicate " + name, entries.put(name, entry)));
             String name = folder.getName();
-            languages.put(name.equals("values") ? "en" : name.substring(7), entries(file));
+            languages.put(name.equals("values") ? "en" : name.substring(7), entries);
         }
     }
 
@@ -73,8 +77,40 @@ public class StringResourcesTest {
     }
 
     @Test
-    public void shipsEnglishGermanAndRussian() {
-        assertTrue(languages.keySet().containsAll(List.of("en", "de", "ru")));
+    public void shipsEveryLanguageThatCanBeChosen() throws Exception {
+        List<String> options = new ArrayList<>(Preferences.LANGUAGE.options());
+        assertTrue(options.remove(""));
+        assertEquals(languages.keySet(), new TreeSet<>(options));
+        NodeList offered =
+                DocumentBuilderFactory.newInstance()
+                        .newDocumentBuilder()
+                        .parse(new File(RES, "xml/locales_config.xml"))
+                        .getElementsByTagName("locale");
+        List<String> system = new ArrayList<>();
+        for (int i = 0; i < offered.getLength(); i++)
+            system.add(((Element) offered.item(i)).getAttribute("android:name"));
+        assertEquals(options, system);
+    }
+
+    /** Lists every gap at once, with the English text, so that it can be handed to translators. */
+    @Test
+    public void nothingIsLeftToTranslate() {
+        StringBuilder missing = new StringBuilder();
+        languages.forEach(
+                (language, entries) ->
+                        languages
+                                .get("en")
+                                .forEach(
+                                        (name, entry) -> {
+                                            if (!entries.containsKey(name))
+                                                missing.append("\nvalues-")
+                                                        .append(language)
+                                                        .append(" ")
+                                                        .append(name)
+                                                        .append(" = ")
+                                                        .append(texts(entry));
+                                        }));
+        assertEquals("Missing translations:" + missing, 0, missing.length());
     }
 
     @Test

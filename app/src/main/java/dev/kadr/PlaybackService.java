@@ -4,6 +4,7 @@ import static android.media.session.PlaybackState.*;
 
 import android.app.*;
 import android.content.*;
+import android.content.res.Configuration;
 import android.media.*;
 import android.media.session.*;
 import android.net.Uri;
@@ -28,11 +29,13 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
     private AudioFocusRequest focus;
     private PowerManager.WakeLock wake;
     private Library library;
+    private Settings settings;
+    private String channelName;
     private boolean foreground;
     private int ticks;
     VlcEngine engine;
     Session session;
-    boolean background;
+    PlaybackPreferences preferences;
 
     private final BroadcastReceiver unplugged =
             new BroadcastReceiver() {
@@ -41,6 +44,36 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
                 }
             };
 
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(new LocalizedContext(base, () -> Language.settings(base)));
+    }
+
+    boolean background() {
+        return settings.get(Preferences.BACKGROUND);
+    }
+
+    /** The service may outlive a change of language. */
+    private final Runnable translate =
+            () -> {
+                String name = getString(R.string.playback);
+                if (name.equals(channelName)) return;
+                createChannel(name);
+                if (engine != null) changed();
+            };
+
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        translate.run();
+    }
+
+    private void createChannel(String name) {
+        channelName = name;
+        getSystemService(NotificationManager.class)
+                .createNotificationChannel(
+                        new NotificationChannel(
+                                CHANNEL, name, NotificationManager.IMPORTANCE_LOW));
+    }
+
     public IBinder onBind(Intent intent) {
         return binder;
     }
@@ -48,12 +81,9 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
     public void onCreate() {
         super.onCreate();
         library = ((Kadr) getApplication()).library;
-        getSystemService(NotificationManager.class)
-                .createNotificationChannel(
-                        new NotificationChannel(
-                                CHANNEL,
-                                getString(R.string.playback),
-                                NotificationManager.IMPORTANCE_LOW));
+        settings = Language.settings(this);
+        settings.listen(translate);
+        createChannel(getString(R.string.playback));
         wake =
                 getSystemService(PowerManager.class)
                         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Kadr:Playback");
@@ -117,7 +147,10 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
     void prepare() {
         if (engine == null) {
             engine = new VlcEngine(this, this);
-            session = new Session(library, engine);
+            preferences =
+                    new PlaybackPreferences(
+                            settings, ((Kadr) getApplication()).remembered, new VlcTarget(engine));
+            session = new Session(library, engine, preferences);
             handler.post(tick);
         }
     }
@@ -126,6 +159,7 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
             new Runnable() {
                 public void run() {
                     session.tick(SystemClock.elapsedRealtime());
+                    if (engine.playing()) preferences.playing();
                     if (++ticks % 40 == 0 && engine.playing()) {
                         session.checkpoint();
                         updateState();
@@ -161,7 +195,7 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
     public void complete() {
         session.step(1, true);
         changed();
-        if (session.ended() && background) stopPlayback();
+        if (session.ended() && background()) stopPlayback();
     }
 
     public void failure() {
@@ -271,6 +305,7 @@ public final class PlaybackService extends Service implements VlcEngine.Events {
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         unregisterReceiver(unplugged);
+        settings.unlisten(translate);
         if (session != null) session.checkpoint();
         if (engine != null) engine.release();
         if (wake.isHeld()) wake.release();

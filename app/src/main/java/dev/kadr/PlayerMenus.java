@@ -1,7 +1,5 @@
 package dev.kadr;
 
-import static org.videolan.libvlc.MediaPlayer.ScaleType.*;
-
 import android.app.*;
 import android.content.Intent;
 import android.net.Uri;
@@ -74,41 +72,22 @@ final class PlayerMenus {
     }
 
     void speed() {
-        float[] rates = {.25f, .5f, .75f, .9f, 1, 1.1f, 1.25f, 1.5f, 1.75f, 2, 2.5f, 3, 4};
-        String[] labels = new String[rates.length];
-        for (int i = 0; i < rates.length; i++) labels[i] = Texts.speed(screen, rates[i]);
+        List<Float> rates = Preferences.SPEED.options();
         choose(
                 text(R.string.speed),
-                labels,
+                rates.stream().map(rate -> Texts.speed(screen, rate)).toArray(String[]::new),
                 i -> {
-                    service().engine.speed = Playback.speed(rates[i]);
-                    player().setRate(service().engine.speed);
+                    service().preferences.chooseSpeed(rates.get(i));
                     service().changed();
                 });
     }
 
     void scale() {
-        MediaPlayer.ScaleType[] values = {
-            SURFACE_BEST_FIT,
-            SURFACE_FIT_SCREEN,
-            SURFACE_FILL,
-            SURFACE_16_9,
-            SURFACE_4_3,
-            SURFACE_235_1,
-            SURFACE_ORIGINAL
-        };
+        VideoScale[] values = VideoScale.values();
         choose(
                 text(R.string.scale),
-                new String[] {
-                    text(R.string.scale_fit),
-                    text(R.string.scale_crop),
-                    text(R.string.scale_stretch),
-                    "16∶9",
-                    "4∶3",
-                    Texts.ratio(screen, 2.35),
-                    text(R.string.scale_original)
-                },
-                i -> player().setVideoScale(values[i]));
+                Arrays.stream(values).map(v -> Texts.scale(screen, v)).toArray(String[]::new),
+                i -> service().preferences.chooseScale(values[i]));
     }
 
     void tracks(boolean subtitle) {
@@ -138,8 +117,11 @@ final class PlayerMenus {
                                         .setType("*/*"),
                                 SUBTITLE);
                     } else if (i == 0) equalizer();
-                    else if (subtitle) player().setSpuTrack(tracks[i - 2].id);
-                    else player().setAudioTrack(tracks[i - 2].id);
+                    else {
+                        String id = Integer.toString(tracks[i - 2].id);
+                        if (subtitle) service().preferences.chooseSubtitleTrack(id);
+                        else service().preferences.chooseAudioTrack(id);
+                    }
                 });
     }
 
@@ -172,8 +154,8 @@ final class PlayerMenus {
                 labels,
                 i -> {
                     long target = steps[i] == 0 ? 0 : current + steps[i];
-                    if (subtitle) player().setSpuDelay(target * 1000);
-                    else player().setAudioDelay(target * 1000);
+                    if (subtitle) service().preferences.chooseSubtitleDelay(target);
+                    else service().preferences.chooseAudioDelay(target);
                     screen.message(Texts.milliseconds(screen, target));
                 });
     }
@@ -237,11 +219,11 @@ final class PlayerMenus {
                             ? text(R.string.sleep_timer_left, Playback.time(left))
                             : text(R.string.sleep_timer),
                     text(
-                            service().background
+                            service().background()
                                     ? R.string.background_menu_on
                                     : R.string.background_menu_off),
                     text(
-                            service().engine.hardware
+                            service().preferences.hardware()
                                     ? R.string.decoder_auto
                                     : R.string.decoder_software),
                     text(R.string.gestures_menu)
@@ -265,21 +247,28 @@ final class PlayerMenus {
                         }
                         case 5 -> timer();
                         case 6 -> {
-                            service().background = !service().background;
+                            screen.app().settings.set(Preferences.BACKGROUND, !service().background());
                             screen.message(
                                     text(
-                                            service().background
+                                            service().background()
                                                     ? R.string.background_on
                                                     : R.string.background_off));
                         }
                         case 7 -> {
-                            service().engine.hardware = !service().engine.hardware;
+                            service().preferences.chooseHardware(!service().preferences.hardware());
                             session().select(session().current());
                         }
                         case 8 ->
                                 new AlertDialog.Builder(screen)
                                         .setTitle(R.string.gestures)
-                                        .setMessage(R.string.gestures_help)
+                                        .setMessage(
+                                                text(
+                                                        R.string.gestures_help,
+                                                        Texts.shortSeconds(
+                                                                screen,
+                                                                screen.app()
+                                                                        .settings
+                                                                        .get(Preferences.SKIP))))
                                         .setPositiveButton(R.string.got_it, null)
                                         .show();
                     }

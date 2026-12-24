@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /** Schema and statements. Every method blocks, so only {@link Storage} may call them. */
 final class Database extends SQLiteOpenHelper {
-    private static final int VERSION = 1;
+    static final int VERSION = 3;
     private final Supplier<Contents> initial;
 
     /**
@@ -60,6 +60,11 @@ final class Database extends SQLiteOpenHelper {
                                 + " PRIMARY KEY (playlist, position), UNIQUE (playlist, uri))"
                                 + " WITHOUT ROWID");
             }
+            case 2 -> {
+                // PLACEHOLDER: belongs to the IPTV package (feat/iptv). Its real step replaces this
+                // empty one when the branches are merged. Never release a build without it.
+            }
+            case 3 -> ChoicesTable.create(db);
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }
     }

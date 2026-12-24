@@ -15,6 +15,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    // The app language can differ from the languages of the system.
+    bundle.language.enableSplit = false
     packaging.jniLibs.useLegacyPackaging = true
     lint {
         error 'MissingTranslation', 'ExtraTranslation', 'HardcodedText', 'SetTextI18n'

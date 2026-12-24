@@ -30,7 +30,10 @@ public class LayoutTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
     public static List<Object[]> languages() {
-        return List.of(new Object[] {"en"}, new Object[] {"de"}, new Object[] {"ru"});
+        return Preferences.LANGUAGE.options().stream()
+                .filter(tag -> !tag.isEmpty())
+                .map(tag -> new Object[] {tag})
+                .toList();
     }
 
     @Before
@@ -49,6 +52,9 @@ public class LayoutTest {
 
     private View layout(AlertDialog dialog, String name) throws Exception {
         View v = dialog.getWindow().getDecorView();
+        // The window does this when it is shown on a device.
+        v.setLayoutDirection(
+                dialog.getContext().getResources().getConfiguration().getLayoutDirection());
         v.measure(
                 View.MeasureSpec.makeMeasureSpec(328, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.AT_MOST));
@@ -61,6 +67,8 @@ public class LayoutTest {
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bmp);
         canvas.drawColor(0xff101314);
+        // Scrolls single-line fields to their start, as on a device.
+        v.getViewTreeObserver().dispatchOnPreDraw();
         v.draw(canvas);
         File out = new File("build/screens");
         out.mkdirs();
@@ -122,6 +130,10 @@ public class LayoutTest {
         views.get(0).performClick();
     }
 
+    private boolean rtl() {
+        return language.equals("ar");
+    }
+
     private LibraryActivity library() {
         return Robolectric.buildActivity(LibraryActivity.class).setup().get();
     }
@@ -130,9 +142,12 @@ public class LayoutTest {
     public void primaryActionsFitOnSmallPhone() throws Exception {
         LibraryActivity library = library();
         View root = layout(library, 360, 720, "library");
-        assertTrue(
-                bounds(root, library.getString(R.string.open_video)).right
-                        < bounds(root, library.getString(R.string.add_folder)).left);
+        Rect open = bounds(root, library.getString(R.string.open_video));
+        Rect folder = bounds(root, library.getString(R.string.add_folder));
+        assertTrue(rtl() ? folder.right < open.left : open.right < folder.left);
+        Rect name = bounds(root, library.getString(R.string.app_name));
+        Rect settings = bounds(root, library.getString(R.string.settings));
+        assertTrue(rtl() ? settings.right <= name.left : name.right <= settings.left);
         assertTrue(bounds(root, library.getString(R.string.open_link)).width() >= 48);
     }
 
@@ -223,6 +238,51 @@ public class LayoutTest {
         assertTrue(buttons.isEmpty() || !buttons.get(0).isShown());
         root.performClick();
         assertTrue(bounds(root, pause).width() >= 48);
+    }
+
+    @Test
+    public void timeRunsFromLeftToRightInEveryLanguage() throws Exception {
+        PlayerActivity player = player();
+        View root = layout(player, 360, 720, "player-portrait");
+        var resources = player.getResources();
+        int[] order = {
+            bounds(root, player.getString(R.string.previous)).left,
+            bounds(root, resources.getQuantityString(R.plurals.skip_back, 10, 10)).left,
+            bounds(root, player.getString(R.string.pause)).left,
+            bounds(root, resources.getQuantityString(R.plurals.skip_forward, 10, 10)).left,
+            bounds(root, player.getString(R.string.next)).left
+        };
+        for (int i = 1; i < order.length; i++) assertTrue(order[i - 1] < order[i]);
+        SeekBar timeline = (SeekBar) find(root, SeekBar.class);
+        assertEquals(View.LAYOUT_DIRECTION_LTR, timeline.getLayoutDirection());
+        assertEquals(
+                rtl() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR,
+                root.getLayoutDirection());
+        Rect back = bounds(root, player.getString(R.string.back));
+        assertTrue(rtl() ? back.left > 180 : back.right < 180);
+    }
+
+    @Test
+    public void everySettingsPageFitsOnNarrowPhone() throws Exception {
+        SettingsActivity screen = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        layout(screen, 320, 1000, "settings");
+        for (SettingsEntry area : SettingsCatalog.root().children) {
+            String name = screen.getResources().getResourceEntryName(area.title);
+            screen.enter(area);
+            layout(screen, 320, 1000, "settings-" + name);
+            for (SettingsEntry entry : area.children) {
+                String detail = screen.getResources().getResourceEntryName(entry.title);
+                if (!entry.children.isEmpty()) {
+                    screen.enter(entry);
+                    layout(screen, 320, 1000, "settings-" + detail);
+                    screen.onBackPressed();
+                } else if (entry.opens() && entry.checked(screen) == null) {
+                    entry.open(screen);
+                    layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-" + detail);
+                }
+            }
+            screen.onBackPressed();
+        }
     }
 
     private PlayerActivity player() {
