@@ -44,16 +44,16 @@ public final class LibraryActivity extends Screen {
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.brand);
         header.addView(logo, dp(35), dp(35));
-        TextView word = heading("Kadr", 27);
+        TextView word = heading(getString(R.string.app_name), 27);
         single(word);
         pad(word, 10, 0);
         flex(header, word);
-        header.addView(icon(R.drawable.ic_queue, "Плейлисты", playlists::browse));
-        header.addView(icon(R.drawable.ic_search, "Поиск", this::toggleSearch));
-        header.addView(icon(R.drawable.ic_sort, "Сортировка", this::sortDialog));
+        header.addView(icon(R.drawable.ic_queue, R.string.playlists, playlists::browse));
+        header.addView(icon(R.drawable.ic_search, R.string.search, this::toggleSearch));
+        header.addView(icon(R.drawable.ic_sort, R.string.sort_order, this::sortDialog));
         root.addView(header, MATCH_PARENT, WRAP_CONTENT);
         search = new EditText(this);
-        search.setHint("Название видео");
+        search.setHint(R.string.video_title_hint);
         search.setSingleLine();
         search.setVisibility(View.GONE);
         pad(search, 20, 12);
@@ -70,8 +70,8 @@ public final class LibraryActivity extends Screen {
         root.addView(search, MATCH_PARENT, WRAP_CONTENT);
         LinearLayout tabs = box(false);
         pad(tabs, 18, 8);
-        all = tab("Все видео", false);
-        stars = tab("Избранное", true);
+        all = tab(R.string.all_videos, false);
+        stars = tab(R.string.favorites, true);
         flex(tabs, all);
         flex(tabs, stars);
         root.addView(tabs, MATCH_PARENT, WRAP_CONTENT);
@@ -109,14 +109,14 @@ public final class LibraryActivity extends Screen {
 
         LinearLayout actions = box(false);
         pad(actions, 16, 16);
-        TextView open = heading("Открыть видео", 16);
+        TextView open = heading(getString(R.string.open_video), 16);
         open.setTextColor(INK);
         open.setMinHeight(dp(54));
         open.setBackground(tile(MINT, 18));
         open.setOnClickListener(v -> choose(false));
         flex(actions, open);
-        ImageButton folder = icon(R.drawable.ic_folder, "Добавить папку", () -> choose(true));
-        ImageButton link = icon(R.drawable.ic_link, "Открыть ссылку", this::urlDialog);
+        ImageButton folder = icon(R.drawable.ic_folder, R.string.add_folder, () -> choose(true));
+        ImageButton link = icon(R.drawable.ic_link, R.string.open_link, this::urlDialog);
         for (ImageButton b : new ImageButton[] {folder, link}) {
             b.setBackground(tile(PANEL, 18));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(54), dp(54));
@@ -136,8 +136,8 @@ public final class LibraryActivity extends Screen {
         }
     }
 
-    private TextView tab(String label, boolean onlyStars) {
-        TextView t = heading(label, 15);
+    private TextView tab(int label, boolean onlyStars) {
+        TextView t = heading(getString(label), 15);
         t.setMinHeight(dp(46));
         t.setOnClickListener(
                 v -> {
@@ -156,9 +156,13 @@ public final class LibraryActivity extends Screen {
 
     private void sortDialog() {
         new AlertDialog.Builder(this)
-                .setTitle("Сортировка")
+                .setTitle(R.string.sort_order)
                 .setSingleChoiceItems(
-                        new String[] {"Недавние", "По названию", "По длительности"},
+                        new String[] {
+                            getString(R.string.sort_recent),
+                            getString(R.string.sort_title),
+                            getString(R.string.sort_duration)
+                        },
                         sort,
                         (dialog, i) -> {
                             sort = i;
@@ -170,25 +174,23 @@ public final class LibraryActivity extends Screen {
 
     private void urlDialog() {
         EditText url = new EditText(this);
-        url.setHint("https://…  или  rtsp://…");
+        url.setHint(R.string.link_hint);
         url.setSingleLine();
         url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         AlertDialog dialog =
                 new AlertDialog.Builder(this)
-                        .setTitle("Открыть ссылку")
-                        .setMessage(
-                                "Адрес сохранится на устройстве. Для защищённого соединения"
-                                    + " используйте HTTPS.")
+                        .setTitle(R.string.open_link)
+                        .setMessage(R.string.link_privacy)
                         .setView(url)
-                        .setNegativeButton("Отмена", null)
-                        .setPositiveButton("Открыть", null)
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.open, null)
                         .show();
         dialog.getButton(-1)
                 .setOnClickListener(
                         v -> {
                             String value = url.getText().toString().trim();
                             if (!Library.stream(value)) {
-                                url.setError("Нужна ссылка HTTP, HTTPS или RTSP");
+                                url.setError(getString(R.string.link_invalid));
                                 return;
                             }
                             Uri uri = Uri.parse(value);
@@ -227,10 +229,10 @@ public final class LibraryActivity extends Screen {
                 getContentResolver()
                         .takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             } catch (SecurityException ignored) {
-                toast("Доступ к файлу может быть временным");
+                toast(R.string.access_temporary);
             }
         }
-        if (request == FOLDER) toast("Ищу видео в папке…");
+        if (request == FOLDER) toast(R.string.searching_folder);
         worker.execute(
                 () -> {
                     try {
@@ -241,7 +243,7 @@ public final class LibraryActivity extends Screen {
                                 () -> {
                                     if (isDestroyed()) return;
                                     if (found.isEmpty()) {
-                                        toast("В папке нет видео");
+                                        toast(R.string.folder_empty);
                                         return;
                                     }
                                     library.addAll(found);
@@ -250,10 +252,16 @@ public final class LibraryActivity extends Screen {
                                     refresh();
                                     List<String> queue = new ArrayList<>(found.keySet());
                                     if (request == FILES) play(queue.get(0), queue);
-                                    else toast("Найдено видео • " + found.size());
+                                    else
+                                        toast(
+                                                getResources()
+                                                        .getQuantityString(
+                                                                R.plurals.videos_found,
+                                                                found.size(),
+                                                                found.size()));
                                 });
                     } catch (RuntimeException denied) {
-                        runOnUiThread(() -> toast("Не удалось прочитать файлы"));
+                        runOnUiThread(() -> toast(R.string.files_unreadable));
                     }
                 });
     }
@@ -265,13 +273,16 @@ public final class LibraryActivity extends Screen {
 
     private void options(Video item) {
         new AlertDialog.Builder(this)
-                .setTitle(item.title())
+                .setTitle(Texts.title(this, item))
                 .setItems(
                         new String[] {
-                            item.favorite() ? "Из избранного" : "В избранное",
-                            "Смотреть сначала",
-                            "Добавить в плейлист",
-                            "Убрать из медиатеки"
+                            getString(
+                                    item.favorite()
+                                            ? R.string.favorite_remove
+                                            : R.string.favorite_add),
+                            getString(R.string.watch_from_start),
+                            getString(R.string.playlist_add),
+                            getString(R.string.remove_from_library)
                         },
                         (d, i) -> {
                             if (i == 0) library.star(item.uri());
@@ -302,7 +313,9 @@ public final class LibraryActivity extends Screen {
         String q = search.getText().toString();
         visible = library.list(q, favorites);
         if (sort == 1)
-            visible.sort(Comparator.comparing(Video::title, String.CASE_INSENSITIVE_ORDER));
+            visible.sort(
+                    Comparator.comparing(
+                            v -> Texts.title(this, v), String.CASE_INSENSITIVE_ORDER));
         if (sort == 2) visible.sort(Comparator.comparingLong(Video::duration).reversed());
         for (TextView t : new TextView[] {all, stars}) {
             boolean active = (t == stars) == favorites;
@@ -311,15 +324,14 @@ public final class LibraryActivity extends Screen {
         }
         title.setText(
                 !q.isEmpty()
-                        ? "Ничего не найдено"
-                        : favorites ? "Пока нет избранного" : "Ваша медиатека");
+                        ? R.string.search_empty
+                        : favorites ? R.string.favorites_empty : R.string.library_title);
         hint.setText(
                 !q.isEmpty()
-                        ? "Попробуйте другое название"
+                        ? R.string.search_hint
                         : favorites
-                                ? "Нажмите на сердце рядом с видео"
-                                : "Откройте видео или добавьте папку.\n"
-                                      + "Kadr запомнит, где вы остановились.");
+                                ? R.string.favorites_hint
+                                : R.string.library_hint);
         rows.notifyDataSetChanged();
     }
 
@@ -349,13 +361,14 @@ public final class LibraryActivity extends Screen {
             thumbnail(image, v.uri());
             LinearLayout details = box(true);
             pad(details, 12, 0);
-            TextView name = heading(v.title(), 16);
+            TextView name = heading(Texts.title(LibraryActivity.this, v), 16);
             single(name);
             details.addView(name, MATCH_PARENT, WRAP_CONTENT);
             String length =
                     v.duration() > 0
                             ? Playback.time(v.duration())
-                            : Library.stream(v.uri()) ? "Поток" : "Видео";
+                            : getString(
+                                    Library.stream(v.uri()) ? R.string.stream : R.string.video);
             TextView time =
                     text(
                             (v.position() > 0 ? Playback.time(v.position()) + "  /  " : "")
@@ -378,7 +391,7 @@ public final class LibraryActivity extends Screen {
             ImageButton heart =
                     icon(
                             R.drawable.ic_heart,
-                            v.favorite() ? "Из избранного" : "В избранное",
+                            v.favorite() ? R.string.favorite_remove : R.string.favorite_add,
                             () -> {
                                 library.star(v.uri());
                                 refresh();

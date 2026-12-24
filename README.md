@@ -1,64 +1,67 @@
 # Kadr
 
-Видеоплеер для Android 8.1 и новее. Интерфейс на русском языке, без рекламы, аккаунтов и аналитики.
+**English** · [Deutsch](README.de.md) · [Русский](README.ru.md)
 
-<img src="docs/library.png" width="216" alt="Медиатека Kadr"> <img src="docs/player.png" width="470" alt="Элементы управления видео в альбомной ориентации">
+A video player for Android 8.1 and later. The interface is available in English, German and Russian, with no ads, accounts or analytics.
 
-## Быстрый старт
+<img src="docs/library.png" width="216" alt="Kadr library"> <img src="docs/player.png" width="470" alt="Video controls in landscape">
 
-1. Нажмите **Открыть видео** и выберите один или несколько файлов. Выбранные вместе файлы образуют очередь. Кнопка папки добавляет видео из вложенных папок. Кнопка цепочки открывает HTTP, HTTPS или RTSP.
-2. Коснитесь сердца для добавления в избранное. Удерживайте строку видео, чтобы добавить его в именованный плейлист, убрать из медиатеки или начать сначала. Удаление из медиатеки сохраняет исходный файл.
-3. Откройте плейлисты кнопкой списка в заголовке. Удерживайте запись внутри плейлиста для удаления. Без сохранения плейлиста можно запустить очередь из текущего поиска или избранного.
+## Quick start
 
-## Воспроизведение
+1. Tap **Open video** and choose one or more files. Files chosen together form a queue. The folder button adds videos from nested folders. The link button opens HTTP, HTTPS or RTSP.
+2. Tap the heart to add a video to your favorites. Touch and hold a video row to add it to a named playlist, remove it from the library or start it from the beginning. Removing a video from the library keeps the original file.
+3. Open playlists with the list button in the header. Touch and hold an entry inside a playlist to remove it. You can also play a queue from the current search or favorites without saving a playlist.
 
-| Действие | Где искать |
+## Playback
+
+| Action | Where to find it |
 | --- | --- |
-| Перемотка | Шкала, горизонтальный жест, двойное касание по краям на ±10 секунд |
-| Пауза | Центральная кнопка, двойное касание по центру, пробел |
-| Яркость и громкость | Вертикальный жест слева и справа соответственно |
-| Скорость от 0,25× до 4× | Кнопка скорости внизу |
-| Дорожки, пресеты эквалайзера и сдвиг звука | Значок звуковой волны |
-| Встроенные и внешние субтитры, сдвиг времени | Кнопка CC. Внешние файлы до 8 МиБ, например SRT, ASS, SSA и VTT |
-| Масштаб, пропорции, поворот, защита от нажатий | Нижняя панель |
-| Картинка в картинке | Значок окна вверху, если функция доступна на устройстве |
-| Закладки, главы, перемешивание, повторы, таймер сна и фоновый звук | Меню «Ещё» |
-| Повтор фрагмента | В меню «Ещё» задайте точку A, затем B. Повторное нажатие снимает цикл |
-| Аппаратное или программное декодирование | «Ещё» → «Декодер» |
+| Seeking | Timeline, horizontal swipe, double-tap near the edges for ±10 seconds |
+| Pause | Center button, double-tap in the center, space bar |
+| Brightness and volume | Vertical swipe on the left and right respectively |
+| Speed from 0.25× to 4× | Speed button at the bottom |
+| Tracks, equalizer presets and audio offset | Sound wave icon |
+| Embedded and external subtitles, time offset | CC button. External files up to 8 MiB, such as SRT, ASS, SSA and VTT |
+| Scale, aspect ratio, rotation, touch lock | Bottom bar |
+| Picture-in-picture | Window icon at the top, if the device supports it |
+| Bookmarks, chapters, shuffle, repeat, sleep timer and background audio | “More” menu |
+| Repeating a section | In the “More” menu, set point A, then B. Tapping again clears the loop |
+| Hardware or software decoding | “More” → “Decoder” |
 
-Позиция сохраняется при паузе, переходе между видео и периодически при просмотре. Последние 2% считаются завершением. Фоновый звук по умолчанию выключен. Для управления воспроизведением доступны системное уведомление и медиакнопки.
+The position is saved on pause, when switching videos and periodically while watching. The last 2% count as finished. Background audio is off by default. Playback can be controlled from the system notification and with media buttons.
 
-### Совместимость и данные
+### Compatibility and data
 
-Плеер использует LibVLC 3.6.5. В медиатеке распознаются MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV и другие форматы. Расширение файла определяет попадание в каталог при импорте папки. Возможность воспроизведения зависит от кодеков, профиля, производительности, целостности файла и доступа к нему. Для сложных файлов попробуйте программный декодер. Нет поддержки защищённых DRM-сервисов, Chromecast, облачной синхронизации и зашифрованного хранилища.
+The player uses LibVLC 3.6.5. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services, Chromecast, cloud sync and encrypted storage are not supported.
 
-Видео открываются через системное окно Android без разрешения на чтение всего накопителя. Файлы, открытые из другого приложения, могут потребовать повторного выбора. История, полные URL, закладки и плейлисты сохраняются локально. Не используйте секретные ссылки. Для конфиденциального соединения выбирайте HTTPS. Внешние субтитры копируются в кеш приложения. Очистка данных Android удалит все настройки и медиатеку Kadr.
+Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. External subtitles are copied to the app cache. Clearing the app data in Android deletes all Kadr settings and the library.
 
-## Сборка и тестирование
+## Building and testing
 
-Требуются JDK 17 или 21, Android SDK Platform 35, Build Tools 35.0.0 и Platform Tools. Откройте корневую папку в Android Studio либо задайте `ANDROID_HOME` и выполните команды ниже.
+You need JDK 17 or 21, Android SDK Platform 35, Build Tools 35.0.0 and Platform Tools. Open the root folder in Android Studio, or set `ANDROID_HOME` and run the commands below.
 
 ```sh
 ./gradlew test lintDebug assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug APK подписан тестовым ключом. Для публикации нужна отдельная release-подпись. Windows использует `gradlew.bat`.
+The debug APK is signed with a test key. Publishing requires a separate release signature. On Windows, use `gradlew.bat`.
 
-| Набор | Команда |
+| Suite | Command |
 | --- | --- |
-| Ядро без Android | `./gradlew :core:test` |
-| Интерфейс, сохранение, сервис и отрисовка Robolectric | `./gradlew :app:testDebugUnitTest` |
-| Декодирование на подключённом тестовом Android | `./gradlew :app:connectedDebugAndroidTest` |
+| Core without Android | `./gradlew :core:test` |
+| Interface, storage, service and Robolectric rendering | `./gradlew :app:testDebugUnitTest` |
+| Decoding on a connected Android test device | `./gradlew :app:connectedDebugAndroidTest` |
 
-Тесты на устройстве открывают синтетические ролики через закрытый FileProvider отладочной сборки и проверяют счётчик декодированных кадров LibVLC. Для повторного создания роликов используется `scripts/samples.sh` с FFmpeg, libx264, libx265 и libvpx. Исходные тестовые видео уже включены в репозиторий. Экраны из Robolectric сохраняются в `app/build/screens`.
+The device tests open synthetic clips through a private FileProvider in the debug build and check LibVLC's count of decoded frames. To recreate the clips, use `scripts/samples.sh` with FFmpeg, libx264, libx265 and libvpx. The source test videos are already in the repository. Robolectric screens are saved to `app/build/screens`.
 
-## Архитектура
+## Architecture
 
-- **core** — модуль Java 17 без Android. `Library` отвечает за каталог и позицию, `Playlists` за коллекции, `Playback` за очередь и правила повтора, `Session` за переходы и сохранение, `Controls` за расчёты жестов и ограничения субтитров.
-- **app** — Android-адаптеры и интерфейс. `VideoStore` реализует `Library.Store`, `VlcEngine` реализует `Session.Engine`. `PlaybackService` управляет жизненным циклом, аудиофокусом и MediaSession. `Kadr` создаёт общую медиатеку.
-- **Расширение** — начните с падающего теста в соответствующем модуле. Например, для новой политики повтора добавьте сценарий в `PlaybackTest`, затем реализацию в `Playback` и пункт меню в `PlayerMenus`. Для новой базы данных достаточно заменить адаптер хранилища. При смене видеодвижка также потребуется адаптировать вывод на экран и меню специфичных возможностей LibVLC.
+- **core** — a Java 17 module without Android. `Library` handles the catalog and positions, `Playlists` the collections, `Playback` the queue and repeat rules, `Session` transitions and saving, and `Controls` gesture calculations and subtitle limits.
+- **app** — Android adapters and the interface. `VideoStore` implements `Library.Store`, `VlcEngine` implements `Session.Engine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
+- **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlayerMenus`. For a new database, replacing the storage adapter is enough. Changing the video engine also means adapting the video output and the menus for LibVLC-specific features.
+- **Translations** — all interface text lives in `app/src/main/res/values*/strings.xml`, with English as the default. To add a language, add a `values-<code>` folder with the complete set of strings. Tests and Lint report anything missing.
 
-## Лицензии
+## Licenses
 
-Исходный код Kadr распространяется по [лицензии MIT](LICENSE). У сторонних компонентов свои условия. Движок [LibVLC для Android](https://code.videolan.org/videolan/vlc-android) поставляется через [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.6.5). Перед распространением бинарной сборки проверьте лицензии конкретных нативных библиотек и требования к предоставлению их исходного кода.
+The Kadr source code is distributed under the [MIT license](LICENSE). Third-party components have their own terms. The [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) engine is supplied through [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.6.5). Before distributing a binary build, check the licenses of the specific native libraries and the requirements for providing their source code.

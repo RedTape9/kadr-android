@@ -36,7 +36,8 @@ public class LibraryActivityTest {
         return null;
     }
 
-    private View button(String label) {
+    private View button(int id) {
+        String label = activity.getString(id);
         View target = find(activity.getWindow().getDecorView(), label);
         assertNotNull(label, target);
         return target;
@@ -44,7 +45,7 @@ public class LibraryActivityTest {
 
     @Test
     public void opensMultipleDocumentsWithoutBroadStoragePermission() {
-        button("Открыть видео").performClick();
+        button(R.string.open_video).performClick();
         Intent picker = shadowOf(activity).getNextStartedActivity();
         assertEquals(Intent.ACTION_OPEN_DOCUMENT, picker.getAction());
         assertTrue(picker.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false));
@@ -53,13 +54,13 @@ public class LibraryActivityTest {
 
     @Test
     public void favoritesHaveTheirOwnEmptyState() {
-        button("Избранное").performClick();
-        button("Пока нет избранного");
+        button(R.string.favorites).performClick();
+        button(R.string.favorites_empty);
     }
 
     @Test
     public void supportsAddingDirectory() {
-        button("Добавить папку").performClick();
+        button(R.string.add_folder).performClick();
         assertEquals(
                 Intent.ACTION_OPEN_DOCUMENT_TREE,
                 shadowOf(activity).getNextStartedActivity().getAction());
@@ -67,7 +68,7 @@ public class LibraryActivityTest {
 
     @Test
     public void playlistActionExplainsHowToStart() {
-        button("Плейлисты").performClick();
+        button(R.string.playlists).performClick();
         assertNotNull(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog());
     }
 }

@@ -16,6 +16,9 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     packaging.jniLibs.useLegacyPackaging = true
+    lint {
+        error 'MissingTranslation', 'ExtraTranslation', 'HardcodedText', 'SetTextI18n'
+    }
     testOptions.unitTests.includeAndroidResources = true
     testOptions.unitTests.all {
         systemProperties System.properties.findAll { key, val ->

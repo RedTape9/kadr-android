@@ -63,7 +63,7 @@ public final class PlayerActivity extends Screen {
         feedback.setVisibility(View.GONE);
         stage.addView(
                 feedback, new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER));
-        unlock = icon(R.drawable.ic_unlock, "Разблокировать", () -> lock(false));
+        unlock = icon(R.drawable.ic_unlock, R.string.unlock, () -> lock(false));
         unlock.setBackground(tile(PANEL, 30));
         unlock.setVisibility(View.GONE);
         FrameLayout.LayoutParams lp =
@@ -71,7 +71,7 @@ public final class PlayerActivity extends Screen {
         lp.rightMargin = dp(18);
         stage.addView(unlock, lp);
         stage.setOnClickListener(v -> tap());
-        stage.setContentDescription("Показать или скрыть управление");
+        stage.setContentDescription(getString(R.string.toggle_controls));
         setContentView(stage);
         immersive();
         bound = bindService(new Intent(this, PlaybackService.class), connection, BIND_AUTO_CREATE);
@@ -84,7 +84,7 @@ public final class PlayerActivity extends Screen {
         String uri = getIntent().getDataString();
         Session session = service.session;
         if (!"resume".equals(getIntent().getAction()) || session.current() == null) {
-            if (app().library.get(uri) == null) app().library.add(uri, "Видео");
+            if (app().library.get(uri) == null) app().library.add(uri, "");
             session.start(app().queue, uri);
         }
         startForegroundService(new Intent(this, PlaybackService.class));
@@ -144,7 +144,7 @@ public final class PlayerActivity extends Screen {
     private void pip() {
         if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
                 || !enterPictureInPictureMode(new PictureInPictureParams.Builder().build()))
-            toast("Режим недоступен на устройстве");
+            toast(R.string.picture_in_picture_unavailable);
     }
 
     private void immersive() {
@@ -214,10 +214,10 @@ public final class PlayerActivity extends Screen {
     void jump(int seconds) {
         if (!ready()) return;
         service.session.seek(service.engine.position() + seconds * 1000L);
-        message(seconds > 0 ? "+10 с" : "−10 с");
+        message(getString(R.string.seconds_short, Texts.signed(this, seconds)));
     }
 
-    private ImageButton tool(int icon, String description, Runnable action) {
+    private ImageButton tool(int icon, int description, Runnable action) {
         return icon(
                 icon,
                 description,
@@ -230,29 +230,35 @@ public final class PlayerActivity extends Screen {
     private void buildControls() {
         LinearLayout header = box(false);
         pad(header, 6, 6);
-        header.addView(icon(R.drawable.ic_back, "Назад", this::finish));
-        title = heading("Kadr", 16);
+        header.addView(icon(R.drawable.ic_back, R.string.back, this::finish));
+        title = heading(getString(R.string.app_name), 16);
         single(title);
         flex(header, title);
-        header.addView(tool(R.drawable.ic_queue, "Очередь", menus::queue));
-        header.addView(icon(R.drawable.ic_pip, "Картинка в картинке", this::pip));
-        header.addView(tool(R.drawable.ic_more, "Ещё", menus::more));
+        header.addView(tool(R.drawable.ic_queue, R.string.queue, menus::queue));
+        header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, this::pip));
+        header.addView(tool(R.drawable.ic_more, R.string.more, menus::more));
         controls.addView(
                 header, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP));
 
         LinearLayout transport = box(false);
-        transport.addView(tool(R.drawable.ic_prev, "Предыдущее", () -> service.step(-1)));
+        transport.addView(tool(R.drawable.ic_prev, R.string.previous, () -> service.step(-1)));
         for (int seconds : new int[] {-10, 10}) {
             if (seconds > 0) {
-                play = tool(R.drawable.ic_pause, "Пауза", () -> service.toggle());
+                play = tool(R.drawable.ic_pause, R.string.pause, () -> service.toggle());
                 play.setColorFilter(INK);
                 play.setBackground(tile(MINT, 38));
                 pad(play, 18, 18);
                 play.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 transport.addView(play, dp(66), dp(66));
             }
-            TextView skip = heading(seconds < 0 ? "−10" : "+10", 18);
-            skip.setContentDescription(seconds < 0 ? "Назад на 10 секунд" : "Вперёд на 10 секунд");
+            TextView skip = heading(Texts.signed(this, seconds), 18);
+            int length = Math.abs(seconds);
+            skip.setContentDescription(
+                    getResources()
+                            .getQuantityString(
+                                    seconds < 0 ? R.plurals.skip_back : R.plurals.skip_forward,
+                                    length,
+                                    length));
             skip.setOnClickListener(
                     v -> {
                         jump(seconds);
@@ -260,7 +266,7 @@ public final class PlayerActivity extends Screen {
                     });
             transport.addView(skip, dp(64), dp(52));
         }
-        transport.addView(tool(R.drawable.ic_next, "Следующее", () -> service.step(1)));
+        transport.addView(tool(R.drawable.ic_next, R.string.next, () -> service.step(1)));
         controls.addView(
                 transport,
                 new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER));
@@ -272,7 +278,7 @@ public final class PlayerActivity extends Screen {
         duration = text("00:00", 13, WHITE);
         seek = new SeekBar(this);
         seek.setMax(10000);
-        seek.setContentDescription("Позиция видео");
+        seek.setContentDescription(getString(R.string.position));
         seek.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {
                     public void onStartTrackingTouch(SeekBar s) {
@@ -297,19 +303,19 @@ public final class PlayerActivity extends Screen {
         timeline.addView(duration);
         footer.addView(timeline, MATCH_PARENT, dp(36));
         LinearLayout options = box(false);
-        speed = heading("1×", 15);
-        speed.setContentDescription("Скорость");
+        speed = heading(Texts.speed(this, 1), 15);
+        speed.setContentDescription(getString(R.string.speed));
         speed.setMinHeight(dp(48));
         speed.setOnClickListener(
                 v -> {
                     if (ready()) menus.speed();
                 });
-        flex(options, icon(R.drawable.ic_lock, "Блокировка", () -> lock(true)));
+        flex(options, icon(R.drawable.ic_lock, R.string.lock, () -> lock(true)));
         flex(options, speed);
-        flex(options, tool(R.drawable.ic_sound, "Звук", () -> menus.tracks(false)));
-        flex(options, tool(R.drawable.ic_cc, "Субтитры", () -> menus.tracks(true)));
-        flex(options, tool(R.drawable.ic_scale, "Масштаб", menus::scale));
-        flex(options, icon(R.drawable.ic_rotate, "Повернуть экран", this::rotate));
+        flex(options, tool(R.drawable.ic_sound, R.string.audio, () -> menus.tracks(false)));
+        flex(options, tool(R.drawable.ic_cc, R.string.subtitles, () -> menus.tracks(true)));
+        flex(options, tool(R.drawable.ic_scale, R.string.scale, menus::scale));
+        flex(options, icon(R.drawable.ic_rotate, R.string.rotate, this::rotate));
         footer.addView(options, MATCH_PARENT, WRAP_CONTENT);
         controls.addView(
                 footer, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM));
@@ -331,13 +337,12 @@ public final class PlayerActivity extends Screen {
         stage.setKeepScreenOn(playing);
         if ((engine.failed || service.session.ended()) && !locked && !isInPictureInPictureMode())
             controls.setVisibility(View.VISIBLE);
-        if (video != null) title.setText(engine.failed ? "Ошибка • Повторить" : video.title());
+        if (video != null)
+            title.setText(
+                    engine.failed ? getString(R.string.error_retry) : Texts.title(this, video));
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
-        play.setContentDescription(playing ? "Пауза" : "Воспроизвести");
-        speed.setText(
-                getString(
-                        R.string.playback_speed,
-                        new java.text.DecimalFormat("0.##").format(engine.speed)));
+        play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
+        speed.setText(Texts.speed(this, engine.speed));
         long length = engine.duration(), time = Math.max(0, engine.position());
         if (!dragging) {
             position.setText(Playback.time(time));

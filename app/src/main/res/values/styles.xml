@@ -1,5 +1,4 @@
 <resources>
-    <string name="playback_speed">%1$s×</string>
     <style name="Kadr" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">#101314</item>
         <item name="android:colorAccent">#ACF7C5</item>

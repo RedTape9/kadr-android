@@ -24,7 +24,7 @@ final class Documents {
         } catch (RuntimeException unavailable) {
             /* Fall back to the last path segment. */
         }
-        return uri.getLastPathSegment() == null ? "Видео" : uri.getLastPathSegment();
+        return uri.getLastPathSegment() == null ? "" : uri.getLastPathSegment();
     }
 
     Map<String, String> folder(Uri tree) {

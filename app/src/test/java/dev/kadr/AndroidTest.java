@@ -74,29 +74,47 @@ public class AndroidTest {
         Activity player =
                 Robolectric.buildActivity(type.asSubclass(Activity.class), intent).setup().get();
         var decor = player.getWindow().getDecorView();
-        for (String label :
+        for (int id :
                 List.of(
-                        "Субтитры",
-                        "Звук",
-                        "Скорость",
-                        "Блокировка",
-                        "Вперёд на 10 секунд",
-                        "Пауза",
-                        "Ещё",
-                        "Очередь",
-                        "Масштаб",
-                        "Картинка в картинке")) {
+                        R.string.subtitles,
+                        R.string.audio,
+                        R.string.speed,
+                        R.string.lock,
+                        R.string.pause,
+                        R.string.more,
+                        R.string.queue,
+                        R.string.scale,
+                        R.string.picture_in_picture)) {
+            String label = context.getString(id);
             ArrayList<View> views = new ArrayList<>();
             decor.findViewsWithText(views, label, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
             assertFalse(label, views.isEmpty());
-            if (label.equals("Блокировка")) {
+            if (id == R.string.lock) {
                 views.get(0).performClick();
                 views.clear();
                 decor.findViewsWithText(
-                        views, "Разблокировать", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+                        views,
+                        context.getString(R.string.unlock),
+                        View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
                 assertEquals(1, views.size());
                 views.get(0).performClick();
             }
         }
+        for (int skip : List.of(R.plurals.skip_back, R.plurals.skip_forward)) {
+            String label = context.getResources().getQuantityString(skip, 10, 10);
+            ArrayList<View> views = new ArrayList<>();
+            decor.findViewsWithText(views, label, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+            assertEquals(label, 1, views.size());
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "ru")
+    public void untitledVideoIsStoredWithoutText() {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://test"));
+        LibraryActivity library =
+                Robolectric.buildActivity(LibraryActivity.class, intent).setup().get();
+        assertEquals("", library.app().library.get("content://test").title());
+        assertEquals("", new VideoStore(context).read().get(0).title());
     }
 }
