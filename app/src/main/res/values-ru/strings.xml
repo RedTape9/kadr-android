@@ -140,7 +140,7 @@
     <string name="decoder_software">"Декодер  ·  программный"</string>
     <string name="gestures">Жесты</string>
     <string name="gestures_menu">Управление жестами</string>
-    <string name="gestures_help">Двойное касание по краям — ±10\u00A0секунд, по центру — пауза.\n\nПроведите по горизонтали для перемотки. По вертикали слева меняется яркость, справа — громкость.</string>
+    <string name="gestures_help">Двойное касание по краям — %1$s, по центру — пауза.\n\nПроведите по горизонтали для перемотки. По вертикали слева меняется яркость, справа — громкость.</string>
     <string name="bookmarks">Закладки</string>
     <string name="bookmark_add">Добавить закладку</string>
     <string name="bookmark_added">"Закладка  ·  %1$s"</string>

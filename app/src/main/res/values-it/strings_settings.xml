@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="settings">Impostazioni</string>
+    <string name="settings_search">Cerca nelle impostazioni</string>
+    <string name="settings_nothing">Nessuna impostazione trovata</string>
+    <string name="settings_general">Generali</string>
+    <string name="settings_library">Raccolta</string>
+    <string name="settings_about">Informazioni</string>
+    <string name="language">Lingua</string>
+    <string name="language_system">Lingua di sistema</string>
+    <string name="skip_length">Durata del salto</string>
+    <string name="skip_length_summary">Per pulsanti, doppio tocco e tasti freccia</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d secondo</item>
+        <item quantity="many">%1$d di secondi</item>
+        <item quantity="other">%1$d secondi</item>
+    </plurals>
+    <string name="speed_default">Velocità predefinita</string>
+    <string name="scale_default">Formato immagine predefinito</string>
+    <string name="decoder">Decoder</string>
+    <string name="decoder_summary">Il software aiuta con i file difficili, ma consuma più energia</string>
+    <string name="decoder_option_auto">Automatico</string>
+    <string name="decoder_option_software">Software</string>
+    <string name="resume">Riprendi</string>
+    <string name="resume_summary">Continuare i video da dove erano stati interrotti</string>
+    <string name="remember">Ricorda per ogni video</string>
+    <string name="remember_summary">Tracce, sottotitoli, sincronizzazione, formato e velocità</string>
+    <string name="remember_clear">Dimentica le scelte salvate</string>
+    <string name="remember_clear_confirm">Tracce, sincronizzazione, formato e velocità salvati verranno cancellati per tutti i video.</string>
+    <string name="remember_clear_done">Scelte salvate cancellate</string>
+    <string name="background_audio">Audio in background</string>
+    <string name="background_audio_summary">Continuare la riproduzione uscendo dal player</string>
+    <string name="settings_reset">Ripristina impostazioni</string>
+    <string name="settings_reset_confirm">Tutte le impostazioni tornano ai valori predefiniti. La raccolta, le playlist e le scelte salvate per ogni video restano invariate.</string>
+    <string name="settings_reset_done">Impostazioni ripristinate</string>
+    <string name="version">Versione</string>
+    <string name="licenses">Licenze</string>
+</resources>

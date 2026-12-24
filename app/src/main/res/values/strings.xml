@@ -137,7 +137,7 @@
     <string name="decoder_software">"Decoder  ·  software"</string>
     <string name="gestures">Gestures</string>
     <string name="gestures_menu">Gesture controls</string>
-    <string name="gestures_help">Double-tap the edges for ±10\u00A0seconds, the center to pause.\n\nSwipe horizontally to seek. Swipe vertically on the left for brightness, on the right for volume.</string>
+    <string name="gestures_help">Double-tap the edges to skip %1$s, the center to pause.\n\nSwipe horizontally to seek. Swipe vertically on the left for brightness, on the right for volume.</string>
     <string name="bookmarks">Bookmarks</string>
     <string name="bookmark_add">Add bookmark</string>
     <string name="bookmark_added">"Bookmark  ·  %1$s"</string>

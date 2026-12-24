@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="settings">الإعدادات</string>
+    <string name="settings_search">البحث في الإعدادات</string>
+    <string name="settings_nothing">لم يُعثر على إعدادات</string>
+    <string name="settings_general">عام</string>
+    <string name="settings_library">المكتبة</string>
+    <string name="settings_about">حول التطبيق</string>
+    <string name="language">اللغة</string>
+    <string name="language_system">لغة النظام</string>
+    <string name="skip_length">مدة التخطي</string>
+    <string name="skip_length_summary">للأزرار والضغط المزدوج ومفاتيح الأسهم</string>
+    <plurals name="seconds">
+        <item quantity="zero">%1$d ثانية</item>
+        <item quantity="one">ثانية واحدة (%1$d)</item>
+        <item quantity="two">ثانيتان (%1$d)</item>
+        <item quantity="few">%1$d ثوانٍ</item>
+        <item quantity="many">%1$d ثانية</item>
+        <item quantity="other">%1$d ثانية</item>
+    </plurals>
+    <string name="speed_default">السرعة الافتراضية</string>
+    <string name="scale_default">أبعاد الصورة الافتراضية</string>
+    <string name="decoder">وحدة فك الترميز</string>
+    <string name="decoder_summary">يساعد الوضع البرمجي مع الملفات الصعبة لكنه يستهلك طاقة أكبر</string>
+    <string name="decoder_option_auto">تلقائي</string>
+    <string name="decoder_option_software">برمجي</string>
+    <string name="resume">استئناف التشغيل</string>
+    <string name="resume_summary">متابعة الفيديوهات من موضع التوقف</string>
+    <string name="remember">التذكر لكل فيديو</string>
+    <string name="remember_summary">المسارات والترجمة والمزامنة والأبعاد والسرعة</string>
+    <string name="remember_clear">نسيان الخيارات المحفوظة</string>
+    <string name="remember_clear_confirm">ستُحذف المسارات والمزامنة والأبعاد والسرعة المحفوظة لكل الفيديوهات.</string>
+    <string name="remember_clear_done">حُذفت الخيارات المحفوظة</string>
+    <string name="background_audio">الصوت في الخلفية</string>
+    <string name="background_audio_summary">مواصلة التشغيل عند مغادرة المشغّل</string>
+    <string name="settings_reset">إعادة ضبط الإعدادات</string>
+    <string name="settings_reset_confirm">تعود كل الإعدادات إلى قيمها الافتراضية. تبقى المكتبة وقوائم التشغيل والخيارات المحفوظة لكل فيديو.</string>
+    <string name="settings_reset_done">أُعيد ضبط الإعدادات</string>
+    <string name="version">الإصدار</string>
+    <string name="licenses">التراخيص</string>
+</resources>

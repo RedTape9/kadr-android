@@ -134,7 +134,7 @@
     <string name="decoder_software">"Decoder  ·  Software"</string>
     <string name="gestures">Gesten</string>
     <string name="gestures_menu">Gestensteuerung</string>
-    <string name="gestures_help">Doppeltippen am Rand springt ±10\u00A0Sekunden, in der Mitte pausiert es.\n\nHorizontal wischen, um zu spulen. Vertikal wischen ändert links die Helligkeit, rechts die Lautstärke.</string>
+    <string name="gestures_help">Doppeltippen am Rand springt %1$s, in der Mitte pausiert es.\n\nHorizontal wischen, um zu spulen. Vertikal wischen ändert links die Helligkeit, rechts die Lautstärke.</string>
     <string name="bookmarks">Lesezeichen</string>
     <string name="bookmark_add">Lesezeichen hinzufügen</string>
     <string name="bookmark_added">"Lesezeichen  ·  %1$s"</string>

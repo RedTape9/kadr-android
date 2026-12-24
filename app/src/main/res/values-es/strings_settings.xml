@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="settings">Ajustes</string>
+    <string name="settings_search">Buscar en los ajustes</string>
+    <string name="settings_nothing">Ningún ajuste encontrado</string>
+    <string name="settings_general">General</string>
+    <string name="settings_library">Biblioteca</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="language">Idioma</string>
+    <string name="language_system">Idioma del sistema</string>
+    <string name="skip_length">Duración del salto</string>
+    <string name="skip_length_summary">Para botones, doble toque y teclas de flecha</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d de segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <string name="speed_default">Velocidad predeterminada</string>
+    <string name="scale_default">Formato de imagen predeterminado</string>
+    <string name="decoder">Decodificador</string>
+    <string name="decoder_summary">El software ayuda con archivos difíciles, pero consume más energía</string>
+    <string name="decoder_option_auto">Automático</string>
+    <string name="decoder_option_software">Software</string>
+    <string name="resume">Reanudar</string>
+    <string name="resume_summary">Continuar los vídeos donde se dejaron</string>
+    <string name="remember">Recordar por vídeo</string>
+    <string name="remember_summary">Pistas, subtítulos, sincronización, formato y velocidad</string>
+    <string name="remember_clear">Olvidar lo recordado</string>
+    <string name="remember_clear_confirm">Se borrarán las pistas, la sincronización, el formato y la velocidad recordados de todos los vídeos.</string>
+    <string name="remember_clear_done">Datos recordados borrados</string>
+    <string name="background_audio">Audio en segundo plano</string>
+    <string name="background_audio_summary">Seguir reproduciendo al salir del reproductor</string>
+    <string name="settings_reset">Restablecer ajustes</string>
+    <string name="settings_reset_confirm">Todos los ajustes vuelven a su valor inicial. La biblioteca, las listas y lo recordado por vídeo se conservan.</string>
+    <string name="settings_reset_done">Ajustes restablecidos</string>
+    <string name="version">Versión</string>
+    <string name="licenses">Licencias</string>
+</resources>

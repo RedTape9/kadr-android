@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="settings">Ayarlar</string>
+    <string name="settings_search">Ayarlarda ara</string>
+    <string name="settings_nothing">Ayar bulunamadı</string>
+    <string name="settings_general">Genel</string>
+    <string name="settings_library">Kitaplık</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="language">Dil</string>
+    <string name="language_system">Sistem dili</string>
+    <string name="skip_length">Atlama süresi</string>
+    <string name="skip_length_summary">Düğmeler, çift dokunma ve ok tuşları için</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d saniye</item>
+        <item quantity="other">%1$d saniye</item>
+    </plurals>
+    <string name="speed_default">Varsayılan hız</string>
+    <string name="scale_default">Varsayılan görüntü biçimi</string>
+    <string name="decoder">Kod çözücü</string>
+    <string name="decoder_summary">Yazılım, sorunlu dosyalarda yardımcı olur ancak daha çok güç harcar</string>
+    <string name="decoder_option_auto">Otomatik</string>
+    <string name="decoder_option_software">Yazılım</string>
+    <string name="resume">Kaldığı yerden devam</string>
+    <string name="resume_summary">Videolar bırakıldığı yerden sürer</string>
+    <string name="remember">Video başına hatırla</string>
+    <string name="remember_summary">Parçalar, altyazılar, eşitleme, görüntü biçimi ve hız</string>
+    <string name="remember_clear">Hatırlananları unut</string>
+    <string name="remember_clear_confirm">Tüm videolar için hatırlanan parçalar, eşitleme, görüntü biçimi ve hız silinir.</string>
+    <string name="remember_clear_done">Hatırlananlar silindi</string>
+    <string name="background_audio">Arka planda ses</string>
+    <string name="background_audio_summary">Oynatıcıdan çıkınca oynatmayı sürdür</string>
+    <string name="settings_reset">Ayarları sıfırla</string>
+    <string name="settings_reset_confirm">Tüm ayarlar varsayılan değerlerine döner. Kitaplık, oynatma listeleri ve video başına hatırlananlar korunur.</string>
+    <string name="settings_reset_done">Ayarlar sıfırlandı</string>
+    <string name="version">Sürüm</string>
+    <string name="licenses">Lisanslar</string>
+</resources>

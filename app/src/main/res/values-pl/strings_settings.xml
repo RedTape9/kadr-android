@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="settings">Ustawienia</string>
+    <string name="settings_search">Szukaj w ustawieniach</string>
+    <string name="settings_nothing">Nie znaleziono ustawień</string>
+    <string name="settings_general">Ogólne</string>
+    <string name="settings_library">Biblioteka</string>
+    <string name="settings_about">O aplikacji</string>
+    <string name="language">Język</string>
+    <string name="language_system">Język systemu</string>
+    <string name="skip_length">Długość skoku</string>
+    <string name="skip_length_summary">Dla przycisków, podwójnego dotknięcia i strzałek</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekundy</item>
+        <item quantity="many">%1$d sekund</item>
+        <item quantity="other">%1$d sekundy</item>
+    </plurals>
+    <string name="speed_default">Domyślna prędkość</string>
+    <string name="scale_default">Domyślny format obrazu</string>
+    <string name="decoder">Dekoder</string>
+    <string name="decoder_summary">Programowy pomaga przy trudnych plikach, ale zużywa więcej energii</string>
+    <string name="decoder_option_auto">Automatyczny</string>
+    <string name="decoder_option_software">Programowy</string>
+    <string name="resume">Wznawianie</string>
+    <string name="resume_summary">Odtwarzaj filmy od miejsca przerwania</string>
+    <string name="remember">Pamiętaj dla każdego filmu</string>
+    <string name="remember_summary">Ścieżki, napisy, synchronizacja, format obrazu i prędkość</string>
+    <string name="remember_clear">Zapomnij zapamiętane wybory</string>
+    <string name="remember_clear_confirm">Zapamiętane ścieżki, synchronizacja, format obrazu i prędkość zostaną usunięte dla wszystkich filmów.</string>
+    <string name="remember_clear_done">Usunięto zapamiętane wybory</string>
+    <string name="background_audio">Dźwięk w tle</string>
+    <string name="background_audio_summary">Odtwarzaj dalej po wyjściu z odtwarzacza</string>
+    <string name="settings_reset">Zresetuj ustawienia</string>
+    <string name="settings_reset_confirm">Wszystkie ustawienia wrócą do wartości domyślnych. Biblioteka, playlisty i wybory zapamiętane dla filmów pozostaną.</string>
+    <string name="settings_reset_done">Zresetowano ustawienia</string>
+    <string name="version">Wersja</string>
+    <string name="licenses">Licencje</string>
+</resources>

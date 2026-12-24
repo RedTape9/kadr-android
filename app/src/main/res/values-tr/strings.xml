@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <!-- Library -->
+    <string name="playlists">Oynatma listeleri</string>
+    <string name="search">Ara</string>
+    <string name="sort_order">Sıralama</string>
+    <string name="sort_recent">Son kullanılanlar</string>
+    <string name="sort_title">Ada göre</string>
+    <string name="sort_duration">Süreye göre</string>
+    <string name="video_title_hint">Video adı</string>
+    <string name="all_videos">Tüm videolar</string>
+    <string name="favorites">Favoriler</string>
+    <string name="open_video">Video aç</string>
+    <string name="add_folder">Klasör ekle</string>
+    <string name="open_link">Bağlantı aç</string>
+    <string name="link_hint">"https://…  veya  rtsp://…"</string>
+    <string name="link_privacy">Adres bu cihazda saklanır. Güvenli bağlantı için HTTPS kullanın.</string>
+    <string name="link_invalid">HTTP, HTTPS veya RTSP bağlantısı gerekli</string>
+    <string name="open">Aç</string>
+    <string name="cancel">İptal</string>
+    <string name="got_it">Anladım</string>
+    <string name="access_temporary">Dosyaya erişim geçici olabilir</string>
+    <string name="searching_folder">Klasörde video aranıyor…</string>
+    <string name="folder_empty">Bu klasörde video yok</string>
+    <string name="files_unreadable">Dosyalar okunamadı</string>
+    <plurals name="videos_found">
+        <item quantity="one">%1$d video bulundu</item>
+        <item quantity="other">%1$d video bulundu</item>
+    </plurals>
+    <string name="favorite_add">Favorilere ekle</string>
+    <string name="favorite_remove">Favorilerden çıkar</string>
+    <string name="watch_from_start">Baştan izle</string>
+    <string name="remove_from_library">Kitaplıktan çıkar</string>
+    <string name="library_title">Kitaplığınız</string>
+    <string name="library_hint">Bir video açın veya klasör ekleyin.\nKadr kaldığınız yeri hatırlar.</string>
+    <string name="favorites_empty">Henüz favori yok</string>
+    <string name="favorites_hint">Videonun yanındaki kalbe dokunun</string>
+    <string name="search_empty">Sonuç bulunamadı</string>
+    <string name="search_hint">Başka bir ad deneyin</string>
+    <string name="video">Video</string>
+    <string name="stream">Yayın</string>
+
+    <!-- Playlists -->
+    <string name="playlists_hint">Kitaplıkta bir videoya basılı tutun ve “Listeye ekle” seçeneğini seçin.</string>
+    <string name="playlist_add">Listeye ekle</string>
+    <string name="playlist_added">Listeye eklendi • %1$s</string>
+    <string name="playlist_new">Yeni liste</string>
+    <string name="playlist_name">Ad</string>
+    <string name="playlist_name_missing">Bir ad girin</string>
+    <string name="playlist_create">Oluştur</string>
+    <string name="playlist_play">Baştan</string>
+    <string name="playlist_shuffle">Karıştır</string>
+    <string name="playlist_remove">Listeden çıkarılsın mı?</string>
+    <string name="remove">Çıkar</string>
+
+    <!-- Player controls -->
+    <string name="playback">Oynatma</string>
+    <string name="back">Geri</string>
+    <string name="play">Oynat</string>
+    <string name="pause">Duraklat</string>
+    <string name="previous">Önceki</string>
+    <string name="next">Sonraki</string>
+    <plurals name="skip_back">
+        <item quantity="one">%1$d saniye geri</item>
+        <item quantity="other">%1$d saniye geri</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">%1$d saniye ileri</item>
+        <item quantity="other">%1$d saniye ileri</item>
+    </plurals>
+    <string name="seconds_short">%1$s\u00A0sn</string>
+    <string name="position">Video konumu</string>
+    <string name="toggle_controls">Denetimleri göster veya gizle</string>
+    <string name="lock">Denetimleri kilitle</string>
+    <string name="unlock">Kilidi aç</string>
+    <string name="rotate">Ekranı döndür</string>
+    <string name="picture_in_picture">Pencere içinde pencere</string>
+    <string name="picture_in_picture_unavailable">Bu mod cihazda kullanılamıyor</string>
+    <string name="more">Diğer</string>
+    <string name="error_retry">Hata • Yeniden dene</string>
+    <string name="playback_failed">Oynatma başlatılamadı. Dosyayı, sesi veya bağlantıyı kontrol edin.</string>
+    <string name="brightness_level">"Parlaklık  %1$s"</string>
+    <string name="volume_level">"Ses  %1$s"</string>
+
+    <!-- Notification -->
+    <string name="notification_previous">Önceki</string>
+    <string name="notification_play">Oynat</string>
+    <string name="notification_next">Sonraki</string>
+    <string name="notification_close">Kapat</string>
+
+    <!-- Player menus -->
+    <string name="queue">Sıra</string>
+    <string name="queue_size">"Sıra  ·  %1$d"</string>
+    <string name="queue_shuffle">Sırayı karıştır</string>
+    <string name="speed">Hız</string>
+    <string name="scale">Görüntü biçimi</string>
+    <string name="scale_fit">Sığdır</string>
+    <string name="scale_crop">Doldur ve kırp</string>
+    <string name="scale_stretch">Uzat</string>
+    <string name="scale_original">Özgün</string>
+    <string name="audio">Ses</string>
+    <string name="audio_delay">Ses eşitleme</string>
+    <string name="equalizer">Ekolayzer</string>
+    <string name="subtitles">Altyazılar</string>
+    <string name="subtitles_open">Altyazı dosyası aç</string>
+    <string name="subtitles_delay">Altyazı eşitleme</string>
+    <string name="subtitles_added">Altyazılar eklendi</string>
+    <string name="subtitles_failed">Altyazılar eklenemedi</string>
+    <string name="subtitles_unreadable">Altyazılar açılamadı. En büyük boyut: 8\u00A0MB.</string>
+    <string name="turn_off">Kapat</string>
+    <string name="delay">"Kaydırma  ·  %1$s"</string>
+    <string name="delay_reset">Sıfırla</string>
+    <string name="milliseconds">%1$s\u00A0ms</string>
+    <string name="minutes">%1$d\u00A0dk</string>
+    <string name="loop_set_a">A başlangıcını ayarla</string>
+    <string name="loop_set_b">B sonunu ayarla</string>
+    <string name="loop_clear">A–B tekrarını kaldır</string>
+    <string name="loop_cleared">Tekrar kaldırıldı</string>
+    <string name="loop_from">"A  %1$s  ·  B seçin"</string>
+    <string name="loop_range">"A  %1$s   B  %2$s"</string>
+    <string name="repeat">Tekrarla</string>
+    <string name="repeat_mode">"Tekrarla  ·  %1$s"</string>
+    <string name="repeat_off">kapalı</string>
+    <string name="repeat_one">tek video</string>
+    <string name="repeat_all">tüm sıra</string>
+    <string name="sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="sleep_timer_left">"Uyku zamanlayıcısı  ·  %1$s"</string>
+    <string name="sleep_timer_off">Zamanlayıcı kapatıldı</string>
+    <string name="background_menu_on">"Arka planda ses  ·  açık"</string>
+    <string name="background_menu_off">"Arka planda ses  ·  kapalı"</string>
+    <string name="background_on">Arka planda ses açık</string>
+    <string name="background_off">Arka planda ses kapalı</string>
+    <string name="decoder_auto">"Kod çözücü  ·  otomatik"</string>
+    <string name="decoder_software">"Kod çözücü  ·  yazılım"</string>
+    <string name="gestures">Hareketler</string>
+    <string name="gestures_menu">Hareketle denetim</string>
+    <string name="gestures_help">Kenarlara çift dokunmak %1$s atlar, ortaya çift dokunmak duraklatır.\n\nİleri veya geri sarmak için yatay kaydırın. Dikey kaydırma solda parlaklığı, sağda ses düzeyini değiştirir.</string>
+    <string name="bookmarks">Yer imleri</string>
+    <string name="bookmark_add">Yer imi ekle</string>
+    <string name="bookmark_added">"Yer imi  ·  %1$s"</string>
+    <string name="bookmark_open">Yer imine git</string>
+    <string name="bookmark_delete">Yer imini sil</string>
+    <string name="chapters">Bölümler</string>
+    <string name="chapter_number">Bölüm %1$d</string>
+    <string name="chapters_empty">Bu videoda bölüm yok</string>
+</resources>

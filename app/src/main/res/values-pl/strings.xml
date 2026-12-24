@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <!-- Library -->
+    <string name="playlists">Playlisty</string>
+    <string name="search">Szukaj</string>
+    <string name="sort_order">Sortowanie</string>
+    <string name="sort_recent">Ostatnie</string>
+    <string name="sort_title">Według tytułu</string>
+    <string name="sort_duration">Według długości</string>
+    <string name="video_title_hint">Tytuł filmu</string>
+    <string name="all_videos">Wszystkie filmy</string>
+    <string name="favorites">Ulubione</string>
+    <string name="open_video">Otwórz film</string>
+    <string name="add_folder">Dodaj folder</string>
+    <string name="open_link">Otwórz link</string>
+    <string name="link_hint">"https://…  lub  rtsp://…"</string>
+    <string name="link_privacy">Adres jest zapisywany na tym urządzeniu. Bezpieczne połączenie zapewnia HTTPS.</string>
+    <string name="link_invalid">Wymagany jest link HTTP, HTTPS lub RTSP</string>
+    <string name="open">Otwórz</string>
+    <string name="cancel">Anuluj</string>
+    <string name="got_it">Rozumiem</string>
+    <string name="access_temporary">Dostęp do pliku może być tymczasowy</string>
+    <string name="searching_folder">Wyszukiwanie filmów w folderze…</string>
+    <string name="folder_empty">Brak filmów w tym folderze</string>
+    <string name="files_unreadable">Nie udało się odczytać plików</string>
+    <plurals name="videos_found">
+        <item quantity="one">Znaleziono %1$d film</item>
+        <item quantity="few">Znaleziono %1$d filmy</item>
+        <item quantity="many">Znaleziono %1$d filmów</item>
+        <item quantity="other">Znaleziono %1$d filmu</item>
+    </plurals>
+    <string name="favorite_add">Dodaj do ulubionych</string>
+    <string name="favorite_remove">Usuń z ulubionych</string>
+    <string name="watch_from_start">Oglądaj od początku</string>
+    <string name="remove_from_library">Usuń z biblioteki</string>
+    <string name="library_title">Biblioteka</string>
+    <string name="library_hint">Otwórz film lub dodaj folder.\nKadr zapamięta miejsce przerwania.</string>
+    <string name="favorites_empty">Brak ulubionych</string>
+    <string name="favorites_hint">Dotknij serca obok filmu</string>
+    <string name="search_empty">Nic nie znaleziono</string>
+    <string name="search_hint">Spróbuj innego tytułu</string>
+    <string name="video">Film</string>
+    <string name="stream">Strumień</string>
+
+    <!-- Playlists -->
+    <string name="playlists_hint">Przytrzymaj film w bibliotece i wybierz „Dodaj do playlisty”.</string>
+    <string name="playlist_add">Dodaj do playlisty</string>
+    <string name="playlist_added">Dodano do playlisty • %1$s</string>
+    <string name="playlist_new">Nowa playlista</string>
+    <string name="playlist_name">Nazwa</string>
+    <string name="playlist_name_missing">Wpisz nazwę</string>
+    <string name="playlist_create">Utwórz</string>
+    <string name="playlist_play">Od początku</string>
+    <string name="playlist_shuffle">Losowo</string>
+    <string name="playlist_remove">Usunąć z playlisty?</string>
+    <string name="remove">Usuń</string>
+
+    <!-- Player controls -->
+    <string name="playback">Odtwarzanie</string>
+    <string name="back">Wstecz</string>
+    <string name="play">Odtwórz</string>
+    <string name="pause">Pauza</string>
+    <string name="previous">Poprzedni</string>
+    <string name="next">Następny</string>
+    <plurals name="skip_back">
+        <item quantity="one">Cofnij o %1$d sekundę</item>
+        <item quantity="few">Cofnij o %1$d sekundy</item>
+        <item quantity="many">Cofnij o %1$d sekund</item>
+        <item quantity="other">Cofnij o %1$d sekundy</item>
+    </plurals>
+    <plurals name="skip_forward">
+        <item quantity="one">Przewiń o %1$d sekundę</item>
+        <item quantity="few">Przewiń o %1$d sekundy</item>
+        <item quantity="many">Przewiń o %1$d sekund</item>
+        <item quantity="other">Przewiń o %1$d sekundy</item>
+    </plurals>
+    <string name="seconds_short">%1$s\u00A0s</string>
+    <string name="position">Pozycja filmu</string>
+    <string name="toggle_controls">Pokaż lub ukryj sterowanie</string>
+    <string name="lock">Zablokuj sterowanie</string>
+    <string name="unlock">Odblokuj</string>
+    <string name="rotate">Obróć ekran</string>
+    <string name="picture_in_picture">Obraz w obrazie</string>
+    <string name="picture_in_picture_unavailable">Ten tryb nie jest dostępny na urządzeniu</string>
+    <string name="more">Więcej</string>
+    <string name="error_retry">Błąd • Ponów</string>
+    <string name="playback_failed">Nie udało się rozpocząć odtwarzania. Sprawdź plik, dźwięk lub połączenie.</string>
+    <string name="brightness_level">"Jasność  %1$s"</string>
+    <string name="volume_level">"Głośność  %1$s"</string>
+
+    <!-- Notification -->
+    <string name="notification_previous">Poprzedni</string>
+    <string name="notification_play">Odtwórz</string>
+    <string name="notification_next">Następny</string>
+    <string name="notification_close">Zamknij</string>
+
+    <!-- Player menus -->
+    <string name="queue">Kolejka</string>
+    <string name="queue_size">"Kolejka  ·  %1$d"</string>
+    <string name="queue_shuffle">Wymieszaj kolejkę</string>
+    <string name="speed">Prędkość</string>
+    <string name="scale">Format obrazu</string>
+    <string name="scale_fit">Dopasuj</string>
+    <string name="scale_crop">Wypełnij i przytnij</string>
+    <string name="scale_stretch">Rozciągnij</string>
+    <string name="scale_original">Oryginalny</string>
+    <string name="audio">Dźwięk</string>
+    <string name="audio_delay">Synchronizacja dźwięku</string>
+    <string name="equalizer">Korektor</string>
+    <string name="subtitles">Napisy</string>
+    <string name="subtitles_open">Otwórz plik napisów</string>
+    <string name="subtitles_delay">Synchronizacja napisów</string>
+    <string name="subtitles_added">Dodano napisy</string>
+    <string name="subtitles_failed">Nie udało się dołączyć napisów</string>
+    <string name="subtitles_unreadable">Nie udało się otworzyć napisów. Maksymalny rozmiar: 8\u00A0MB.</string>
+    <string name="turn_off">Wyłącz</string>
+    <string name="delay">"Przesunięcie  ·  %1$s"</string>
+    <string name="delay_reset">Resetuj</string>
+    <string name="milliseconds">%1$s\u00A0ms</string>
+    <string name="minutes">%1$d\u00A0min</string>
+    <string name="loop_set_a">Ustaw początek A</string>
+    <string name="loop_set_b">Ustaw koniec B</string>
+    <string name="loop_clear">Usuń pętlę A–B</string>
+    <string name="loop_cleared">Usunięto pętlę</string>
+    <string name="loop_from">"A  %1$s  ·  wybierz B"</string>
+    <string name="loop_range">"A  %1$s   B  %2$s"</string>
+    <string name="repeat">Powtarzanie</string>
+    <string name="repeat_mode">"Powtarzanie  ·  %1$s"</string>
+    <string name="repeat_off">wył.</string>
+    <string name="repeat_one">jeden film</string>
+    <string name="repeat_all">cała kolejka</string>
+    <string name="sleep_timer">Wyłącznik czasowy</string>
+    <string name="sleep_timer_left">"Wyłącznik czasowy  ·  %1$s"</string>
+    <string name="sleep_timer_off">Wyłącznik czasowy wyłączony</string>
+    <string name="background_menu_on">"Dźwięk w tle  ·  wł."</string>
+    <string name="background_menu_off">"Dźwięk w tle  ·  wył."</string>
+    <string name="background_on">Dźwięk w tle włączony</string>
+    <string name="background_off">Dźwięk w tle wyłączony</string>
+    <string name="decoder_auto">"Dekoder  ·  automatyczny"</string>
+    <string name="decoder_software">"Dekoder  ·  programowy"</string>
+    <string name="gestures">Gesty</string>
+    <string name="gestures_menu">Sterowanie gestami</string>
+    <string name="gestures_help">Dwukrotne dotknięcie krawędzi przeskakuje o %1$s, a środka – wstrzymuje.\n\nPrzesuń palcem w poziomie, aby przewijać. Ruch w pionie zmienia jasność po lewej, a głośność po prawej stronie.</string>
+    <string name="bookmarks">Zakładki</string>
+    <string name="bookmark_add">Dodaj zakładkę</string>
+    <string name="bookmark_added">"Zakładka  ·  %1$s"</string>
+    <string name="bookmark_open">Przejdź</string>
+    <string name="bookmark_delete">Usuń zakładkę</string>
+    <string name="chapters">Rozdziały</string>
+    <string name="chapter_number">Rozdział %1$d</string>
+    <string name="chapters_empty">Ten film nie ma rozdziałów</string>
+</resources>
