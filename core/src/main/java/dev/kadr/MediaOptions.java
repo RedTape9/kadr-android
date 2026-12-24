@@ -4,6 +4,8 @@ package dev.kadr;
  * How one source is opened. Empty texts and a buffer of 0 leave the choice to the engine.
  *
  * @param networkBuffer in milliseconds
+ * @param proxy for HTTP, such as host:8080
+ * @param maxHeight most lines of the picture where a stream offers several qualities
  */
 public record MediaOptions(
         boolean hardware,
@@ -11,10 +13,22 @@ public record MediaOptions(
         String referer,
         int networkBuffer,
         boolean rtspOverTcp,
-        Deinterlace deinterlace) {
+        Deinterlace deinterlace,
+        String proxy,
+        int maxHeight) {
     public static final int MAX_BUFFER = 60_000;
     public static final MediaOptions DEFAULT =
             new MediaOptions(true, "", "", 0, false, Deinterlace.AUTO);
+
+    public MediaOptions(
+            boolean hardware,
+            String userAgent,
+            String referer,
+            int networkBuffer,
+            boolean rtspOverTcp,
+            Deinterlace deinterlace) {
+        this(hardware, userAgent, referer, networkBuffer, rtspOverTcp, deinterlace, "", 0);
+    }
 
     /** ON needs software decoding, because hardware frames never pass through the filter. */
     public enum Deinterlace {
@@ -26,6 +40,8 @@ public record MediaOptions(
     public MediaOptions {
         userAgent = header(userAgent);
         referer = header(referer);
+        proxy = header(proxy);
+        maxHeight = Math.max(0, maxHeight);
         networkBuffer = Math.max(0, Math.min(MAX_BUFFER, networkBuffer));
     }
 
@@ -36,28 +52,97 @@ public record MediaOptions(
 
     public MediaOptions withHardware(boolean value) {
         return new MediaOptions(
-                value, userAgent, referer, networkBuffer, rtspOverTcp, deinterlace);
+                value,
+                userAgent,
+                referer,
+                networkBuffer,
+                rtspOverTcp,
+                deinterlace,
+                proxy,
+                maxHeight);
     }
 
     public MediaOptions withUserAgent(String value) {
-        return new MediaOptions(hardware, value, referer, networkBuffer, rtspOverTcp, deinterlace);
+        return new MediaOptions(
+                hardware,
+                value,
+                referer,
+                networkBuffer,
+                rtspOverTcp,
+                deinterlace,
+                proxy,
+                maxHeight);
     }
 
     public MediaOptions withReferer(String value) {
         return new MediaOptions(
-                hardware, userAgent, value, networkBuffer, rtspOverTcp, deinterlace);
+                hardware,
+                userAgent,
+                value,
+                networkBuffer,
+                rtspOverTcp,
+                deinterlace,
+                proxy,
+                maxHeight);
     }
 
-    public MediaOptions withNetworkBuffer(int milliseconds) {
+    public MediaOptions withNetworkBuffer(int value) {
         return new MediaOptions(
-                hardware, userAgent, referer, milliseconds, rtspOverTcp, deinterlace);
+                hardware,
+                userAgent,
+                referer,
+                value,
+                rtspOverTcp,
+                deinterlace,
+                proxy,
+                maxHeight);
     }
 
     public MediaOptions withRtspOverTcp(boolean value) {
-        return new MediaOptions(hardware, userAgent, referer, networkBuffer, value, deinterlace);
+        return new MediaOptions(
+                hardware,
+                userAgent,
+                referer,
+                networkBuffer,
+                value,
+                deinterlace,
+                proxy,
+                maxHeight);
     }
 
     public MediaOptions withDeinterlace(Deinterlace value) {
-        return new MediaOptions(hardware, userAgent, referer, networkBuffer, rtspOverTcp, value);
+        return new MediaOptions(
+                hardware,
+                userAgent,
+                referer,
+                networkBuffer,
+                rtspOverTcp,
+                value,
+                proxy,
+                maxHeight);
+    }
+
+    public MediaOptions withProxy(String value) {
+        return new MediaOptions(
+                hardware,
+                userAgent,
+                referer,
+                networkBuffer,
+                rtspOverTcp,
+                deinterlace,
+                value,
+                maxHeight);
+    }
+
+    public MediaOptions withMaxHeight(int value) {
+        return new MediaOptions(
+                hardware,
+                userAgent,
+                referer,
+                networkBuffer,
+                rtspOverTcp,
+                deinterlace,
+                proxy,
+                value);
     }
 }

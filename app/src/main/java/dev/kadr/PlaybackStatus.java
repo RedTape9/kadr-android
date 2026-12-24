@@ -22,6 +22,7 @@ final class PlaybackStatus {
             case DENIED -> R.string.failure_denied;
             case NOT_FOUND -> R.string.failure_not_found;
             case FORMAT -> R.string.failure_format;
+            case PROTOCOL -> R.string.failure_protocol;
             case AUDIO_BUSY -> R.string.failure_audio_busy;
         };
     }

@@ -72,6 +72,11 @@ public final class Playback {
         deadline = minutes <= 0 ? 0 : now + minutes * 60000L;
     }
 
+    /** Switching to something else does not cancel the sleep timer. */
+    void keepTimer(Playback previous) {
+        deadline = previous.deadline;
+    }
+
     public long remaining(long now) {
         return Math.max(0, deadline - now);
     }
