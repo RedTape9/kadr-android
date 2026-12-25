@@ -77,6 +77,10 @@ final class EntryMenus {
                 !group,
                 entry.favorite() ? R.string.favorite_remove : R.string.favorite_add,
                 () -> change(custom -> custom.favorite(entry, !entry.favorite())));
+        menu.row(
+                entry.kind() == IptvKind.MOVIE,
+                R.string.download,
+                () -> DownloadsActivity.add(screen, Origins.movie(entry), entry.name()));
         menu.row(!group, R.string.iptv_select, select);
         menu.row(!group, R.string.iptv_group_add, () -> pick(single, filter, false));
         menu.row(true, R.string.iptv_rename, () -> rename(entry));

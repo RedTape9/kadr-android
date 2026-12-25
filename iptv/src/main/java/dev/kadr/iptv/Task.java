@@ -47,7 +47,7 @@ public final class Task {
     }
 
     /** Runs the action on cancellation, unless another one replaces it before. */
-    void onCancel(Runnable action) throws IptvException {
+    public void onCancel(Runnable action) throws IptvException {
         synchronized (this) {
             if (!cancelled) abort = action;
         }

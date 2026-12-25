@@ -119,7 +119,8 @@ public final class PlaylistMatcher {
         List<PlaylistFile.Entry> entries = new ArrayList<>();
         for (String uri : uris) {
             Video video = library.get(uri);
-            if (video != null)
+            // Nobody else could open the address of a video on a saved server.
+            if (video != null && !Protocols.server(uri))
                 entries.add(
                         new PlaylistFile.Entry(address(video), video.title(), video.duration()));
         }

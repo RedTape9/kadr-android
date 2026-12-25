@@ -267,6 +267,29 @@ public class StorageTest {
         }
     }
 
+    /** What version 6 has added. */
+    @Test
+    public void versionSixGainsServersAndDownloads() {
+        restart();
+        library.add("a", "A");
+        try (SQLiteDatabase raw =
+                SQLiteDatabase.openDatabase(
+                        context.getDatabasePath("kadr.db").getPath(),
+                        null,
+                        SQLiteDatabase.OPEN_READWRITE)) {
+            dropNetwork(raw);
+            raw.setVersion(6);
+        }
+        assertEquals(List.of("a"), uris(restart()));
+        assertEquals(0, count("servers"));
+        assertEquals(0, count("downloads"));
+    }
+
+    private static void dropNetwork(SQLiteDatabase raw) {
+        for (String table : List.of("servers", "server_progress", "downloads"))
+            raw.execSQL("DROP TABLE " + table);
+    }
+
     private static List<String> tablesSinceVersionTwo(SQLiteDatabase raw) {
         List<String> result = new ArrayList<>();
         try (var c =

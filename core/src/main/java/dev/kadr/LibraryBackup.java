@@ -17,7 +17,9 @@ public final class LibraryBackup implements BackupPart {
 
     /** Only what the app itself would add; other addresses in a file are ignored. */
     static boolean allowed(String uri) {
-        return uri.length() <= 8192 && (uri.startsWith("content://") || Links.playable(uri));
+        return uri.length() <= 8192 && (uri.startsWith("content://")
+                        || Links.playable(uri)
+                        || Protocols.server(uri));
     }
 
     public String name() {
