@@ -11,9 +11,9 @@ import java.util.*;
 
 /** Builds the views of the library. */
 final class Cells {
-    static final int GONE = 0xff7d8584, WARNING = 0xffffd6a5, SELECTED = 0xff2b4238;
     private final Screen screen;
     private final LibraryAdapter.Actions actions;
+    private int posterWidth = 112;
 
     Cells(Screen screen, LibraryAdapter.Actions actions) {
         this.screen = screen;
@@ -27,7 +27,7 @@ final class Cells {
 
     private ImageView picture() {
         ImageView image = new ImageView(screen);
-        image.setBackground(screen.tile(Screen.PANEL, 11));
+        image.setBackground(screen.tile(screen.palette.surface(), 11));
         image.setClipToOutline(true);
         return image;
     }
@@ -57,7 +57,7 @@ final class Cells {
     /** Times read from left to right, everything else follows the language. */
     private void status(TextView view, Video video) {
         boolean missing = file(video).missing();
-        view.setTextColor(missing ? WARNING : Screen.MUTED);
+        view.setTextColor(missing ? screen.palette.warning() : screen.palette.muted());
         view.setTextDirection(
                 missing || video.duration() <= 0
                         ? View.TEXT_DIRECTION_LOCALE
@@ -78,11 +78,26 @@ final class Cells {
         }
     }
 
+    private android.graphics.drawable.Drawable back(boolean selected, boolean current) {
+        Palette colors = screen.palette;
+        int color =
+                selected ? colors.selected() : current ? colors.surface() : colors.background();
+        return screen.tile(color, 12);
+    }
+
+    private void follow(View view, String uri) {
+        view.setOnFocusChangeListener(
+                (v, focused) -> {
+                    if (focused && !v.isInTouchMode()) actions.focused(uri);
+                });
+    }
+
     private void select(View view, Video video, String title) {
         boolean selected = actions.selected(video.uri());
-        view.setBackground(screen.tile(selected ? SELECTED : Screen.INK, 14));
+        view.setBackground(back(selected, actions.current(video.uri())));
         view.setSelected(selected);
         view.setFocusable(true);
+        follow(view, video.uri());
         view.setOnClickListener(v -> actions.open(video));
         view.setOnLongClickListener(
                 v -> {
@@ -103,7 +118,7 @@ final class Cells {
         TextView name = screen.heading("", 16);
         screen.single(name);
         details.addView(name, MATCH_PARENT, WRAP_CONTENT);
-        TextView time = screen.text("", 13, Screen.MUTED);
+        TextView time = screen.text("", 13, screen.palette.muted());
         screen.single(time);
         screen.pad(time, 0, 5);
         details.addView(time, MATCH_PARENT, WRAP_CONTENT);
@@ -122,7 +137,7 @@ final class Cells {
                     name.setText(title);
                     status(time, video);
                     show(progress, video);
-                    heart.setColorFilter(video.favorite() ? Screen.MINT : GONE);
+                    heart.setColorFilter(video.favorite() ? screen.palette.accent() : screen.palette.quiet());
                     heart.setContentDescription(
                             screen.getString(
                                     video.favorite()
@@ -141,7 +156,7 @@ final class Cells {
         stage.addView(image, MATCH_PARENT, MATCH_PARENT);
         ImageView heart = new ImageView(screen);
         heart.setImageResource(R.drawable.ic_heart);
-        heart.setColorFilter(Screen.MINT);
+        heart.setColorFilter(screen.palette.accent());
         FrameLayout.LayoutParams corner =
                 new FrameLayout.LayoutParams(screen.dp(20), screen.dp(20), Gravity.TOP | Gravity.END);
         corner.setMargins(screen.dp(8), screen.dp(8), screen.dp(8), 0);
@@ -151,7 +166,7 @@ final class Cells {
         screen.single(name);
         name.setPadding(0, screen.dp(8), 0, 0);
         tile.addView(name, MATCH_PARENT, WRAP_CONTENT);
-        TextView time = screen.text("", 12, Screen.MUTED);
+        TextView time = screen.text("", 12, screen.palette.muted());
         screen.single(time);
         screen.pad(time, 0, 4);
         tile.addView(time, MATCH_PARENT, WRAP_CONTENT);
@@ -172,17 +187,24 @@ final class Cells {
                 });
     }
 
+    /** Says how wide posters will be, in dp, because they keep their proportions. */
+    void posters(int width) {
+        posterWidth = width;
+    }
+
     /** A film or a whole series. */
     Cell poster() {
         LinearLayout tile = wide(screen.box(true));
         screen.pad(tile, 6, 6);
         ImageView image = picture();
-        tile.addView(image, MATCH_PARENT, screen.dp(170));
+        tile.addView(image, MATCH_PARENT, screen.dp(posterWidth * 3 / 2));
         TextView name = screen.heading("", 14);
         screen.single(name);
+        name.setSingleLine(false);
+        name.setMaxLines(screen.large() ? 4 : 2);
         name.setPadding(0, screen.dp(8), 0, 0);
         tile.addView(name, MATCH_PARENT, WRAP_CONTENT);
-        TextView note = screen.text("", 12, Screen.MUTED);
+        TextView note = screen.text("", 12, screen.palette.muted());
         screen.single(note);
         screen.pad(note, 0, 4);
         tile.addView(note, MATCH_PARENT, WRAP_CONTENT);
@@ -199,9 +221,13 @@ final class Cells {
                     boolean selected =
                             title.parts().stream()
                                     .allMatch(part -> actions.selected(part.video().uri()));
-                    tile.setBackground(screen.tile(selected ? SELECTED : Screen.INK, 14));
+                    tile.setBackground(
+                            back(
+                                    selected,
+                                    actions.current(title.parts().get(0).video().uri())));
                     tile.setSelected(selected);
                     tile.setFocusable(true);
+                    follow(tile, title.parts().get(0).video().uri());
                     tile.setOnClickListener(v -> actions.open(title));
                     tile.setOnLongClickListener(
                             v -> {
@@ -298,11 +324,11 @@ final class Cells {
         LinearLayout row = wide(screen.box(false));
         row.setPaddingRelative(screen.dp(20), screen.dp(10), screen.dp(16), screen.dp(10));
         row.setMinimumHeight(screen.dp(60));
-        row.setBackground(screen.tile(Screen.INK, 14));
+        row.setBackground(screen.tile(screen.palette.background(), 12));
         row.setFocusable(true);
         ImageView image = new ImageView(screen);
         image.setImageResource(icon);
-        image.setColorFilter(Screen.MINT);
+        image.setColorFilter(screen.palette.accent());
         row.addView(image, screen.dp(28), screen.dp(28));
         LinearLayout texts = screen.box(true);
         screen.pad(texts, 16, 0);
@@ -316,7 +342,7 @@ final class Cells {
     }
 
     Cell directory() {
-        TextView name = screen.heading("", 16), note = screen.text("", 13, Screen.MUTED);
+        TextView name = screen.heading("", 16), note = screen.text("", 13, screen.palette.muted());
         LinearLayout row = line(R.drawable.ic_folders, name, note);
         return new Cell(
                 row,
@@ -324,7 +350,7 @@ final class Cells {
                     name.setText(directory.name());
                     MediaFolder folder = screen.app().files.folder(directory.place().folder());
                     boolean gone = folder != null && !folder.available();
-                    note.setTextColor(gone ? WARNING : Screen.MUTED);
+                    note.setTextColor(gone ? screen.palette.warning() : screen.palette.muted());
                     note.setText(
                             gone
                                     ? screen.getString(R.string.folder_unavailable)
@@ -343,7 +369,7 @@ final class Cells {
     }
 
     Cell up() {
-        TextView name = screen.heading("", 16), note = screen.text("", 13, Screen.MUTED);
+        TextView name = screen.heading("", 16), note = screen.text("", 13, screen.palette.muted());
         LinearLayout row = line(R.drawable.ic_back, name, note);
         return new Cell(
                 row,

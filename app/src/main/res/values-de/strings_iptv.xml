@@ -132,7 +132,7 @@
     <string name="iptv_recent">Zuletzt gesehen</string>
     <string name="iptv_group_current">Gruppe: %1$s</string>
     <string name="iptv_search_hint">Sender, Sendung, Film oder Serie</string>
-    <string name="iptv_start_hint">Eigene Senderliste oder das Konto des Anbieters hinzufügen.\nZum Starten hier tippen.</string>
+    <string name="iptv_start_hint">Eigene Senderliste oder das Konto des Anbieters hinzufügen.</string>
     <string name="iptv_favorites_hint">Einen Sender gedrückt halten, um ihn zu den Favoriten hinzuzufügen.</string>
     <string name="iptv_nothing">Hier ist nichts.</string>
     <string name="iptv_select">Mehrere auswählen</string>

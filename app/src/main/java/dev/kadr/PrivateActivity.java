@@ -17,12 +17,13 @@ import java.util.stream.Collectors;
 public final class PrivateActivity extends Screen {
     private static final int FILES = 31, PERMISSION = 32;
     private LinearLayout rows;
+    private StateView state;
     private View content;
     private PrivateImport imports;
     private boolean asking;
 
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
         AppLock.secure(getWindow(), true);
         imports = new PrivateImport(this);
         LinearLayout root = box(true);
@@ -41,11 +42,15 @@ public final class PrivateActivity extends Screen {
         rows.setGravity(Gravity.TOP);
         pad(rows, 8, 0);
         scroll.addView(rows);
-        flex(page, scroll);
+        FrameLayout body = new FrameLayout(this);
+        body.addView(scroll, MATCH_PARENT, MATCH_PARENT);
+        state = new StateView(this);
+        body.addView(state, MATCH_PARENT, MATCH_PARENT);
+        flex(page, body);
         TextView add = heading(getString(R.string.private_add), 16);
-        add.setTextColor(INK);
+        add.setTextColor(palette.onAccent());
         add.setMinHeight(dp(54));
-        add.setBackground(tile(MINT, 18));
+        add.setBackground(tile(palette.accent(), 12));
         add.setFocusable(true);
         add.setOnClickListener(v -> add());
         LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
@@ -107,31 +112,31 @@ public final class PrivateActivity extends Screen {
         rows.removeAllViews();
         PrivateVideos videos = app().privacy.videos;
         if (!videos.ready()) {
-            message(R.string.private_unreadable);
+            state.failed(
+                    R.string.state_failed,
+                    getString(R.string.private_unreadable),
+                    R.string.retry,
+                    this::refresh);
             return;
         }
         for (PrivateVideos.Entry entry : videos.all()) rows.addView(row(entry));
-        if (rows.getChildCount() > 0) return;
-        message(R.string.private_empty);
-        message(R.string.private_area_summary);
-    }
-
-    private void message(int text) {
-        TextView message = text(getString(text), 15, MUTED);
-        message.setLineSpacing(dp(4), 1);
-        pad(message, 18, 14);
-        rows.addView(message, MATCH_PARENT, WRAP_CONTENT);
+        if (rows.getChildCount() > 0) state.hide();
+        else
+            state.show(
+                    R.drawable.ic_lock,
+                    R.string.private_empty,
+                    R.string.private_area_summary);
     }
 
     private View row(PrivateVideos.Entry entry) {
         LinearLayout row = box(false);
-        row.setBackground(tile(INK, 14));
+        row.setBackground(tile(palette.background(), 12));
         row.setMinimumHeight(dp(64));
         row.setFocusable(true);
         row.setPaddingRelative(dp(12), dp(6), dp(2), dp(6));
         ImageView kind = new ImageView(this);
         kind.setImageResource(entry.sealed() ? R.drawable.ic_lock : R.drawable.ic_link);
-        kind.setColorFilter(entry.sealed() ? MINT : MUTED);
+        kind.setColorFilter(entry.sealed() ? palette.accent() : palette.muted());
         row.addView(kind, dp(24), dp(24));
         LinearLayout texts = box(true);
         pad(texts, 12, 0);
@@ -146,7 +151,7 @@ public final class PrivateActivity extends Screen {
                             R.string.labeled,
                             state,
                             Formatter.formatShortFileSize(this, entry.size()));
-        TextView note = text(state, 13, entry.sealed() ? MINT : MUTED);
+        TextView note = text(state, 13, entry.sealed() ? palette.accent() : palette.muted());
         single(note);
         note.setPadding(0, dp(4), 0, 0);
         texts.addView(note, MATCH_PARENT, WRAP_CONTENT);

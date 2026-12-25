@@ -52,7 +52,7 @@ final class ShiftBar {
                 });
         if (narrow) view.addView(bar, MATCH_PARENT, screen.dp(48));
         else screen.flex(view, bar);
-        time = screen.text("", 13, Screen.WHITE);
+        time = screen.text("", 13, screen.palette.text());
         screen.pad(time, 4, 0);
         buttons.addView(time, WRAP_CONTENT, WRAP_CONTENT);
         forward =
@@ -61,7 +61,7 @@ final class ShiftBar {
         buttons.addView(forward);
         back = screen.heading(screen.getString(R.string.shift_live_short), 14);
         back.setContentDescription(screen.getString(R.string.shift_live));
-        back.setTextColor(Screen.MINT);
+        back.setTextColor(screen.palette.accent());
         back.setMinHeight(screen.dp(48));
         back.setMinWidth(screen.dp(48));
         back.setFocusable(true);

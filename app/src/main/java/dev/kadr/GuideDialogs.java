@@ -82,7 +82,7 @@ final class GuideDialogs {
 
     private void run(Loading loading) {
         TextView status =
-                screen.text(screen.getString(R.string.iptv_updating), 15, Screen.MUTED);
+                screen.text(screen.getString(R.string.iptv_updating), 15, screen.palette.muted());
         AlertDialog[] waiting = new AlertDialog[1];
         waiting[0] =
                 screen.waiting(

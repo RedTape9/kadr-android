@@ -484,14 +484,9 @@ public class LiveTvTest extends Layouts {
         assertFalse(player.isFinishing());
         player.tap();
         click(player, R.string.more);
-        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-live-menu");
-        ShadowAlertDialog.getLatestAlertDialog()
-                .getListView()
-                .performItemClick(
-                        null,
-                        ShadowAlertDialog.getLatestAlertDialog().getListView().getCount() - 1,
-                        0);
-        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-live-info");
+        layout(player, 320, 568, "panel-live-menu");
+        PanelRows.pick(player, PanelRows.of(player).size() - 1);
+        layout(player, 320, 568, "panel-live-info");
     }
 
     private static String time(long at) {
@@ -501,14 +496,7 @@ public class LiveTvTest extends Layouts {
     }
 
     private void pick(int label) {
-        android.app.AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        var rows = dialog.getListView().getAdapter();
-        for (int i = 0; i < rows.getCount(); i++)
-            if (rows.getItem(i).toString().endsWith(player.getString(label))) {
-                dialog.getListView().performItemClick(null, i, i);
-                return;
-            }
-        fail(player.getString(label));
+        PanelRows.pick(player, row -> row.endsWith(player.getString(label)));
     }
 
     @Test

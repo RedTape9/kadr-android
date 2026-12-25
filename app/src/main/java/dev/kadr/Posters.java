@@ -62,6 +62,7 @@ final class Posters {
     }
 
     private static void show(ImageView view, Bitmap picture) {
+        view.clearColorFilter();
         view.setScaleType(ImageView.ScaleType.CENTER_CROP);
         view.setImageBitmap(picture);
     }

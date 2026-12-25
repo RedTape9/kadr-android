@@ -32,10 +32,6 @@ final class CaptionMenu extends PlayerMenu {
         return service().captions;
     }
 
-    private String mark(boolean chosen, String label) {
-        return (chosen ? "✓  " : "") + label;
-    }
-
     void show() {
         List<Row> rows = new ArrayList<>();
         rows.add(row(R.string.subtitles_open, this::open));

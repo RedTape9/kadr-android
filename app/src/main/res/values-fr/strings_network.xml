@@ -3,7 +3,7 @@
     <string name="network">Réseau</string>
     <string name="network_add">Ajouter un serveur</string>
     <string name="network_found">Trouvés sur le réseau</string>
-    <string name="network_empty">Aucun serveur pour l’instant. Kadr cherche sur le réseau local. D’autres peuvent être ajoutés par leur adresse.</string>
+    <string name="network_empty">Kadr cherche sur le réseau local. D’autres peuvent être ajoutés par leur adresse.</string>
     <string name="network_folder_empty">Aucune vidéo ni aucun dossier ici</string>
     <string name="network_smb">Partage Windows (SMB)</string>
     <string name="network_ftps">FTP avec TLS</string>
@@ -50,7 +50,7 @@
     <string name="download_wifi">Télécharger uniquement en Wi-Fi</string>
     <string name="download_wifi_summary">Plus précisément : uniquement avec des connexions sans limite de données</string>
     <string name="download_added">Ajouté aux téléchargements</string>
-    <string name="download_empty">Rien pour l’instant. Les vidéos des serveurs et les films des sources TV se téléchargent depuis leur menu. Ce n’est pas encore possible avec les partages Windows, SFTP et NFS.</string>
+    <string name="download_empty">Les vidéos des serveurs et les films des sources TV se téléchargent depuis leur menu. Ce n’est pas encore possible avec les partages Windows, SFTP et NFS.</string>
     <string name="download_folder">Enregistrer dans</string>
     <string name="download_folder_none">Pas encore choisi</string>
     <string name="download_folder_root">Dossier principal</string>

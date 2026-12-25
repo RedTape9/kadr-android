@@ -3,7 +3,7 @@
     <string name="network">Sieć</string>
     <string name="network_add">Dodaj serwer</string>
     <string name="network_found">Znalezione w sieci</string>
-    <string name="network_empty">Brak serwerów. Kadr szuka ich w sieci lokalnej. Inne można dodać, podając adres.</string>
+    <string name="network_empty">Kadr szuka ich w sieci lokalnej. Inne można dodać, podając adres.</string>
     <string name="network_folder_empty">Nie ma tu filmów ani folderów</string>
     <string name="network_smb">Udział Windows (SMB)</string>
     <string name="network_ftps">FTP z TLS</string>
@@ -50,7 +50,7 @@
     <string name="download_wifi">Pobieraj tylko przez Wi-Fi</string>
     <string name="download_wifi_summary">Dokładniej: tylko przez połączenia bez limitu danych</string>
     <string name="download_added">Dodano do pobierania</string>
-    <string name="download_empty">Na razie pusto. Filmy z serwerów i źródeł TV można pobrać z ich menu. W przypadku udziałów Windows, SFTP i NFS nie jest to jeszcze możliwe.</string>
+    <string name="download_empty">Filmy z serwerów i źródeł TV można pobrać z ich menu. W przypadku udziałów Windows, SFTP i NFS nie jest to jeszcze możliwe.</string>
     <string name="download_folder">Miejsce zapisu</string>
     <string name="download_folder_none">Jeszcze nie wybrano</string>
     <string name="download_folder_root">Folder główny</string>

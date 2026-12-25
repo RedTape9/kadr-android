@@ -38,7 +38,7 @@ final class ScreenCheck {
         view.layout(0, 0, width, height);
         Bitmap image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(image);
-        canvas.drawColor(0xff101314);
+        canvas.drawColor(Palette.of(view.getContext()).background());
         view.getViewTreeObserver().dispatchOnPreDraw();
         view.draw(canvas);
         File folder = new File("build/screens");

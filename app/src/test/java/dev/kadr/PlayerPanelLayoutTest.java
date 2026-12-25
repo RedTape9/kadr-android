@@ -63,7 +63,7 @@ public class PlayerPanelLayoutTest {
         rig.app.settings.set(SoundPreferences.BOOST, true);
         rig.app.settings.set(SoundPreferences.BALANCE, -35);
         rig.click(R.string.audio);
-        dialog("audio");
+        check("menu-audio");
         rig.pick(R.string.sound);
         check("panel-sound");
     }
@@ -75,6 +75,13 @@ public class PlayerPanelLayoutTest {
         rig.click(R.string.audio);
         rig.pick(R.string.equalizer);
         check("panel-equalizer");
+        rig.screen.onBackPressed();
+        assertTrue("Back leads to the menu", rig.screen.panel.open());
+        check("menu-audio-again");
+        rig.screen.onBackPressed();
+        assertFalse(rig.screen.panel.open());
+        rig.click(R.string.audio);
+        rig.pick(R.string.equalizer);
         rig.click(R.string.equalizer_save);
         dialog("equalizer-save");
     }
@@ -83,7 +90,7 @@ public class PlayerPanelLayoutTest {
     public void picture() throws Exception {
         rig.app.settings.set(PicturePreferences.HUE, -90);
         rig.click(R.string.scale);
-        dialog("scale");
+        check("menu-scale");
         rig.pick(R.string.picture_adjust);
         check("panel-picture");
         rig.screen.panel.close();
@@ -124,7 +131,7 @@ public class PlayerPanelLayoutTest {
         checkCard("card-next", R.string.next_now);
         rig.service.pause();
         rig.click(R.string.more);
-        dialog("more");
+        check("menu-more");
         rig.pick(R.string.marks);
         check("panel-marks");
     }
@@ -161,7 +168,7 @@ public class PlayerPanelLayoutTest {
         rig.service.session.policy().loopPoint(0);
         rig.service.session.policy().loopPoint(9000);
         rig.click(R.string.more);
-        dialog("more-all");
+        check("menu-more-all");
         rig.pick(R.string.info);
         check("panel-info");
         rig.screen.panel.close();
@@ -178,7 +185,6 @@ public class PlayerPanelLayoutTest {
         rig.app.library.add(FILM + "2", "Two");
         rig.play(FILM, FILM, FILM + "2");
         rig.click(R.string.queue);
-        assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing());
-        dialog("queue");
+        check("menu-queue");
     }
 }

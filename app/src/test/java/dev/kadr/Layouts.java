@@ -72,7 +72,7 @@ public abstract class Layouts {
         v.layout(0, 0, w, h);
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bmp);
-        canvas.drawColor(0xff101314);
+        canvas.drawColor(Palette.of(v.getContext()).background());
         // Scrolls single-line fields to their start, as on a device.
         v.getViewTreeObserver().dispatchOnPreDraw();
         v.draw(canvas);

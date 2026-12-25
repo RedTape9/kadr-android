@@ -126,9 +126,7 @@ public class PlayerSettingsTest {
     public void speedFromTheMenuIsRememberedForThisVideoOnly() {
         play(A);
         view("Speed").performClick();
-        ShadowAlertDialog.getLatestAlertDialog()
-                .getListView()
-                .performItemClick(null, Preferences.SPEED.options().indexOf(2f), 0);
+        PanelRows.pick(player.get(), Preferences.SPEED.options().indexOf(2f));
         assertEquals(2f, engine.speed(), 0);
         close();
         assertEquals(1f, speedOf(B), 0);

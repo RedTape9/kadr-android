@@ -62,7 +62,7 @@ final class EpisodeList extends BaseAdapter {
         TextView name = screen.heading("", 15);
         screen.single(name);
         texts.addView(name, MATCH_PARENT, WRAP_CONTENT);
-        TextView more = screen.text("", 13, Screen.MUTED);
+        TextView more = screen.text("", 13, screen.palette.muted());
         screen.single(more);
         more.setPadding(0, screen.dp(4), 0, 0);
         texts.addView(more, MATCH_PARENT, WRAP_CONTENT);
@@ -84,7 +84,7 @@ final class EpisodeList extends BaseAdapter {
         IptvProgress.State state =
                 progress.getOrDefault(episode.key(), IptvProgress.State.NONE);
         row.name().setText(name(screen, episode));
-        row.name().setTextColor(state.finished() ? Screen.MUTED : Screen.WHITE);
+        row.name().setTextColor(state.finished() ? screen.palette.muted() : screen.palette.text());
         String length =
                 episode.duration() > 0 ? GuideTexts.length(screen, episode.duration()) : "";
         String seen = state.finished() ? "✓ " + screen.getString(R.string.film_seen) : length;

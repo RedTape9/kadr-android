@@ -26,6 +26,8 @@ public final class PlaylistActivity extends Screen {
     private PlaylistFile.Format format = PlaylistFile.Format.M3U;
     private TextView title, summary;
     private OrderList order;
+    private LinearLayout actions;
+    private StateView empty;
 
     static void open(Screen screen, String name) {
         screen.startActivity(new Intent(screen, PlaylistActivity.class).putExtra(NAME, name));
@@ -49,7 +51,7 @@ public final class PlaylistActivity extends Screen {
         title = heading(name, 20);
         single(title);
         names.addView(title, MATCH_PARENT, WRAP_CONTENT);
-        summary = text("", 13, MUTED);
+        summary = text("", 13, palette.muted());
         single(summary);
         summary.setPadding(0, dp(4), 0, 0);
         names.addView(summary, MATCH_PARENT, WRAP_CONTENT);
@@ -57,13 +59,17 @@ public final class PlaylistActivity extends Screen {
         header.addView(icon(R.drawable.ic_more, R.string.more, this::menu));
         root.addView(header, MATCH_PARENT, WRAP_CONTENT);
         order = new OrderList(this, new Actions());
-        flex(root, order.view);
-        LinearLayout actions = box(false);
+        FrameLayout body = new FrameLayout(this);
+        body.addView(order.view);
+        empty = new StateView(this);
+        body.addView(empty, MATCH_PARENT, MATCH_PARENT);
+        flex(root, body);
+        actions = box(false);
         pad(actions, 16, 12);
-        TextView play = button(R.string.playlist_play, MINT, INK);
+        TextView play = button(R.string.playlist_play, palette.accent(), palette.onAccent());
         play.setOnClickListener(v -> play(false));
         flex(actions, play);
-        TextView shuffle = button(R.string.playlist_shuffle, PANEL, WHITE);
+        TextView shuffle = button(R.string.playlist_shuffle, palette.surface(), palette.text());
         shuffle.setOnClickListener(v -> play(true));
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1);
         size.setMarginStart(dp(10));
@@ -77,7 +83,7 @@ public final class PlaylistActivity extends Screen {
         TextView button = heading(getString(label), 16);
         button.setTextColor(ink);
         button.setMinHeight(dp(54));
-        button.setBackground(tile(color, 18));
+        button.setBackground(tile(color, 12));
         return button;
     }
 
@@ -127,6 +133,15 @@ public final class PlaylistActivity extends Screen {
         // Rearranging only a part would drop the rest.
         boolean complete = rule() == null && uris.size() == lists.items(name).size();
         order.show(uris, "", complete);
+        actions.setVisibility(uris.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!uris.isEmpty()) empty.hide();
+        else
+            empty.show(
+                    R.drawable.ic_queue,
+                    R.string.state_empty_list,
+                    rule() == null ? R.string.state_empty_list_hint : R.string.filter_empty,
+                    R.string.films_to_library,
+                    () -> Navigation.open(this, Destination.LIBRARY));
     }
 
     private void play(boolean shuffled) {

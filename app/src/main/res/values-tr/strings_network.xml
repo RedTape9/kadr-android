@@ -3,7 +3,7 @@
     <string name="network">Ağ</string>
     <string name="network_add">Sunucu ekle</string>
     <string name="network_found">Ağda bulunanlar</string>
-    <string name="network_empty">Henüz sunucu yok. Kadr yerel ağda arıyor. Diğerleri adresleriyle eklenebilir.</string>
+    <string name="network_empty">Kadr yerel ağda arıyor. Diğerleri adresleriyle eklenebilir.</string>
     <string name="network_folder_empty">Burada video veya klasör yok</string>
     <string name="network_smb">Windows paylaşımı (SMB)</string>
     <string name="network_ftps">TLS ile FTP</string>
@@ -50,7 +50,7 @@
     <string name="download_wifi">Yalnızca Wi-Fi ile indir</string>
     <string name="download_wifi_summary">Daha doğrusu: yalnızca veri sınırı olmayan bağlantılarda</string>
     <string name="download_added">İndirilenlere eklendi</string>
-    <string name="download_empty">Henüz bir şey yok. Sunuculardaki videolar ve TV kaynaklarındaki filmler menülerinden indirilebilir. Windows paylaşımları, SFTP ve NFS’te bu henüz mümkün değil.</string>
+    <string name="download_empty">Sunuculardaki videolar ve TV kaynaklarındaki filmler menülerinden indirilebilir. Windows paylaşımları, SFTP ve NFS’te bu henüz mümkün değil.</string>
     <string name="download_folder">Kaydetme yeri</string>
     <string name="download_folder_none">Henüz seçilmedi</string>
     <string name="download_folder_root">Ana klasör</string>

@@ -47,6 +47,8 @@ final class Thumbnails {
         }
         view.setScaleType(ImageView.ScaleType.CENTER);
         view.setImageResource(R.drawable.ic_play);
+        if (view.getContext() instanceof Screen screen)
+            view.setColorFilter(screen.palette.quiet());
         if (!uri.startsWith("content://") || failed.contains(uri)) return;
         worker.execute(
                 () -> {
@@ -65,6 +67,7 @@ final class Thumbnails {
     }
 
     private static void show(ImageView view, Bitmap picture) {
+        view.clearColorFilter();
         view.setScaleType(ImageView.ScaleType.CENTER_CROP);
         view.setImageBitmap(picture);
     }

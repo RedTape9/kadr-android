@@ -128,7 +128,7 @@ final class SearchResults extends BaseAdapter {
             TextView heading =
                     reused instanceof TextView known ? known : screen.heading("", 14);
             heading.setText(row.heading());
-            heading.setTextColor(Screen.MINT);
+            heading.setTextColor(screen.palette.accent());
             screen.single(heading);
             screen.pad(heading, 16, 12);
             return heading;

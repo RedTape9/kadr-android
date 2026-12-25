@@ -18,14 +18,10 @@ import android.widget.*;
 import java.util.*;
 
 abstract class Screen extends Activity {
-    static final int MINT = 0xffacf7c5,
-            INK = 0xff101314,
-            PANEL = 0xff202527,
-            WHITE = 0xfff4f6f5,
-            MUTED = 0xffa0abaa;
-
     private final List<Runnable> stopping = new ArrayList<>();
     private String language;
+    private Theming theming;
+    Palette palette;
 
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
@@ -36,6 +32,9 @@ abstract class Screen extends Activity {
     }
 
     protected void onCreate(Bundle state) {
+        theming = wanted();
+        theming.apply(this);
+        palette = Palette.of(this);
         super.onCreate(state);
         FocusRing.install(this);
         getWindow()
@@ -62,13 +61,23 @@ abstract class Screen extends Activity {
 
     protected void onStart() {
         super.onStart();
-        // The language may have changed on a screen above this one.
-        adoptLanguage();
+        // Both may have changed on a screen above this one.
+        adopt();
     }
 
-    /** Builds the screen again if another language was chosen. */
-    void adoptLanguage() {
-        if (!language.equals(app().settings.get(Preferences.LANGUAGE))) recreate();
+    /** Builds the screen again if another language or look was chosen. */
+    void adopt() {
+        if (!language.equals(app().settings.get(Preferences.LANGUAGE))
+                || !theming.equals(wanted())) recreate();
+    }
+
+    Theming theming() {
+        return theming;
+    }
+
+    /** The look the settings ask for. */
+    Theming wanted() {
+        return Theming.of(this, app().settings);
     }
 
     /** Also asked for the layouts of dialogs. */
@@ -184,7 +193,7 @@ abstract class Screen extends Activity {
     }
 
     TextView heading(String title, int size) {
-        TextView t = text(title, size, WHITE);
+        TextView t = text(title, size, palette.text());
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         t.setLetterSpacing(-.025f);
         return t;
@@ -220,15 +229,15 @@ abstract class Screen extends Activity {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color);
         shape.setCornerRadius(dp(radius));
-        return new Tile(shape, dp(radius));
+        return new Tile(palette.touch(), shape, dp(radius));
     }
 
     /** Remembers how round it is for {@link FocusRing}. */
     static final class Tile extends RippleDrawable {
         final int radius;
 
-        Tile(Drawable shape, int radius) {
-            super(ColorStateList.valueOf(0x33ffffff), shape, null);
+        Tile(int touch, Drawable shape, int radius) {
+            super(ColorStateList.valueOf(touch), shape, null);
             this.radius = radius;
         }
     }
@@ -238,7 +247,7 @@ abstract class Screen extends Activity {
         TextView button = heading(label, 15);
         button.setMinHeight(dp(48));
         button.setFocusable(true);
-        button.setBackground(tile(PANEL, 14));
+        button.setBackground(tile(palette.surface(), 12));
         pad(button, 14, 6);
         return button;
     }
@@ -246,6 +255,7 @@ abstract class Screen extends Activity {
     ImageButton icon(int res, int label, Runnable action) {
         ImageButton button = new ImageButton(this);
         button.setImageResource(res);
+        button.setColorFilter(palette.text());
         button.setContentDescription(getString(label));
         button.setBackground(tile(0x01000000, 32));
         pad(button, 12, 12);

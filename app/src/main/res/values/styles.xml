@@ -1,11 +1,23 @@
 <resources>
+    <!-- The dark look; also what the system shows before the app has started -->
     <style name="Kadr" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#101314</item>
-        <item name="android:colorAccent">#ACF7C5</item>
-        <item name="android:colorBackgroundFloating">#202527</item>
-        <item name="android:statusBarColor">#101314</item>
-        <item name="android:navigationBarColor">#101314</item>
+        <item name="kadrBackground">@color/night</item>
+        <item name="kadrSurface">@color/night_raised</item>
+        <item name="kadrText">@color/night_text</item>
+        <item name="kadrMuted">@color/night_muted</item>
+        <item name="kadrQuiet">@color/night_quiet</item>
+        <item name="kadrAccent">@color/mint</item>
+        <item name="kadrOnAccent">@color/night</item>
+        <item name="kadrWarning">@color/night_warning</item>
+        <item name="kadrError">@color/night_error</item>
+        <item name="kadrTouch">@color/night_touch</item>
+        <item name="android:windowBackground">?attr/kadrBackground</item>
+        <item name="android:colorBackground">?attr/kadrBackground</item>
+        <item name="android:colorAccent">?attr/kadrAccent</item>
+        <item name="android:statusBarColor">?attr/kadrBackground</item>
+        <item name="android:navigationBarColor">?attr/kadrBackground</item>
         <item name="android:fontFamily">sans</item>
+        <item name="android:colorBackgroundFloating">?attr/kadrSurface</item>
         <!-- Dialogs inherit these, so that the focus is visible in every one of them -->
         <item name="android:listViewStyle">@style/Kadr.List</item>
         <item name="android:borderlessButtonStyle">@style/Kadr.Borderless</item>
@@ -15,6 +27,51 @@
         <item name="android:checkboxStyle">@style/Kadr.CheckBox</item>
         <item name="android:editTextStyle">@style/Kadr.EditText</item>
     </style>
+    <style name="Kadr.Black">
+        <item name="kadrBackground">@color/black</item>
+        <item name="kadrSurface">@color/black_raised</item>
+    </style>
+    <!-- Not named after Kadr, because it must not inherit the dark look -->
+    <style name="Day" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="kadrBackground">@color/day</item>
+        <item name="kadrSurface">@color/day_raised</item>
+        <item name="kadrText">@color/day_text</item>
+        <item name="kadrMuted">@color/day_muted</item>
+        <item name="kadrQuiet">@color/day_quiet</item>
+        <item name="kadrAccent">@color/mint_day</item>
+        <item name="kadrOnAccent">@color/day_floating</item>
+        <item name="kadrWarning">@color/day_warning</item>
+        <item name="kadrError">@color/day_error</item>
+        <item name="kadrTouch">@color/day_touch</item>
+        <item name="android:windowBackground">?attr/kadrBackground</item>
+        <item name="android:colorBackground">?attr/kadrBackground</item>
+        <item name="android:colorAccent">?attr/kadrAccent</item>
+        <item name="android:statusBarColor">?attr/kadrBackground</item>
+        <item name="android:navigationBarColor">?attr/kadrBackground</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorBackgroundFloating">@color/day_floating</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <!-- Dialogs inherit these, so that the focus is visible in every one of them -->
+        <item name="android:listViewStyle">@style/Kadr.List</item>
+        <item name="android:borderlessButtonStyle">@style/Kadr.Borderless</item>
+        <item name="android:buttonBarButtonStyle">@style/Kadr.DialogButton</item>
+        <item name="android:seekBarStyle">@style/Kadr.SeekBar</item>
+        <item name="android:spinnerStyle">@style/Kadr.Spinner</item>
+        <item name="android:checkboxStyle">@style/Kadr.CheckBox</item>
+        <item name="android:editTextStyle">@style/Kadr.EditText</item>
+    </style>
+    <!-- Laid over one of the looks above -->
+    <style name="AccentMint" parent=""><item name="kadrAccent">@color/mint</item></style>
+    <style name="AccentMintDay" parent=""><item name="kadrAccent">@color/mint_day</item></style>
+    <style name="AccentSky" parent=""><item name="kadrAccent">@color/sky</item></style>
+    <style name="AccentSkyDay" parent=""><item name="kadrAccent">@color/sky_day</item></style>
+    <style name="AccentLilac" parent=""><item name="kadrAccent">@color/lilac</item></style>
+    <style name="AccentLilacDay" parent=""><item name="kadrAccent">@color/lilac_day</item></style>
+    <style name="AccentSand" parent=""><item name="kadrAccent">@color/sand</item></style>
+    <style name="AccentSandDay" parent=""><item name="kadrAccent">@color/sand_day</item></style>
+    <style name="AccentSilver" parent=""><item name="kadrAccent">@color/silver</item></style>
+    <style name="AccentSilverDay" parent=""><item name="kadrAccent">@color/silver_day</item></style>
     <style name="Kadr.List" parent="android:style/Widget.Material.ListView">
         <item name="android:listSelector">@drawable/focus_row</item>
         <item name="android:drawSelectorOnTop">true</item>
@@ -43,6 +100,12 @@
     </style>
     <!-- Only seen while something is loading -->
     <style name="Kadr.Open">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <!-- The same again, laid over the chosen look -->
+    <style name="SeeThrough" parent="">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowAnimationStyle">@null</item>

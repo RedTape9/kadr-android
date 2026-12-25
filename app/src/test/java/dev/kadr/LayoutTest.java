@@ -404,9 +404,9 @@ public class LayoutTest extends Layouts {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
         layout(player, 600, 270, "captions");
         click(player, R.string.subtitles);
-        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-captions");
+        layout(player, 320, 568, "panel-captions");
         new CaptionSync(player).show();
-        ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null, 0, 0);
+        PanelRows.pick(player, 0);
         layout(player, 320, 568, "captions-sync");
         layout(player, 600, 270, "captions-sync-landscape");
         app.settings.set(CaptionStyle.BACKGROUND, 60);

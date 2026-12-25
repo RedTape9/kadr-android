@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance, films and series, and what is shown instead of content -->
+<resources>
+    <string name="look">Оформлення</string>
+    <string name="look_scheme">Колірна схема</string>
+    <string name="look_scheme_summary">Плеєр поверх відео залишається темним</string>
+    <string name="look_system">Як у системі</string>
+    <string name="look_light">Світла</string>
+    <string name="look_dark">Темна</string>
+    <string name="look_black">Чорна (AMOLED)</string>
+    <string name="look_accent">Колір акценту</string>
+    <string name="look_accent_summary">Для головних кнопок і вибраного</string>
+    <string name="look_mint">М’ятний</string>
+    <string name="look_sky">Блакитний</string>
+    <string name="look_lilac">Бузковий</string>
+    <string name="look_sand">Пісочний</string>
+    <string name="look_silver">Сріблястий</string>
+    <string name="films">Фільми та серіали</string>
+    <string name="films_all">Усі</string>
+    <string name="films_all_of">%1$s, показати всі</string>
+    <string name="films_search">Пошук фільмів і серіалів</string>
+    <string name="films_groups">Списки та групи</string>
+    <string name="films_library">Фільми медіатеки</string>
+    <string name="films_library_series">Серіали медіатеки</string>
+    <string name="films_empty">Поки немає фільмів і серіалів</string>
+    <string name="films_empty_hint">Тут з’являться розпізнані файли медіатеки та каталоги ТВ-джерел.</string>
+    <string name="films_empty_sources">ТВ-джерела не мають фільмів і серіалів, у медіатеці їх не розпізнано.</string>
+    <string name="films_to_library">Відкрити медіатеку</string>
+    <string name="films_none_found">Нічого не знайдено</string>
+    <string name="films_failed">Каталог не завантажено</string>
+    <string name="live_empty">Поки немає ТВ-джерела</string>
+    <string name="live_no_favorites">Поки немає обраного</string>
+    <string name="live_nothing">Тут порожньо</string>
+    <string name="live_nothing_hint">У цій групі зараз немає записів.</string>
+    <string name="live_update_hint">ТВ-джерела нічого не пропонують для цього розділу. Може допомогти оновлення.</string>
+    <string name="live_show_all">Показати всі</string>
+    <string name="live_failed">Джерело не завантажено</string>
+    <string name="state_loading">Завантаження</string>
+    <string name="state_failed">Не вдалося завантажити</string>
+    <string name="state_gone">Більше не доступно</string>
+    <string name="state_history_hint">Тут за днями показано, що переглянуто.</string>
+    <string name="state_empty_folder">Порожня папка</string>
+    <string name="state_no_servers">Поки немає серверів</string>
+    <string name="state_no_downloads">Поки немає завантажень</string>
+    <string name="state_no_recordings">Поки немає записів</string>
+    <string name="state_empty_list">Порожній список</string>
+    <string name="state_empty_list_hint">Виберіть відео в медіатеці та додайте їх до цього списку.</string>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance, films and series, and what is shown instead of content -->
+<resources>
+    <string name="look">المظهر</string>
+    <string name="look_scheme">نظام الألوان</string>
+    <string name="look_scheme_summary">يبقى المشغل داكنًا فوق الفيديو</string>
+    <string name="look_system">مثل النظام</string>
+    <string name="look_light">فاتح</string>
+    <string name="look_dark">داكن</string>
+    <string name="look_black">أسود (AMOLED)</string>
+    <string name="look_accent">لون التمييز</string>
+    <string name="look_accent_summary">للأزرار الرئيسية وما تم اختياره</string>
+    <string name="look_mint">نعناعي</string>
+    <string name="look_sky">أزرق سماوي</string>
+    <string name="look_lilac">ليلكي</string>
+    <string name="look_sand">رملي</string>
+    <string name="look_silver">فضي</string>
+    <string name="films">أفلام ومسلسلات</string>
+    <string name="films_all">الكل</string>
+    <string name="films_all_of">%1$s، عرض الكل</string>
+    <string name="films_search">البحث عن أفلام ومسلسلات</string>
+    <string name="films_groups">القوائم والمجموعات</string>
+    <string name="films_library">أفلام المكتبة</string>
+    <string name="films_library_series">مسلسلات المكتبة</string>
+    <string name="films_empty">لا توجد أفلام أو مسلسلات بعد</string>
+    <string name="films_empty_hint">تظهر هنا الملفات المعروفة في المكتبة وفهارس مصادر التلفزيون.</string>
+    <string name="films_empty_sources">لا تقدم مصادر التلفزيون أفلامًا أو مسلسلات، ولم يُتعرف على أي منها في المكتبة.</string>
+    <string name="films_to_library">فتح المكتبة</string>
+    <string name="films_none_found">لا توجد عناوين مطابقة</string>
+    <string name="films_failed">لم يتم تحميل الفهرس</string>
+    <string name="live_empty">لا يوجد مصدر تلفزيون بعد</string>
+    <string name="live_no_favorites">لا توجد مفضلات بعد</string>
+    <string name="live_nothing">لا شيء هنا</string>
+    <string name="live_nothing_hint">لا توجد عناصر في هذه المجموعة حاليًا.</string>
+    <string name="live_update_hint">لا تقدم مصادر التلفزيون شيئًا لهذا القسم. قد يساعد تحديثها.</string>
+    <string name="live_show_all">عرض الكل</string>
+    <string name="live_failed">لم يتم تحميل المصدر</string>
+    <string name="state_loading">جارٍ التحميل</string>
+    <string name="state_failed">تعذر التحميل</string>
+    <string name="state_gone">لم يعد متاحًا</string>
+    <string name="state_history_hint">يظهر هنا ما تمت مشاهدته حسب اليوم.</string>
+    <string name="state_empty_folder">مجلد فارغ</string>
+    <string name="state_no_servers">لا توجد خوادم بعد</string>
+    <string name="state_no_downloads">لا توجد تنزيلات بعد</string>
+    <string name="state_no_recordings">لا توجد تسجيلات بعد</string>
+    <string name="state_empty_list">قائمة فارغة</string>
+    <string name="state_empty_list_hint">اختر مقاطع الفيديو في المكتبة وأضفها إلى هذه القائمة.</string>
+</resources>
