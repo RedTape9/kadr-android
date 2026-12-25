@@ -34,7 +34,7 @@ public final class RemindersActivity extends Screen {
         pad(title, 6, 0);
         flex(header, title);
         root.addView(header, MATCH_PARENT, dp(56));
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = new Scroller(this);
         content = box(true);
         content.setGravity(Gravity.TOP);
         pad(content, 16, 0);

@@ -139,6 +139,7 @@ final class GroupList extends BaseAdapter {
         screen.single(view);
         view.setMinHeight(screen.dp(48));
         view.setPaddingRelative(screen.dp(row.group() == null ? 16 : 24), 0, screen.dp(12), 0);
+        Spoken.current(view, row.filter().equals(current));
         boolean hidden = row.group() != null && row.group().hidden();
         view.setTextColor(
                 row.filter().equals(current)

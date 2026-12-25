@@ -132,8 +132,6 @@
     <string name="background_menu_off">"Фоновий звук  ·  вимк."</string>
     <string name="background_on">Фоновий звук увімкнено</string>
     <string name="background_off">Фоновий звук вимкнено</string>
-    <string name="decoder_auto">"Декодер  ·  авто"</string>
-    <string name="decoder_software">"Декодер  ·  програмний"</string>
     <string name="gestures">Жести</string>
     <string name="gestures_menu">Керування жестами</string>
     <string name="gestures_help">Подвійний дотик біля краю перемотує на %1$s, у центрі — ставить на паузу.\n\nПроведіть горизонтально, щоб перемотати. Вертикальний рух ліворуч змінює яскравість, праворуч — гучність.</string>

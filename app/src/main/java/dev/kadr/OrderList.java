@@ -46,6 +46,7 @@ final class OrderList extends RecyclerView.Adapter<OrderList.Holder> {
         this.screen = screen;
         this.actions = actions;
         view = new RecyclerView(screen);
+        view.setFocusable(false);
         view.setLayoutManager(new LinearLayoutManager(screen));
         view.setAdapter(this);
         drag.attachToRecyclerView(view);

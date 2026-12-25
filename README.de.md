@@ -37,6 +37,16 @@ Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md)
 
 Was gegen welche Server geprüft wurde, steht in [docs/protokolle.md](docs/protokolle.md).
 
+## Fernseher, Tastatur und Barrierefreiheit
+
+Dieselbe APK läuft auf Android TV, TV-Boxen und Fire TV. Dort bleibt der Bildrand frei, die Schrift ist größer, und das Steuerkreuz genügt für alles; das gewählte Element hat einen hellen Rahmen. An einem echten Fernseher ist das noch nicht erprobt.
+
+- **Tasten:** Wiedergabe, Pause, Sender, Ziffern, Programm, Info und die vier Farbtasten funktionieren sofort, ebenso Tastaturen, Gamepads und Mäuse. Einstellungen → **Tastenbelegung** gibt jeder Taste eine andere Aufgabe; F1 oder `?` zeigt alle Kürzel.
+- **Startbildschirm:** Angefangene Videos erscheinen unter „Weiterschauen“. Übergeben werden nur Titel und Position, nie Adressen oder private Videos, und bei eingeschalteter App-Sperre gar nichts.
+- **Lange Adressen:** Formulare bieten **Am Handy eingeben** an. Ein Handy im selben Netz scannt einen QR-Code und füllt das Formular aus. Die Seite funktioniert einmal, nur solange das Fenster offen ist, und ist nicht verschlüsselt.
+- **Start:** Live-TV kann beim Öffnen von Kadr mit dem letzten Sender beginnen, bis Android 9 auch beim Einschalten des Geräts.
+- **Vorlesen und große Schrift:** Bedienelemente, Zustände und Zeitleiste haben gesprochene Namen, Text bis 200 % wird nicht abgeschnitten, und die Tests prüfen auf jedem gezeichneten Bildschirm Kontrast (WCAG AA) und Tippflächen von 48 dp.
+
 ## Privatsphäre
 
 Einstellungen → **Privatsphäre** sperrt die App mit PIN, Fingerabdruck oder Gesicht und öffnet den privaten Bereich. Dessen Videos erscheinen weder in Mediathek und Suche noch in Verlauf, Benachrichtigung oder Sicherung. **Nur ausgeblendete** Dateien bleiben an ihrem Ort und für andere Apps sichtbar. **Verschlüsselte** Kopien (AES-256-GCM, Schlüssel im Android Keystore) kann nur Kadr lesen; das Original wird erst nach geprüfter Kopie und Rückfrage gelöscht. Eine Deinstallation vernichtet verschlüsselte Kopien.
@@ -63,7 +73,8 @@ Drei Dienste sind freiwillig und aus, bis unter Einstellungen → Online-Dienste
 | Bild-in-Bild | Fenstersymbol oben oder beim Verlassen der App, sofern das Gerät die Funktion unterstützt |
 | Lesezeichen, Kapitel, Vor- und Abspann, Mischen, Wiederholung, Sleeptimer, Hintergrundton, Medieninfo, Statistik, Screenshot und Kindersperre | Menü „Mehr“ |
 | Abschnitt wiederholen | Im Menü „Mehr“ Punkt A und dann B setzen. Erneutes Antippen hebt die Schleife auf. Der Abschnitt lässt sich ohne Neukodierung als Clip speichern |
-| Hardware- oder Softwaredecodierung | „Mehr“ → „Decoder“ |
+| Hardware- oder Softwaredecodierung | „Mehr“ → „Decoder“. Scheitert die Hardware, wechselt Kadr selbst zu Software |
+| Bildwiederholrate passend zum Video | Einstellungen → „Wiedergabe“. Was dafür und für HDR gilt: [docs/hdr.md](docs/hdr.md); an einem HDR-Bildschirm noch nicht erprobt |
 
 Die Einstellungen öffnet die Leiste am unteren Rand (im Querformat seitlich); sie lassen sich durchsuchen. Dort liegen Sprache, Sprungweite (5 bis 60 Sekunden), Standardwerte für Geschwindigkeit, Bildformat und Decoder, Neuverbindungsversuche, Fortsetzen, Hintergrundton, Sortierung und das Zurücksetzen. Mit „Pro Video merken“ behält Kadr außerdem Spuren, Versatz, Bildformat und Geschwindigkeit für jedes Video.
 

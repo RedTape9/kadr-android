@@ -23,6 +23,7 @@ final class KidsLayer extends FrameLayout {
         setClickable(true);
         // Keys would otherwise reach the buttons below.
         setFocusable(true);
+        FocusRing.none(this);
         over = screen.heading(screen.getString(R.string.kids_over), 22);
         addView(over, new LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER));
         lock = screen.icon(R.drawable.ic_lock, R.string.unlock, this::ask);

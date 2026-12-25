@@ -321,7 +321,7 @@ final class LiveTv {
     /** Adds what this source needs to the settings of the player. */
     MediaOptions options(MediaOptions general) {
         return active()
-                ? options.withHardware(general.hardware())
+                ? options.withDecoder(general.decoder())
                         .withDeinterlace(general.deinterlace())
                 : general;
     }

@@ -132,8 +132,6 @@
     <string name="background_menu_off">"Dźwięk w tle  ·  wył."</string>
     <string name="background_on">Dźwięk w tle włączony</string>
     <string name="background_off">Dźwięk w tle wyłączony</string>
-    <string name="decoder_auto">"Dekoder  ·  automatyczny"</string>
-    <string name="decoder_software">"Dekoder  ·  programowy"</string>
     <string name="gestures">Gesty</string>
     <string name="gestures_menu">Sterowanie gestami</string>
     <string name="gestures_help">Dwukrotne dotknięcie krawędzi przeskakuje o %1$s, a środka – wstrzymuje.\n\nPrzesuń palcem w poziomie, aby przewijać. Ruch w pionie zmienia jasność po lewej, a głośność po prawej stronie.</string>

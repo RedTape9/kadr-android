@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoder_option_hardware">عبر العتاد فقط</string>
+    <string name="decoder_switched">تعذّر على العتاد فك ترميز هذا الفيديو. يستخدم Kadr الوضع البرمجي له.</string>
+    <string name="frame_rate">مطابقة معدل تحديث الشاشة</string>
+    <string name="frame_rate_summary">يطلب من الشاشة معدلًا يناسب الفيديو. قد يصبح التلفاز أسود للحظة.</string>
+    <string name="hdr_display">تنسيقات HDR للشاشة</string>
+    <string name="hdr_decoder">تنسيقات HDR لوحدة فك الترميز العتادية</string>
+    <string name="hdr_none">لا شيء مُبلَّغ عنه</string>
+</resources>

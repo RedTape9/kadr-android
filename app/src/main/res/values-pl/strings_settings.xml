@@ -21,7 +21,7 @@
     <string name="scale_default">Domyślny format obrazu</string>
     <string name="decoder">Dekoder</string>
     <string name="decoder_summary">Programowy pomaga przy trudnych plikach, ale zużywa więcej energii</string>
-    <string name="decoder_option_auto">Automatyczny</string>
+    <string name="decoder_option_auto">Sprzętowy, w razie błędu programowy</string>
     <string name="decoder_option_software">Programowy</string>
     <string name="reconnect">Próby ponownego połączenia</string>
     <string name="reconnect_summary">Gdy strumień sieciowy zostanie przerwany</string>

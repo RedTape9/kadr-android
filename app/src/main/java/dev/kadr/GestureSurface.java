@@ -1,6 +1,7 @@
 package dev.kadr;
 
 import android.annotation.SuppressLint;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.widget.FrameLayout;
 
@@ -11,6 +12,7 @@ final class GestureSurface extends FrameLayout {
     GestureSurface(PlayerActivity screen) {
         super(screen);
         layer = new PlayerGestures(screen, this);
+        FocusRing.none(this);
     }
 
     /** Replaces everything that touches do. */
@@ -21,6 +23,17 @@ final class GestureSurface extends FrameLayout {
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         return layer.handle(this, event);
+    }
+
+    /** The screen decides what keys do, also those that would click other views. */
+    @Override
+    public boolean onKeyDown(int key, KeyEvent event) {
+        return false;
+    }
+
+    @Override
+    public boolean onKeyUp(int key, KeyEvent event) {
+        return false;
     }
 
     @Override

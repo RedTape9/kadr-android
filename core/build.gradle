@@ -13,5 +13,7 @@ tasks.named('test') { dependsOn 'animalsnifferMain' }
 dependencies {
     signature 'com.toasttab.android:gummy-bears-api-27:0.17.0@signature'
     testImplementation 'junit:junit:4.13.2'
+    // Reads the QR codes of the app; not part of it.
+    testImplementation 'com.google.zxing:core:3.5.3'
     testFixturesImplementation 'junit:junit:4.13.2'
 }

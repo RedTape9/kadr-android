@@ -20,7 +20,7 @@
     <string name="scale_default">Масштаб по умолчанию</string>
     <string name="decoder">Декодер</string>
     <string name="decoder_summary">Программный помогает со сложными файлами, но расходует больше энергии</string>
-    <string name="decoder_option_auto">Автоматический</string>
+    <string name="decoder_option_auto">Аппаратный, при ошибке программный</string>
     <string name="decoder_option_software">Программный</string>
     <string name="reconnect">Попытки переподключения</string>
     <string name="reconnect_summary">При обрыве сетевого потока</string>

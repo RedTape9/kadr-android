@@ -17,6 +17,7 @@ final class SettingsCatalog {
                 general(),
                 playback(),
                 PlayerSettings.gestures(),
+                PlayerSettings.keys(),
                 audio(),
                 CaptionSettings.page(),
                 library(),
@@ -61,15 +62,14 @@ final class SettingsCatalog {
                 choice(
                         R.string.decoder,
                         R.string.decoder_summary,
-                        Arrays.asList(true, false),
-                        (context, hardware) ->
-                                context.getString(
-                                        hardware
-                                                ? R.string.decoder_option_auto
-                                                : R.string.decoder_option_software),
-                        screen -> screen.app().settings.get(Preferences.HARDWARE),
-                        (screen, hardware) ->
-                                screen.app().settings.set(Preferences.HARDWARE, hardware)),
+                        Arrays.asList(Decoder.values()),
+                        Texts::decoder,
+                        screen -> Decoder.of(screen.app().settings),
+                        (screen, decoder) -> decoder.save(screen.app().settings)),
+                toggle(
+                        R.string.frame_rate,
+                        R.string.frame_rate_summary,
+                        PicturePreferences.FRAME_RATE),
                 range(
                         R.string.reconnect,
                         R.string.reconnect_summary,
@@ -126,6 +126,8 @@ final class SettingsCatalog {
                 R.string.settings_library,
                 choice(R.string.view, 0, LibraryPreferences.VIEW, FilterTexts::view),
                 choice(R.string.sort_order, 0, Preferences.SORT, Texts::sort),
+                toggle(R.string.tv_home, R.string.tv_home_summary, TvPreferences.HOME)
+                        .when(Tv::is),
                 action(
                         R.string.library_refresh,
                         R.string.library_refresh_summary,
@@ -179,6 +181,9 @@ final class SettingsCatalog {
                         R.string.iptv_resume,
                         R.string.iptv_resume_summary,
                         IptvPreferences.RESUME),
+                toggle(R.string.tv_start, R.string.tv_start_summary, IptvPreferences.START),
+                toggle(R.string.tv_boot, R.string.tv_boot_summary, IptvPreferences.BOOT)
+                        .when(screen -> Tv.autostarts()),
                 choice(R.string.iptv_quality, 0, IptvPreferences.LIMIT, IptvTexts::limit),
                 choice(
                         R.string.iptv_quality_metered,

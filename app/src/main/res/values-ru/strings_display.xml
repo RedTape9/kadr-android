@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoder_option_hardware">Только аппаратный</string>
+    <string name="decoder_switched">Аппаратный декодер не справился с этим видео. Kadr использует программный.</string>
+    <string name="frame_rate">Подстраивать частоту экрана</string>
+    <string name="frame_rate_summary">Запрашивает у экрана частоту, подходящую видео. Телевизор при этом может ненадолго погаснуть.</string>
+    <string name="hdr_display">Форматы HDR экрана</string>
+    <string name="hdr_decoder">Форматы HDR аппаратного декодера</string>
+    <string name="hdr_none">не заявлены</string>
+</resources>

@@ -138,8 +138,6 @@
     <string name="background_menu_off">"الصوت في الخلفية  ·  متوقف"</string>
     <string name="background_on">الصوت في الخلفية مفعّل</string>
     <string name="background_off">الصوت في الخلفية متوقف</string>
-    <string name="decoder_auto">"وحدة فك الترميز  ·  تلقائي"</string>
-    <string name="decoder_software">"وحدة فك الترميز  ·  برمجي"</string>
     <string name="gestures">الإيماءات</string>
     <string name="gestures_menu">التحكم بالإيماءات</string>
     <string name="gestures_help">اضغط مرتين على الحافتين للانتقال %1$s، وفي الوسط للإيقاف المؤقت.\n\nمرّر أفقيًا للتقديم أو الترجيع. مرّر عموديًا على اليسار لتغيير السطوع وعلى اليمين لتغيير مستوى الصوت.</string>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_start">Mit dem letzten Sender starten</string>
+    <string name="tv_start_summary">Beim Öffnen von Kadr läuft sofort Live-TV</string>
+    <string name="tv_boot">Beim Einschalten des Geräts öffnen</string>
+    <string name="tv_boot_summary">Läuft mit dem letzten Sender weiter. Neuere Android-Versionen erlauben das nicht mehr.</string>
+    <string name="tv_home">„Weiterschauen“ auf dem Startbildschirm</string>
+    <string name="tv_home_summary">Zeigt Titel außerhalb von Kadr. Private Videos und Adressen erscheinen dort nie, bei eingeschalteter App-Sperre gar nichts.</string>
+    <string name="voice_search">Sprachsuche</string>
+    <string name="voice_none">Dieses Gerät hat keine Spracherkennung.</string>
+    <string name="phone_input">Am Handy eingeben</string>
+    <string name="phone_offline">Dafür muss das Gerät per WLAN oder Kabel im Heimnetz sein.</string>
+    <string name="phone_code">QR-Code mit der Adresse</string>
+    <string name="phone_hint">Mit einem Handy im selben Netz scannen oder dort diese Adresse öffnen:</string>
+    <string name="phone_open">Die Adresse gilt einmal und nur, solange dieses Fenster offen ist. Der Text wird im Heimnetz unverschlüsselt übertragen.</string>
+    <string name="phone_page_hint">Was hier eingegeben wird, erscheint auf dem Fernseher. Leere Felder bleiben unverändert.</string>
+    <string name="phone_page_send">An den Fernseher senden</string>
+    <string name="phone_page_done">Gesendet. Diese Seite kann geschlossen werden.</string>
+</resources>

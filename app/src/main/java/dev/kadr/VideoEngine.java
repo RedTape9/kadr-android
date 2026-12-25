@@ -2,6 +2,7 @@ package dev.kadr;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.view.Surface;
 import android.view.ViewGroup;
 
 import java.util.function.Consumer;
@@ -23,6 +24,11 @@ interface VideoEngine extends MediaEngine {
 
     /** The same, unless the picture is shown elsewhere by now. */
     void detach(ViewGroup container);
+
+    /** Where the picture is drawn without detours, or null. */
+    default Surface surface() {
+        return null;
+    }
 
     /** The container has a new size or orientation. */
     void resized();

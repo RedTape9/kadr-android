@@ -90,6 +90,7 @@ final class EntryRow {
         mark.setContentDescription(
                 marked && !selecting ? screen.getString(R.string.favorites) : null);
         view.setActivated(selected);
+        Spoken.current(view, playing || selected);
     }
 
     /** Adds a programme that is still to come. */

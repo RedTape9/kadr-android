@@ -20,7 +20,7 @@
     <string name="scale_default">Formato immagine predefinito</string>
     <string name="decoder">Decoder</string>
     <string name="decoder_summary">Il software aiuta con i file difficili, ma consuma più energia</string>
-    <string name="decoder_option_auto">Automatico</string>
+    <string name="decoder_option_auto">Hardware, software se fallisce</string>
     <string name="decoder_option_software">Software</string>
     <string name="reconnect">Tentativi di riconnessione</string>
     <string name="reconnect_summary">Quando uno streaming di rete si interrompe</string>

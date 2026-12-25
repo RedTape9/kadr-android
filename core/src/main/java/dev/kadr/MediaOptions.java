@@ -5,6 +5,7 @@ package dev.kadr;
  *
  * @param networkBuffer in milliseconds
  * @param proxy for HTTP, such as host:8080
+ * @param strict leaves software out even if the hardware fails
  * @param maxHeight most lines of the picture where a stream offers several qualities
  */
 public record MediaOptions(
@@ -15,7 +16,8 @@ public record MediaOptions(
         boolean rtspOverTcp,
         Deinterlace deinterlace,
         String proxy,
-        int maxHeight) {
+        int maxHeight,
+        boolean strict) {
     public static final int MAX_BUFFER = 60_000;
     public static final MediaOptions DEFAULT =
             new MediaOptions(true, "", "", 0, false, Deinterlace.AUTO);
@@ -27,7 +29,7 @@ public record MediaOptions(
             int networkBuffer,
             boolean rtspOverTcp,
             Deinterlace deinterlace) {
-        this(hardware, userAgent, referer, networkBuffer, rtspOverTcp, deinterlace, "", 0);
+        this(hardware, userAgent, referer, networkBuffer, rtspOverTcp, deinterlace, "", 0, false);
     }
 
     /** Whether and how fields are merged. ON leaves the method to the engine. */
@@ -61,6 +63,11 @@ public record MediaOptions(
         return value == null ? "" : value.replaceAll("\\p{Cntrl}+", " ").trim();
     }
 
+    public Decoder decoder() {
+        if (!hardware) return Decoder.SOFTWARE;
+        return strict ? Decoder.HARDWARE : Decoder.AUTO;
+    }
+
     public MediaOptions withHardware(boolean value) {
         return new MediaOptions(
                 value,
@@ -70,7 +77,8 @@ public record MediaOptions(
                 rtspOverTcp,
                 deinterlace,
                 proxy,
-                maxHeight);
+                maxHeight,
+                strict);
     }
 
     public MediaOptions withUserAgent(String value) {
@@ -82,7 +90,8 @@ public record MediaOptions(
                 rtspOverTcp,
                 deinterlace,
                 proxy,
-                maxHeight);
+                maxHeight,
+                strict);
     }
 
     public MediaOptions withReferer(String value) {
@@ -94,7 +103,8 @@ public record MediaOptions(
                 rtspOverTcp,
                 deinterlace,
                 proxy,
-                maxHeight);
+                maxHeight,
+                strict);
     }
 
     public MediaOptions withNetworkBuffer(int value) {
@@ -106,7 +116,8 @@ public record MediaOptions(
                 rtspOverTcp,
                 deinterlace,
                 proxy,
-                maxHeight);
+                maxHeight,
+                strict);
     }
 
     public MediaOptions withRtspOverTcp(boolean value) {
@@ -118,7 +129,8 @@ public record MediaOptions(
                 value,
                 deinterlace,
                 proxy,
-                maxHeight);
+                maxHeight,
+                strict);
     }
 
     public MediaOptions withDeinterlace(Deinterlace value) {
@@ -130,7 +142,8 @@ public record MediaOptions(
                 rtspOverTcp,
                 value,
                 proxy,
-                maxHeight);
+                maxHeight,
+                strict);
     }
 
     public MediaOptions withProxy(String value) {
@@ -142,7 +155,8 @@ public record MediaOptions(
                 rtspOverTcp,
                 deinterlace,
                 value,
-                maxHeight);
+                maxHeight,
+                strict);
     }
 
     public MediaOptions withMaxHeight(int value) {
@@ -154,6 +168,20 @@ public record MediaOptions(
                 rtspOverTcp,
                 deinterlace,
                 proxy,
-                value);
+                value,
+                strict);
+    }
+
+    public MediaOptions withDecoder(Decoder value) {
+        return new MediaOptions(
+                value != Decoder.SOFTWARE,
+                userAgent,
+                referer,
+                networkBuffer,
+                rtspOverTcp,
+                deinterlace,
+                proxy,
+                maxHeight,
+                value == Decoder.HARDWARE);
     }
 }

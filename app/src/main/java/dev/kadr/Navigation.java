@@ -29,13 +29,15 @@ final class Navigation {
     static View frame(Screen screen, Destination current, View content) {
         boolean beside = beside(screen);
         LinearLayout frame = screen.box(!beside);
+        // Screen readers announce it when the screen opens.
+        screen.setTitle(current.label);
         LinearLayout bar = screen.box(beside);
         int areas = Destination.values().length;
         // The same size on all phones, down to the narrowest.
         int width = beside ? RAIL : NARROW / areas;
         int size = textSize(screen, width - 4);
         for (Destination target : Destination.values()) {
-            View item = item(screen, target, target == current, size);
+            View item = item(screen, target, target == current, size, width);
             if (beside) bar.addView(item, MATCH_PARENT, WRAP_CONTENT);
             else screen.flex(bar, item);
         }
@@ -64,7 +66,8 @@ final class Navigation {
         return SMALLEST_TEXT;
     }
 
-    private static View item(Screen screen, Destination target, boolean active, int size) {
+    private static View item(
+            Screen screen, Destination target, boolean active, int size, int width) {
         LinearLayout item = screen.box(true);
         screen.pad(item, 2, 6);
         item.setMinimumHeight(screen.dp(56));
@@ -76,6 +79,7 @@ final class Navigation {
         item.addView(icon, screen.dp(24), screen.dp(24));
         TextView label = screen.text(screen.getString(target.label), size, color);
         label.setPadding(0, screen.dp(4), 0, 0);
+        screen.fit(label, screen.dp(width - 6));
         label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         item.addView(label, MATCH_PARENT, WRAP_CONTENT);
         item.setContentDescription(screen.getString(target.label));

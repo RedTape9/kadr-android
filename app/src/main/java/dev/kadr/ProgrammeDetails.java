@@ -47,7 +47,7 @@ final class ProgrammeDetails {
         line(screen, content, GuideTexts.facts(screen, programme), 14, Screen.MUTED);
         line(screen, content, programme.subtitle(), 16, Screen.WHITE);
         line(screen, content, programme.description(), 15, Screen.WHITE);
-        ScrollView scroll = new ScrollView(screen);
+        ScrollView scroll = new Scroller(screen);
         scroll.addView(content);
         AlertDialog dialog =
                 new AlertDialog.Builder(screen)

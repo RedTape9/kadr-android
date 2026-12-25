@@ -126,8 +126,6 @@
     <string name="background_menu_off">"Arka planda ses  ·  kapalı"</string>
     <string name="background_on">Arka planda ses açık</string>
     <string name="background_off">Arka planda ses kapalı</string>
-    <string name="decoder_auto">"Kod çözücü  ·  otomatik"</string>
-    <string name="decoder_software">"Kod çözücü  ·  yazılım"</string>
     <string name="gestures">Hareketler</string>
     <string name="gestures_menu">Hareketle denetim</string>
     <string name="gestures_help">Kenarlara çift dokunmak %1$s atlar, ortaya çift dokunmak duraklatır.\n\nİleri veya geri sarmak için yatay kaydırın. Dikey kaydırma solda parlaklığı, sağda ses düzeyini değiştirir.</string>

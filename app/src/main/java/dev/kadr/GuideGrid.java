@@ -100,7 +100,8 @@ final class GuideGrid extends View {
         nodes = new GuideNodes(this);
         setFocusable(true);
         // The usual highlight would cover the whole guide.
-        setDefaultFocusHighlightEnabled(false);
+        // The programmes show the focus themselves.
+        FocusRing.none(this);
         setContentDescription(screen.getString(R.string.guide_title));
         time = System.currentTimeMillis();
     }

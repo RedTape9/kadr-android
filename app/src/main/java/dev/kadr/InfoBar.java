@@ -11,6 +11,7 @@ import java.util.List;
 
 /** Logo, channel, running and next programme, and what the stream consists of. */
 final class InfoBar {
+    static final int COLOR = 0xd8101314;
     final LinearLayout view;
     private final Screen screen;
     private final ImageView logo;
@@ -20,7 +21,7 @@ final class InfoBar {
     InfoBar(Screen screen) {
         this.screen = screen;
         view = screen.box(false);
-        view.setBackgroundColor(0xd0101314);
+        view.setBackgroundColor(COLOR);
         screen.pad(view, 14, 10);
         logo = new ImageView(screen);
         view.addView(logo, screen.dp(64), screen.dp(48));
