@@ -51,6 +51,10 @@ final class GroupList extends BaseAdapter {
         found.add(row(R.string.iptv_all, all));
         found.add(row(R.string.favorites, all.onlyFavorites()));
         found.add(row(R.string.iptv_recent, all.watched()));
+        if (kind != IptvKind.CHANNEL) {
+            found.add(row(R.string.film_continue, all.shelf(IptvShelf.CONTINUE)));
+            found.add(row(R.string.film_watchlist, all.shelf(IptvShelf.WATCHLIST)));
+        }
         iptv.<List<IptvList>>lists(
                 IptvLists::list,
                 List.of(),

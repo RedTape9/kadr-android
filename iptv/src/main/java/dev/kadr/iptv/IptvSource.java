@@ -1,6 +1,7 @@
 package dev.kadr.iptv;
 
 import java.io.IOException;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 
@@ -34,11 +35,44 @@ public interface IptvSource {
         return List.of();
     }
 
+    /** Description and, for a series, episodes. Only called when the user wants to see them. */
+    default Info info(Group.Kind kind, String key, Task task) throws IOException {
+        return new Info(null, kind == Group.Kind.SERIES ? episodes(key, task) : List.of());
+    }
+
+    /** Time zone in which the provider names past programmes. */
+    default ZoneId zone(Task task) throws IOException {
+        return ZoneId.systemDefault();
+    }
+
     /**
      * Turns a stored stream into a playable one. Stored addresses do not contain the credentials
      * of the source, so call this right before playback and never store or log the result.
      */
     default Stream resolve(Stream stored) {
         return stored;
+    }
+
+    /** Whether {@link #open} has to be asked for the address each time it is played. */
+    default boolean temporary(Stream stored) {
+        return false;
+    }
+
+    /** Like {@link #resolve}, but may ask the server. */
+    default Stream open(Stream stored, Task task) throws IOException {
+        return resolve(stored);
+    }
+
+    /** Called now and then during playback, for servers that end silent sessions. */
+    default void keepAlive(Task task) throws IOException {}
+
+    /**
+     * A programme guide in a format of its own.
+     *
+     * @param address as passed to {@link CatalogSink#guide}
+     * @return null if the address leads to an XMLTV file
+     */
+    default Guide guide(String address) {
+        return null;
     }
 }

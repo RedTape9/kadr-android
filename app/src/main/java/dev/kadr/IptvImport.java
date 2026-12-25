@@ -47,8 +47,8 @@ final class IptvImport implements CatalogSink, Closeable {
         prepare(
                 IptvKind.MOVIE,
                 entry
-                        + ", grp, logo, year, rating, plot, duration, address, label, extras");
-        prepare(IptvKind.SERIES, entry + ", grp, logo, year, rating, plot");
+                        + ", grp, logo, year, rating, plot, duration, address, label, extras, added");
+        prepare(IptvKind.SERIES, entry + ", grp, logo, year, rating, plot, added");
         stream =
                 db.compileStatement(
                         "INSERT INTO iptv_streams (channel, position, address, label, extras)"
@@ -167,6 +167,7 @@ final class IptvImport implements CatalogSink, Closeable {
         insert.bindString(14, movie.plot());
         insert.bindLong(15, movie.duration());
         bind(insert, 16, movie.stream());
+        insert.bindLong(19, movie.added());
         long id = insert(IptvKind.MOVIE, insert);
         if (id >= 0) others(id, Group.Kind.MOVIE, movie.groups());
     }
@@ -181,6 +182,7 @@ final class IptvImport implements CatalogSink, Closeable {
         insert.bindLong(12, series.year());
         insert.bindString(13, series.rating());
         insert.bindString(14, series.plot());
+        insert.bindLong(15, series.added());
         long id = insert(IptvKind.SERIES, insert);
         if (id >= 0) others(id, Group.Kind.SERIES, series.groups());
     }

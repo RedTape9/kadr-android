@@ -100,6 +100,15 @@ final class IptvArchive {
         entry.put(
                 "watched",
                 rows("SELECT kind, key, seen FROM iptv_recent WHERE source = ?", source.id()));
+        entry.put(
+                "progress",
+                rows(
+                        "SELECT kind, key, part, position, duration, finished, updated"
+                                + " FROM iptv_progress WHERE source = ?",
+                        source.id()));
+        entry.put(
+                "watchlist",
+                rows("SELECT kind, key, added FROM iptv_watchlist WHERE source = ?", source.id()));
         return entry;
     }
 
@@ -224,6 +233,10 @@ final class IptvArchive {
             for (Object row : Json.list(Json.map(each).get("custom")))
                 customize(source, Json.map(row), ids, guides);
             for (Object row : Json.list(Json.map(each).get("watched"))) watched(source, Json.map(row));
+            for (Object row : Json.list(Json.map(each).get("progress")))
+                progress(source, Json.map(row));
+            for (Object row : Json.list(Json.map(each).get("watchlist")))
+                watchlist(source, Json.map(row));
         }
         for (Object each : Json.list(open.get("lists"))) list(Json.map(each), ids);
         return fresh;
@@ -337,6 +350,34 @@ final class IptvArchive {
                     "INSERT OR IGNORE INTO iptv_recent (source, kind, key, seen)"
                             + " VALUES (?, ?, ?, ?)",
                     new Object[] {entry[0], entry[1], entry[2], Json.number(row.get("seen"))});
+    }
+
+    /** What was watched here meanwhile stays. */
+    private void progress(long source, Map<?, ?> row) {
+        Object[] entry = entry(source, row);
+        if (entry != null)
+            db.execSQL(
+                    "INSERT OR IGNORE INTO iptv_progress (source, kind, key, part, position,"
+                            + " duration, finished, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    new Object[] {
+                        entry[0],
+                        entry[1],
+                        entry[2],
+                        text(row.get("part")),
+                        Json.number(row.get("position")),
+                        Json.number(row.get("duration")),
+                        Json.number(row.get("finished")) != 0 ? 1 : 0,
+                        Json.number(row.get("updated"))
+                    });
+    }
+
+    private void watchlist(long source, Map<?, ?> row) {
+        Object[] entry = entry(source, row);
+        if (entry != null)
+            db.execSQL(
+                    "INSERT OR IGNORE INTO iptv_watchlist (source, kind, key, added)"
+                            + " VALUES (?, ?, ?, ?)",
+                    new Object[] {entry[0], entry[1], entry[2], Json.number(row.get("added"))});
     }
 
     private void list(Map<?, ?> saved, Map<Long, Long> ids) {

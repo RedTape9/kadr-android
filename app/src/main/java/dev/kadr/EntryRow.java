@@ -69,6 +69,11 @@ final class EntryRow {
             boolean playing,
             boolean selecting,
             boolean selected) {
+        // Posters are upright.
+        boolean upright = entry.kind() != IptvKind.CHANNEL;
+        logo.getLayoutParams().height = screen.dp(upright ? 72 : 44);
+        logo.getLayoutParams().width = screen.dp(upright ? 50 : 60);
+        logo.requestLayout();
         logos.show(logo, entry.logo(), icon(entry));
         name.setText(entry.name());
         name.setTextColor(

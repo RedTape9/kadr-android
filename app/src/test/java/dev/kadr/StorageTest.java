@@ -409,9 +409,8 @@ public class StorageTest {
                         context.getDatabasePath("kadr.db").getPath(),
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
-            for (String table : List.of("ignored", "files", "folders", "rules"))
-                raw.execSQL("DROP TABLE " + table);
-            raw.setVersion(3);
+            for (String table : tablesSinceVersionTwo(raw)) raw.execSQL("DROP TABLE " + table);
+            raw.setVersion(1);
         }
         assertEquals(3, restart().videos().size());
         assertEquals(
@@ -421,7 +420,7 @@ public class StorageTest {
     }
 
     @Test
-    public void versionFourGainsMarksPerSeries() {
+    public void olderVersionsGainMarksPerSeries() {
         restart();
         library.add("a", "A");
         remembered.put("a", new VideoChoices(1, null, 0, 0, null, null));
@@ -430,8 +429,10 @@ public class StorageTest {
                         context.getDatabasePath("kadr.db").getPath(),
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
-            raw.execSQL("DROP TABLE series_marks");
-            raw.setVersion(4);
+            // Later steps also change older tables, so go back to before all of them.
+            for (String table : tablesSinceVersionTwo(raw))
+                if (!table.equals("choices")) raw.execSQL("DROP TABLE " + table);
+            raw.setVersion(2);
         }
         assertEquals(List.of("a"), uris(restart()));
         assertEquals(new VideoChoices(1, null, 0, 0, null, null), remembered.get("a"));
