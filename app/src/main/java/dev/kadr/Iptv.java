@@ -42,6 +42,8 @@ final class Iptv {
     /** A little less than a day, so that a daily job never misses it by minutes. */
     private static final long GUIDE_AGE = 20 * 3_600_000L;
 
+    private static final long DETAILS_AGE = 7 * 24 * 3_600_000L;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Context context;
     private final Database database;
@@ -358,6 +360,47 @@ final class Iptv {
                     catalog.save(series, source.episodes(series.key(), task));
                     return catalog.seasons(series);
                 });
+    }
+
+    /**
+     * A film or series with its details. What the provider only tells on request is asked for once
+     * and kept for some days.
+     */
+    Task title(IptvEntry entry, IptvListener<Title> listener) {
+        return start(
+                requests,
+                listener,
+                task -> {
+                    IptvCatalog catalog = new IptvCatalog(db());
+                    IptvInfos infos = new IptvInfos(db());
+                    IptvDetails basics = catalog.details(entry);
+                    if (basics == null) throw new IptvException(Reason.EMPTY);
+                    boolean series = entry.kind() == IptvKind.SERIES;
+                    long now = System.currentTimeMillis();
+                    Details details = infos.find(entry, now - DETAILS_AGE);
+                    List<Season> seasons = series ? catalog.seasons(entry) : List.of();
+                    IptvException failure = null;
+                    if (details == null || series && seasons.isEmpty())
+                        try {
+                            IptvSource source = sources().open(entry.source(), null);
+                            Group.Kind kind = Group.Kind.valueOf(entry.kind().name());
+                            Info info = source.info(kind, entry.key(), task);
+                            if (info.details() != null) infos.save(entry, info.details(), now);
+                            if (!info.episodes().isEmpty()) catalog.save(entry, info.episodes());
+                        } catch (IptvException unavailable) {
+                            task.check();
+                            failure = unavailable;
+                        }
+                    // Old details are better than none.
+                    details = infos.find(entry, 0);
+                    if (series) seasons = catalog.seasons(entry);
+                    if (series && seasons.isEmpty() && failure != null) throw failure;
+                    return Title.of(entry, basics, details, seasons, failure);
+                });
+    }
+
+    <T> void watchlist(Function<Watchlist, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new Watchlist(db())), fallback, result);
     }
 
     /** Removes a source with everything that belongs to it, also what the user has customized. */

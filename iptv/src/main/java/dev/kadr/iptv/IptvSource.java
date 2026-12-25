@@ -35,6 +35,11 @@ public interface IptvSource {
         return List.of();
     }
 
+    /** Description and, for a series, episodes. Only called when the user wants to see them. */
+    default Info info(Group.Kind kind, String key, Task task) throws IOException {
+        return new Info(null, kind == Group.Kind.SERIES ? episodes(key, task) : List.of());
+    }
+
     /** Time zone in which the provider names past programmes. */
     default ZoneId zone(Task task) throws IOException {
         return ZoneId.systemDefault();

@@ -187,7 +187,31 @@ public final class LiveActivity extends Screen {
     }
 
     private void loadGroups() {
-        groups.load(filter.kind(), hidden, () -> groups.current(filter.withHidden(false)));
+        groups.load(filter.kind(), hidden, () -> groups.current(filter.withHidden(false).sorted(IptvOrder.PROVIDER)));
+    }
+
+    private IptvOrder order(IptvKind kind) {
+        return kind == IptvKind.CHANNEL
+                ? IptvOrder.PROVIDER
+                : app().settings.get(IptvPreferences.ORDER);
+    }
+
+    private void sort() {
+        IptvOrder[] orders = IptvOrder.values();
+        String[] labels = new String[orders.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = IptvOrder.name(this, orders[i]);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.film_order)
+                .setSingleChoiceItems(
+                        labels,
+                        app().settings.get(IptvPreferences.ORDER).ordinal(),
+                        (dialog, index) -> {
+                            dialog.dismiss();
+                            app().settings.set(IptvPreferences.ORDER, orders[index]);
+                            filter = filter.sorted(order(filter.kind()));
+                            entries.show(filter, 0);
+                        })
+                .show();
     }
 
     private void show(GroupList.Row row) {
@@ -197,7 +221,7 @@ public final class LiveActivity extends Screen {
 
     private void show(IptvFilter wanted, String name) {
         moving = null;
-        filter = wanted.withHidden(hidden);
+        filter = wanted.withHidden(hidden).sorted(order(wanted.kind()));
         groupName = name;
         group.setText(getString(R.string.iptv_group_current, name));
         groups.current(wanted);
@@ -268,12 +292,9 @@ public final class LiveActivity extends Screen {
     }
 
     private void open(IptvFilter from, int index, IptvEntry entry) {
-        if (entry.kind() == IptvKind.SERIES) new SeriesDialog(this, entry).show();
-        else {
-            // Films are not a list to zap through.
-            IptvFilter list = entry.kind() == IptvKind.CHANNEL ? from : null;
-            LiveLayer.open(this, new LiveRequest(list, index, entry));
-        }
+        if (entry.kind() == IptvKind.CHANNEL)
+            LiveLayer.open(this, new LiveRequest(from, index, entry));
+        else startActivity(TitleActivity.intent(this, entry));
     }
 
     void openFound(IptvEntry entry) {
@@ -334,6 +355,7 @@ public final class LiveActivity extends Screen {
             getString(R.string.iptv_sources),
             getString(hidden ? R.string.iptv_hidden_off : R.string.iptv_hidden_on),
             getString(R.string.iptv_recent_clear),
+            getString(R.string.film_order),
             getString(R.string.remind_title),
             getString(R.string.settings)
         };
@@ -358,7 +380,8 @@ public final class LiveActivity extends Screen {
                                                 },
                                                 false,
                                                 done -> reload());
-                                case 3 ->
+                                case 3 -> sort();
+                                case 4 ->
                                         startActivity(new Intent(this, RemindersActivity.class));
                                 default ->
                                         startActivity(new Intent(this, SettingsActivity.class));

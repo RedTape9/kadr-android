@@ -47,4 +47,33 @@
         <item quantity="other">%1$d kommende Sendungen</item>
     </plurals>
     <string name="keyword_found">Neu im Programm: %1$s</string>
+    <string name="film_continue">Weiterschauen</string>
+    <string name="film_watchlist">Merkliste</string>
+    <string name="film_watchlist_add">Auf die Merkliste</string>
+    <string name="film_watchlist_remove">Von der Merkliste nehmen</string>
+    <string name="film_seen">Gesehen</string>
+    <string name="film_seen_mark">Als gesehen markieren</string>
+    <string name="film_seen_clear">Als ungesehen markieren</string>
+    <string name="film_play">Abspielen</string>
+    <string name="film_play_episode">%1$s abspielen</string>
+    <string name="film_continue_episode">%1$s fortsetzen</string>
+    <string name="film_restart">Von vorn abspielen</string>
+    <string name="film_trailer">Trailer</string>
+    <string name="film_trailer_none">Keine App auf diesem Gerät kann den Trailer öffnen</string>
+    <string name="film_rating">Bewertung %1$s</string>
+    <string name="film_cast">Besetzung: %1$s</string>
+    <string name="film_director">Regie: %1$s</string>
+    <string name="film_poster">Poster</string>
+    <string name="film_season_choose">Staffel auswählen</string>
+    <string name="film_specials">Extras</string>
+    <string name="film_details_failed">Weitere Angaben ließen sich nicht laden. %1$s</string>
+    <string name="film_next">Nächste Folge automatisch</string>
+    <string name="film_next_summary">Bei Serien aus TV-Quellen</string>
+    <string name="film_order">Filme und Serien sortieren</string>
+    <string name="film_order_provider">Wie beim Anbieter</string>
+    <string name="film_order_newest">Neueste zuerst</string>
+    <string name="film_order_rating">Bewertung</string>
+    <string name="film_order_year">Jahr</string>
+    <string name="film_order_name">Name</string>
+    <string name="film_seen_before">Bis hierhin als gesehen markieren</string>
 </resources>

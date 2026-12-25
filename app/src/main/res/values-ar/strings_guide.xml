@@ -55,4 +55,33 @@
         <item quantity="other">%1$d برنامج قادم</item>
     </plurals>
     <string name="keyword_found">جديد في الدليل: %1$s</string>
+    <string name="film_continue">متابعة المشاهدة</string>
+    <string name="film_watchlist">قائمة المشاهدة</string>
+    <string name="film_watchlist_add">إضافة إلى قائمة المشاهدة</string>
+    <string name="film_watchlist_remove">إزالة من قائمة المشاهدة</string>
+    <string name="film_seen">تمت المشاهدة</string>
+    <string name="film_seen_mark">وضع علامة كمشاهَد</string>
+    <string name="film_seen_clear">وضع علامة كغير مشاهَد</string>
+    <string name="film_play">تشغيل</string>
+    <string name="film_play_episode">تشغيل %1$s</string>
+    <string name="film_continue_episode">متابعة %1$s</string>
+    <string name="film_restart">التشغيل من البداية</string>
+    <string name="film_trailer">الإعلان</string>
+    <string name="film_trailer_none">لا يوجد تطبيق على هذا الجهاز لفتح الإعلان</string>
+    <string name="film_rating">التقييم %1$s</string>
+    <string name="film_cast">طاقم التمثيل: %1$s</string>
+    <string name="film_director">الإخراج: %1$s</string>
+    <string name="film_poster">الملصق</string>
+    <string name="film_season_choose">اختيار الموسم</string>
+    <string name="film_specials">حلقات خاصة</string>
+    <string name="film_details_failed">تعذر تحميل المزيد من التفاصيل. %1$s</string>
+    <string name="film_next">الحلقة التالية تلقائيًا</string>
+    <string name="film_next_summary">لمسلسلات مصادر التلفاز</string>
+    <string name="film_order">ترتيب الأفلام والمسلسلات</string>
+    <string name="film_order_provider">كما لدى المزود</string>
+    <string name="film_order_newest">الأحدث أولًا</string>
+    <string name="film_order_rating">التقييم</string>
+    <string name="film_order_year">السنة</string>
+    <string name="film_order_name">الاسم</string>
+    <string name="film_seen_before">وضع علامة كمشاهَد حتى هنا</string>
 </resources>

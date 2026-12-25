@@ -47,4 +47,33 @@
         <item quantity="other">%1$d coming programmes</item>
     </plurals>
     <string name="keyword_found">New in the guide: %1$s</string>
+    <string name="film_continue">Continue watching</string>
+    <string name="film_watchlist">Watchlist</string>
+    <string name="film_watchlist_add">Add to watchlist</string>
+    <string name="film_watchlist_remove">Remove from watchlist</string>
+    <string name="film_seen">Watched</string>
+    <string name="film_seen_mark">Mark as watched</string>
+    <string name="film_seen_clear">Mark as not watched</string>
+    <string name="film_play">Play</string>
+    <string name="film_play_episode">Play %1$s</string>
+    <string name="film_continue_episode">Continue %1$s</string>
+    <string name="film_restart">Play from the beginning</string>
+    <string name="film_trailer">Trailer</string>
+    <string name="film_trailer_none">No app on this device can open the trailer</string>
+    <string name="film_rating">Rating %1$s</string>
+    <string name="film_cast">Cast: %1$s</string>
+    <string name="film_director">Director: %1$s</string>
+    <string name="film_poster">Poster</string>
+    <string name="film_season_choose">Choose season</string>
+    <string name="film_specials">Specials</string>
+    <string name="film_details_failed">Further details could not be loaded. %1$s</string>
+    <string name="film_next">Next episode automatically</string>
+    <string name="film_next_summary">For series of TV sources</string>
+    <string name="film_order">Sort films and series</string>
+    <string name="film_order_provider">As the provider lists them</string>
+    <string name="film_order_newest">Newest first</string>
+    <string name="film_order_rating">Rating</string>
+    <string name="film_order_year">Year</string>
+    <string name="film_order_name">Name</string>
+    <string name="film_seen_before">Mark up to here as watched</string>
 </resources>

@@ -51,4 +51,33 @@
         <item quantity="other">%1$d майбутньої передачі</item>
     </plurals>
     <string name="keyword_found">Нове в програмі: %1$s</string>
+    <string name="film_continue">Продовжити перегляд</string>
+    <string name="film_watchlist">Список для перегляду</string>
+    <string name="film_watchlist_add">До списку перегляду</string>
+    <string name="film_watchlist_remove">Прибрати зі списку</string>
+    <string name="film_seen">Переглянуто</string>
+    <string name="film_seen_mark">Позначити переглянутим</string>
+    <string name="film_seen_clear">Позначити непереглянутим</string>
+    <string name="film_play">Дивитися</string>
+    <string name="film_play_episode">Дивитися: %1$s</string>
+    <string name="film_continue_episode">Продовжити: %1$s</string>
+    <string name="film_restart">Дивитися спочатку</string>
+    <string name="film_trailer">Трейлер</string>
+    <string name="film_trailer_none">На цьому пристрої немає застосунку для трейлера</string>
+    <string name="film_rating">Рейтинг %1$s</string>
+    <string name="film_cast">У ролях: %1$s</string>
+    <string name="film_director">Режисер: %1$s</string>
+    <string name="film_poster">Постер</string>
+    <string name="film_season_choose">Вибрати сезон</string>
+    <string name="film_specials">Спецвипуски</string>
+    <string name="film_details_failed">Не вдалося завантажити подробиці. %1$s</string>
+    <string name="film_next">Наступна серія автоматично</string>
+    <string name="film_next_summary">Для серіалів із ТВ-джерел</string>
+    <string name="film_order">Сортування фільмів і серіалів</string>
+    <string name="film_order_provider">Як у провайдера</string>
+    <string name="film_order_newest">Спочатку нові</string>
+    <string name="film_order_rating">Рейтинг</string>
+    <string name="film_order_year">Рік</string>
+    <string name="film_order_name">Назва</string>
+    <string name="film_seen_before">Позначити переглянутим до цієї серії</string>
 </resources>

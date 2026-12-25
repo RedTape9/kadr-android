@@ -49,4 +49,33 @@
         <item quantity="other">%1$d prossimi programmi</item>
     </plurals>
     <string name="keyword_found">Novità nella guida: %1$s</string>
+    <string name="film_continue">Continua a guardare</string>
+    <string name="film_watchlist">Da vedere</string>
+    <string name="film_watchlist_add">Aggiungi alla lista</string>
+    <string name="film_watchlist_remove">Rimuovi dalla lista</string>
+    <string name="film_seen">Visto</string>
+    <string name="film_seen_mark">Segna come visto</string>
+    <string name="film_seen_clear">Segna come non visto</string>
+    <string name="film_play">Riproduci</string>
+    <string name="film_play_episode">Riproduci %1$s</string>
+    <string name="film_continue_episode">Continua %1$s</string>
+    <string name="film_restart">Riproduci dall’inizio</string>
+    <string name="film_trailer">Trailer</string>
+    <string name="film_trailer_none">Nessuna app su questo dispositivo può aprire il trailer</string>
+    <string name="film_rating">Valutazione %1$s</string>
+    <string name="film_cast">Cast: %1$s</string>
+    <string name="film_director">Regia: %1$s</string>
+    <string name="film_poster">Locandina</string>
+    <string name="film_season_choose">Scegli la stagione</string>
+    <string name="film_specials">Speciali</string>
+    <string name="film_details_failed">Impossibile caricare altri dettagli. %1$s</string>
+    <string name="film_next">Episodio successivo automatico</string>
+    <string name="film_next_summary">Per le serie delle fonti TV</string>
+    <string name="film_order">Ordina film e serie</string>
+    <string name="film_order_provider">Come dal fornitore</string>
+    <string name="film_order_newest">Prima i più recenti</string>
+    <string name="film_order_rating">Valutazione</string>
+    <string name="film_order_year">Anno</string>
+    <string name="film_order_name">Nome</string>
+    <string name="film_seen_before">Segna come visto fin qui</string>
 </resources>

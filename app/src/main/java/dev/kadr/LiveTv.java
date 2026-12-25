@@ -38,7 +38,7 @@ final class LiveTv {
     private MediaOptions options = MediaOptions.DEFAULT;
     private List<Programme> programmes = List.of();
     private long programmesAt, asked, saved, reached, switchTime = -1;
-    private boolean missing, notified, opened;
+    private boolean missing, notified, opened, advancing, over;
 
     /**
      * @param changed something to show is different
@@ -129,7 +129,7 @@ final class LiveTv {
         request = next;
         variants = List.of();
         programmes = List.of();
-        missing = notified = opened = false;
+        missing = notified = opened = advancing = over = false;
         reached = 0;
         asked = SystemClock.elapsedRealtime();
         switchTime = -1;
@@ -341,6 +341,7 @@ final class LiveTv {
         if (!active()) return;
         if (engine.playing()) reached = Math.max(0, engine.position());
         if (engine.playing() && now - saved >= SAVED) save();
+        if (session.ended() && opened && !over) end();
         boolean lost = session.failure() != null || session.reconnect().waiting();
         boolean worthIt = session.failure() != Failure.AUDIO_BUSY;
         if (lost && worthIt && !variants.isEmpty() && fallback.next(now)) open();
@@ -366,6 +367,7 @@ final class LiveTv {
     void zap(int direction) {
         if (!active()) return;
         if (request.programme() != null) neighbour(direction);
+        if (request.episode() != null) episode(direction);
         if (request.filter() == null || !channel()) return;
         LiveRequest from = request;
         iptv.read(
@@ -385,6 +387,33 @@ final class LiveTv {
                 null,
                 next -> {
                     if (next != null && request == from) play(next);
+                });
+    }
+
+    /** A film or programme has played to its end; episodes go on. */
+    private void end() {
+        over = true;
+        save();
+        advancing = request.episode() != null && iptv.settings.get(IptvPreferences.NEXT);
+        if (advancing) episode(1);
+    }
+
+    /** Whether something else is about to play. */
+    boolean advancing() {
+        return advancing;
+    }
+
+    private void episode(int direction) {
+        LiveRequest from = request;
+        iptv.read(
+                catalog ->
+                        Season.step(
+                                catalog.seasons(from.entry()), from.episode().key(), direction),
+                null,
+                next -> {
+                    if (request != from) return;
+                    advancing = false;
+                    if (next != null) play(new LiveRequest(null, 0, from.entry(), next));
                 });
     }
 

@@ -36,6 +36,12 @@ final class IptvPreferences {
     /** Whether the player changes to the channel at the start. */
     static final Setting<Boolean> SWITCH = Setting.toggle("iptv.remind.switch", false);
 
+    static final Setting.Choice<IptvOrder> ORDER =
+            Setting.choice("iptv.films.order", List.of(IptvOrder.values()), IptvOrder.PROVIDER);
+
+    /** Whether an episode is followed by the next one. */
+    static final Setting<Boolean> NEXT = Setting.toggle("iptv.films.next", true);
+
     static final Setting<Boolean> PREFIX = Setting.toggle("iptv.names.prefix", false);
     static final Setting<Boolean> QUALITY = Setting.toggle("iptv.names.quality", false);
     static final Setting<Boolean> BRACKETS = Setting.toggle("iptv.names.brackets", false);

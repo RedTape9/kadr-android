@@ -47,4 +47,33 @@
         <item quantity="other">%1$d gelecek program</item>
     </plurals>
     <string name="keyword_found">Rehberde yeni: %1$s</string>
+    <string name="film_continue">İzlemeye devam et</string>
+    <string name="film_watchlist">İzleme listesi</string>
+    <string name="film_watchlist_add">İzleme listesine ekle</string>
+    <string name="film_watchlist_remove">İzleme listesinden çıkar</string>
+    <string name="film_seen">İzlendi</string>
+    <string name="film_seen_mark">İzlendi olarak işaretle</string>
+    <string name="film_seen_clear">İzlenmedi olarak işaretle</string>
+    <string name="film_play">Oynat</string>
+    <string name="film_play_episode">Oynat: %1$s</string>
+    <string name="film_continue_episode">Devam et: %1$s</string>
+    <string name="film_restart">Baştan oynat</string>
+    <string name="film_trailer">Fragman</string>
+    <string name="film_trailer_none">Bu cihazda fragmanı açabilecek uygulama yok</string>
+    <string name="film_rating">Puan %1$s</string>
+    <string name="film_cast">Oyuncular: %1$s</string>
+    <string name="film_director">Yönetmen: %1$s</string>
+    <string name="film_poster">Afiş</string>
+    <string name="film_season_choose">Sezon seç</string>
+    <string name="film_specials">Özel bölümler</string>
+    <string name="film_details_failed">Diğer ayrıntılar yüklenemedi. %1$s</string>
+    <string name="film_next">Sonraki bölüm otomatik</string>
+    <string name="film_next_summary">TV kaynaklarındaki diziler için</string>
+    <string name="film_order">Film ve dizileri sırala</string>
+    <string name="film_order_provider">Sağlayıcının sırası</string>
+    <string name="film_order_newest">Önce en yeniler</string>
+    <string name="film_order_rating">Puan</string>
+    <string name="film_order_year">Yıl</string>
+    <string name="film_order_name">Ad</string>
+    <string name="film_seen_before">Buraya kadar izlendi say</string>
 </resources>

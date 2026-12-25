@@ -346,4 +346,40 @@ public class IptvCatalogTest {
         }
         return result.toString();
     }
+
+    private static Movie movie(String key, String rating, int year, long added) {
+        return new Movie(
+                key, "Film " + key, List.of(), "", year, rating, "", 0, new Stream("http://h/" + key),
+                added);
+    }
+
+    @Test
+    public void filmsAreSortedAndFoundAgain() {
+        IptvFilter films = IptvFilter.of(IptvKind.MOVIE);
+        try (IptvImport next = new IptvImport(db, source, NameRules.NONE)) {
+            next.movie(movie("c", "7,5", 1990, 10));
+            next.movie(movie("a", "10", 2020, 30));
+            next.movie(movie("b", "", 2005, 20));
+            next.commit(0, 1, false);
+        }
+        assertEquals(List.of("Film c", "Film a", "Film b"), names(films));
+        assertEquals(List.of("Film a", "Film b", "Film c"), names(films.sorted(IptvOrder.NEWEST)));
+        assertEquals(List.of("Film a", "Film c", "Film b"), names(films.sorted(IptvOrder.RATING)));
+        assertEquals(List.of("Film a", "Film b", "Film c"), names(films.sorted(IptvOrder.YEAR)));
+        assertEquals(List.of("Film a", "Film b", "Film c"), names(films.sorted(IptvOrder.NAME)));
+
+        List<IptvEntry> all = catalog.page(films, 0, 9);
+        IptvProgress progress = new IptvProgress(db);
+        progress.save(all.get(0), "", 50_000, 100_000, 1);
+        progress.save(all.get(1), "", 50_000, 100_000, 2);
+        progress.save(all.get(2), "", 99_000, 100_000, 3);
+        assertEquals(List.of("Film a", "Film c"), names(films.shelf(IptvShelf.CONTINUE)));
+        Watchlist watchlist = new Watchlist(db);
+        watchlist.set(all.get(2), true, 5);
+        assertTrue(watchlist.contains(all.get(2)));
+        assertEquals(List.of("Film b"), names(films.shelf(IptvShelf.WATCHLIST)));
+        assertEquals(1, catalog.count(films.shelf(IptvShelf.WATCHLIST)));
+        watchlist.set(all.get(2), false, 5);
+        assertEquals(List.of(), names(films.shelf(IptvShelf.WATCHLIST)));
+    }
 }

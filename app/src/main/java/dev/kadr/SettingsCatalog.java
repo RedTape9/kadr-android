@@ -130,6 +130,8 @@ final class SettingsCatalog {
                         R.string.iptv_buffer_summary,
                         IptvPreferences.BUFFER,
                         IptvTexts::buffer),
+                toggle(R.string.film_next, R.string.film_next_summary, IptvPreferences.NEXT),
+                choice(R.string.film_order, 0, IptvPreferences.ORDER, IptvOrder::name),
                 action(
                         R.string.remind_title,
                         0,

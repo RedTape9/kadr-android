@@ -272,7 +272,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         session.completed(SystemClock.elapsedRealtime());
         live.check(SystemClock.elapsedRealtime());
         changed();
-        if (session.ended() && continues()) stopPlayback();
+        if (session.ended() && continues() && !live.advancing()) stopPlayback();
     }
 
     public void failed(Failure cause) {

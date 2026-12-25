@@ -160,8 +160,14 @@ public class LiveActivityTest extends Layouts {
         press(list(root, false), 0, false);
         show(screen, 320, 568, "live-series");
         press(list(root, false), 0, false);
-        layout(dialog(), "dialog-episodes");
-        dialog().getListView().performItemClick(null, 0, 0);
+        Intent details = shadowOf(screen).getNextStartedActivity();
+        assertEquals("dev.kadr.TitleActivity", details.getComponent().getClassName());
+        TitleActivity series =
+                Robolectric.buildActivity(TitleActivity.class, details).setup().get();
+        settle();
+        ListView episodes =
+                (ListView) find(series.getWindow().getDecorView(), ListView.class);
+        episodes.performItemClick(null, episodes.getHeaderViewsCount(), 0);
         assertEquals("Eins", app.live.episode().title());
     }
 

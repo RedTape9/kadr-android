@@ -284,6 +284,44 @@ public class LiveTvTest extends Layouts {
     }
 
     @Test
+    public void episodesFollowAndFilmsAreContinued() {
+        oneLanguageIsEnough();
+        list(
+                entry("", "Dark S01E01 Eins", "http://h/series/1.mp4"),
+                entry("", "Dark S01E02 Zwei", "http://h/series/2.mp4"),
+                entry("", "Film", "http://h/movie/1.mp4"));
+        IptvEntry series = fixture.page(IptvFilter.of(IptvKind.SERIES)).get(0);
+        Episode first =
+                fixture.<List<Season>>await(
+                                done -> fixture.iptv.read(c -> c.seasons(series), null, done))
+                        .get(0)
+                        .episodes()
+                        .get(0);
+        app.live = new LiveRequest(null, 0, series, first);
+        engine = null;
+        replay(app.live);
+        engine.length = 60_000;
+        assertEquals("http://h/series/1.mp4", loaded());
+        engine.advance(60_000);
+        pass(500);
+        assertEquals("http://h/series/2.mp4", loaded());
+        Map<String, IptvProgress.State> seen =
+                fixture.<Map<String, IptvProgress.State>>await(
+                        done -> fixture.iptv.progress(p -> p.of(series), null, done));
+        assertTrue(seen.get(first.key()).finished());
+
+        IptvEntry film = fixture.page(IptvFilter.of(IptvKind.MOVIE)).get(0);
+        replay(new LiveRequest(null, 0, film));
+        pass(30_000);
+        service.live.stop();
+        shadowOf(Looper.getMainLooper()).idle();
+        replay(new LiveRequest(null, 0, film));
+        assertTrue("Continues", engine.offsets.get(engine.offsets.size() - 1) >= 30_000);
+        replay(new LiveRequest(null, 0, film).fromStart());
+        assertEquals(0L, (long) engine.offsets.get(engine.offsets.size() - 1));
+    }
+
+    @Test
     public void unknownArchiveIsExplained() {
         oneLanguageIsEnough();
         list(entry("catchup=\"vod\" catchup-days=\"3\"", "Eins", "http://h/1"));

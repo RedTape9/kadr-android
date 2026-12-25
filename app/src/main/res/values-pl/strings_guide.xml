@@ -51,4 +51,33 @@
         <item quantity="other">%1$d nadchodzącej audycji</item>
     </plurals>
     <string name="keyword_found">Nowość w programie: %1$s</string>
+    <string name="film_continue">Oglądaj dalej</string>
+    <string name="film_watchlist">Do obejrzenia</string>
+    <string name="film_watchlist_add">Dodaj do listy</string>
+    <string name="film_watchlist_remove">Usuń z listy</string>
+    <string name="film_seen">Obejrzane</string>
+    <string name="film_seen_mark">Oznacz jako obejrzane</string>
+    <string name="film_seen_clear">Oznacz jako nieobejrzane</string>
+    <string name="film_play">Odtwórz</string>
+    <string name="film_play_episode">Odtwórz: %1$s</string>
+    <string name="film_continue_episode">Kontynuuj: %1$s</string>
+    <string name="film_restart">Odtwórz od początku</string>
+    <string name="film_trailer">Zwiastun</string>
+    <string name="film_trailer_none">Żadna aplikacja na tym urządzeniu nie otworzy zwiastuna</string>
+    <string name="film_rating">Ocena %1$s</string>
+    <string name="film_cast">Obsada: %1$s</string>
+    <string name="film_director">Reżyseria: %1$s</string>
+    <string name="film_poster">Plakat</string>
+    <string name="film_season_choose">Wybierz sezon</string>
+    <string name="film_specials">Odcinki specjalne</string>
+    <string name="film_details_failed">Nie udało się wczytać szczegółów. %1$s</string>
+    <string name="film_next">Następny odcinek automatycznie</string>
+    <string name="film_next_summary">Dla seriali ze źródeł TV</string>
+    <string name="film_order">Sortuj filmy i seriale</string>
+    <string name="film_order_provider">Jak u dostawcy</string>
+    <string name="film_order_newest">Najnowsze najpierw</string>
+    <string name="film_order_rating">Ocena</string>
+    <string name="film_order_year">Rok</string>
+    <string name="film_order_name">Nazwa</string>
+    <string name="film_seen_before">Oznacz jako obejrzane do tego miejsca</string>
 </resources>

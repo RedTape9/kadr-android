@@ -49,4 +49,33 @@
         <item quantity="other">%1$d émissions à venir</item>
     </plurals>
     <string name="keyword_found">Nouveau dans le guide : %1$s</string>
+    <string name="film_continue">Reprendre la lecture</string>
+    <string name="film_watchlist">À regarder</string>
+    <string name="film_watchlist_add">Ajouter à la liste</string>
+    <string name="film_watchlist_remove">Retirer de la liste</string>
+    <string name="film_seen">Vu</string>
+    <string name="film_seen_mark">Marquer comme vu</string>
+    <string name="film_seen_clear">Marquer comme non vu</string>
+    <string name="film_play">Lire</string>
+    <string name="film_play_episode">Lire %1$s</string>
+    <string name="film_continue_episode">Reprendre %1$s</string>
+    <string name="film_restart">Lire depuis le début</string>
+    <string name="film_trailer">Bande-annonce</string>
+    <string name="film_trailer_none">Aucune application de cet appareil ne peut ouvrir la bande-annonce</string>
+    <string name="film_rating">Note %1$s</string>
+    <string name="film_cast">Distribution : %1$s</string>
+    <string name="film_director">Réalisation : %1$s</string>
+    <string name="film_poster">Affiche</string>
+    <string name="film_season_choose">Choisir une saison</string>
+    <string name="film_specials">Hors-série</string>
+    <string name="film_details_failed">Impossible de charger plus de détails. %1$s</string>
+    <string name="film_next">Épisode suivant automatiquement</string>
+    <string name="film_next_summary">Pour les séries des sources TV</string>
+    <string name="film_order">Trier les films et séries</string>
+    <string name="film_order_provider">Comme chez le fournisseur</string>
+    <string name="film_order_newest">Les plus récents d’abord</string>
+    <string name="film_order_rating">Note</string>
+    <string name="film_order_year">Année</string>
+    <string name="film_order_name">Nom</string>
+    <string name="film_seen_before">Marquer comme vu jusqu’ici</string>
 </resources>

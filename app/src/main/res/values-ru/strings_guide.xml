@@ -51,4 +51,33 @@
         <item quantity="other">%1$d предстоящей передачи</item>
     </plurals>
     <string name="keyword_found">Новое в программе: %1$s</string>
+    <string name="film_continue">Продолжить просмотр</string>
+    <string name="film_watchlist">Список для просмотра</string>
+    <string name="film_watchlist_add">В список для просмотра</string>
+    <string name="film_watchlist_remove">Убрать из списка</string>
+    <string name="film_seen">Просмотрено</string>
+    <string name="film_seen_mark">Отметить как просмотренное</string>
+    <string name="film_seen_clear">Отметить как непросмотренное</string>
+    <string name="film_play">Смотреть</string>
+    <string name="film_play_episode">Смотреть: %1$s</string>
+    <string name="film_continue_episode">Продолжить: %1$s</string>
+    <string name="film_restart">Смотреть сначала</string>
+    <string name="film_trailer">Трейлер</string>
+    <string name="film_trailer_none">На этом устройстве нет приложения для трейлера</string>
+    <string name="film_rating">Рейтинг %1$s</string>
+    <string name="film_cast">В ролях: %1$s</string>
+    <string name="film_director">Режиссёр: %1$s</string>
+    <string name="film_poster">Постер</string>
+    <string name="film_season_choose">Выбрать сезон</string>
+    <string name="film_specials">Спецвыпуски</string>
+    <string name="film_details_failed">Не удалось загрузить подробности. %1$s</string>
+    <string name="film_next">Следующая серия автоматически</string>
+    <string name="film_next_summary">Для сериалов из ТВ-источников</string>
+    <string name="film_order">Сортировка фильмов и сериалов</string>
+    <string name="film_order_provider">Как у провайдера</string>
+    <string name="film_order_newest">Сначала новые</string>
+    <string name="film_order_rating">Рейтинг</string>
+    <string name="film_order_year">Год</string>
+    <string name="film_order_name">Название</string>
+    <string name="film_seen_before">Отметить до этой серии как просмотренное</string>
 </resources>
