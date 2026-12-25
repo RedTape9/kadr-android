@@ -23,7 +23,7 @@ public final class NetworkActivity extends Screen {
     private final Deque<Step> path = new ArrayDeque<>();
     private Network network;
     private ServerFinder finder;
-    private ServerForms forms;
+    private NetworkForms forms;
     private NetworkRows rows;
     private Task running = new Task();
     private long server;
@@ -41,7 +41,7 @@ public final class NetworkActivity extends Screen {
         super.onCreate(state);
         network = app().network;
         finder = app().finders.create(this, this::found);
-        forms = new ServerForms(this, saved -> enter(saved));
+        forms = new NetworkForms(this, saved -> enter(saved));
         rows = new NetworkRows(this);
         LinearLayout root = box(true);
         LinearLayout header = box(false);

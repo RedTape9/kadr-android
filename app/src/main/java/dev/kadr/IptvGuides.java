@@ -141,7 +141,8 @@ final class IptvGuides {
         List<Programme> result = new ArrayList<>();
         try (Cursor c =
                 db.rawQuery(
-                        "SELECT start, stop, title, subtitle, description, category, logo, episode"
+                        "SELECT start, stop, title, subtitle, description, category, logo, episode,"
+                                + " rating"
                                 + " FROM programmes WHERE channel = ? AND start > ? AND start < ?"
                                 + " AND stop > ? ORDER BY start",
                         new String[] {
@@ -161,7 +162,8 @@ final class IptvGuides {
                                 c.getString(4),
                                 c.getString(5),
                                 c.getString(6),
-                                c.getString(7)));
+                                c.getString(7),
+                                c.getString(8)));
         }
         return result;
     }

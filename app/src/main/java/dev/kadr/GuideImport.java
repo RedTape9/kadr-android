@@ -62,7 +62,7 @@ final class GuideImport implements GuideSink, Closeable {
         store = db.compileStatement("UPDATE guide_channels SET stored = 1 WHERE id = ?");
         programme =
                 db.compileStatement(
-                        "INSERT OR REPLACE INTO programmes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                        "INSERT OR REPLACE INTO programmes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     }
 
     private static long generation(SQLiteDatabase db, long guide) {
@@ -154,6 +154,7 @@ final class GuideImport implements GuideSink, Closeable {
         programme.bindString(8, entry.category());
         programme.bindString(9, entry.logo());
         programme.bindString(10, entry.episode());
+        programme.bindString(11, entry.rating());
         programme.executeInsert();
         programmes++;
     }
@@ -193,7 +194,7 @@ final class GuideImport implements GuideSink, Closeable {
                 new Object[] {LONGEST, USUAL, id});
         db.execSQL(
                 "INSERT OR IGNORE INTO programmes SELECT f.id, o.start, min(o.stop, f.first),"
-                        + " o.title, o.search, o.subtitle, o.description, o.category, o.logo, o.episode FROM"
+                        + " o.title, o.search, o.subtitle, o.description, o.category, o.logo, o.episode, o.rating FROM"
                         + " (SELECT e.id, e.key, e.guide, min(?1, coalesce((SELECT MIN(p.start)"
                         + " FROM programmes p WHERE p.channel = e.id), ?1)) AS first FROM"
                         + " guide_channels e WHERE e.id = ?2) f JOIN guides g ON g.id = f.guide"

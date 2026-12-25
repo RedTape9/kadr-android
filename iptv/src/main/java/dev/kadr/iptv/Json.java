@@ -61,6 +61,54 @@ public final class Json {
         return skipped;
     }
 
+    interface Fields {
+        /**
+         * @param name of the field, or empty within a list
+         * @param value a map, list or text
+         */
+        void accept(String name, Object value) throws IOException;
+    }
+
+    /**
+     * Streams what is nested in objects, for example the list "data" within "js".
+     *
+     * @param path names of the objects that lead to the wanted list or object
+     * @param beside receives the fields next to the path
+     * @return whether the path exists
+     */
+    static boolean nested(InputStream in, List<String> path, Fields entries, Fields beside)
+            throws IOException {
+        return new Json(in).descend(path, entries, beside);
+    }
+
+    private boolean descend(List<String> path, Fields entries, Fields beside) throws IOException {
+        space();
+        int open = next;
+        if (open != '{' && (open != '[' || !path.isEmpty())) {
+            Object other = value(1);
+            if (other != null) beside.accept("", other);
+            return false;
+        }
+        boolean found = path.isEmpty();
+        advance();
+        while (more(open == '{' ? '}' : ']')) {
+            String name = open == '{' ? key() : "";
+            values = 0;
+            if (!path.isEmpty() && name.equals(path.get(0))) {
+                found |= descend(path.subList(1, path.size()), entries, beside);
+                continue;
+            }
+            Object value = value(1);
+            if (value != null) (path.isEmpty() ? entries : beside).accept(name, value);
+        }
+        return found;
+    }
+
+    /** The object itself, or an empty one if it is something else. */
+    static Map<String, Object> object(Object value) {
+        return value instanceof Map<?, ?> map ? cast(map) : Map.of();
+    }
+
     @SuppressWarnings("unchecked")
     private static Map<String, Object> cast(Map<?, ?> map) {
         return (Map<String, Object>) map;

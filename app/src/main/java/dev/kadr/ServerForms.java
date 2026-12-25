@@ -1,146 +1,109 @@
 package dev.kadr;
 
-import android.app.AlertDialog;
+import android.view.View;
 import android.widget.*;
 
-import dev.kadr.iptv.Task;
-import dev.kadr.sources.*;
+import dev.kadr.iptv.*;
 
+import java.util.Map;
 import java.util.function.Consumer;
 
-/** Dialogs that add and change servers. */
+/** Asks for portals and for devices in the home network. */
 final class ServerForms {
-    private static final ServerKind[] KINDS = ServerKind.values();
+    /** A device and where it usually is. */
+    private record Device(IptvType type, String usual) {}
+
+    private static final Device[] DEVICES = {
+        new Device(IptvType.FRITZBOX, "http://fritz.box"),
+        new Device(IptvType.HDHOMERUN, "http://hdhomerun.local"),
+        new Device(IptvType.ENIGMA2, "http://192.168.1.5"),
+        new Device(IptvType.TVHEADEND, "http://192.168.1.5:9981")
+    };
     private final Screen screen;
-    private final Network network;
-    private final Consumer<Server> saved;
 
-    /**
-     * @param saved called after a server was added or changed
-     */
-    ServerForms(Screen screen, Consumer<Server> saved) {
+    ServerForms(Screen screen) {
         this.screen = screen;
-        this.saved = saved;
-        network = screen.app().network;
     }
 
-    void add() {
-        String[] labels = new String[KINDS.length];
-        for (int i = 0; i < labels.length; i++)
-            labels[i] = screen.getString(NetworkTexts.kind(KINDS[i]));
-        new AlertDialog.Builder(screen)
-                .setTitle(R.string.network_add)
-                .setItems(
-                        labels,
-                        (dialog, i) -> edit(new ServerDraft(KINDS[i], "", "", Login.NONE)))
-                .show();
-    }
-
-    void add(Found server) {
-        edit(new ServerDraft(server.kind(), server.name(), server.address(), Login.NONE));
-    }
-
-    void change(Server server) {
-        if (server.kind() == ServerKind.PLEX) {
-            new PlexDialog(screen, server.id(), saved).show();
-            return;
-        }
-        network.login(
-                server,
-                new NetworkListener<>() {
-                    public void done(Login login) {
-                        if (screen.isDestroyed()) return;
-                        edit(
-                                new ServerDraft(
-                                        server.id(),
-                                        server.kind(),
-                                        server.name(),
-                                        server.address(),
-                                        // What is saved instead of a password is no use here.
-                                        server.kind().signsIn() ? Login.NONE : login));
-                    }
-
-                    public void failed(SourceException failure) {
-                        if (!screen.isDestroyed()) screen.toast(NetworkTexts.failure(failure));
-                    }
+    void portal(Consumer<IptvDraft> add) {
+        Form form = new Form(screen, screen.getString(R.string.source_portal_type));
+        EditText name = form.field(R.string.iptv_name, "", Form.NAME);
+        EditText portal = form.field(R.string.source_portal_address, "", Form.ADDRESS);
+        portal.setHint("http://…/stalker_portal/c/");
+        SourceForms.warn(portal, form.note(R.string.iptv_unencrypted));
+        EditText mac = form.field(R.string.source_mac, "", Form.PLAIN);
+        form.note(R.string.source_mac_hint);
+        form.show(
+                R.string.iptv_add,
+                () -> {
+                    String address = server(portal);
+                    if (address == null) return form.invalid(portal, R.string.iptv_error_address);
+                    String login = mac(address, Form.text(mac));
+                    if (login == null) return form.invalid(mac, R.string.source_mac_invalid);
+                    add.accept(
+                            IptvDraft.server(
+                                    IptvType.PORTAL,
+                                    SourceForms.name(name, address),
+                                    new IptvAccess(address, login, "", Map.of())));
+                    return true;
                 });
     }
 
-    private void edit(ServerDraft draft) {
-        ServerKind kind = draft.kind();
-        if (kind == ServerKind.PLEX) {
-            new PlexDialog(screen, draft.id(), saved).show();
-            return;
+    /** Completed, or null if it is not valid. */
+    private static String server(EditText field) {
+        try {
+            return XtreamAccess.server(Form.text(field));
+        } catch (IptvException invalid) {
+            return null;
         }
-        Form form = new Form(screen, screen.getString(NetworkTexts.kind(kind)));
-        EditText address = form.field(R.string.network_address, draft.address(), Form.ADDRESS);
-        address.setHint(NetworkTexts.example(kind));
-        EditText name = form.field(R.string.network_name, draft.name(), Form.NAME);
-        boolean login = kind.access != ServerKind.Access.NONE;
-        EditText user = login ? form.field(R.string.network_user, draft.login().user(), Form.PLAIN) : null;
-        EditText password = login ? form.field(R.string.network_lock, "", Form.SECRET) : null;
-        // A saved password is never shown again.
-        boolean keeps = !draft.login().password().isEmpty();
-        if (keeps) password.setHint(R.string.network_lock_kept);
-        TextView note = form.note(note(kind));
-        AlertDialog[] dialog = new AlertDialog[1];
-        Task[] running = {new Task()};
-        dialog[0] =
-                form.show(
-                        R.string.network_connect,
-                        () -> {
-                            if (kind.access == ServerKind.Access.REQUIRED && Form.text(user).isEmpty())
-                                return form.invalid(user, R.string.network_user_missing);
-                            try {
-                                kind.address(Form.text(address));
-                            } catch (SourceException invalid) {
-                                return form.invalid(address, R.string.network_error_address);
-                            }
-                            String secret = login ? password.getText().toString() : "";
-                            if (secret.isEmpty() && keeps && Form.text(user).equals(draft.login().user()))
-                                secret = draft.login().password();
-                            Login used = login ? new Login(Form.text(user), secret) : Login.NONE;
-                            Button connect = dialog[0].getButton(AlertDialog.BUTTON_POSITIVE);
-                            connect.setEnabled(false);
-                            note.setTextColor(Screen.MUTED);
-                            note.setText(R.string.network_connecting);
-                            running[0] =
-                                    network.save(
-                                            new ServerDraft(
-                                                    draft.id(),
-                                                    kind,
-                                                    Form.text(name),
-                                                    Form.text(address),
-                                                    used),
-                                            result(dialog[0], note, connect));
-                            return false;
-                        });
-        dialog[0].setOnDismissListener(d -> running[0].cancel());
     }
 
-    private NetworkListener<Server> result(AlertDialog dialog, TextView note, Button connect) {
-        return new NetworkListener<>() {
-            public void done(Server server) {
-                if (screen.isDestroyed()) return;
-                dialog.dismiss();
-                saved.accept(server);
-            }
-
-            public void failed(SourceException failure) {
-                if (!dialog.isShowing()) return;
-                connect.setEnabled(true);
-                note.setTextColor(0xffffb4a9);
-                note.setText(NetworkTexts.failure(failure));
-            }
-        };
+    /** The MAC address in its usual notation, or null if it is not complete. */
+    static String mac(String portal, String typed) {
+        try {
+            return StalkerAccess.of(portal, typed).mac();
+        } catch (IptvException invalid) {
+            return null;
+        }
     }
 
-    private static int note(ServerKind kind) {
-        return switch (kind) {
-            case FTP, NFS -> R.string.network_note_open;
-            case DLNA -> R.string.network_note_dlna;
-            case JELLYFIN, EMBY -> R.string.network_note_access;
-            default -> R.string.network_note;
-        };
+    void device(Consumer<IptvDraft> add) {
+        Form form = new Form(screen, screen.getString(R.string.source_home));
+        String[] labels = new String[DEVICES.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = IptvTexts.type(screen, DEVICES[i].type());
+        Spinner device = form.choice(R.string.source_device, labels, 0);
+        EditText name = form.field(R.string.iptv_name, "", Form.NAME);
+        EditText server = form.field(R.string.iptv_address, "", Form.ADDRESS);
+        EditText user = form.field(R.string.iptv_user, "", Form.PLAIN);
+        EditText lock = form.field(R.string.iptv_lock, "", Form.SECRET);
+        form.note(R.string.source_login_hint);
+        device.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    public void onItemSelected(AdapterView<?> parent, View row, int index, long id) {
+                        server.setHint(DEVICES[index].usual());
+                    }
+
+                    public void onNothingSelected(AdapterView<?> parent) {}
+                });
+        server.setHint(DEVICES[0].usual());
+        form.show(
+                R.string.iptv_add,
+                () -> {
+                    IptvType type = DEVICES[device.getSelectedItemPosition()].type();
+                    String address = server(server);
+                    if (address == null) return form.invalid(server, R.string.iptv_error_address);
+                    String title = Form.text(name);
+                    boolean login = type.login();
+                    add.accept(
+                            IptvDraft.server(
+                                    type,
+                                    title.isEmpty() ? IptvTexts.type(screen, type) : title,
+                                    new IptvAccess(
+                                            address,
+                                            login ? Form.text(user) : "",
+                                            login ? Form.text(lock) : "",
+                                            Map.of())));
+                    return true;
+                });
     }
 }

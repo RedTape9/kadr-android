@@ -11,7 +11,9 @@ import dev.kadr.iptv.*;
 import dev.kadr.iptv.IptvException.Reason;
 
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -40,18 +42,23 @@ final class Iptv {
     /** A little less than a day, so that a daily job never misses it by minutes. */
     private static final long GUIDE_AGE = 20 * 3_600_000L;
 
+    private static final long DETAILS_AGE = 7 * 24 * 3_600_000L;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Context context;
     private final Database database;
     final Settings settings;
     // Settings belong to the main thread, updates do not.
     private volatile NameRules rules;
+    private volatile Runnable guideChanged = () -> {};
     private final SecretStore secrets;
     private final Http http;
     private final Executor updates;
     private final Executor requests;
     private final Executor queries;
     private final Map<Long, Task> running = new ConcurrentHashMap<>();
+    private final Map<Long, IptvSources.Portal> portals = new ConcurrentHashMap<>();
+    private final Map<Long, ZoneId> zones = new ConcurrentHashMap<>();
     private final Map<Long, Progress> progress = new ConcurrentHashMap<>();
 
     /**
@@ -90,7 +97,7 @@ final class Iptv {
     }
 
     private IptvSources sources() {
-        return new IptvSources(db(), secrets, http, this::file);
+        return new IptvSources(db(), secrets, http, this::file, portals);
     }
 
     private Content file(String address) {
@@ -356,6 +363,47 @@ final class Iptv {
                 });
     }
 
+    /**
+     * A film or series with its details. What the provider only tells on request is asked for once
+     * and kept for some days.
+     */
+    Task title(IptvEntry entry, IptvListener<Title> listener) {
+        return start(
+                requests,
+                listener,
+                task -> {
+                    IptvCatalog catalog = new IptvCatalog(db());
+                    IptvInfos infos = new IptvInfos(db());
+                    IptvDetails basics = catalog.details(entry);
+                    if (basics == null) throw new IptvException(Reason.EMPTY);
+                    boolean series = entry.kind() == IptvKind.SERIES;
+                    long now = System.currentTimeMillis();
+                    Details details = infos.find(entry, now - DETAILS_AGE);
+                    List<Season> seasons = series ? catalog.seasons(entry) : List.of();
+                    IptvException failure = null;
+                    if (details == null || series && seasons.isEmpty())
+                        try {
+                            IptvSource source = sources().open(entry.source(), null);
+                            Group.Kind kind = Group.Kind.valueOf(entry.kind().name());
+                            Info info = source.info(kind, entry.key(), task);
+                            if (info.details() != null) infos.save(entry, info.details(), now);
+                            if (!info.episodes().isEmpty()) catalog.save(entry, info.episodes());
+                        } catch (IptvException unavailable) {
+                            task.check();
+                            failure = unavailable;
+                        }
+                    // Old details are better than none.
+                    details = infos.find(entry, 0);
+                    if (series) seasons = catalog.seasons(entry);
+                    if (series && seasons.isEmpty() && failure != null) throw failure;
+                    return Title.of(entry, basics, details, seasons, failure);
+                });
+    }
+
+    <T> void watchlist(Function<Watchlist, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new Watchlist(db())), fallback, result);
+    }
+
     /** Removes a source with everything that belongs to it, also what the user has customized. */
     void remove(long source, Runnable done) {
         Task task = running.get(source);
@@ -430,6 +478,108 @@ final class Iptv {
                 result);
     }
 
+    /**
+     * Ways to play past programmes of a channel, the preferred one first. Asks the server for its
+     * clock if the addresses depend on it.
+     */
+    Task replays(IptvEntry channel, int limit, IptvListener<List<Replay>> listener) {
+        return start(
+                requests,
+                listener,
+                task -> {
+                    IptvCatalog catalog = new IptvCatalog(db());
+                    Catchup stored = catalog.catchup(channel);
+                    if (stored == null) return List.of();
+                    IptvSourceInfo info = sources().find(channel.source());
+                    IptvSource source = sources().open(info.id(), null);
+                    String template = source.resolve(new Stream(stored.source())).address();
+                    Catchup catchup = new Catchup(stored.mode(), template, stored.days());
+                    ZoneId zone =
+                            stored.mode().equals("xc")
+                                    ? zone(info.id(), source, task)
+                                    : ZoneId.systemDefault();
+                    List<Replay> result = new ArrayList<>();
+                    for (IptvCatalog.Stored each : catalog.streams(channel))
+                        // Other sources have archives of their own, or none.
+                        if (each.source() == info.id())
+                            result.add(
+                                    new Replay(
+                                            playable(source, info, each.stream()), catchup, zone));
+                    return result.size() < 2
+                            ? result
+                            : Qualities.order(
+                                    result, each -> each.live().stream().label(), limit);
+                });
+    }
+
+    private ZoneId zone(long id, IptvSource source, Task task) throws IptvException {
+        ZoneId known = zones.get(id);
+        if (known != null) return known;
+        try {
+            ZoneId found = source.zone(task);
+            zones.put(id, found);
+            return found;
+        } catch (IOException unavailable) {
+            task.check();
+            // Most viewers live in the time zone of their provider.
+            return ZoneId.systemDefault();
+        }
+    }
+
+    /** Reads or changes how far films, episodes and past programmes have been watched. */
+    <T> void progress(Function<IptvProgress, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new IptvProgress(db())), fallback, result);
+    }
+
+    /** Asks the server for an address that is only valid now. */
+    Task fresh(IptvPlayable playable, IptvListener<IptvPlayable> listener) {
+        return start(
+                requests,
+                listener,
+                task ->
+                        playable.at(
+                                sources().open(playable.source(), null)
+                                        .open(playable.stream(), task)));
+    }
+
+    /** Tells the server that something from it is still being watched. */
+    void keepAlive(long source) {
+        requests.execute(
+                () -> {
+                    try {
+                        sources().open(source, null).keepAlive(new Task());
+                    } catch (Exception failure) {
+                        report("keep alive", failure);
+                    }
+                });
+    }
+
+    /** Reads or changes appointments; {@link Planner} takes care of the alarm. */
+    <T> void schedule(Function<Schedule, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new Schedule(db())), fallback, result);
+    }
+
+    /** Lets appointments follow their programmes after a guide has changed. */
+    void adjustSchedule(long now, Runnable done) {
+        query(
+                () -> {
+                    new Schedule(db())
+                            .adjust(new IptvCatalog(db()), new IptvGuides(db()), now);
+                    return true;
+                },
+                false,
+                unused -> done.run());
+    }
+
+    <T> void keywords(Function<Keywords, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new Keywords(db())), fallback, result);
+    }
+
+    /** Called on the main thread after a guide was loaded. */
+    void onGuide(Runnable action) {
+        guideChanged = action;
+    }
+
     /** The headers of the source also apply to its streams, unless the list names others. */
     private IptvPlayable playable(IptvSource source, IptvSourceInfo info, Stream stored) {
         IptvAccess access = sources().access(info.id());
@@ -440,7 +590,9 @@ final class Iptv {
         return new IptvPlayable(
                 new Stream(resolved.address(), stored.label(), headers, stored.options()),
                 info.options(),
-                info.connections());
+                info.connections(),
+                info.id(),
+                source.temporary(stored));
     }
 
     /** Changes the user's own groups and what was watched lately. */
@@ -528,7 +680,9 @@ final class Iptv {
         try (GuideImport next = new GuideImport(db(), id, System.currentTimeMillis())) {
             int skipped = sources().openGuide(id, language).load(next, task);
             task.check();
-            return next.commit(skipped);
+            GuideResult result = next.commit(skipped);
+            main.post(guideChanged);
+            return result;
         }
     }
 

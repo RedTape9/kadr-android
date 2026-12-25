@@ -13,6 +13,8 @@ import dev.kadr.iptv.Group;
  * @param hidden also entries the user has hidden, to be able to show them again
  * @param list id of one of the user's own groups, in whose order the entries come, or 0
  * @param recent only what was watched lately, starting with the last
+ * @param shelf one of the lists of films and series
+ * @param order only for films and series that are in no list of their own
  * @param groupsOf only for {@link IptvKind#GROUP}: what the groups contain
  */
 record IptvFilter(
@@ -24,32 +26,34 @@ record IptvFilter(
         boolean hidden,
         long list,
         boolean recent,
+        IptvShelf shelf,
+        IptvOrder order,
         Group.Kind groupsOf) {
     static IptvFilter of(IptvKind kind) {
-        return new IptvFilter(kind, 0, 0, "", false, false, 0, false, null);
+        return new IptvFilter(kind, 0, 0, "", false, false, 0, false, IptvShelf.NONE, IptvOrder.PROVIDER, null);
     }
 
     static IptvFilter groups(Group.Kind of) {
-        return new IptvFilter(IptvKind.GROUP, 0, 0, "", false, false, 0, false, of);
+        return new IptvFilter(IptvKind.GROUP, 0, 0, "", false, false, 0, false, IptvShelf.NONE, IptvOrder.PROVIDER, of);
     }
 
     IptvFilter in(long source) {
         return new IptvFilter(
-                kind, source, group, text, favorites, hidden, list, recent, groupsOf);
+                kind, source, group, text, favorites, hidden, list, recent, shelf, order, groupsOf);
     }
 
     IptvFilter group(long group) {
         return new IptvFilter(
-                kind, source, group, text, favorites, hidden, list, recent, groupsOf);
+                kind, source, group, text, favorites, hidden, list, recent, shelf, order, groupsOf);
     }
 
     IptvFilter search(String text) {
         return new IptvFilter(
-                kind, source, group, text, favorites, hidden, list, recent, groupsOf);
+                kind, source, group, text, favorites, hidden, list, recent, shelf, order, groupsOf);
     }
 
     IptvFilter onlyFavorites() {
-        return new IptvFilter(kind, source, group, text, true, hidden, list, recent, groupsOf);
+        return new IptvFilter(kind, source, group, text, true, hidden, list, recent, shelf, order, groupsOf);
     }
 
     IptvFilter withHidden() {
@@ -58,15 +62,25 @@ record IptvFilter(
 
     IptvFilter withHidden(boolean hidden) {
         return new IptvFilter(
-                kind, source, group, text, favorites, hidden, list, recent, groupsOf);
+                kind, source, group, text, favorites, hidden, list, recent, shelf, order, groupsOf);
     }
 
     IptvFilter list(long list) {
         return new IptvFilter(
-                kind, source, group, text, favorites, hidden, list, recent, groupsOf);
+                kind, source, group, text, favorites, hidden, list, recent, shelf, order, groupsOf);
     }
 
     IptvFilter watched() {
-        return new IptvFilter(kind, source, group, text, favorites, hidden, list, true, groupsOf);
+        return new IptvFilter(kind, source, group, text, favorites, hidden, list, true, shelf, order, groupsOf);
+    }
+
+    IptvFilter shelf(IptvShelf shelf) {
+        return new IptvFilter(
+                kind, source, group, text, favorites, hidden, list, recent, shelf, order, groupsOf);
+    }
+
+    IptvFilter sorted(IptvOrder order) {
+        return new IptvFilter(
+                kind, source, group, text, favorites, hidden, list, recent, shelf, order, groupsOf);
     }
 }

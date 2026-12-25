@@ -10,13 +10,14 @@ import java.time.ZoneOffset;
 import java.util.*;
 
 /** A programme guide in XMLTV format, possibly packed with gzip, xz or zip. */
-public final class XmltvGuide {
+public final class XmltvGuide implements Guide {
     /** For the download. */
     public static final long LIMIT = 1L << 30;
 
     private static final long UNPACKED_LIMIT = 4L << 30;
     private static final int LONGEST_TITLE = 300;
     private static final int LONGEST_TEXT = 2000;
+    private static final int LONGEST_RATING = 20;
     private static final int MOST_NAMES = 20;
     private final Content content;
     private final XmltvTime time;
@@ -38,11 +39,6 @@ public final class XmltvGuide {
         time = new XmltvTime(zone);
     }
 
-    /**
-     * Streams the guide into the sink. Any exception means that it is incomplete.
-     *
-     * @return number of damaged entries that were left out
-     */
     public int load(GuideSink sink, Task task) throws IOException {
         try (InputStream in = Unpacked.open(content, UNPACKED_LIMIT, task)) {
             return read(new XmlReader(in), sink);
@@ -108,7 +104,8 @@ public final class XmltvGuide {
                         text(texts, "desc", LONGEST_TEXT),
                         text(texts, "category", LONGEST_TITLE),
                         text(texts, "icon", LONGEST_TEXT),
-                        episode(text(texts, "episode-num", LONGEST_TITLE))));
+                        episode(text(texts, "episode-num", LONGEST_TITLE)),
+                        text(texts, "rating", LONGEST_RATING)));
         return true;
     }
 
@@ -142,14 +139,20 @@ public final class XmltvGuide {
         String language = "";
         String source = "";
         int depth = 0;
+        boolean inner = false;
         while (true) {
             switch (xml.next()) {
                 case EOF -> throw new IptvException(Reason.DAMAGED);
                 case TEXT -> {
-                    if (depth == 1 && text.length() < XmlReader.LONGEST) text.append(xml.text());
+                    if ((depth == 1 || inner) && text.length() < XmlReader.LONGEST) text.append(xml.text());
                 }
                 case START -> {
-                    if (depth++ > 0) continue;
+                    if (depth++ > 0) {
+                        // A rating is wrapped in another element, and may have an icon.
+                        inner = depth == 2 && name.equals("rating") && xml.name().equals("value");
+                        continue;
+                    }
+                    inner = false;
                     text.setLength(0);
                     name = xml.name();
                     language = xml.attribute("lang");
@@ -158,6 +161,7 @@ public final class XmltvGuide {
                 case END -> {
                     // Also where a child was never closed.
                     if (depth == 0 || xml.name().equals(parent)) return;
+                    inner = false;
                     if (--depth > 0) continue;
                     boolean icon = name.equals("icon");
                     if (icon && !source.matches("(?i)https?://.+")) continue;
