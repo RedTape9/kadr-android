@@ -73,7 +73,8 @@ Three services are optional and off until a key of your own is entered under Set
 | Picture-in-picture | Window icon at the top or when leaving the app, if the device supports it |
 | Bookmarks, chapters, intro and credits, shuffle, repeat, sleep timer, background audio, media info, statistics, screenshot and kids mode | “More” menu |
 | Repeating a section | In the “More” menu, set point A, then B. Tapping again clears the loop. The section can be saved as a clip without re-encoding |
-| Hardware or software decoding | “More” → “Decoder” |
+| Hardware or software decoding | “More” → “Decoder”. If the hardware fails, Kadr switches to software by itself |
+| Refresh rate of the display to suit the video | Settings → “Playback”. What applies to this and to HDR: [docs/hdr.md](docs/hdr.md) (German); not yet tested on an HDR display |
 
 Settings open from the bar at the bottom (at the side in landscape) and can be searched. They hold the language, skip length, defaults for speed, scale and decoder, reconnect attempts, resuming, background audio, sorting and a reset. With “Remember per video” on, Kadr also keeps the tracks, sync, scale and speed picked for each video.
 
