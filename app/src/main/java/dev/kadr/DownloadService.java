@@ -98,7 +98,8 @@ public final class DownloadService extends Service {
         if (started) {
             downloads.unwatch(update);
             settings.unlisten(settingsChanged);
-            SystemServices.lasting(this, ConnectivityManager.class).unregisterNetworkCallback(network);
+            SystemServices.lasting(this, ConnectivityManager.class)
+                    .unregisterNetworkCallback(network);
         }
         connected = false;
         downloads.stop();
