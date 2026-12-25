@@ -100,7 +100,7 @@ final class CaptionMenu extends PlayerMenu {
 
     private void open() {
         wanted = control().video();
-        screen.startActivityForResult(
+        screen.pick(
                 new Intent(Intent.ACTION_OPEN_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("*/*"),

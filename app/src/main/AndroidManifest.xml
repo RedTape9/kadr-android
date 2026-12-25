@@ -140,6 +140,7 @@
             android:supportsPictureInPicture="true" android:launchMode="singleTask"/>
         <activity android:name=".SourcesActivity" android:exported="false" android:label="@string/iptv_sources"/>
         <activity android:name=".LiveActivity" android:exported="false"/>
+        <activity android:name=".FilmsActivity" android:exported="false"/>
         <activity android:name=".NetworkActivity" android:exported="false"/>
         <activity android:name=".DownloadsActivity" android:exported="false"/>
         <!-- Up to Android 13; later versions limit such services and offer the job instead. -->

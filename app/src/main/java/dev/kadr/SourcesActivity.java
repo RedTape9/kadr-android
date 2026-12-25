@@ -149,7 +149,7 @@ public final class SourcesActivity extends Screen {
 
     /** Lists have so many types that filtering would hide some. */
     private void pick(int request) {
-        startActivityForResult(
+        pick(
                 new Intent(Intent.ACTION_OPEN_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("*/*")
