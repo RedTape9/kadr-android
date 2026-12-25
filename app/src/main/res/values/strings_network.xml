@@ -80,4 +80,8 @@
     <string name="download_resume">Resume</string>
     <string name="download_forget">Remove from list, keep file</string>
     <string name="download_delete">Delete download</string>
+    <string name="cast">Play on</string>
+    <string name="cast_here">This device</string>
+    <string name="cast_on">Playing on %1$s</string>
+    <string name="cast_hint">This device sends the video and converts formats the other one doesn’t know. That uses a lot of battery. Subtitles don’t appear there, and the volume is set on the other device.</string>
 </resources>

@@ -201,6 +201,15 @@ public final class Session {
         load(policy.select(uri), reload || rules.resumes());
     }
 
+    /** Opens the current media again at its position, for example on another device. */
+    public void reload() {
+        if (ended || current() == null) return;
+        checkpoint();
+        close();
+        focus.clear();
+        open();
+    }
+
     public void step(int direction, boolean automatic) {
         if (!automatic) checkpoint();
         else if (!live()) library.progress(current(), 0, Math.max(length, engine.duration()));

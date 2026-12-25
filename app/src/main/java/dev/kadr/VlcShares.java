@@ -26,7 +26,7 @@ final class VlcShares implements ShareSource.Browser {
     @Override
     public List<ShareSource.Item> list(String address, Login login, Task task)
             throws SourceException {
-        LibVLC vlc = new LibVLC(context, List.of("--quiet"));
+        LibVLC vlc = new LibVLC(context, VlcOptions.quiet());
         Refusal refusal = new Refusal();
         try {
             Dialog.setCallbacks(vlc, refusal);

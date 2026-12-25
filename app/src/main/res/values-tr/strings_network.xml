@@ -69,4 +69,8 @@
     <string name="download_resume">Sürdür</string>
     <string name="download_forget">Listeden kaldır, dosyayı tut</string>
     <string name="download_delete">İndirileni sil</string>
+    <string name="cast">Şurada oynat</string>
+    <string name="cast_here">Bu cihaz</string>
+    <string name="cast_on">%1$s üzerinde oynatılıyor</string>
+    <string name="cast_hint">Bu cihaz videoyu gönderir ve diğerinin tanımadığı biçimleri dönüştürür. Bu çok pil harcar. Altyazılar orada görünmez, ses düzeyi diğer cihazdan ayarlanır.</string>
 </resources>

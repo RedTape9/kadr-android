@@ -69,4 +69,8 @@
     <string name="download_resume">استئناف</string>
     <string name="download_forget">الإزالة من القائمة مع الاحتفاظ بالملف</string>
     <string name="download_delete">حذف التنزيل</string>
+    <string name="cast">التشغيل على</string>
+    <string name="cast_here">هذا الجهاز</string>
+    <string name="cast_on">يُشغَّل على %1$s</string>
+    <string name="cast_hint">يرسل هذا الجهاز الفيديو ويحوّل الصيغ التي لا يعرفها الآخر، وهذا يستهلك البطارية كثيرًا. لا تظهر الترجمة هناك، ويُضبط مستوى الصوت على الجهاز الآخر.</string>
 </resources>

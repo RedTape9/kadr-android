@@ -23,6 +23,17 @@ Kadr enthält keine Sender. Unter **Live-TV** lassen sich eigene M3U-Listen (Adr
 
 Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md).
 
+## Netzwerk und Downloads
+
+**Einstellungen → Netzwerk** öffnet Server, Freigaben und Downloads. Zugangsdaten werden mit dem Android Keystore verschlüsselt.
+
+- **Server:** SMB, SFTP, NFS, FTP und WebDAV sowie DLNA, Jellyfin, Emby und Plex. Server im Heimnetz werden gefunden, andere über ihre Adresse hinzugefügt. Passende Untertitel neben dem Video werden angeboten, ganze Ordner lassen sich in die Mediathek aufnehmen.
+- **Fortschritt:** Jellyfin, Emby und Plex erfahren, wie weit ein Video gesehen wurde, und Kadr setzt dort fort, wo ein anderes Gerät aufgehört hat.
+- **Downloads:** Warteschlange mit Pause und Fortsetzen, Speicherort frei wählbar, standardmäßig nur im WLAN. Für SMB, SFTP und NFS nicht verfügbar.
+- **Andere Geräte:** Eine Taste im Player schickt das Video an einen Chromecast, sobald einer gefunden wurde. Mit einem echten Gerät ist das noch nicht geprüft.
+
+Was gegen welche Server geprüft wurde, steht in [docs/protokolle.md](docs/protokolle.md).
+
 ## Wiedergabe
 
 | Aktion | Wo zu finden |
@@ -47,7 +58,7 @@ Bricht ein Netzwerkstream ab, verbindet sich Kadr mit wachsendem Abstand von sel
 
 ### Kompatibilität und Daten
 
-Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste, Chromecast, Cloud-Synchronisierung und verschlüsselter Speicher werden nicht unterstützt.
+Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste, Cloud-Synchronisierung und verschlüsselter Speicher werden nicht unterstützt.
 
 Videos werden über den Systemdialog von Android geöffnet, ohne Leseberechtigung für den gesamten Speicher. Aus einer anderen App geöffnete Dateien müssen eventuell erneut ausgewählt werden. Verlauf, vollständige URLs, Lesezeichen und Playlists werden lokal gespeichert. Keine geheimen Links verwenden. Für eine vertrauliche Verbindung HTTPS wählen. Externe Untertitel werden in den App-Cache kopiert. Das Löschen der App-Daten in Android entfernt alle Einstellungen und die Mediathek von Kadr.
 

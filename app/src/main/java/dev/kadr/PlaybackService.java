@@ -209,9 +209,11 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         return session == null ? null : library.get(session.current());
     }
 
-    /** Whether playback goes on when the screen is left; nobody watches a radio channel. */
+    /** Whether playback goes on when the screen is left, as on a TV or with a radio channel. */
     boolean continues() {
-        return background() || live != null && live.radio();
+        return background()
+                || live != null && live.radio()
+                || engine != null && engine.renderer() != null;
     }
 
     private boolean idle() {

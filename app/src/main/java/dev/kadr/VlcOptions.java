@@ -22,6 +22,18 @@ final class VlcOptions {
         return result;
     }
 
+    /** For an instance that plays nothing. LibVLC adds to the list, so it is a new one each time. */
+    static List<String> quiet() {
+        return new ArrayList<>(List.of("--quiet"));
+    }
+
+    /** LibVLC would ask before it converts and give up without an answer; Kadr warns by itself. */
+    static List<String> withRenderers(List<String> instance) {
+        List<String> result = new ArrayList<>(instance);
+        result.add("--sout-chromecast-show-perf-warning=0");
+        return result;
+    }
+
     static List<String> media(MediaOptions options) {
         List<String> result = new ArrayList<>();
         if (!options.userAgent().isEmpty())

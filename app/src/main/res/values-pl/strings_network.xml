@@ -69,4 +69,8 @@
     <string name="download_resume">Wznów</string>
     <string name="download_forget">Usuń z listy, zachowaj plik</string>
     <string name="download_delete">Usuń pobrany plik</string>
+    <string name="cast">Odtwarzaj na</string>
+    <string name="cast_here">To urządzenie</string>
+    <string name="cast_on">Odtwarzanie na %1$s</string>
+    <string name="cast_hint">To urządzenie wysyła film i konwertuje formaty, których drugie nie zna. Zużywa to dużo baterii. Napisy się tam nie pojawiają, a głośność ustawia się na drugim urządzeniu.</string>
 </resources>

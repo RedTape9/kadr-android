@@ -20,7 +20,7 @@ final class VlcShareFinder {
      * @param found called through the handler
      */
     VlcShareFinder(Context context, Handler handler, Consumer<Found> found) {
-        vlc = new LibVLC(context, java.util.List.of("--quiet"));
+        vlc = new LibVLC(context, VlcOptions.quiet());
         discoverer = new MediaDiscoverer(vlc, "dsm-sd");
         list = discoverer.getMediaList();
         if (list != null)
@@ -41,8 +41,9 @@ final class VlcShareFinder {
 
     void stop() {
         if (list != null) list.setEventListener(null, null);
+        // Also releases it.
         discoverer.stop();
-        discoverer.release();
+        if (list != null) list.release();
         vlc.release();
     }
 }

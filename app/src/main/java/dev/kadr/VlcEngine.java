@@ -33,17 +33,20 @@ final class VlcEngine implements VideoEngine {
     private Equalizer equalizer;
     private Aspect aspect = Aspect.FIT;
     private Access access = Access.NONE;
+    private final VlcRenderers renderers;
 
     VlcEngine(Context context, Listener listener) {
         this.context = context;
         this.listener = listener;
+        renderers = new VlcRenderers(context);
         create(MediaOptions.DEFAULT.deinterlace());
     }
 
     private void create(MediaOptions.Deinterlace deinterlace) {
         this.deinterlace = deinterlace;
-        vlc = new LibVLC(context, VlcOptions.instance(deinterlace));
+        vlc = new LibVLC(context, VlcOptions.withRenderers(VlcOptions.instance(deinterlace)));
         player = new MediaPlayer(vlc);
+        renderers.use(player);
     }
 
     /** Deinterlacing can only be chosen for a whole instance. */
@@ -71,7 +74,8 @@ final class VlcEngine implements VideoEngine {
     @Override
     public void detach() {
         if (container == null) return;
-        if (player.hasMedia()) player.setVideoTrackEnabled(false);
+        // Another device goes on showing it.
+        if (player.hasMedia() && renderer() == null) player.setVideoTrackEnabled(false);
         player.detachViews();
         container.removeView(video);
         container = null;
@@ -100,6 +104,7 @@ final class VlcEngine implements VideoEngine {
         close();
         Access access = this.access;
         this.access = Access.NONE;
+        renderers.use(player);
         offset = start;
         stream = Protocols.network(source);
         if (stream && !Protocols.playable(source)) {
@@ -196,6 +201,7 @@ final class VlcEngine implements VideoEngine {
     public void release() {
         close();
         detach();
+        renderers.release();
         player.release();
         vlc.release();
     }
@@ -237,7 +243,28 @@ final class VlcEngine implements VideoEngine {
 
     @Override
     public Set<Capability> capabilities() {
-        return EnumSet.complementOf(EnumSet.of(Capability.RENDERER));
+        return EnumSet.allOf(Capability.class);
+    }
+
+    @Override
+    public void findRenderers(boolean wanted) {
+        if (wanted) renderers.start();
+        else renderers.stop();
+    }
+
+    @Override
+    public List<Renderer> renderers() {
+        return renderers.found();
+    }
+
+    @Override
+    public Renderer renderer() {
+        return renderers.chosen();
+    }
+
+    @Override
+    public void renderer(Renderer value) {
+        renderers.choose(value);
     }
 
     @Override

@@ -69,4 +69,8 @@
     <string name="download_resume">Riprendi</string>
     <string name="download_forget">Rimuovi dall’elenco, conserva il file</string>
     <string name="download_delete">Elimina download</string>
+    <string name="cast">Riproduci su</string>
+    <string name="cast_here">Questo dispositivo</string>
+    <string name="cast_on">In riproduzione su %1$s</string>
+    <string name="cast_hint">Questo dispositivo invia il video e converte i formati che l’altro non conosce. Consuma molta batteria. Lì i sottotitoli non compaiono e il volume si regola sull’altro dispositivo.</string>
 </resources>

@@ -69,4 +69,8 @@
     <string name="download_resume">Fortsetzen</string>
     <string name="download_forget">Aus der Liste entfernen, Datei behalten</string>
     <string name="download_delete">Download löschen</string>
+    <string name="cast">Wiedergeben auf</string>
+    <string name="cast_here">Dieses Gerät</string>
+    <string name="cast_on">Wiedergabe auf %1$s</string>
+    <string name="cast_hint">Dieses Gerät sendet das Video und wandelt Formate um, die das andere nicht kennt. Das braucht viel Akku. Untertitel erscheinen dort nicht, und die Lautstärke wird am anderen Gerät eingestellt.</string>
 </resources>

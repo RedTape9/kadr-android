@@ -69,4 +69,8 @@
     <string name="download_resume">Продовжити</string>
     <string name="download_forget">Прибрати зі списку, файл залишити</string>
     <string name="download_delete">Видалити завантаження</string>
+    <string name="cast">Відтворити на</string>
+    <string name="cast_here">Цей пристрій</string>
+    <string name="cast_on">Відтворюється на %1$s</string>
+    <string name="cast_hint">Цей пристрій передає відео та перетворює формати, яких інший не знає. Це витрачає багато заряду. Субтитри там не з’являються, а гучність налаштовується на іншому пристрої.</string>
 </resources>

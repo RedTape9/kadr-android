@@ -23,6 +23,7 @@ public final class PlayerActivity extends Screen {
     private boolean locked, bound, started, dragging, restored, pending = true;
     private PlayerMenus menus;
     private LiveLayer layer;
+    private CastButton cast;
     PlaybackService service;
 
     private final ServiceConnection connection =
@@ -92,6 +93,7 @@ public final class PlayerActivity extends Screen {
 
     private void startSession() {
         service.engine.attach(surface);
+        service.engine.findRenderers(true);
         if (!pending) return;
         pending = false;
         String uri = getIntent().getDataString();
@@ -144,6 +146,7 @@ public final class PlayerActivity extends Screen {
         handler.removeCallbacks(update);
         if (service != null) {
             if (!service.continues()) service.pause();
+            service.engine.findRenderers(false);
             service.engine.detach();
             if (isFinishing() && (!service.continues() || !service.session.needsAudio()))
                 service.stopPlayback();
@@ -281,6 +284,7 @@ public final class PlayerActivity extends Screen {
                             if (live() != null) layer.browse();
                             else menus.queue();
                         }));
+        header.addView(cast = new CastButton(this));
         header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, this::pip));
         header.addView(tool(
                         R.drawable.ic_more,
@@ -397,6 +401,7 @@ public final class PlayerActivity extends Screen {
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
         speed.setText(Texts.speed(this, engine.speed()));
+        cast.update();
         long length = engine.duration(), time = Math.max(0, engine.position());
         if (!dragging) {
             position.setText(Playback.time(time));

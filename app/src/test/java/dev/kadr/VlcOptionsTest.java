@@ -66,4 +66,11 @@ public class VlcOptionsTest {
         assertEquals(List.of(), VlcOptions.login("http://nas/a", login));
         assertEquals(List.of(), VlcOptions.login("smb://nas/a", Login.NONE));
     }
+
+    @Test
+    public void convertsForOtherDevicesWithoutAskingFirst() {
+        assertEquals(
+                List.of("--x", "--sout-chromecast-show-perf-warning=0"),
+                VlcOptions.withRenderers(List.of("--x")));
+    }
 }

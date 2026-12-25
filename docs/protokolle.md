@@ -73,3 +73,17 @@ Belege: Durchsicht der `libvlc.so` (arm64) aus `libvlc-all:3.7.8`, die auf VLC 3
 - **Im Hintergrund:** Ab Android 14 läuft ein vom Benutzer gestarteter Auftrag (`JobScheduler`, `setUserInitiated`), weil `dataSync`-Dienste ab Android 15 zeitlich begrenzt sind. Davor ist es ein Vordergrunddienst vom Typ `dataSync`.
 - **Nicht geladen werden** Abspiellisten (HLS, DASH), DTCP-Inhalte, MP4-Dateien mit Kennzeichen für Verschlüsselung am Dateianfang und Titel, deren Server das Herunterladen untersagt (`CanDownload`).
 - **Ungeprüft:** Speicherkarten, Verhalten der Aufträge und Dienste auf echten Geräten.
+
+## Andere Geräte (Chromecast)
+
+Alle vier Architekturen der `libvlc.so` 3.7.8 enthalten die Suche (`microdns_renderer`) und die Ausgabe (`stream_out/chromecast`). Kadr nutzt sie über die Fähigkeit `RENDERER` der `MediaEngine`. Der Knopf im Player erscheint erst, wenn ein Gerät gefunden wurde.
+
+| Frage | Ergebnis |
+| --- | --- |
+| Pause und Spulen | über LibVLC |
+| Unbekannte Formate | wandelt LibVLC auf dem sendenden Gerät um; die Rückfrage dazu ist abgeschaltet, stattdessen warnt Kadr bei der Auswahl |
+| Untertitel | **nein**, das Chromecast-Modul von VLC 3 verarbeitet nur Bild und Ton |
+| Lautstärke des Geräts | **nein**, dafür hat das Modul keine Funktion |
+| DLNA-Fernseher als Ziel | **nein**, `AVTransport` und `MediaRenderer` kommen in der Bibliothek nicht vor |
+
+**Mit einem echten Chromecast wurde nichts davon geprüft.** Getestet ist nur, dass Kadr die Wiedergabe an derselben Stelle übergibt und zurückholt (mit nachgebauter Engine).
