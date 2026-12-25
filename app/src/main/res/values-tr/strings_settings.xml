@@ -19,7 +19,7 @@
     <string name="scale_default">Varsayılan görüntü biçimi</string>
     <string name="decoder">Kod çözücü</string>
     <string name="decoder_summary">Yazılım, sorunlu dosyalarda yardımcı olur ancak daha çok güç harcar</string>
-    <string name="decoder_option_auto">Otomatik</string>
+    <string name="decoder_option_auto">Donanım, hata olursa yazılım</string>
     <string name="decoder_option_software">Yazılım</string>
     <string name="reconnect">Yeniden bağlanma denemeleri</string>
     <string name="reconnect_summary">Ağ yayını kesildiğinde</string>

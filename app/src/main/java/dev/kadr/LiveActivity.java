@@ -46,8 +46,8 @@ public final class LiveActivity extends Screen {
         menus = new EntryMenus(this, this::reload, this::move);
         wide = Navigation.contentWidth(this) >= WIDE;
         LinearLayout root = box(true);
-        root.addView(header = header(), MATCH_PARENT, dp(56));
-        root.addView(selection = selection(), MATCH_PARENT, dp(56));
+        root.addView(header = header(), MATCH_PARENT, WRAP_CONTENT);
+        root.addView(selection = selection(), MATCH_PARENT, WRAP_CONTENT);
         search = new EditText(this);
         search.setHint(R.string.iptv_search_hint);
         search.setSingleLine();
@@ -64,7 +64,7 @@ public final class LiveActivity extends Screen {
                         handler.postDelayed(find, TYPING);
                     }
                 });
-        root.addView(search, MATCH_PARENT, WRAP_CONTENT);
+        root.addView(new VoiceField(this, search), MATCH_PARENT, WRAP_CONTENT);
         root.addView(choices = choices(), MATCH_PARENT, WRAP_CONTENT);
         group = heading("", 15);
         single(group);
@@ -129,7 +129,7 @@ public final class LiveActivity extends Screen {
         for (int i = 0; i < TABS.length; i++) {
             int index = i;
             tabs[i] = heading(getString(TABS[i]), 15);
-            tabs[i].setMinHeight(dp(46));
+            tabs[i].setMinHeight(dp(48));
             tabs[i].setFocusable(true);
             tabs[i].setOnClickListener(v -> choose(index));
             flex(row, tabs[i]);
@@ -180,6 +180,7 @@ public final class LiveActivity extends Screen {
         for (int i = 0; i < tabs.length; i++) {
             tabs[i].setBackground(tile(i == tab ? PANEL : INK, 15));
             tabs[i].setTextColor(i == tab ? MINT : MUTED);
+            tabs[i].setSelected(i == tab);
         }
         shownGroup = null;
         show(IptvFilter.of(KINDS[tab]), getString(R.string.iptv_all));
@@ -258,10 +259,10 @@ public final class LiveActivity extends Screen {
                                     .getQuantityString(R.plurals.iptv_selected, count, count));
         title.setText(moving == null ? R.string.iptv_live : R.string.iptv_move_hint);
         title.setTextSize(moving == null ? 20 : 14);
-        title.setSingleLine(moving == null);
+        title.setSingleLine(moving == null && !large());
+        title.setMaxLines(moving == null && !large() ? 1 : 4);
         // Leaves room for the longer text.
         guide.setVisibility(moving == null ? View.VISIBLE : View.GONE);
-        title.setMaxLines(moving == null ? 1 : 3);
         choices.setVisibility(searching ? View.GONE : View.VISIBLE);
         entries.view.setVisibility(browsing || searching ? View.GONE : View.VISIBLE);
         if (results != null) results.view.setVisibility(searching ? View.VISIBLE : View.GONE);
@@ -407,6 +408,20 @@ public final class LiveActivity extends Screen {
         showState();
     }
 
+    @Override
+    boolean search() {
+        search.setVisibility(View.VISIBLE);
+        search.requestFocus();
+        return true;
+    }
+
+    @Override
+    public boolean onKeyDown(int key, KeyEvent event) {
+        if (app().bindings.command(key) != Command.GUIDE) return super.onKeyDown(key, event);
+        guide();
+        return true;
+    }
+
     private boolean searching() {
         return search != null && search.getText().toString().trim().length() > 0;
     }
@@ -438,23 +453,8 @@ public final class LiveActivity extends Screen {
         // The system may have dropped the alarm, for example after a forced stop.
         app().planner.check(() -> {});
         handler.postDelayed(minute, MINUTE);
-        if (!resumed && app().settings.get(IptvPreferences.RESUME)) resumeLast();
+        if (!resumed && app().settings.get(IptvPreferences.RESUME)) LastChannel.open(this);
         resumed = true;
-    }
-
-    private void resumeLast() {
-        IptvFilter watched = IptvFilter.of(IptvKind.CHANNEL).watched();
-        iptv.read(
-                catalog -> {
-                    List<IptvEntry> last = catalog.page(watched, 0, 1);
-                    if (last.isEmpty()) return null;
-                    IptvFilter all = IptvFilter.of(IptvKind.CHANNEL);
-                    return new LiveRequest(all, catalog.place(all, last.get(0)), last.get(0));
-                },
-                null,
-                last -> {
-                    if (last != null && !isDestroyed()) LiveLayer.open(this, last);
-                });
     }
 
     protected void onStop() {

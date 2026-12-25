@@ -97,7 +97,7 @@ final class LibraryHeader {
                         actions.search(s.toString());
                     }
                 });
-        root.addView(search, MATCH_PARENT, WRAP_CONTENT);
+        root.addView(new VoiceField(screen, search), MATCH_PARENT, WRAP_CONTENT);
 
         tabs = screen.box(false);
         tabs.setPaddingRelative(screen.dp(18), screen.dp(8), screen.dp(4), screen.dp(8));
@@ -114,6 +114,11 @@ final class LibraryHeader {
         tab.setOnClickListener(v -> actions.favorites(favorites));
         screen.flex(tabs, tab);
         return tab;
+    }
+
+    void openSearch() {
+        search.setVisibility(View.VISIBLE);
+        search.requestFocus();
     }
 
     private void toggleSearch() {

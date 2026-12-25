@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoder_option_hardware">Solo hardware</string>
+    <string name="decoder_switched">El hardware no puede decodificar este vídeo. Kadr usa software.</string>
+    <string name="frame_rate">Adaptar la frecuencia de pantalla</string>
+    <string name="frame_rate_summary">Pide a la pantalla una frecuencia adecuada al vídeo. Un televisor puede quedar en negro un momento.</string>
+    <string name="hdr_display">Formatos HDR de la pantalla</string>
+    <string name="hdr_decoder">Formatos HDR del decodificador por hardware</string>
+    <string name="hdr_none">ninguno indicado</string>
+</resources>

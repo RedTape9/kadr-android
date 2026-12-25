@@ -40,7 +40,7 @@ public final class PlaybackPreferences implements Session.Rules {
     private long deviceDelay;
     private Float speed;
     private Aspect scale;
-    private Boolean hardware;
+    private Decoder decoder;
 
     public PlaybackPreferences(Settings settings, Remembered remembered, Target target) {
         this(settings, remembered, target, address -> address);
@@ -101,12 +101,21 @@ public final class PlaybackPreferences implements Session.Rules {
     }
 
     public boolean hardware() {
-        return hardware != null ? hardware : settings.get(Preferences.HARDWARE);
+        return decoder() != Decoder.SOFTWARE;
+    }
+
+    public Decoder decoder() {
+        return decoder != null ? decoder : Decoder.of(settings);
     }
 
     /** Takes effect with the next video and lasts until the player is closed. */
     public void chooseHardware(boolean enabled) {
-        hardware = enabled;
+        chooseDecoder(enabled ? Decoder.AUTO : Decoder.SOFTWARE);
+    }
+
+    /** The same with a say in what happens if the hardware fails. */
+    public void chooseDecoder(Decoder value) {
+        decoder = value;
     }
 
     public void chooseSpeed(float value) {

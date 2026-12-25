@@ -19,7 +19,7 @@ final class SmallWindow {
         this.screen = screen;
     }
 
-    private boolean supported() {
+    boolean supported() {
         return screen.getPackageManager()
                 .hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
     }

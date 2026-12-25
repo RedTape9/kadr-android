@@ -285,5 +285,15 @@ public class LiveActivityTest extends Layouts {
         app.settings.set(IptvPreferences.RESUME, true);
         assertNotNull(shadowOf(start()).getNextStartedActivity());
         assertEquals(4, app.live.index());
+
+        Intent home = new Intent(Intent.ACTION_MAIN);
+        LibraryActivity library =
+                Robolectric.buildActivity(LibraryActivity.class, home).setup().get();
+        settle();
+        assertNull(shadowOf(library).getNextStartedActivity());
+        app.settings.set(IptvPreferences.START, true);
+        library = Robolectric.buildActivity(LibraryActivity.class, home).setup().get();
+        settle();
+        assertTrue(LiveLayer.wanted(shadowOf(library).getNextStartedActivity()));
     }
 }

@@ -131,8 +131,6 @@
     <string name="background_menu_off">"Фоновый звук  ·  выкл."</string>
     <string name="background_on">Фоновый звук включён</string>
     <string name="background_off">Фоновый звук выключен</string>
-    <string name="decoder_auto">"Декодер  ·  авто"</string>
-    <string name="decoder_software">"Декодер  ·  программный"</string>
     <string name="gestures">Жесты</string>
     <string name="gestures_menu">Управление жестами</string>
     <string name="gestures_help">Двойное касание по краям — %1$s, по центру — пауза.\n\nПроведите по горизонтали для перемотки. По вертикали слева меняется яркость, справа — громкость.</string>

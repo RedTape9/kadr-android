@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_start">Zaczynaj od ostatniego kanału</string>
+    <string name="tv_start_summary">Po otwarciu Kadr od razu włącza się telewizja</string>
+    <string name="tv_boot">Otwieraj po włączeniu urządzenia</string>
+    <string name="tv_boot_summary">Wznawia ostatni kanał. Nowsze wersje Androida już na to nie pozwalają.</string>
+    <string name="tv_home">„Oglądaj dalej” na ekranie głównym</string>
+    <string name="tv_home_summary">Pokazuje tytuły poza Kadr. Prywatne filmy i adresy nigdy się tam nie pojawiają, a przy blokadzie aplikacji nie widać niczego.</string>
+    <string name="voice_search">Wyszukiwanie głosowe</string>
+    <string name="voice_none">To urządzenie nie rozpoznaje mowy.</string>
+    <string name="phone_input">Wpisz na telefonie</string>
+    <string name="phone_offline">Urządzenie musi być w sieci domowej przez Wi-Fi lub kabel.</string>
+    <string name="phone_code">Kod QR z adresem</string>
+    <string name="phone_hint">Zeskanuj telefonem w tej samej sieci lub otwórz na nim ten adres:</string>
+    <string name="phone_open">Adres działa raz i tylko dopóki to okno jest otwarte. Tekst jest przesyłany w sieci domowej bez szyfrowania.</string>
+    <string name="phone_page_hint">Wpisany tu tekst pojawi się na telewizorze. Puste pola się nie zmienią.</string>
+    <string name="phone_page_send">Wyślij do telewizora</string>
+    <string name="phone_page_done">Wysłano. Tę stronę można zamknąć.</string>
+</resources>

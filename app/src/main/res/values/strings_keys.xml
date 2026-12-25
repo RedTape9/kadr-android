@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys">Keys and remote control</string>
+    <string name="keys_help">Shortcuts</string>
+    <string name="keys_help_summary">Overview for keyboard, remote control, gamepad and mouse</string>
+    <string name="keys_reset">Restore all keys</string>
+    <string name="keys_reset_confirm">Every key does again what it did in the beginning.</string>
+    <string name="key_press">Press the key that should do this. Arrows, OK, Back, digits and volume keep their meaning.</string>
+    <string name="key_current">Now: %1$s</string>
+    <string name="key_none">No key</string>
+    <string name="key_default">Default</string>
+    <string name="key_moved">This key was used for “%1$s” until now.</string>
+    <string name="key_toggle">Play or pause</string>
+    <string name="key_stop">Stop</string>
+    <string name="key_rewind">Skip back</string>
+    <string name="key_forward">Skip forward</string>
+    <string name="key_slower">Slower</string>
+    <string name="key_faster">Faster</string>
+    <string name="key_channel_up">Channel up</string>
+    <string name="key_channel_down">Channel down</string>
+    <string name="key_list">Channel list or queue</string>
+    <string name="key_menu">Menu</string>
+    <string name="key_space">Space</string>
+    <string name="key_red">Red</string>
+    <string name="key_green">Green</string>
+    <string name="key_yellow">Yellow</string>
+    <string name="key_blue">Blue</string>
+    <string name="keys_arrows">Arrows: move between buttons. With the controls hidden, left and right skip; on live TV, up and down change the channel.</string>
+    <string name="keys_confirm">OK, Enter, A: select or show the controls. Hold for more.</string>
+    <string name="keys_back">Back, Esc, B: close or go back</string>
+    <string name="keys_digits">0–9: channel number</string>
+    <string name="keys_mouse">Mouse: the wheel changes the volume, a right click opens the menu</string>
+    <string name="position_of">%1$s of %2$s</string>
+    <string name="keys_all">Show all shortcuts</string>
+    <string name="state_current">selected</string>
+</resources>

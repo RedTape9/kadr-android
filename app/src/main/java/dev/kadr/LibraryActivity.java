@@ -64,6 +64,7 @@ public final class LibraryActivity extends Screen {
         app().metadata.listen(recognized);
         library.whenReady(this::refresh);
         app().sync.start();
+        if (state == null) LastChannel.start(this);
     }
 
     private void restore(Bundle state) {
@@ -83,6 +84,7 @@ public final class LibraryActivity extends Screen {
     private View body() {
         FrameLayout body = new FrameLayout(this);
         list = new RecyclerView(this);
+        list.setFocusable(false);
         rows = new LibraryAdapter(this, new RowActions());
         list.setLayoutManager(rows.layout(this));
         list.setItemAnimator(null);
@@ -97,7 +99,7 @@ public final class LibraryActivity extends Screen {
         hint.setLineSpacing(dp(4), 1);
         pad(hint, 18, 0);
         texts.addView(hint);
-        empty = new ScrollView(this);
+        empty = new Scroller(this);
         empty.setFillViewport(true);
         empty.addView(texts);
         body.addView(empty);
@@ -147,6 +149,12 @@ public final class LibraryActivity extends Screen {
     protected void onResume() {
         super.onResume();
         refresh();
+    }
+
+    @Override
+    boolean search() {
+        if (selection.isEmpty()) header.openSearch();
+        return selection.isEmpty();
     }
 
     protected void onDestroy() {

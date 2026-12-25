@@ -173,6 +173,11 @@ public final class Session {
         return failure;
     }
 
+    /** Whether the current video has run since it was opened, even if it is lost by now. */
+    public boolean played() {
+        return played;
+    }
+
     public boolean reconnecting() {
         return active && reconnect.attempt() > 0 && !connected;
     }

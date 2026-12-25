@@ -135,7 +135,7 @@ public class SettingsActivityTest {
         assertEquals(Aspect.RATIO_235_1, app.settings.get(Preferences.SCALE));
         assertTrue(shown().contains("2.35∶1"));
         tap(R.string.decoder);
-        dialog().getListView().performItemClick(null, 1, 0);
+        dialog().getListView().performItemClick(null, Decoder.SOFTWARE.ordinal(), 0);
         assertFalse(app.settings.get(Preferences.HARDWARE));
         assertTrue(((Switch) find(row(R.string.remember), Switch.class)).isChecked());
         tap(R.string.remember);

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoder_option_hardware">Hardware only</string>
+    <string name="decoder_switched">The hardware can’t decode this video. Kadr uses software for it.</string>
+    <string name="frame_rate">Match the refresh rate</string>
+    <string name="frame_rate_summary">Asks the display for a rate that suits the video. A TV may turn black for a moment.</string>
+    <string name="hdr_display">HDR formats of the display</string>
+    <string name="hdr_decoder">HDR formats of the hardware decoder</string>
+    <string name="hdr_none">none reported</string>
+</resources>

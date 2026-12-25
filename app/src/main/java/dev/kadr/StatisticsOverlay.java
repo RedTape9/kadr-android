@@ -9,6 +9,7 @@ import java.util.StringJoiner;
 
 /** Live numbers about decoding in the corner of the video. */
 final class StatisticsOverlay {
+    static final int COLOR = 0xaa101314;
     private final PlayerActivity screen;
     private final TextView lines;
     private boolean wanted;
@@ -19,7 +20,7 @@ final class StatisticsOverlay {
         lines.setGravity(Gravity.START);
         lines.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         lines.setLineSpacing(screen.dp(3), 1);
-        lines.setBackgroundColor(0xaa101314);
+        lines.setBackgroundColor(COLOR);
         screen.pad(lines, 10, 8);
         lines.setVisibility(View.GONE);
         FrameLayout.LayoutParams place =

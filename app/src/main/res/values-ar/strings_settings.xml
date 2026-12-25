@@ -23,7 +23,7 @@
     <string name="scale_default">أبعاد الصورة الافتراضية</string>
     <string name="decoder">وحدة فك الترميز</string>
     <string name="decoder_summary">يساعد الوضع البرمجي مع الملفات الصعبة لكنه يستهلك طاقة أكبر</string>
-    <string name="decoder_option_auto">تلقائي</string>
+    <string name="decoder_option_auto">عبر العتاد، وبرمجي عند الفشل</string>
     <string name="decoder_option_software">برمجي</string>
     <string name="reconnect">محاولات إعادة الاتصال</string>
     <string name="reconnect_summary">عند انقطاع بث الشبكة</string>

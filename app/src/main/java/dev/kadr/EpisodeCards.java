@@ -18,7 +18,7 @@ final class EpisodeCards {
         skip = button(R.string.skip_intro, () -> episodes().skip());
         skip.setBackground(screen.tile(COLOR, 15));
         screen.pad(skip, 16, 0);
-        next = card(false);
+        next = card(screen.large());
         countdown = screen.text("", 15, Screen.WHITE);
         countdown.setMaxWidth(screen.dp(240));
         LinearLayout.LayoutParams shrinking =
@@ -30,7 +30,7 @@ final class EpisodeCards {
         question = screen.text("", 16, Screen.WHITE);
         question.setPadding(0, screen.dp(16), 0, screen.dp(4));
         resume.addView(question);
-        LinearLayout answers = screen.box(false);
+        LinearLayout answers = screen.box(screen.large());
         answers.addView(button(R.string.resume_start, () -> session().answer(false)));
         answers.addView(button(R.string.resume_continue, () -> session().answer(true)));
         resume.addView(answers);

@@ -41,7 +41,7 @@ final class SettingsDialogs {
         screen.pad(box, 16, 16);
         TextView value = screen.heading("", 20);
         SeekBar bar = new SeekBar(screen);
-        bar.setContentDescription(screen.getString(title));
+        Spoken.value(bar, screen.getString(title), () -> value.getText().toString());
         bar.setMax((setting.max - setting.min) / setting.step);
         IntUnaryOperator number = progress -> setting.min + progress * setting.step;
         bar.setOnSeekBarChangeListener(

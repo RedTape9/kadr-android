@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys">Teclas y mando</string>
+    <string name="keys_help">Atajos</string>
+    <string name="keys_help_summary">Resumen para teclado, mando, gamepad y ratón</string>
+    <string name="keys_reset">Restablecer todas las teclas</string>
+    <string name="keys_reset_confirm">Cada tecla vuelve a su función original.</string>
+    <string name="key_press">Pulse la tecla deseada. Las flechas, OK, Atrás, los números y el volumen no cambian.</string>
+    <string name="key_current">Ahora: %1$s</string>
+    <string name="key_none">Ninguna tecla</string>
+    <string name="key_default">Original</string>
+    <string name="key_moved">Hasta ahora esta tecla servía para «%1$s».</string>
+    <string name="key_toggle">Reproducir o pausar</string>
+    <string name="key_stop">Detener</string>
+    <string name="key_rewind">Saltar atrás</string>
+    <string name="key_forward">Saltar adelante</string>
+    <string name="key_slower">Más lento</string>
+    <string name="key_faster">Más rápido</string>
+    <string name="key_channel_up">Canal siguiente</string>
+    <string name="key_channel_down">Canal atrás</string>
+    <string name="key_list">Lista de canales o cola</string>
+    <string name="key_menu">Menú</string>
+    <string name="key_space">Espacio</string>
+    <string name="key_red">Rojo</string>
+    <string name="key_green">Verde</string>
+    <string name="key_yellow">Amarillo</string>
+    <string name="key_blue">Azul</string>
+    <string name="keys_arrows">Flechas: moverse entre botones. Con los controles ocultos, izquierda y derecha saltan; en directo, arriba y abajo cambian de canal.</string>
+    <string name="keys_confirm">OK, Intro, A: elegir o mostrar los controles. Mantener para más.</string>
+    <string name="keys_back">Atrás, Esc, B: cerrar o volver</string>
+    <string name="keys_digits">0–9: número de canal</string>
+    <string name="keys_mouse">Ratón: la rueda cambia el volumen, el clic derecho abre el menú</string>
+    <string name="position_of">%1$s de %2$s</string>
+    <string name="keys_all">Ver todos los atajos</string>
+    <string name="state_current">seleccionado</string>
+</resources>

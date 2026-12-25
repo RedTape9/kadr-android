@@ -24,6 +24,12 @@ final class IptvPreferences {
     /** Whether live TV starts with the channel seen last. */
     static final Setting<Boolean> RESUME = Setting.toggle("iptv.resume", false);
 
+    /** Whether the whole app starts with it. */
+    static final Setting<Boolean> START = Setting.toggle("iptv.start", false);
+
+    /** Whether the app opens with it when the device starts, as far as Android allows that. */
+    static final Setting<Boolean> BOOT = Setting.toggle("iptv.boot", false);
+
     /** Minutes to add around programmes from the archive. */
     static final Setting.Range BEFORE = Setting.range("iptv.replay.before", 0, 30, 5, 0);
 

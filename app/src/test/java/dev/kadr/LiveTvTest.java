@@ -194,6 +194,25 @@ public class LiveTvTest extends Layouts {
     }
 
     @Test
+    public void softwareStaysAfterTheConnectionWasLost() {
+        oneLanguageIsEnough();
+        list(entry("", "ARD", "http://h/a"), entry("", "ARD", "http://h/b"));
+        play(0);
+        assertEquals(Decoder.AUTO, engine.options.decoder());
+        engine.pictures = 0;
+        for (int i = 0; i < 20; i++) pass(250);
+        assertEquals(List.of("http://h/a", "http://h/a"), engine.loaded);
+        assertEquals(Decoder.SOFTWARE, engine.options.decoder());
+        engine.fail(Failure.NETWORK);
+        pass(100);
+        assertEquals("The other address is the same channel", "http://h/b", loaded());
+        assertEquals(Decoder.SOFTWARE, engine.options.decoder());
+        engine.fail(Failure.NETWORK);
+        pass(100);
+        assertTrue("Reconnecting goes on as usual", service.session.reconnecting());
+    }
+
+    @Test
     public void headersBufferAndLimitsReachTheEngine() {
         oneLanguageIsEnough();
         String options = "#EXTVLCOPT:http-user-agent=TV\n#EXTVLCOPT:http-referrer=http://r/\n";
