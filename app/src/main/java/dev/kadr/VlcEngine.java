@@ -19,6 +19,17 @@ import java.util.function.*;
 
 /** Each engine owns a LibVLC instance, so several can play at once. */
 final class VlcEngine implements VideoEngine {
+    private static final Set<Capability> LOCAL =
+            EnumSet.of(
+                    Capability.EXTERNAL_SUBTITLES,
+                    Capability.SUBTITLE_DELAY,
+                    Capability.EQUALIZER,
+                    Capability.VOLUME_BOOST,
+                    Capability.SOUND,
+                    Capability.PROCESSING,
+                    Capability.ASPECT,
+                    Capability.ZOOM,
+                    Capability.LOOK);
     private static final int DUCKED_PERCENT = 60;
     private final Context context;
     private final Listener listener;
@@ -259,7 +270,8 @@ final class VlcEngine implements VideoEngine {
         listener.failed(cause);
     }
 
-    private void close() {
+    @Override
+    public void close() {
         player.setEventListener(null);
         if (player.hasMedia()) player.stop();
         open = recording = false;
@@ -272,6 +284,11 @@ final class VlcEngine implements VideoEngine {
             // Nothing is read from it any more.
         }
         file = null;
+    }
+
+    @Override
+    public void unload() {
+        close();
     }
 
     @Override
@@ -323,6 +340,8 @@ final class VlcEngine implements VideoEngine {
     public Set<Capability> capabilities() {
         Set<Capability> all = EnumSet.allOf(Capability.class);
         if (!effects.available()) all.remove(Capability.SOUND);
+        // The stream leaves before any of this happens, and subtitles do not go along.
+        if (renderer() != null) all.removeAll(LOCAL);
         return all;
     }
 

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles">Perfiles</string>
+    <string name="profiles_summary">Control parental, y favoritos e historial propios para cada persona</string>
+    <string name="profiles_hint">Toca un perfil para usarlo. Para salir de uno con límites hace falta el PIN.</string>
+    <string name="profile_first">Perfil estándar</string>
+    <string name="profile_new">Perfil nuevo</string>
+    <string name="profile_name">Nombre</string>
+    <string name="profile_chosen">Perfil activo: «%1$s»</string>
+    <string name="profile_free">Sin límites</string>
+    <string name="profile_rules">Límites</string>
+    <string name="profile_age">Programas según la guía</string>
+    <string name="profile_age_any">Cualquier edad</string>
+    <string name="profile_words">Palabras bloqueadas en nombres</string>
+    <string name="profile_words_suggested">Insertar palabras habituales de canales para adultos</string>
+    <string name="profile_words_long">Esta lista es demasiado larga</string>
+    <string name="profile_listed">Mostrar lo bloqueado con un candado en vez de ocultarlo</string>
+    <string name="profile_settings_lock">Bloquear ajustes y fuentes</string>
+    <string name="profile_settings">Ajustes bloqueados</string>
+    <string name="profile_lock">Bloquear en este perfil</string>
+    <string name="profile_allow">Permitir en este perfil</string>
+    <string name="profile_locked">bloqueado</string>
+    <string name="profile_lock_hint">Para bloquear grupos, canales, películas o series, elige el perfil y mantén pulsada una entrada en las listas de TV.</string>
+    <string name="profile_relock">Volver a bloquear ahora</string>
+    <string name="profile_refused">Bloqueado en este perfil</string>
+    <string name="profile_delete_confirm">¿Eliminar el perfil con sus favoritos e historial?</string>
+    <plurals name="profile_age_until">
+        <item quantity="one">Hasta %1$d año</item>
+        <item quantity="many">Hasta %1$d años</item>
+        <item quantity="other">Hasta %1$d años</item>
+    </plurals>
+    <plurals name="profile_locks">
+        <item quantity="one">%1$d bloqueo</item>
+        <item quantity="many">%1$d bloqueos</item>
+        <item quantity="other">%1$d bloqueos</item>
+    </plurals>
+</resources>

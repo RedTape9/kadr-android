@@ -55,6 +55,7 @@ final class AppLock implements Application.ActivityLifecycleCallbacks {
         if (!locked()) timer.unlock();
         timer.hidden(SystemClock.elapsedRealtime());
         app.privacy.lock();
+        app.iptv.parental.lock();
     }
 
     private void hidePreview(Activity activity) {

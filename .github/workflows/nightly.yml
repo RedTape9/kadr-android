@@ -1,0 +1,112 @@
+name: Nightly
+
+# Slow checks that would hold up pull requests: the oldest and a new Android, and measurements
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      soak:
+        description: Minutes of continuous playback (0 to 240)
+        default: '30'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  devices:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 27, arch: x86, target: default }
+          # The one with Google's services also has Widevine.
+          - { api: 35, arch: x86_64, target: google_apis }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Use Maven mirror
+        run: install -D .github/maven-mirror.gradle ~/.gradle/init.d/maven-mirror.gradle
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build before the emulator starts
+        run: ./gradlew assembleDebug assembleDebugAndroidTest --console=plain
+      - name: Device tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: ${{ matrix.arch }}
+          target: ${{ matrix.target }}
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          # New images with Google's services are busy for a while after the first start.
+          script: |
+            sleep 90
+            ./gradlew connectedDebugAndroidTest -PgrantAll -Pandroid.testInstrumentationRunnerArguments.widevine=true --console=plain
+      - name: Upload device test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: device-reports-${{ matrix.api }}
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+          retention-days: 14
+
+  measure:
+    name: Measurements
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      SOAK: ${{ inputs.soak || '30' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Use Maven mirror
+        run: install -D .github/maven-mirror.gradle ~/.gradle/init.d/maven-mirror.gradle
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build before the emulator starts
+        run: ./gradlew assembleDebug assembleDebugAndroidTest --console=plain
+      - name: Measure
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: scripts/measure.sh "$SOAK"
+      - name: Show the results
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f app/build/measurements.txt ] || exit 0
+          { echo '```'; cat app/build/measurements.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: measurements
+          path: app/build/measurements.txt
+          retention-days: 90

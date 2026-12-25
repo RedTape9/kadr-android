@@ -1,0 +1,8 @@
+<resources>
+    <string name="film_catalogue_ask">إكمال من TMDB</string>
+    <string name="film_catalogue_asking">جارٍ سؤال TMDB…</string>
+    <string name="film_catalogue_used">أُكملت المعلومات الناقصة من TMDB. الأولوية لمعلومات المزوّد.</string>
+    <string name="film_catalogue_remove">إزالة معلومات TMDB</string>
+    <string name="film_catalogue_nothing">لا يعرف TMDB هذا العنوان.</string>
+    <string name="film_catalogue_again">سؤال TMDB مجددًا</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="multi_title">Mehrere Sender</string>
+    <string name="multi_watch">Gleichzeitig ansehen</string>
+    <string name="multi_more">Weitere Sender daneben ansehen</string>
+    <string name="multi_add">Sender hinzufügen</string>
+    <string name="multi_replace">Anderer Sender</string>
+    <string name="multi_arrange">Anordnung wechseln</string>
+    <string name="multi_alone">Einzeln ansehen</string>
+    <string name="multi_swap">Platz tauschen</string>
+    <string name="multi_swap_hint">Jetzt das Bild zum Tauschen antippen</string>
+    <string name="multi_remove">Entfernen</string>
+    <string name="multi_empty">Sender hinzufügen, um sie gleichzeitig anzusehen.</string>
+    <string name="multi_there">Dieser Sender ist schon dabei</string>
+    <string name="multi_failed">Nicht erreichbar. Tippen für neuen Versuch.</string>
+    <string name="multi_occupied">Die Quelle erlaubt keine weitere Verbindung</string>
+    <string name="multi_heard">mit Ton</string>
+    <string name="multi_tired">Das Gerät kommt kaum mit. Weniger Sender laufen vielleicht flüssiger.</string>
+    <string name="multi_sets">Zusammenstellungen</string>
+    <string name="multi_save">Diese Sender speichern</string>
+    <string name="multi_sets_hint">Zum Löschen eine Zusammenstellung gedrückt halten.</string>
+    <string name="multi_saved">Zusammenstellungen aktualisiert</string>
+    <string name="multi_delete_confirm">Diese Zusammenstellung löschen?</string>
+    <plurals name="multi_most">
+        <item quantity="one">Dieses Gerät kann höchstens %1$d Sender zeigen</item>
+        <item quantity="other">Dieses Gerät kann höchstens %1$d Sender gleichzeitig zeigen</item>
+    </plurals>
+</resources>

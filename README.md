@@ -33,7 +33,7 @@ Kadr does not include any channels. Under **Live TV**, add your own M3U list (ad
 - **Servers:** SMB, SFTP, NFS, FTP and WebDAV as well as DLNA, Jellyfin, Emby and Plex. Servers in the local network are found, others are added by address. Matching subtitles next to a video are offered, and whole folders can be added to the library.
 - **Progress:** Jellyfin, Emby and Plex learn how far a video was watched, and Kadr continues where another device stopped.
 - **Downloads:** a queue with pause and resume, saved to a folder of your choice and on Wi-Fi only by default. Not available for SMB, SFTP and NFS.
-- **Other devices:** a button in the player sends the video to a Chromecast once one is found. This has not been tested with a real device yet.
+- **Other devices:** a button in the player sends the video to a Chromecast once one is found, or to a TV with DLNA. The TV fetches files and HTTP addresses as they are; formats it doesn’t know are refused. Subtitles don’t appear on other devices. This has not been tested with real devices yet.
 
 [docs/protokolle.md](docs/protokolle.md) (German) says what was tested against which servers.
 
@@ -55,7 +55,7 @@ Settings → **Privacy** locks the app with a PIN, fingerprint or face and opens
 
 The **Films and series** view groups files by what their names say. NFO files and posters beside the videos come first. Languages for sound and subtitles and the rule for showing them are set under Settings → Subtitles. Settings → History shows what was watched when; incognito mode records nothing.
 
-Three services are optional and off until a key of your own is entered under Settings → Online services: **TMDB** (posters, descriptions, ratings), **OpenSubtitles** (search and download) and **Trakt** (watched titles and progress). Kadr contains no keys, stores yours encrypted, and says what is sent before anything is sent. This product uses the TMDB API but is not endorsed or certified by TMDB.
+Three services are optional and off until a key of your own is entered under Settings → Online services: **TMDB** (posters, descriptions, ratings, on request also for films and series of TV sources), **OpenSubtitles** (search and download) and **Trakt** (watched titles and progress). Kadr contains no keys, stores yours encrypted, and says what is sent before anything is sent. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## Playback
 
@@ -86,11 +86,17 @@ If a network stream breaks off, Kadr reconnects by itself, waiting longer each t
 
 Settings → Backup saves settings, history, favorites, bookmarks, folders, playlists and TV sources to a file and restores all or some of them, completing or replacing the present state. Addresses that seem to contain login data are only included on request and encrypted with a password (PBKDF2, AES-256-GCM). On a new device, add the same folders again so that Android grants access.
 
+### Syncing devices
+
+Settings → Sync devices keeps phone, tablet and TV alike through one file, on a WebDAV server of your own or in a place picked with Android's file dialog. There is no Kadr account. The file is encrypted on the device with a password (PBKDF2, AES-256-GCM). Included are TV sources, favorites, order, progress, servers and playlists, but no files of the device. The later change counts. All rules are in [docs/abgleich.md](docs/abgleich.md) (German).
+
 ### Compatibility and data
 
-The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services and cloud sync are not supported.
+The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services are not supported ([why](docs/media3.md), German). Videos in cloud storage open through WebDAV or Android's file dialog ([details](docs/cloud.md), German).
 
 Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. Subtitles that are opened or downloaded are copied into the app storage and removed together with their video. Clearing the app data in Android deletes all Kadr settings and the library.
+
+At most once a day Kadr asks GitHub for the latest version and links to its page. No data about videos or usage is sent, but GitHub sees the IP address, as with every request. Settings → About switches this off.
 
 ## Building and testing
 
@@ -122,4 +128,4 @@ The device tests open synthetic clips through a private FileProvider in the debu
 
 ## Licenses
 
-The Kadr source code is distributed under the [MIT license](LICENSE). Third-party components have their own terms. The [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) engine is supplied through [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8). Before distributing a binary build, check the licenses of the specific native libraries and the requirements for providing their source code.
+The Kadr source code is distributed under the [MIT license](LICENSE). Third-party components have their own terms. The [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) engine is supplied through [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8). Before distributing a binary build, check the licenses of the specific native libraries and the requirements for providing their source code. The parts and open questions are listed in [docs/lizenzen.md](docs/lizenzen.md) (German).

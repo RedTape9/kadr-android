@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles">Profils</string>
+    <string name="profiles_summary">Contrôle parental, favoris et historique propres à chacun</string>
+    <string name="profiles_hint">Touchez un profil pour l’utiliser. Quitter un profil limité demande le code PIN.</string>
+    <string name="profile_first">Profil standard</string>
+    <string name="profile_new">Nouveau profil</string>
+    <string name="profile_name">Nom</string>
+    <string name="profile_chosen">Profil actif : « %1$s »</string>
+    <string name="profile_free">Sans limites</string>
+    <string name="profile_rules">Limites</string>
+    <string name="profile_age">Émissions selon le guide</string>
+    <string name="profile_age_any">Tous les âges</string>
+    <string name="profile_words">Mots verrouillés dans les noms</string>
+    <string name="profile_words_suggested">Insérer les mots courants des chaînes pour adultes</string>
+    <string name="profile_words_long">Cette liste est trop longue</string>
+    <string name="profile_listed">Afficher les entrées verrouillées avec un cadenas au lieu de les masquer</string>
+    <string name="profile_settings_lock">Verrouiller les réglages et les sources</string>
+    <string name="profile_settings">Réglages verrouillés</string>
+    <string name="profile_lock">Verrouiller pour ce profil</string>
+    <string name="profile_allow">Autoriser pour ce profil</string>
+    <string name="profile_locked">verrouillé</string>
+    <string name="profile_lock_hint">Pour verrouiller des groupes, chaînes, films ou séries, choisissez le profil et maintenez une entrée des listes TV.</string>
+    <string name="profile_relock">Verrouiller à nouveau</string>
+    <string name="profile_refused">Verrouillé pour ce profil</string>
+    <string name="profile_delete_confirm">Supprimer le profil avec ses favoris et son historique ?</string>
+    <plurals name="profile_age_until">
+        <item quantity="one">Jusqu’à %1$d an</item>
+        <item quantity="many">Jusqu’à %1$d ans</item>
+        <item quantity="other">Jusqu’à %1$d ans</item>
+    </plurals>
+    <plurals name="profile_locks">
+        <item quantity="one">%1$d verrou</item>
+        <item quantity="many">%1$d verrous</item>
+        <item quantity="other">%1$d verrous</item>
+    </plurals>
+</resources>

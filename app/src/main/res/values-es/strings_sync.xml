@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync">Sincronizar dispositivos</string>
+    <string name="sync_place">Almacenamiento compartido</string>
+    <string name="sync_place_summary">Un archivo cifrado en un servidor WebDAV o en cualquier lugar que Android pueda abrir mantiene iguales las fuentes, los favoritos, el orden y el progreso en todos los dispositivos. Sin cuenta.</string>
+    <string name="sync_off">Sin configurar</string>
+    <string name="sync_now">Sincronizar ahora</string>
+    <string name="sync_last">Última: %1$s</string>
+    <string name="sync_running">Sincronizando…</string>
+    <string name="sync_done">Dispositivos sincronizados</string>
+    <string name="sync_auto">Sincronizar automáticamente</string>
+    <string name="sync_auto_summary">Al abrir la aplicación y al salir de ella</string>
+    <string name="sync_stop">Dejar de sincronizar</string>
+    <string name="sync_stop_confirm">Este dispositivo conserva su contenido. El archivo cifrado permanece para los demás dispositivos.</string>
+    <string name="sync_file_new">Archivo nuevo…</string>
+    <string name="sync_file_open">Archivo existente…</string>
+    <string name="sync_lock_note">Usar la misma contraseña en todos los dispositivos. Todo se cifra con ella antes de salir del dispositivo. Sin la contraseña nadie puede leer el archivo.</string>
+    <string name="sync_begin">Configurar</string>
+    <string name="sync_damaged">Este archivo no es de Kadr o está dañado. No se ha modificado.</string>
+    <string name="sync_newer">Otro dispositivo usa una versión más reciente de Kadr. Primero hay que actualizar la aplicación aquí.</string>
+</resources>

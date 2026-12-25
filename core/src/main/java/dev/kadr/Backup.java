@@ -33,7 +33,7 @@ public final class Backup {
             file.put("created", created);
             file.put("parts", parts);
             if (password != null && !secrets.isEmpty())
-                file.put("secrets", Sealed.seal(Json.write(secrets), password));
+                file.put("secrets", Sealed.seal(Json.write(secrets), password, FORMAT));
             return Json.write(file);
         }
     }
@@ -76,7 +76,7 @@ public final class Backup {
     /** Takes a moment, because guessing passwords shall be slow. */
     public void unlock(char[] password) throws BackupException {
         try {
-            secrets = Json.map(Json.read(Sealed.open(sealed, password)));
+            secrets = Json.map(Json.read(Sealed.open(sealed, password, FORMAT)));
         } catch (IllegalArgumentException damaged) {
             throw new BackupException(BackupException.Reason.DAMAGED);
         }

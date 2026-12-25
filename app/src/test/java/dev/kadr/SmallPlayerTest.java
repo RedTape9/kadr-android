@@ -135,6 +135,32 @@ public class SmallPlayerTest {
     }
 
     @Test
+    public void subtitlesOfFilesAreReadableBesideTheSmallPicture() throws Exception {
+        rig.play(A);
+        CaptionDeck.Source file =
+                CaptionFiles.borrow(
+                        rig.app,
+                        "a.srt",
+                        "",
+                        "1\n00:00:00,000 --> 00:00:59,000\nGood morning,\nCaptain".getBytes("UTF-8"));
+        rig.service.captions.add(rig.service.captions.video(), file);
+        Views.until(() -> !rig.service.captions.text().isEmpty());
+        back();
+        ArrayList<View> found = new ArrayList<>();
+        bar().findViewsWithText(found, "Captain", View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, found.size());
+        View root = library.get().findViewById(android.R.id.content);
+        root.measure(
+                View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(568, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 320, 568);
+        ScreenCheck.draw(bar(), "mini-player-caption");
+        rig.service.captions.choose(CaptionDeck.FIRST, null);
+        rig.pass(400);
+        assertEquals(View.GONE, found.get(0).getVisibility());
+    }
+
+    @Test
     public void leavingTheAppPausesUnlessSoundMayGoOn() {
         rig.play(A);
         back();

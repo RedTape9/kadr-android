@@ -66,6 +66,22 @@ public final class Http {
      */
     public InputStream open(String address, Map<String, String> headers, long limit, Task task)
             throws IptvException {
+        return ask(address, headers, limit, task).body();
+    }
+
+    /**
+     * @param address where the content was found after all redirects
+     */
+    record Answer(InputStream body, String address) {
+        @Override
+        public String toString() {
+            return "Answer";
+        }
+    }
+
+    /** The same as {@link #open} for content that refers to addresses next to its own. */
+    Answer ask(String address, Map<String, String> headers, long limit, Task task)
+            throws IptvException {
         URL url = parse(null, address);
         Map<String, String> sent = headers(headers);
         for (int i = 0; i <= REDIRECTS; i++) {
@@ -95,7 +111,8 @@ public final class Http {
                 if (status / 100 != 2) throw new IptvException(Reason.SERVER_ERROR, status);
                 long length = connection.getContentLengthLong();
                 if (length > limit) throw new IptvException(Reason.TOO_LARGE);
-                return new Download(connection, length, limit, task);
+                return new Answer(
+                        new Download(connection, length, limit, task), url.toString());
             } catch (IOException | RuntimeException failure) {
                 if (connection != null) connection.disconnect();
                 throw translate(failure, task);
@@ -162,7 +179,7 @@ public final class Http {
         return result;
     }
 
-    private static URL parse(URL base, String address) throws IptvException {
+    static URL parse(URL base, String address) throws IptvException {
         try {
             URL url = new URL(base, address.trim().replace(" ", "%20"));
             boolean web = url.getProtocol().equals("http") || url.getProtocol().equals("https");
@@ -173,7 +190,7 @@ public final class Http {
         throw new IptvException(Reason.INVALID_ADDRESS);
     }
 
-    private static boolean sameOrigin(URL a, URL b) {
+    static boolean sameOrigin(URL a, URL b) {
         return a.getProtocol().equals(b.getProtocol())
                 && a.getHost().equalsIgnoreCase(b.getHost())
                 && port(a) == port(b);

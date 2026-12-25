@@ -5,6 +5,7 @@ import android.content.Context;
 import java.lang.reflect.*;
 import java.util.function.LongFunction;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 /**
  * Gives streams from an archive a timeline. Servers often send them without length, and the
@@ -37,6 +38,8 @@ final class Timeshift implements InvocationHandler, MediaEngine.Listener {
     private VideoEngine engine;
     private Window window;
     private MediaOptions options;
+    private String relayed;
+    private Supplier<String> relay;
     private String waiting;
     private long start;
     // Where the open stream begins within the window.
@@ -68,6 +71,16 @@ final class Timeshift implements InvocationHandler, MediaEngine.Listener {
         window = value;
         open = false;
         waiting = null;
+    }
+
+    /**
+     * Plays something else whenever this address is opened. The stream has no length then.
+     *
+     * @param uri null to play everything as it is
+     */
+    void relay(String uri, Supplier<String> address) {
+        relayed = uri;
+        relay = address;
     }
 
     /** Lets the next playback of an address start later. */
@@ -112,6 +125,7 @@ final class Timeshift implements InvocationHandler, MediaEngine.Listener {
         options = wanted;
         open = window != null && uri.equals(window.uri());
         if (open) open(from);
+        else if (uri.equals(relayed)) engine.load(relay.get(), 0, wanted);
         else engine.load(uri, from, wanted);
     }
 

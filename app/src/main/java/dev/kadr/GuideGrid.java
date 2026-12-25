@@ -33,6 +33,9 @@ final class GuideGrid extends View {
         boolean replayable(IptvEntry channel, Programme programme);
 
         boolean reminded(IptvEntry channel, Programme programme);
+
+        /** Whether it is going to be recorded. */
+        boolean recorded(IptvEntry channel, Programme programme);
     }
 
     /**
@@ -272,7 +275,8 @@ final class GuideGrid extends View {
         Programme programme = slot.programme();
         text(canvas, programme.title(), title, cut, upper);
         String signs =
-                (marks.reminded(cell.channel(), programme) ? "● " : "")
+                (marks.recorded(cell.channel(), programme) ? "◉ " : "")
+                        + (marks.reminded(cell.channel(), programme) ? "● " : "")
                         + (marks.replayable(cell.channel(), programme) ? "↺ " : "");
         String line = signs + Texts.clock(screen, programme.start());
         text(canvas, line, small, cut, cell.area().bottom - screen.dp(9) - small.descent());
@@ -513,6 +517,8 @@ final class GuideGrid extends View {
             parts.add(screen.getString(R.string.guide_replayable));
         if (marks.reminded(cell.channel(), programme))
             parts.add(screen.getString(R.string.guide_reminded));
+        if (marks.recorded(cell.channel(), programme))
+            parts.add(screen.getString(R.string.record_marked));
         return String.join(", ", parts);
     }
 }

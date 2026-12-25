@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles">Profiles</string>
+    <string name="profiles_summary">Parental control, and favourites and history of their own for everybody</string>
+    <string name="profiles_hint">Tap a profile to use it. Leaving one with limits needs the PIN.</string>
+    <string name="profile_first">Standard profile</string>
+    <string name="profile_new">New profile</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_chosen">Now using “%1$s”</string>
+    <string name="profile_free">Without limits</string>
+    <string name="profile_rules">Limits</string>
+    <string name="profile_age">Programmes in the guide</string>
+    <string name="profile_age_any">Every age rating</string>
+    <string name="profile_words">Locked words in names</string>
+    <string name="profile_words_suggested">Insert common words for adult channels</string>
+    <string name="profile_words_long">This list is too long</string>
+    <string name="profile_listed">Show locked entries with a lock instead of hiding them</string>
+    <string name="profile_settings_lock">Lock settings and sources</string>
+    <string name="profile_settings">Settings locked</string>
+    <string name="profile_lock">Lock for this profile</string>
+    <string name="profile_allow">Allow for this profile</string>
+    <string name="profile_locked">locked</string>
+    <string name="profile_lock_hint">To lock groups, channels, films or series, choose the profile and hold an entry in the TV lists.</string>
+    <string name="profile_relock">Lock again now</string>
+    <string name="profile_refused">Locked for this profile</string>
+    <string name="profile_delete_confirm">Delete the profile with its favourites and history?</string>
+    <plurals name="profile_age_until">
+        <item quantity="one">Up to age %1$d</item>
+        <item quantity="other">Up to age %1$d</item>
+    </plurals>
+    <plurals name="profile_locks">
+        <item quantity="one">%1$d lock</item>
+        <item quantity="other">%1$d locks</item>
+    </plurals>
+</resources>

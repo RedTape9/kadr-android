@@ -28,6 +28,10 @@ public final class IptvException extends IOException {
         EMPTY,
         /** Cut off or damaged beyond repair. */
         DAMAGED,
+        /** Encrypted by a system that only lets licensed players watch. */
+        PROTECTED,
+        /** Picture and sound come separately, so one file cannot hold both. */
+        SEPARATE_SOUND,
         /** The device could not store the data. */
         STORAGE
     }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Kadr stopped unexpectedly</string>
+    <string name="crash_hint">A report was saved on this device only. It contains no addresses, logins or file names and is never sent by itself.</string>
+    <string name="crash_show">Show report</string>
+    <string name="crash_report">Crash report</string>
+    <string name="crash_report_summary">Stays on this device until it is shared</string>
+    <string name="crash_none">No crash recorded</string>
+    <string name="crash_delete">Delete report</string>
+</resources>

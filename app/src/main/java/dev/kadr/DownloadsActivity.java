@@ -170,7 +170,8 @@ public final class DownloadsActivity extends Screen {
                 all -> {
                     if (isDestroyed()) return;
                     List<NetworkRow> shown = new ArrayList<>();
-                    for (Download each : all) shown.add(row(each));
+                    for (Download each : all)
+                        if (!app().iptv.parental.hides(each.source())) shown.add(row(each));
                     rows.show(0, shown);
                 });
     }

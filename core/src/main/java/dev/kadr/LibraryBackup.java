@@ -47,7 +47,7 @@ public final class LibraryBackup implements BackupPart {
 
     /** The least recent first, as the library loads them. */
     private List<Object> videos(boolean confidential) {
-        List<Video> videos = library.list("", false);
+        List<Video> videos = library.everything();
         Collections.reverse(videos);
         return videos.stream()
                 .filter(video -> Links.confidential(video.uri()) == confidential)

@@ -32,12 +32,14 @@ final class ProgrammeActions {
      * @param live how to watch the channel
      * @param progress how far the programme has been watched
      * @param reminder null if there is none
+     * @param recording null if none is planned
      */
     record Situation(
             Broadcast broadcast,
             LiveRequest live,
             IptvProgress.State progress,
-            Appointment reminder) {}
+            Appointment reminder,
+            Appointment recording) {}
 
     interface Provider {
         /** Adds what is possible at the moment. */
@@ -49,6 +51,7 @@ final class ProgrammeActions {
                     ProgrammeActions::watch,
                     ProgrammeActions::replay,
                     ReminderActions::add,
+                    RecordingActions::add,
                     ProgrammeActions::day);
 
     private ProgrammeActions() {}

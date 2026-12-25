@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles">Профілі</string>
+    <string name="profiles_summary">Батьківський контроль, у кожного своє обране та історія</string>
+    <string name="profiles_hint">Торкніться профілю, щоб перейти до нього. Щоб вийти з профілю з обмеженнями, потрібен PIN-код.</string>
+    <string name="profile_first">Основний профіль</string>
+    <string name="profile_new">Новий профіль</string>
+    <string name="profile_name">Ім’я</string>
+    <string name="profile_chosen">Активний профіль: «%1$s»</string>
+    <string name="profile_free">Без обмежень</string>
+    <string name="profile_rules">Обмеження</string>
+    <string name="profile_age">Передачі за телепрограмою</string>
+    <string name="profile_age_any">Будь-який вік</string>
+    <string name="profile_words">Заборонені слова в назвах</string>
+    <string name="profile_words_suggested">Вставити звичні слова каналів для дорослих</string>
+    <string name="profile_words_long">Цей список задовгий</string>
+    <string name="profile_listed">Показувати заблоковане із замком, а не приховувати</string>
+    <string name="profile_settings_lock">Заблокувати налаштування та джерела</string>
+    <string name="profile_settings">Налаштування заблоковано</string>
+    <string name="profile_lock">Заблокувати для профілю</string>
+    <string name="profile_allow">Дозволити для профілю</string>
+    <string name="profile_locked">заблоковано</string>
+    <string name="profile_lock_hint">Щоб заблокувати групи, канали, фільми або серіали, виберіть профіль і утримуйте запис у списках ТБ.</string>
+    <string name="profile_relock">Знову заблокувати</string>
+    <string name="profile_refused">Заблоковано для цього профілю</string>
+    <string name="profile_delete_confirm">Видалити профіль з обраним та історією?</string>
+    <plurals name="profile_age_until">
+        <item quantity="one">До %1$d року</item>
+        <item quantity="few">До %1$d років</item>
+        <item quantity="many">До %1$d років</item>
+        <item quantity="other">До %1$d року</item>
+    </plurals>
+    <plurals name="profile_locks">
+        <item quantity="one">%1$d блокування</item>
+        <item quantity="few">%1$d блокування</item>
+        <item quantity="many">%1$d блокувань</item>
+        <item quantity="other">%1$d блокування</item>
+    </plurals>
+</resources>

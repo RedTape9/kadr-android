@@ -24,6 +24,10 @@ public final class Captions {
         for (int i = 0; i < ends.length; i++) ends[i] = latest = Math.max(latest, cues.get(i).end());
     }
 
+    static Captions of(List<Cue> cues) {
+        return new Captions(new ArrayList<>(cues));
+    }
+
     public List<Cue> cues() {
         return cues;
     }
@@ -115,7 +119,7 @@ public final class Captions {
     }
 
     /** Reads styles as far as they carry meaning: italics, bold, colour and place. */
-    private static final class Ass {
+    static final class Ass {
         private record Style(Cue.Run look, int place) {}
 
         private final Map<String, Style> styles = new HashMap<>();
@@ -156,6 +160,21 @@ public final class Captions {
             return value.matches("-?\\d{1,5}") ? Integer.parseInt(value) : 0;
         }
 
+        /** An event the way Matroska stores it: without times, with a number in front. */
+        Cue event(long start, long end, String line) {
+            String[] fields = line.split(",", 9);
+            return fields.length < 9 ? null : event(start, end, fields[2], fields[8]);
+        }
+
+        private Cue event(long start, long end, String name, String text) {
+            Style style =
+                    styles.getOrDefault(
+                            name.trim().replaceFirst("^\\*", ""), new Style(PLAIN, Cue.BELOW));
+            String plain =
+                    text.replace("\\N", "\n").replace("\\n", "\n").replace("\\h", "\u00a0");
+            return CueText.read(start, end, plain, style.look(), style.place());
+        }
+
         private void style(Map<String, String> fields) {
             int place = number(fields, "Alignment");
             if (old) place = CueText.oldPlace(Math.max(1, Math.min(11, place)));
@@ -176,16 +195,12 @@ public final class Captions {
             String end = fields.getOrDefault("End", "").trim();
             String time = "\\d{1,2}:\\d{1,2}:\\d{1,2}[.:]\\d{1,3}";
             if (!start.matches(time) || !end.matches(time)) return;
-            Style style =
-                    styles.getOrDefault(
-                            fields.getOrDefault("Style", "").trim().replaceFirst("^\\*", ""),
-                            new Style(PLAIN, Cue.BELOW));
-            String text =
-                    fields.getOrDefault("Text", "")
-                            .replace("\\N", "\n")
-                            .replace("\\n", "\n")
-                            .replace("\\h", "\u00a0");
-            result.add(CueText.read(millis(start), millis(end), text, style.look(), style.place()));
+            result.add(
+                    event(
+                            millis(start),
+                            millis(end),
+                            fields.getOrDefault("Style", ""),
+                            fields.getOrDefault("Text", "")));
         }
     }
 }

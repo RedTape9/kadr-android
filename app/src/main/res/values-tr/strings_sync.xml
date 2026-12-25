@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync">Cihazları eşitle</string>
+    <string name="sync_place">Ortak depolama</string>
+    <string name="sync_place_summary">Bir WebDAV sunucusunda veya Android’in açabildiği herhangi bir yerdeki şifreli dosya; kaynakları, favorileri, sıralamayı ve ilerlemeyi tüm cihazlarda aynı tutar. Hesap gerekmez.</string>
+    <string name="sync_off">Ayarlanmadı</string>
+    <string name="sync_now">Şimdi eşitle</string>
+    <string name="sync_last">Son: %1$s</string>
+    <string name="sync_running">Eşitleniyor…</string>
+    <string name="sync_done">Cihazlar eşitlendi</string>
+    <string name="sync_auto">Otomatik eşitle</string>
+    <string name="sync_auto_summary">Uygulama açılırken ve kapatılırken</string>
+    <string name="sync_stop">Eşitlemeyi durdur</string>
+    <string name="sync_stop_confirm">Bu cihaz içeriğini korur. Şifreli dosya diğer cihazlar için yerinde kalır.</string>
+    <string name="sync_file_new">Yeni dosya…</string>
+    <string name="sync_file_open">Var olan dosya…</string>
+    <string name="sync_lock_note">Her cihazda aynı parola kullanılmalıdır. Her şey cihazdan çıkmadan önce bununla şifrelenir. Parola olmadan dosyayı kimse okuyamaz.</string>
+    <string name="sync_begin">Ayarla</string>
+    <string name="sync_damaged">Bu dosya Kadr’a ait değil veya hasarlı. Değiştirilmedi.</string>
+    <string name="sync_newer">Başka bir cihaz daha yeni bir Kadr sürümü kullanıyor. Önce buradaki uygulama güncellenmelidir.</string>
+</resources>

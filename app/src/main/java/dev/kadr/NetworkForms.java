@@ -36,6 +36,10 @@ final class NetworkForms {
                 .show();
     }
 
+    void add(ServerKind kind) {
+        edit(new ServerDraft(kind, "", "", Login.NONE));
+    }
+
     void add(Found server) {
         edit(new ServerDraft(server.kind(), server.name(), server.address(), Login.NONE));
     }

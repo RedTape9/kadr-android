@@ -19,6 +19,13 @@ final class PinDialog {
 
     /** Runs the action after the right PIN, or right away if there is none. */
     void unlock(Runnable action) {
+        unlock(action, () -> {});
+    }
+
+    /**
+     * @param cancelled called if the user gives up
+     */
+    void unlock(Runnable action, Runnable cancelled) {
         if (!pin.exists()) {
             action.run();
             return;
@@ -39,7 +46,8 @@ final class PinDialog {
                                             action.run();
                                         } else field.setError(refusal(waiting));
                                     });
-                });
+                })
+                .setOnCancelListener(dialog -> cancelled.run());
     }
 
     private String refusal(long waiting) {
@@ -105,7 +113,7 @@ final class PinDialog {
         void given(AlertDialog dialog, EditText field);
     }
 
-    private void show(int title, String message, Answer answer) {
+    private AlertDialog show(int title, String message, Answer answer) {
         EditText field = new EditText(screen);
         field.setInputType(
                 InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
@@ -116,12 +124,13 @@ final class PinDialog {
                         .setTitle(title)
                         .setMessage(message)
                         .setView(field)
-                        .setNegativeButton(R.string.cancel, null)
+                        .setNegativeButton(R.string.cancel, (asked, button) -> asked.cancel())
                         .setPositiveButton(android.R.string.ok, null)
                         .show();
         // Set here, because a wrong PIN must not close the dialog.
         dialog.getButton(DialogInterface.BUTTON_POSITIVE)
                 .setOnClickListener(v -> answer.given(dialog, field));
         field.requestFocus();
+        return dialog;
     }
 }

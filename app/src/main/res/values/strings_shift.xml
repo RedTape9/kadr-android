@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">Pause live TV</string>
+    <string name="shift_mode">Keep the broadcast</string>
+    <string name="shift_mode_summary">If the provider keeps programmes itself, its archive is used instead.</string>
+    <string name="shift_off">Never</string>
+    <string name="shift_pause">From the first pause on</string>
+    <string name="shift_always">Always, writes a lot to the storage</string>
+    <string name="shift_length">At most</string>
+    <string name="shift_size">Space for it</string>
+    <string name="shift_place">Where to keep it</string>
+    <string name="shift_device">On the device</string>
+    <string name="shift_card">On the memory card</string>
+    <string name="shift_card_none">There is no memory card</string>
+    <string name="shift_live">Back to live</string>
+    <string name="shift_live_short">Live</string>
+    <string name="shift_back">Back 10 seconds</string>
+    <string name="shift_forward">Forward 10 seconds</string>
+    <string name="shift_position">Position in the last minutes</string>
+    <string name="shift_occupied">Recordings are using every connection of this source</string>
+</resources>

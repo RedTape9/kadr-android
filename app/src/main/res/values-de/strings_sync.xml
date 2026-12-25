@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync">Geräteabgleich</string>
+    <string name="sync_place">Gemeinsamer Speicherort</string>
+    <string name="sync_place_summary">Eine verschlüsselte Datei auf einem WebDAV-Server oder an einem Ort, den Android öffnen kann, hält Quellen, Favoriten, Sortierung und Fortschritt auf allen Geräten gleich. Ohne Konto.</string>
+    <string name="sync_off">Nicht eingerichtet</string>
+    <string name="sync_now">Jetzt abgleichen</string>
+    <string name="sync_last">Zuletzt: %1$s</string>
+    <string name="sync_running">Abgleich läuft …</string>
+    <string name="sync_done">Abgleich abgeschlossen</string>
+    <string name="sync_auto">Automatisch abgleichen</string>
+    <string name="sync_auto_summary">Beim Öffnen und Verlassen der App</string>
+    <string name="sync_stop">Abgleich beenden</string>
+    <string name="sync_stop_confirm">Dieses Gerät behält seine Inhalte. Die verschlüsselte Datei bleibt für die anderen Geräte liegen.</string>
+    <string name="sync_file_new">Neue Datei …</string>
+    <string name="sync_file_open">Vorhandene Datei …</string>
+    <string name="sync_lock_note">Auf jedem Gerät dasselbe Passwort verwenden. Alles wird damit verschlüsselt, bevor es das Gerät verlässt. Ohne das Passwort kann niemand die Datei lesen.</string>
+    <string name="sync_begin">Einrichten</string>
+    <string name="sync_damaged">Diese Datei stammt nicht von Kadr oder ist beschädigt. Sie wurde nicht verändert.</string>
+    <string name="sync_newer">Ein anderes Gerät nutzt eine neuere Version von Kadr. Zuerst die App hier aktualisieren.</string>
+</resources>

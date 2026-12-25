@@ -28,6 +28,11 @@ jobs:
         run: install -D .github/maven-mirror.gradle ~/.gradle/init.d/maven-mirror.gradle
       - name: Test, lint and assemble
         run: ./gradlew test lintDebug assembleDebug --console=plain --continue
+      # Signed with the debug key and never published; shows that the release variant still builds.
+      - name: Build the release variant
+        run: |
+          scripts/changelog.sh > /dev/null
+          ./gradlew assembleRelease --console=plain
       - name: Upload debug APK
         uses: actions/upload-artifact@v6
         with:

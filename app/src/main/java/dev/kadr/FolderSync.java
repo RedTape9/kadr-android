@@ -104,7 +104,7 @@ final class FolderSync {
 
     private void checkSingleFiles() {
         List<String> uris =
-                app.library.list("", false).stream()
+                app.library.everything().stream()
                         .map(Video::uri)
                         .filter(uri -> local(uri) && app.files.get(uri).folder().isEmpty())
                         .collect(Collectors.toList());
@@ -142,7 +142,7 @@ final class FolderSync {
     private void examine() {
         if (examining) return;
         List<String> next =
-                app.library.list("", false).stream()
+                app.library.everything().stream()
                         .map(Video::uri)
                         .filter(
                                 uri -> {

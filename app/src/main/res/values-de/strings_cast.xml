@@ -1,0 +1,9 @@
+<resources>
+    <string name="cast_volume">Lautstärke dort</string>
+    <string name="cast_dlna_hint">Mit DLNA gekennzeichnete Fernseher holen das Video unverändert ab. Was sie nicht abspielen können, wird abgelehnt und nicht umgewandelt. Untertitel erscheinen dort nicht.</string>
+    <string name="cast_no_subtitles">Auf %1$s erscheinen keine Untertitel.</string>
+    <string name="cast_unavailable">Nicht verfügbar, solange %1$s wiedergibt.</string>
+    <string name="cast_volume_there">Die Lautstärke lässt sich nur an %1$s selbst einstellen.</string>
+    <string name="failure_remote_format">Das andere Gerät kann dieses Video nicht abspielen. „Dieses Gerät“ oder ein anderes wählen.</string>
+    <string name="failure_remote_lost">Das andere Gerät hat angehalten oder antwortet nicht mehr.</string>
+</resources>

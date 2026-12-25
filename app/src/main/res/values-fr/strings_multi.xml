@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="multi_title">Plusieurs chaînes</string>
+    <string name="multi_watch">Regarder en même temps</string>
+    <string name="multi_more">Regarder d’autres chaînes à côté</string>
+    <string name="multi_add">Ajouter une chaîne</string>
+    <string name="multi_replace">Autre chaîne</string>
+    <string name="multi_arrange">Changer la disposition</string>
+    <string name="multi_alone">Regarder seule</string>
+    <string name="multi_swap">Échanger les places</string>
+    <string name="multi_swap_hint">Touchez maintenant l’image à échanger</string>
+    <string name="multi_remove">Retirer</string>
+    <string name="multi_empty">Ajoutez des chaînes pour les regarder en même temps.</string>
+    <string name="multi_there">Cette chaîne est déjà là</string>
+    <string name="multi_failed">Indisponible. Touchez pour réessayer.</string>
+    <string name="multi_occupied">La source n’autorise pas d’autre connexion</string>
+    <string name="multi_heard">avec le son</string>
+    <string name="multi_tired">L’appareil suit difficilement. Moins de chaînes seraient plus fluides.</string>
+    <string name="multi_sets">Vues enregistrées</string>
+    <string name="multi_save">Enregistrer ces chaînes</string>
+    <string name="multi_sets_hint">Maintenez une vue pour la supprimer.</string>
+    <string name="multi_saved">Vues mises à jour</string>
+    <string name="multi_delete_confirm">Supprimer cette vue ?</string>
+    <plurals name="multi_most">
+        <item quantity="one">Cet appareil peut afficher %1$d chaîne</item>
+        <item quantity="many">Cet appareil peut afficher %1$d chaînes à la fois</item>
+        <item quantity="other">Cet appareil peut afficher %1$d chaînes à la fois</item>
+    </plurals>
+</resources>

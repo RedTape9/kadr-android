@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">Pausar el directo</string>
+    <string name="shift_mode">Guardar la emisión</string>
+    <string name="shift_mode_summary">Si el proveedor guarda los programas, se usa su archivo.</string>
+    <string name="shift_off">Nunca</string>
+    <string name="shift_pause">Desde la primera pausa</string>
+    <string name="shift_always">Siempre, escribe mucho en el almacenamiento</string>
+    <string name="shift_length">Como máximo</string>
+    <string name="shift_size">Espacio para ello</string>
+    <string name="shift_place">Dónde guardarla</string>
+    <string name="shift_device">En el dispositivo</string>
+    <string name="shift_card">En la tarjeta de memoria</string>
+    <string name="shift_card_none">No hay tarjeta de memoria</string>
+    <string name="shift_live">Volver al directo</string>
+    <string name="shift_live_short">Directo</string>
+    <string name="shift_back">Atrás 10 segundos</string>
+    <string name="shift_forward">Adelante 10 segundos</string>
+    <string name="shift_position">Posición en los últimos minutos</string>
+    <string name="shift_occupied">Las grabaciones usan todas las conexiones de esta fuente</string>
+</resources>

@@ -37,6 +37,7 @@ public class TvTest {
     @Before
     public void start() {
         Startup.finish(app);
+        Views.until(() -> app.iptv.parental.profile() != null);
         Remote.pickUp();
     }
 
@@ -133,6 +134,10 @@ public class TvTest {
     }
 
     private HomeRow home() {
+        return home(app);
+    }
+
+    static HomeRow home(Kadr app) {
         Robolectric.buildContentProvider(Home.class).create(TvContract.AUTHORITY);
         app.home.worker = new org.robolectric.android.util.concurrent.InlineExecutorService();
         return app.home;

@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.*;
 import android.widget.Toast;
 
+import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.concurrent.*;
 
@@ -19,13 +20,20 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     private static final int ID = 40;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    final class Connection extends Binder {
+    /** The system may keep it long after the service has ended, so it must not hold the engine. */
+    static final class Connection extends Binder {
+        private final WeakReference<PlaybackService> service;
+
+        Connection(PlaybackService service) {
+            this.service = new WeakReference<>(service);
+        }
+
         PlaybackService service() {
-            return PlaybackService.this;
+            return service.get();
         }
     }
 
-    private final Connection binder = new Connection();
+    private final Connection binder = new Connection(this);
     private MediaSession media;
     private AudioFocusRequest focus;
     private PowerManager.WakeLock wake;
@@ -48,6 +56,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     final KidsMode kids = new KidsMode();
     private AudioRoute route;
     LiveTv live;
+    private MultiPlayer multi;
     MediaOptions options = MediaOptions.DEFAULT;
     /** What the current video was opened with. */
     private MediaOptions opened;
@@ -75,6 +84,11 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                 options.withDecoder(decoder())
                         .withDeinterlace(settings.get(PicturePreferences.DEINTERLACE));
         return live.options(general);
+    }
+
+    /** What the current video would be opened with now. */
+    MediaOptions opening() {
+        return opened = options();
     }
 
     Decoder decoder() {
@@ -223,7 +237,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         media.setCallback(
                 new MediaSession.Callback() {
                     public void onPlay() {
-                        if (session != null && !session.active()) toggle();
+                        if (multi != null ? multi.paused() : session != null && !session.active())
+                            toggle();
                     }
 
                     public void onPause() {
@@ -268,7 +283,11 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     void prepare() {
         if (engine == null) {
-            Timeshift.Shifted shifted = Timeshift.create(app().engines, this, this);
+            Timeshift.Shifted shifted = 
+                    Timeshift.create(
+                            TvEngine.over(app().engines, app().televisions, this::title),
+                            this,
+                            this);
             engine = shifted.engine();
             preferences =
                     new PlaybackPreferences(
@@ -315,12 +334,42 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         }
     }
 
+    /** Several channels at once instead of what is playing. */
+    MultiPlayer multi() {
+        prepare();
+        if (multi == null) {
+            mini = false;
+            live.stop();
+            session.leave();
+            engine.close();
+            // There is nothing left that it could control.
+            foreground = false;
+            stopForeground(STOP_FOREGROUND_REMOVE);
+            multi = new MultiPlayer(this, app().engines, this::requestFocus, handler);
+        }
+        return multi;
+    }
+
+    void endMulti() {
+        if (multi == null) return;
+        multi.close();
+        multi = null;
+        getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
+    }
+
+    /** A recording needs the connection of whatever is on. */
+    void yieldTo(Recording recording) {
+        if (multi != null) multi.yieldTo(recording);
+        else if (live != null) live.yieldTo(recording);
+    }
+
     private final Runnable tick =
             new Runnable() {
                 public void run() {
                     session.tick(SystemClock.elapsedRealtime());
                     episodes.tick(SystemClock.elapsedRealtime());
                     live.check(SystemClock.elapsedRealtime());
+                    if (app().iptv.parental.hides(session.current())) stopPlayback();
                     if (engine.playing()) {
                         preferences.playing();
                         captions.playing();
@@ -362,15 +411,27 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     }
 
     void toggle() {
+        if (multi != null) {
+            multi.toggle();
+            return;
+        }
         if (idle()) return;
         boolean start = !session.active();
+        if (start && live.continueFromArchive()) return;
+        if (start && live.restricted()) return;
+        if (start && live.occupied()) {
+            live.restart();
+            return;
+        }
         session.toggle();
+        if (!start) live.held();
         if (start && !session.active() && session.failure() == null)
             Toast.makeText(this, R.string.failure_audio_busy, Toast.LENGTH_LONG).show();
     }
 
     void pause() {
-        if (session != null) session.pause();
+        if (multi != null) multi.pause();
+        else if (session != null) session.pause();
     }
 
     void step(int direction) {
@@ -387,14 +448,19 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     private void focusChanged(int change) {
         if (session == null) return;
-        session.focus(
+        AudioFocus.Change happened =
                 switch (change) {
                     case AudioManager.AUDIOFOCUS_LOSS -> AudioFocus.Change.LOST;
                     case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> AudioFocus.Change.LOST_BRIEFLY;
                     case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK ->
                             AudioFocus.Change.LOST_CAN_DUCK;
                     default -> AudioFocus.Change.GAINED;
-                });
+                };
+        if (multi != null) {
+            multi.focus(happened);
+            return;
+        }
+        session.focus(happened);
         changed();
     }
 
@@ -433,6 +499,12 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         if (cause == Failure.NETWORK && waits) diagnose(uri);
     }
 
+    @Override
+    public void recording(String file) {
+        live.recorded(file);
+        changed();
+    }
+
     private void diagnose(String uri) {
         MediaOptions used = options();
         checks.execute(
@@ -456,7 +528,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         if (session.active()) {
             if (!wake.isHeld()) wake.acquire(60 * 60 * 1000L);
         } else if (wake.isHeld()) wake.release();
-        if (!session.needsAudio())
+        if (!session.needsAudio() && multi == null)
             getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         updateState();
         if (foreground) startForeground(ID, notification());
@@ -567,6 +639,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         checks.shutdownNow();
         if (network != null) network.stop();
         if (route != null) route.stop();
+        endMulti();
         if (live != null) live.stop();
         if (captions != null) captions.close();
         if (session != null) session.checkpoint();

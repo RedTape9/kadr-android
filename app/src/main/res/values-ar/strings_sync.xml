@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync">مزامنة الأجهزة</string>
+    <string name="sync_place">التخزين المشترك</string>
+    <string name="sync_place_summary">يحافظ ملف مشفر على خادم WebDAV أو في أي مكان يستطيع Android فتحه على تطابق المصادر والمفضلة والترتيب والتقدم على جميع الأجهزة. دون حساب.</string>
+    <string name="sync_off">غير معدّ</string>
+    <string name="sync_now">المزامنة الآن</string>
+    <string name="sync_last">آخر مرة: %1$s</string>
+    <string name="sync_running">جارٍ المزامنة…</string>
+    <string name="sync_done">تمت مزامنة الأجهزة</string>
+    <string name="sync_auto">مزامنة تلقائية</string>
+    <string name="sync_auto_summary">عند فتح التطبيق ومغادرته</string>
+    <string name="sync_stop">إيقاف المزامنة</string>
+    <string name="sync_stop_confirm">يحتفظ هذا الجهاز بمحتواه. يبقى الملف المشفر في مكانه للأجهزة الأخرى.</string>
+    <string name="sync_file_new">ملف جديد…</string>
+    <string name="sync_file_open">ملف موجود…</string>
+    <string name="sync_lock_note">يجب استخدام كلمة المرور نفسها على كل جهاز. يُشفَّر بها كل شيء قبل مغادرة الجهاز. لا يستطيع أحد قراءة الملف دون كلمة المرور.</string>
+    <string name="sync_begin">إعداد</string>
+    <string name="sync_damaged">هذا الملف ليس من Kadr أو أنه تالف. لم يتم تغييره.</string>
+    <string name="sync_newer">يستخدم جهاز آخر إصدارًا أحدث من Kadr. يجب تحديث التطبيق هنا أولًا.</string>
+</resources>

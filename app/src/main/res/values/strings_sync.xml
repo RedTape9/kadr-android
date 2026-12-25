@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync">Sync devices</string>
+    <string name="sync_place">Shared storage</string>
+    <string name="sync_place_summary">An encrypted file on a WebDAV server or any place Android can open keeps sources, favorites, order and progress equal on all devices. No account needed.</string>
+    <string name="sync_off">Not set up</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_last">Last: %1$s</string>
+    <string name="sync_running">Syncing…</string>
+    <string name="sync_done">Devices synced</string>
+    <string name="sync_auto">Sync automatically</string>
+    <string name="sync_auto_summary">When opening and leaving the app</string>
+    <string name="sync_stop">Stop syncing</string>
+    <string name="sync_stop_confirm">This device keeps its content. The encrypted file stays where it is for the other devices.</string>
+    <string name="sync_file_new">New file…</string>
+    <string name="sync_file_open">Existing file…</string>
+    <string name="sync_lock_note">Use the same password on every device. Everything is encrypted with it before it leaves the device. Without the password the file cannot be read by anyone.</string>
+    <string name="sync_begin">Set up</string>
+    <string name="sync_damaged">This file does not come from Kadr, or it is damaged. It was not changed.</string>
+    <string name="sync_newer">Another device uses a newer version of Kadr. Update the app here first.</string>
+</resources>

@@ -64,6 +64,7 @@ public final class LibraryActivity extends Screen {
         app().metadata.listen(recognized);
         library.whenReady(this::refresh);
         app().sync.start();
+        if (!app().crashes.mention(this)) app().updates.check();
         if (state == null) LastChannel.start(this);
     }
 

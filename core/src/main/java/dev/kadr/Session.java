@@ -261,6 +261,18 @@ public final class Session {
         if (engine.position() >= 0) resume = engine.position();
     }
 
+    /** Leaves the current media, which can be continued later like any other. */
+    public void leave() {
+        checkpoint();
+        close();
+        focus.clear();
+        reconnect.reset();
+        active = false;
+        ended = true;
+        policy = null;
+        failure = null;
+    }
+
     public void select(String uri) {
         checkpoint();
         boolean reload = uri.equals(current());

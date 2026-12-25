@@ -1,0 +1,9 @@
+<resources>
+    <string name="cast_volume">Oradaki ses düzeyi</string>
+    <string name="cast_dlna_hint">DLNA işaretli televizyonlar videoyu olduğu gibi alır. Oynatamadıkları dönüştürülmez, reddedilir. Altyazılar orada görünmez.</string>
+    <string name="cast_no_subtitles">%1$s üzerinde altyazı görünmez.</string>
+    <string name="cast_unavailable">%1$s oynatırken kullanılamaz.</string>
+    <string name="cast_volume_there">Ses düzeyi yalnızca %1$s üzerinden ayarlanabilir.</string>
+    <string name="failure_remote_format">Diğer cihaz bu videoyu oynatamıyor. “Bu cihaz”ı veya başka birini seçin.</string>
+    <string name="failure_remote_lost">Diğer cihaz durdu veya artık yanıt vermiyor.</string>
+</resources>

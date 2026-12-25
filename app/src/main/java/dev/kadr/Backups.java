@@ -331,7 +331,11 @@ final class Backups {
                     List<BackupPart> selected = new ArrayList<>();
                     for (int i = 0; i < chosen.length; i++)
                         if (chosen[i]) selected.add(parts.get(i));
-                    if (!selected.isEmpty()) restore(backup, selected, replace);
+                    if (!selected.isEmpty())
+                        screen.app()
+                                .iptv
+                                .parental
+                                .permit(screen, () -> restore(backup, selected, replace));
                 };
         new AlertDialog.Builder(screen)
                 .setTitle(screen.getString(R.string.backup_from, date))

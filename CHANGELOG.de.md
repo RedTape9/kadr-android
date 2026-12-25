@@ -1,0 +1,17 @@
+# Änderungen
+
+[English](CHANGELOG.md) · [Русский](CHANGELOG.ru.md)
+
+Jede Version hat in allen drei Dateien einen Abschnitt, der genau wie `versionName` in `app/build.gradle` heißt.
+
+## 0.1.0
+
+- Live-TV: M3U-Listen, Xtream, Stalker-Portale, FRITZ!Box, HDHomeRun, Enigma2 und TVHeadend mit Programmübersicht, Archiv und Erinnerungen
+- Filme und Serien aus IPTV-Quellen
+- Netzwerk: SMB, SFTP, NFS, FTP, WebDAV, DLNA, Jellyfin, Emby und Plex, Downloads und Chromecast
+- Mediathek mit Ordnern, Filtern, Playlists, Import und Export
+- Player: Gesten, Equalizer, Bildeinstellungen, Bild-in-Bild, Kapitel, Clips und Kindersperre
+- Privater Bereich, App-Sperre und verschlüsselte Sicherungen
+- Quellen, Favoriten und Fortschritt auf allen eigenen Geräten über eine verschlüsselte Datei
+- Zehn Sprachen
+- Abschaltbarer Hinweis auf neue Versionen

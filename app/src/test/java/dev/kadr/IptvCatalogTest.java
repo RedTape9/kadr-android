@@ -108,6 +108,25 @@ public class IptvCatalogTest {
     }
 
     @Test
+    public void upgradeToVersionNineKeepsAppointments() {
+        database.close();
+        context.deleteDatabase("kadr.db");
+        try (SQLiteDatabase old =
+                SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("kadr.db"), null)) {
+            for (int version = 1; version < 7; version++) Database.migrate(old, version);
+            old.execSQL("INSERT INTO iptv_sources (id, name, type, format) VALUES (1, 'a', 'M3U_TEXT', 'TS')");
+            old.execSQL(
+                    "INSERT INTO appointments (purpose, source, key, channel, title, start, stop, due)"
+                            + " VALUES ('REMINDER', 1, 'k', 'c', 't', 5, 9, 4)");
+            old.setVersion(6);
+        }
+        open();
+        assertEquals(1, rows("appointments"));
+        for (String table : List.of("recordings", "recording_parts", "recording_rules"))
+            assertEquals(table, 0, rows(table));
+    }
+
+    @Test
     public void upgradeToVersionSixKeepsGuideAndFilms() {
         database.close();
         context.deleteDatabase("kadr.db");

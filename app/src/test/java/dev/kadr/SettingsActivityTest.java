@@ -173,7 +173,7 @@ public class SettingsActivityTest {
         screen = Robolectric.buildActivity(SettingsActivity.class).setup(state).get();
         assertTrue(shown().contains("LibVLC for Android"));
         screen.onBackPressed();
-        assertTrue(shown().contains("0.1.0"));
+        assertTrue(shown().contains(UpdateNotice.installed(app)));
         screen.onBackPressed();
         assertTrue(shown().contains("General"));
         screen.onBackPressed();

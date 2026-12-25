@@ -20,7 +20,13 @@ final class IptvCustom {
     }
 
     void favorite(IptvEntry entry, boolean favorite) {
-        change(entry, "favorite", favorite ? 1 : 0);
+        Object[] name = {entry.source(), entry.kind().name(), entry.key()};
+        Transactions.run(
+                db,
+                () -> {
+                    Profiles.favorite(db, name, favorite);
+                    change(entry, "favorite", favorite ? 1 : 0);
+                });
     }
 
     void hide(IptvEntry entry, boolean hidden) {
@@ -243,6 +249,8 @@ final class IptvCustom {
                                 source.id(),
                                 IptvImport.generation(db, source.id()),
                                 source.options().merge());
+                        ProfileLocks.apply(
+                                db, source.id(), IptvImport.generation(db, source.id()));
                     });
     }
 

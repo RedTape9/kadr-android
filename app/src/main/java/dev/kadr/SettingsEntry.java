@@ -147,7 +147,7 @@ final class SettingsEntry {
         return new SettingsEntry(title, summary, null, null, action, List.of());
     }
 
-    /** Shows a value that is changed in its own way. */
+    /** An action that also shows a value, unless it is null. */
     static SettingsEntry action(
             int title,
             int summary,

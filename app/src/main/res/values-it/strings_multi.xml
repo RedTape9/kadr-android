@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="multi_title">Più canali</string>
+    <string name="multi_watch">Guarda insieme</string>
+    <string name="multi_more">Guarda altri canali insieme</string>
+    <string name="multi_add">Aggiungi canale</string>
+    <string name="multi_replace">Altro canale</string>
+    <string name="multi_arrange">Cambia disposizione</string>
+    <string name="multi_alone">Guarda da solo</string>
+    <string name="multi_swap">Scambia posto</string>
+    <string name="multi_swap_hint">Ora tocca l’immagine da scambiare</string>
+    <string name="multi_remove">Rimuovi</string>
+    <string name="multi_empty">Aggiungi canali per guardarli insieme.</string>
+    <string name="multi_there">Questo canale c’è già</string>
+    <string name="multi_failed">Non disponibile. Tocca per riprovare.</string>
+    <string name="multi_occupied">La fonte non consente altre connessioni</string>
+    <string name="multi_heard">con audio</string>
+    <string name="multi_tired">Il dispositivo fatica. Con meno canali può essere più fluido.</string>
+    <string name="multi_sets">Viste salvate</string>
+    <string name="multi_save">Salva questi canali</string>
+    <string name="multi_sets_hint">Tieni premuta una vista per eliminarla.</string>
+    <string name="multi_saved">Viste aggiornate</string>
+    <string name="multi_delete_confirm">Eliminare questa vista?</string>
+    <plurals name="multi_most">
+        <item quantity="one">Questo dispositivo può mostrare %1$d canale</item>
+        <item quantity="many">Questo dispositivo può mostrare %1$d canali insieme</item>
+        <item quantity="other">Questo dispositivo può mostrare %1$d canali insieme</item>
+    </plurals>
+</resources>

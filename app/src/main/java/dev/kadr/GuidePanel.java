@@ -45,7 +45,7 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
     private DayList day;
     private LiveRequest start;
     private long first, until;
-    private Set<String> reminded = Set.of();
+    private Set<String> reminded = Set.of(), recorded = Set.of();
 
     /**
      * @param preview whether to leave a hole for the running picture
@@ -208,17 +208,23 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
         return day == null ? this::day : null;
     }
 
-    /** Reminders may have changed. */
+    /** Reminders and recordings may have changed. */
     public void changed() {
-        screen.app()
-                .reminders
-                .list(
-                        found -> {
-                            Set<String> names = new HashSet<>();
-                            for (Appointment each : found) names.add(each.name());
-                            reminded = names;
-                            update();
-                        });
+        Planner planner = screen.app().planner;
+        planner.list(Reminders.PURPOSE, found -> {
+            reminded = names(found);
+            update();
+        });
+        planner.list(Recordings.PURPOSE, found -> {
+            recorded = names(found);
+            update();
+        });
+    }
+
+    private static Set<String> names(List<Appointment> planned) {
+        Set<String> names = new HashSet<>();
+        for (Appointment each : planned) names.add(each.name());
+        return names;
     }
 
     private void update() {
@@ -238,6 +244,10 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
 
     public boolean reminded(IptvEntry channel, Programme programme) {
         return reminded.contains(new Broadcast(channel, programme).name());
+    }
+
+    public boolean recorded(IptvEntry channel, Programme programme) {
+        return recorded.contains(new Broadcast(channel, programme).name());
     }
 
     private void describe() {
@@ -346,6 +356,6 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
                         .setView(list.view)
                         .setNegativeButton(R.string.cancel, null)
                         .show();
-        list.load(IptvKind.CHANNEL, false, () -> list.current(data.filter()));
+        list.load(IptvKind.CHANNEL, false, false, () -> list.current(data.filter()));
     }
 }

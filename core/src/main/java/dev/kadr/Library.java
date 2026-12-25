@@ -52,7 +52,7 @@ public final class Library {
     private boolean ready, quiet;
     private long seen;
 
-    private Predicate<String> excluded = uri -> false;
+    private Predicate<String> excluded = uri -> false, concealed = uri -> false;
 
     public Library(Store store) {
         this.store = store;
@@ -61,6 +61,11 @@ public final class Library {
     /** Addresses that are never taken in, whether imported, found in a folder or restored. */
     public void exclude(Predicate<String> value) {
         excluded = value;
+    }
+
+    /** Addresses that are left out of lists at the moment. They stay in the library. */
+    public void conceal(Predicate<String> value) {
+        concealed = value;
     }
 
     public void listen(Listener listener) {
@@ -199,6 +204,21 @@ public final class Library {
                 });
     }
 
+    /** Takes over what was watched last on another device, but nothing was watched here. */
+    public void follow(String uri, long time, long length) {
+        whenReady(
+                () -> {
+                    if (guests.contains(uri)) return;
+                    Entry entry = items.remove(uri);
+                    if (entry == null) return;
+                    Video v = entry.video();
+                    long duration = length > 0 ? length : v.duration();
+                    Video changed = v.withProgress(Math.max(0, time), duration, ++seen);
+                    items.put(uri, entry.with(changed));
+                    store.upsert(Collections.singletonList(changed));
+                });
+    }
+
     /** Sets the length of a video that was never played. */
     public void length(String uri, long length) {
         whenReady(
@@ -295,11 +315,21 @@ public final class Library {
                 .withMarks(new ArrayList<>(marks));
     }
 
+    /** Also what is concealed, for backups. */
+    public List<Video> everything() {
+        return list("", false, uri -> false);
+    }
+
     public List<Video> list(String query, boolean favorites) {
+        return list(query, favorites, concealed);
+    }
+
+    private List<Video> list(String query, boolean favorites, Predicate<String> left) {
         String q = query.trim().toLowerCase(Locale.ROOT);
         List<Video> result =
                 items.values().stream()
                         .filter(e -> !guests.contains(e.video().uri()))
+                        .filter(e -> !left.test(e.video().uri()))
                         .filter(e -> (!favorites || e.video().favorite()) && e.key().contains(q))
                         .map(Entry::video)
                         .collect(Collectors.toList());

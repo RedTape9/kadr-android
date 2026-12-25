@@ -33,7 +33,7 @@ Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md)
 - **Server:** SMB, SFTP, NFS, FTP und WebDAV sowie DLNA, Jellyfin, Emby und Plex. Server im Heimnetz werden gefunden, andere über ihre Adresse hinzugefügt. Passende Untertitel neben dem Video werden angeboten, ganze Ordner lassen sich in die Mediathek aufnehmen.
 - **Fortschritt:** Jellyfin, Emby und Plex erfahren, wie weit ein Video gesehen wurde, und Kadr setzt dort fort, wo ein anderes Gerät aufgehört hat.
 - **Downloads:** Warteschlange mit Pause und Fortsetzen, Speicherort frei wählbar, standardmäßig nur im WLAN. Für SMB, SFTP und NFS nicht verfügbar.
-- **Andere Geräte:** Eine Taste im Player schickt das Video an einen Chromecast, sobald einer gefunden wurde. Mit einem echten Gerät ist das noch nicht geprüft.
+- **Andere Geräte:** Eine Taste im Player schickt das Video an einen Chromecast, sobald einer gefunden wurde, oder an einen Fernseher mit DLNA. Der Fernseher holt Dateien und HTTP-Adressen unverändert ab; Formate, die er nicht kennt, werden abgelehnt. Untertitel erscheinen auf anderen Geräten nicht. Mit echten Geräten ist das noch nicht geprüft.
 
 Was gegen welche Server geprüft wurde, steht in [docs/protokolle.md](docs/protokolle.md).
 
@@ -55,7 +55,7 @@ Einstellungen → **Privatsphäre** sperrt die App mit PIN, Fingerabdruck oder G
 
 Die Ansicht **Filme und Serien** ordnet Dateien nach dem, was ihr Name verrät. NFO-Dateien und Poster neben den Videos haben Vorrang. Sprachen für Ton und Untertitel und die Regel für ihre Anzeige stehen unter Einstellungen → Untertitel. Einstellungen → Verlauf zeigt, was wann angesehen wurde; der Inkognito-Modus zeichnet nichts auf.
 
-Drei Dienste sind freiwillig und aus, bis unter Einstellungen → Online-Dienste ein eigener Schlüssel eingetragen ist: **TMDB** (Poster, Beschreibungen, Bewertungen), **OpenSubtitles** (Suchen und Laden) und **Trakt** (Gesehenes und Fortschritt). Kadr enthält keine Schlüssel, speichert eigene verschlüsselt und nennt vor der ersten Übertragung, was gesendet wird. Dieses Produkt nutzt die TMDB-API, wird aber von TMDB weder unterstützt noch zertifiziert.
+Drei Dienste sind freiwillig und aus, bis unter Einstellungen → Online-Dienste ein eigener Schlüssel eingetragen ist: **TMDB** (Poster, Beschreibungen, Bewertungen, auf Wunsch auch für Filme und Serien aus TV-Quellen), **OpenSubtitles** (Suchen und Laden) und **Trakt** (Gesehenes und Fortschritt). Kadr enthält keine Schlüssel, speichert eigene verschlüsselt und nennt vor der ersten Übertragung, was gesendet wird. Dieses Produkt nutzt die TMDB-API, wird aber von TMDB weder unterstützt noch zertifiziert.
 
 ## Wiedergabe
 
@@ -86,11 +86,17 @@ Bricht ein Netzwerkstream ab, verbindet sich Kadr mit wachsendem Abstand von sel
 
 Einstellungen → Sicherung speichert Einstellungen, Verlauf, Favoriten, Lesezeichen, Ordner, Playlists und TV-Quellen in eine Datei und stellt alles oder einzelne Bereiche wieder her, ergänzend oder ersetzend. Adressen, die Zugangsdaten zu enthalten scheinen, kommen nur auf Wunsch und mit einem Passwort verschlüsselt hinein (PBKDF2, AES-256-GCM). Auf einem neuen Gerät dieselben Ordner erneut hinzufügen, damit Android den Zugriff erlaubt.
 
+### Geräteabgleich
+
+Einstellungen → Geräteabgleich hält Handy, Tablet und Fernseher über eine gemeinsame Datei gleich, auf einem eigenen WebDAV-Server oder an einem im Android-Dateidialog gewählten Ort. Ein Kadr-Konto gibt es nicht. Die Datei wird auf dem Gerät mit einem Passwort verschlüsselt (PBKDF2, AES-256-GCM). Enthalten sind TV-Quellen, Favoriten, Sortierung, Fortschritt, Server und Playlists, aber keine Dateien des Geräts. Die spätere Änderung gilt. Alle Regeln stehen in [docs/abgleich.md](docs/abgleich.md).
+
 ### Kompatibilität und Daten
 
-Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste und Cloud-Synchronisierung werden nicht unterstützt.
+Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste werden nicht unterstützt ([Begründung](docs/media3.md)). Videos in einem Cloud-Speicher lassen sich über WebDAV oder den Android-Dateidialog öffnen ([Einzelheiten](docs/cloud.md)).
 
 Videos werden über den Systemdialog von Android geöffnet, ohne Leseberechtigung für den gesamten Speicher. Aus einer anderen App geöffnete Dateien müssen eventuell erneut ausgewählt werden. Verlauf, vollständige URLs, Lesezeichen und Playlists werden lokal gespeichert. Keine geheimen Links verwenden. Für eine vertrauliche Verbindung HTTPS wählen. Geöffnete oder geladene Untertitel werden in den App-Speicher kopiert und zusammen mit ihrem Video entfernt. Das Löschen der App-Daten in Android entfernt alle Einstellungen und die Mediathek von Kadr.
+
+Höchstens einmal am Tag fragt Kadr bei GitHub nach der neuesten Version und verweist auf deren Seite. Angaben über Videos oder Nutzung werden nicht gesendet; GitHub sieht aber wie bei jeder Anfrage die IP-Adresse. Abschalten unter Einstellungen → Über.
 
 ## Build und Tests
 
@@ -101,7 +107,7 @@ Benötigt werden JDK 17 oder 21, Android SDK Platform 36, Build Tools 35.0.0 und
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Das Debug-APK ist mit einem Testschlüssel signiert. Für eine Veröffentlichung ist eine eigene Release-Signatur nötig. Unter Windows `gradlew.bat` verwenden.
+Das Debug-APK ist mit einem Testschlüssel signiert. Signierte Versionen entstehen über GitHub Actions, siehe [docs/release.md](docs/release.md). Unter Windows `gradlew.bat` verwenden.
 
 | Testsuite | Befehl |
 | --- | --- |
@@ -122,4 +128,4 @@ Die Gerätetests öffnen synthetische Clips über einen privaten FileProvider de
 
 ## Lizenzen
 
-Der Quellcode von Kadr steht unter der [MIT-Lizenz](LICENSE). Für Komponenten Dritter gelten eigene Bedingungen. Die Engine [LibVLC für Android](https://code.videolan.org/videolan/vlc-android) wird über [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8) bezogen. Vor der Weitergabe eines Binär-Builds die Lizenzen der einzelnen nativen Bibliotheken und die Vorgaben zur Bereitstellung ihres Quellcodes prüfen.
+Der Quellcode von Kadr steht unter der [MIT-Lizenz](LICENSE). Für Komponenten Dritter gelten eigene Bedingungen. Die Engine [LibVLC für Android](https://code.videolan.org/videolan/vlc-android) wird über [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8) bezogen. Vor der Weitergabe eines Binär-Builds die Lizenzen der einzelnen nativen Bibliotheken und die Vorgaben zur Bereitstellung ihres Quellcodes prüfen. Bestandteile und offene Fragen stehen in [docs/lizenzen.md](docs/lizenzen.md).

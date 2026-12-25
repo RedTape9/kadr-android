@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="multi_title">Birden çok kanal</string>
+    <string name="multi_watch">Aynı anda izle</string>
+    <string name="multi_more">Yanında başka kanallar izle</string>
+    <string name="multi_add">Kanal ekle</string>
+    <string name="multi_replace">Başka kanal</string>
+    <string name="multi_arrange">Düzeni değiştir</string>
+    <string name="multi_alone">Tek başına izle</string>
+    <string name="multi_swap">Yer değiştir</string>
+    <string name="multi_swap_hint">Şimdi değiştirilecek görüntüye dokun</string>
+    <string name="multi_remove">Kaldır</string>
+    <string name="multi_empty">Aynı anda izlemek için kanal ekle.</string>
+    <string name="multi_there">Bu kanal zaten var</string>
+    <string name="multi_failed">Erişilemiyor. Yeniden denemek için dokun.</string>
+    <string name="multi_occupied">Kaynak başka bağlantıya izin vermiyor</string>
+    <string name="multi_heard">sesli</string>
+    <string name="multi_tired">Cihaz zorlanıyor. Daha az kanal daha akıcı olabilir.</string>
+    <string name="multi_sets">Kayıtlı görünümler</string>
+    <string name="multi_save">Bu kanalları kaydet</string>
+    <string name="multi_sets_hint">Silmek için bir görünümü basılı tut.</string>
+    <string name="multi_saved">Görünümler güncellendi</string>
+    <string name="multi_delete_confirm">Bu görünüm silinsin mi?</string>
+    <plurals name="multi_most">
+        <item quantity="one">Bu cihaz %1$d kanal gösterebilir</item>
+        <item quantity="other">Bu cihaz aynı anda %1$d kanal gösterebilir</item>
+    </plurals>
+</resources>

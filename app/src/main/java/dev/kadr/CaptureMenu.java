@@ -41,7 +41,7 @@ final class CaptureMenu extends PlayerMenu {
 
     private String name(long time, String extension) {
         return MediaFormats.file(
-                Texts.title(screen, service().current()), Math.max(0, time), extension);
+                service().title(), Math.max(0, time), extension);
     }
 
     private void takeScreenshot() {

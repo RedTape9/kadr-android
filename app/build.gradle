@@ -11,6 +11,24 @@ android {
         versionCode 1
         versionName '0.1.0'
     }
+    // The key comes from the environment only, see docs/release.md. Without it the debug key signs,
+    // so that the release build can be checked everywhere; the workflow never publishes such a build.
+    def keystore = System.getenv('KADR_KEYSTORE_FILE')
+    if (keystore) signingConfigs.create('owner') {
+        storeFile file(keystore)
+        storePassword System.getenv('KADR_KEYSTORE_PASSWORD')
+        keyAlias System.getenv('KADR_KEY_ALIAS')
+        keyPassword System.getenv('KADR_KEY_PASSWORD')
+    }
+    buildTypes.release.signingConfig = signingConfigs.getByName(keystore ? 'owner' : 'debug')
+    // Smaller downloads. A bundle is split by the store and does not get along with this.
+    splits.abi {
+        enable = project.hasProperty('perAbi')
+        // Otherwise there are also files for processors that LibVLC does not support.
+        reset()
+        include 'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'
+        universalApk = true
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -18,6 +36,8 @@ android {
     // The app language can differ from the languages of the system.
     bundle.language.enableSplit = false
     packaging.jniLibs.useLegacyPackaging = true
+    // For device tests that need a permission from the start.
+    if (project.hasProperty('grantAll')) installation.installOptions '-g'
     lint {
         error 'MissingTranslation', 'ExtraTranslation', 'HardcodedText', 'SetTextI18n'
     }
@@ -45,6 +65,9 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation testFixtures(project(':core'))
+    // Only for the study in docs/media3.md; not part of the app.
+    androidTestImplementation 'androidx.media3:media3-exoplayer:1.8.0'
+    androidTestImplementation 'androidx.media3:media3-exoplayer-dash:1.8.0'
     testImplementation testFixtures(project(':core'))
     testImplementation testFixtures(project(':iptv'))
     testImplementation testFixtures(project(':sources'))
