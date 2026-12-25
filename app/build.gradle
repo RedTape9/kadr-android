@@ -60,6 +60,9 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation testFixtures(project(':core'))
+    // Only for the study in docs/media3.md; not part of the app.
+    androidTestImplementation 'androidx.media3:media3-exoplayer:1.8.0'
+    androidTestImplementation 'androidx.media3:media3-exoplayer-dash:1.8.0'
     testImplementation testFixtures(project(':core'))
     testImplementation testFixtures(project(':iptv'))
     testImplementation testFixtures(project(':sources'))
