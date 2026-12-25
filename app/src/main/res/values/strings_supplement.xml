@@ -1,0 +1,8 @@
+<resources>
+    <string name="film_catalogue_ask">Complete with TMDB</string>
+    <string name="film_catalogue_asking">Asking TMDB …</string>
+    <string name="film_catalogue_used">Gaps filled with information from TMDB. The provider’s own information comes first.</string>
+    <string name="film_catalogue_remove">Remove TMDB information</string>
+    <string name="film_catalogue_nothing">TMDB doesn’t know this title.</string>
+    <string name="film_catalogue_again">Ask TMDB again</string>
+</resources>

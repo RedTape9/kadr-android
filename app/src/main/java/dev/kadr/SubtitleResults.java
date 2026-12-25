@@ -60,9 +60,11 @@ final class SubtitleResults extends PlayerMenu {
         file = tv || entry == null ? "" : entry.uri();
         MediaName name =
                 tv
-                        ? MediaName.parse(service().live.request().title())
+                        ? name(service().live.request())
                         : entry == null ? MediaName.parse("") : screen.app().metadata.name(entry);
-        MediaWork work = screen.app().metadata.work(video);
+        MediaWork work = screen.app()
+                        .metadata
+                        .work(tv ? Supplement.id(service().live.request().entry()) : video);
         Titles.Part part = null;
         if (work != null && entry != null && !tv)
             for (Titles.Title each : screen.app().metadata.titles().group(List.of(entry)))
@@ -82,6 +84,19 @@ final class SubtitleResults extends PlayerMenu {
                                     .getLocales()
                                     .get(0)
                                     .getLanguage());
+    }
+
+    private static MediaName name(LiveRequest request) {
+        if (request.episode() == null) return MediaName.parse(request.title());
+        MediaName series = MediaName.parse(request.entry().name());
+        return new MediaName(
+                MediaName.Kind.SERIES,
+                series.title(),
+                series.year(),
+                request.episode().season(),
+                request.episode().number(),
+                request.episode().number(),
+                "");
     }
 
     private void search() {

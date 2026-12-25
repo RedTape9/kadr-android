@@ -1,0 +1,8 @@
+<resources>
+    <string name="film_catalogue_ask">Compléter avec TMDB</string>
+    <string name="film_catalogue_asking">Interrogation de TMDB…</string>
+    <string name="film_catalogue_used">Informations manquantes complétées par TMDB. Celles du fournisseur sont prioritaires.</string>
+    <string name="film_catalogue_remove">Supprimer les informations de TMDB</string>
+    <string name="film_catalogue_nothing">TMDB ne connaît pas ce titre.</string>
+    <string name="film_catalogue_again">Interroger TMDB à nouveau</string>
+</resources>

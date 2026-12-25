@@ -313,6 +313,12 @@ final class LiveLayer {
             row.accept(screen.getString(R.string.iptv_variants), this::variants);
         row.accept(screen.getString(R.string.guide_title), this::guide);
         row.accept(screen.getString(R.string.iptv_buffer), this::buffer);
+        if (!live.channel()) {
+            // A film has everything that a file has.
+            row.accept(screen.getString(R.string.iptv_stream_info), this::details);
+            menus.playback.show(live.request().title(), labels, actions);
+            return;
+        }
         row.accept(screen.getString(R.string.sleep_timer), menus::timer);
         if (!live.radio())
             row.accept(

@@ -35,6 +35,22 @@ final class PlaybackMenu extends PlayerMenu {
     }
 
     void show() {
+        choose(text(R.string.playback), rows());
+    }
+
+    /** A film or programme of a TV source, whose own rows come first. */
+    void show(String title, List<String> labels, List<Runnable> actions) {
+        List<Row> rows = new ArrayList<>();
+        for (int i = 0; i < labels.size(); i++) rows.add(new Row(labels.get(i), actions.get(i)));
+        rows.addAll(rows());
+        choose(title, rows);
+    }
+
+    private boolean tv() {
+        return service().live.active();
+    }
+
+    private List<Row> rows() {
         Playback p = policy();
         long left = p.remaining(SystemClock.elapsedRealtime());
         List<Row> rows = new ArrayList<>();
@@ -44,7 +60,7 @@ final class PlaybackMenu extends PlayerMenu {
         rows.add(row(R.string.chapters, this::chapters));
         if (open && engine().duration() > 0) rows.add(row(R.string.marks, new MarksMenu(screen)::show));
         rows.add(row(loopLabel(p), this::loop));
-        if (open && capture.canClip()) rows.add(row(R.string.clip_save, capture::clip));
+        if (open && !tv() && capture.canClip()) rows.add(row(R.string.clip_save, capture::clip));
         rows.add(
                 new Row(
                         text(R.string.repeat_mode, repeats()[p.repeat.ordinal()]),
@@ -53,7 +69,7 @@ final class PlaybackMenu extends PlayerMenu {
                                         text(R.string.repeat),
                                         repeats(),
                                         i -> p.repeat = Playback.Repeat.values()[i])));
-        rows.add(
+        if (!tv()) rows.add(
                 row(
                         R.string.queue_shuffle,
                         () -> {
@@ -86,13 +102,15 @@ final class PlaybackMenu extends PlayerMenu {
                         screen.statistics::toggle));
         rows.add(row(R.string.kids_mode, new KidsMenu(screen)::show));
         rows.add(row(R.string.gestures_menu, this::gestures));
-        choose(text(R.string.playback), rows);
+        return rows;
     }
 
+    /** What follows a film of a TV source is not in the queue. */
     private String[] repeats() {
-        return new String[] {
-            text(R.string.repeat_off), text(R.string.repeat_one), text(R.string.repeat_all)
-        };
+        String off = text(R.string.repeat_off), one = text(R.string.repeat_one);
+        return tv()
+                ? new String[] {off, one}
+                : new String[] {off, one, text(R.string.repeat_all)};
     }
 
     private void background() {
@@ -106,7 +124,8 @@ final class PlaybackMenu extends PlayerMenu {
 
     private void decoder() {
         service().preferences.chooseHardware(!service().preferences.hardware());
-        session().select(session().current());
+        if (tv()) service().live.restart();
+        else session().select(session().current());
     }
 
     private void gestures() {
@@ -153,31 +172,53 @@ final class PlaybackMenu extends PlayerMenu {
     }
 
     private void bookmarks() {
-        Video video = service().current();
-        if (video == null) return;
+        String name = current();
+        if (name == null) return;
         List<Row> rows = new ArrayList<>();
-        rows.add(new Row("＋  " + text(R.string.bookmark_add), () -> addBookmark(video)));
-        for (long time : video.marks())
-            rows.add(new Row(Playback.time(time), () -> bookmark(video, time)));
+        rows.add(new Row("＋  " + text(R.string.bookmark_add), () -> addBookmark(name)));
+        for (long time : marks())
+            rows.add(new Row(Playback.time(time), () -> bookmark(name, time)));
         choose(text(R.string.bookmarks), rows);
     }
 
-    private void addBookmark(Video video) {
-        if (!video.uri().equals(session().current())) return;
+    /** Under which name bookmarks are kept, or null if they cannot be. */
+    private String current() {
+        if (tv()) return service().live.request().name();
+        Video video = service().current();
+        return video == null ? null : video.uri();
+    }
+
+    private List<Long> marks() {
+        return tv() ? films().of(current()) : service().current().marks();
+    }
+
+    private FilmMarks films() {
+        return new FilmMarks(screen);
+    }
+
+    private void flip(String name, long time) {
+        if (tv()) films().flip(name, time);
+        else screen.app().library.mark(name, time);
+    }
+
+    private void addBookmark(String name) {
+        if (!name.equals(current())) return;
         long time = Math.max(0, engine().position());
-        if (!video.marks().contains(time)) screen.app().library.mark(video.uri(), time);
+        if (!marks().contains(time)) flip(name, time);
         screen.message(text(R.string.bookmark_added, Playback.time(time)));
     }
 
-    private void bookmark(Video video, long time) {
-        if (!video.uri().equals(session().current())) return;
+    private void bookmark(String name, long time) {
+        if (!name.equals(current())) return;
         choose(
                 Playback.time(time),
                 List.of(
                         row(R.string.bookmark_open, () -> session().seek(time)),
                         row(
                                 R.string.bookmark_delete,
-                                () -> screen.app().library.mark(video.uri(), time))));
+                                () -> {
+                                    if (name.equals(current())) flip(name, time);
+                                })));
     }
 
     private void chapters() {

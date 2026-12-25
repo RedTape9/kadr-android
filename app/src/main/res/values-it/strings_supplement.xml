@@ -1,0 +1,8 @@
+<resources>
+    <string name="film_catalogue_ask">Completa con TMDB</string>
+    <string name="film_catalogue_asking">Richiesta a TMDB…</string>
+    <string name="film_catalogue_used">Lacune colmate con informazioni di TMDB. Quelle del fornitore hanno la precedenza.</string>
+    <string name="film_catalogue_remove">Rimuovi le informazioni di TMDB</string>
+    <string name="film_catalogue_nothing">TMDB non conosce questo titolo.</string>
+    <string name="film_catalogue_again">Chiedi di nuovo a TMDB</string>
+</resources>
