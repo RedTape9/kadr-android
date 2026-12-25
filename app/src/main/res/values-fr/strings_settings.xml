@@ -20,7 +20,7 @@
     <string name="scale_default">Format d’image par défaut</string>
     <string name="decoder">Décodeur</string>
     <string name="decoder_summary">Le mode logiciel aide avec les fichiers difficiles, mais consomme plus d’énergie</string>
-    <string name="decoder_option_auto">Automatique</string>
+    <string name="decoder_option_auto">Matériel, logiciel en cas d’échec</string>
     <string name="decoder_option_software">Logiciel</string>
     <string name="reconnect">Essais de reconnexion</string>
     <string name="reconnect_summary">Quand un flux réseau est interrompu</string>

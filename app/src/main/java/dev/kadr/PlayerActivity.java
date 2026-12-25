@@ -40,6 +40,7 @@ public final class PlayerActivity extends Screen {
     private PlayerMenus menus;
     PlayerPanel panel;
     private SmallWindow window;
+    private FrameRate rate;
     private PlayerKeys keys;
     private KidsLayer kids;
     StatisticsOverlay statistics;
@@ -84,6 +85,7 @@ public final class PlayerActivity extends Screen {
         stage.addView(controls);
         menus = new PlayerMenus(this);
         window = new SmallWindow(this);
+        rate = new FrameRate(this);
         keys = new PlayerKeys(this, menus);
         touches(new LiveGestures(this, stage));
         buildControls();
@@ -207,6 +209,7 @@ public final class PlayerActivity extends Screen {
             }
             if (!service.continues() && !service.mini) service.pause();
             service.engine.findRenderers(false);
+            rate.reset();
             service.engine.detach(surface);
             boolean goesOn =
                     service.mini || service.continues() && service.session.needsAudio();
@@ -626,6 +629,7 @@ public final class PlayerActivity extends Screen {
         boolean playing = session.active(), failed = session.failure() != null;
         stage.setKeepScreenOn(playing);
         window.update();
+        rate.update();
         if (failed) panel.close();
         boolean quiet = locked || panel.open() || isInPictureInPictureMode();
         if ((failed || session.ended()) && !quiet) controls.setVisibility(View.VISIBLE);

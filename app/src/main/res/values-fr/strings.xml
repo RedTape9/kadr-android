@@ -130,8 +130,6 @@
     <string name="background_menu_off">"Son en arrière-plan  ·  non"</string>
     <string name="background_on">Son en arrière-plan activé</string>
     <string name="background_off">Son en arrière-plan désactivé</string>
-    <string name="decoder_auto">"Décodeur  ·  automatique"</string>
-    <string name="decoder_software">"Décodeur  ·  logiciel"</string>
     <string name="gestures">Gestes</string>
     <string name="gestures_menu">Commandes gestuelles</string>
     <string name="gestures_help">Touchez deux fois les bords pour sauter de %1$s, le centre pour mettre en pause.\n\nBalayez horizontalement pour avancer ou reculer. Balayez verticalement à gauche pour la luminosité, à droite pour le volume.</string>

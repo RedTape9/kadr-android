@@ -96,6 +96,13 @@ final class VlcEngine implements VideoEngine {
         applyPicture();
     }
 
+    @Override
+    public Surface surface() {
+        if (video == null || texture) return null;
+        View view = video.findViewById(org.videolan.R.id.surface_video);
+        return view instanceof SurfaceView picture ? picture.getHolder().getSurface() : null;
+    }
+
     private View pictureTexture() {
         return video == null ? null : video.findViewById(org.videolan.R.id.texture_video);
     }
@@ -178,7 +185,9 @@ final class VlcEngine implements VideoEngine {
                 VlcOptions.media(options).forEach(media::addOption);
                 VlcOptions.login(source, access.login()).forEach(media::addOption);
                 VlcMedia.subtitles(access.subtitles()).forEach(media::addSlave);
-                media.setHWDecoderEnabled(VlcOptions.hardware(options) && !processing.needsSoftware(), false);
+                boolean hardware =
+                        VlcOptions.hardware(options) && !processing.needsSoftware();
+                media.setHWDecoderEnabled(hardware, hardware && options.strict());
                 player.setMedia(media);
             } finally {
                 media.release();

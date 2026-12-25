@@ -18,7 +18,7 @@
     <string name="scale_default">Standardbildformat</string>
     <string name="decoder">Decoder</string>
     <string name="decoder_summary">Software hilft bei schwierigen Dateien, verbraucht aber mehr Strom</string>
-    <string name="decoder_option_auto">Automatisch</string>
+    <string name="decoder_option_auto">Hardware, bei Fehlern Software</string>
     <string name="decoder_option_software">Software</string>
     <string name="reconnect">Neuverbindungsversuche</string>
     <string name="reconnect_summary">Wenn ein Netzwerkstream abbricht</string>

@@ -51,6 +51,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     /** What the current video was opened with. */
     private MediaOptions opened;
 
+    private final DecoderRescue rescue = new DecoderRescue();
+
     private final BroadcastReceiver unplugged =
             new BroadcastReceiver() {
                 public void onReceive(Context context, Intent intent) {
@@ -69,9 +71,48 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     /** Decoding follows the settings and the menu. */
     private MediaOptions options() {
         MediaOptions general =
-                options.withHardware(preferences.hardware())
+                options.withDecoder(decoder())
                         .withDeinterlace(settings.get(PicturePreferences.DEINTERLACE));
         return live.options(general);
+    }
+
+    Decoder decoder() {
+        boolean helped = automatic() && rescue.software(session.current());
+        return helped ? Decoder.SOFTWARE : preferences.decoder();
+    }
+
+    private boolean automatic() {
+        return preferences.decoder() == Decoder.AUTO;
+    }
+
+    /** Decodes in software from now on, if the hardware is to blame for the failure. */
+    private boolean recover() {
+        Failure failure = session.failure();
+        boolean allowed = automatic() && hardware();
+        if (failure == null || !rescue.failed(session.current(), failure, allowed)) return false;
+        restart();
+        return true;
+    }
+
+    private void restart() {
+        Toast.makeText(this, R.string.decoder_switched, Toast.LENGTH_LONG).show();
+        reload();
+        changed();
+    }
+
+    /** Some decoders do not fail but never deliver a picture. */
+    private void watchPicture(long now) {
+        boolean visible =
+                engine.playing()
+                        && engine.renderer() == null
+                        && engine.selected(Track.Kind.VIDEO) != Track.NONE
+                        && (mini || app().front() instanceof PlayerActivity);
+        int pictures =
+                engine.statistics()
+                        .map(found -> found.decodedVideo() + found.displayedPictures())
+                        .orElse(1);
+        boolean allowed = automatic() && hardware();
+        if (rescue.blind(session.current(), visible, pictures, allowed, now)) restart();
     }
 
     MediaOptions opened() {
@@ -220,7 +261,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                             new SourceEngine(
                                     engine, app().network, library, this, preferences::resumes),
                             this::requestFocus,
-                            uri -> opened = options(),
+                            uri -> {
+                                rescue.forget(uri);
+                                return opened = options();
+                            },
                             preferences);
             live = new LiveTv(this, app().iptv, session, shifted, handler, this::changed);
             session.attempts(settings.get(Preferences.RECONNECT));
@@ -254,6 +298,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                     episodes.tick(SystemClock.elapsedRealtime());
                     live.check(SystemClock.elapsedRealtime());
                     if (engine.playing()) preferences.playing();
+                    watchPicture(SystemClock.elapsedRealtime());
                     if (!state().equals(shown)) changed();
                     if (++ticks % 40 == 0 && engine.playing()) {
                         session.checkpoint();
@@ -354,6 +399,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     public void failed(Failure cause) {
         String uri = session.current();
         session.failed(cause, SystemClock.elapsedRealtime());
+        if (recover()) return;
         live.check(SystemClock.elapsedRealtime());
         changed();
         boolean waits = uri != null && uri.equals(session.current()) && !live.exclusive();
@@ -365,7 +411,11 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         checks.execute(
                 () -> {
                     Failure cause = SourceCheck.of(uri, used);
-                    handler.post(() -> session.diagnosed(uri, cause));
+                    handler.post(
+                            () -> {
+                                session.diagnosed(uri, cause);
+                                recover();
+                            });
                 });
     }
 

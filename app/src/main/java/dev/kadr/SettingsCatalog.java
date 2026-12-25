@@ -59,15 +59,14 @@ final class SettingsCatalog {
                 choice(
                         R.string.decoder,
                         R.string.decoder_summary,
-                        Arrays.asList(true, false),
-                        (context, hardware) ->
-                                context.getString(
-                                        hardware
-                                                ? R.string.decoder_option_auto
-                                                : R.string.decoder_option_software),
-                        screen -> screen.app().settings.get(Preferences.HARDWARE),
-                        (screen, hardware) ->
-                                screen.app().settings.set(Preferences.HARDWARE, hardware)),
+                        Arrays.asList(Decoder.values()),
+                        Texts::decoder,
+                        screen -> Decoder.of(screen.app().settings),
+                        (screen, decoder) -> decoder.save(screen.app().settings)),
+                toggle(
+                        R.string.frame_rate,
+                        R.string.frame_rate_summary,
+                        PicturePreferences.FRAME_RATE),
                 range(
                         R.string.reconnect,
                         R.string.reconnect_summary,

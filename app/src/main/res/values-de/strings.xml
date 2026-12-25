@@ -126,8 +126,6 @@
     <string name="background_menu_off">"Hintergrundton  ·  aus"</string>
     <string name="background_on">Hintergrundton an</string>
     <string name="background_off">Hintergrundton aus</string>
-    <string name="decoder_auto">"Decoder  ·  automatisch"</string>
-    <string name="decoder_software">"Decoder  ·  Software"</string>
     <string name="gestures">Gesten</string>
     <string name="gestures_menu">Gestensteuerung</string>
     <string name="gestures_help">Doppeltippen am Rand springt %1$s, in der Mitte pausiert es.\n\nHorizontal wischen, um zu spulen. Vertikal wischen ändert links die Helligkeit, rechts die Lautstärke.</string>

@@ -317,14 +317,10 @@ final class LiveLayer {
                                     .set(Preferences.BACKGROUND, !screen.service.background()));
         row.accept(
                 screen.getString(
-                        screen.service.preferences.hardware()
-                                ? R.string.decoder_auto
-                                : R.string.decoder_software),
-                () -> {
-                    PlaybackPreferences preferences = screen.service.preferences;
-                    preferences.chooseHardware(!preferences.hardware());
-                    live.restart();
-                });
+                        R.string.labeled,
+                        screen.getString(R.string.decoder),
+                        Texts.decoder(screen, screen.service.preferences.decoder())),
+                menus.playback::decoder);
         row.accept(screen.getString(R.string.iptv_stream_info), this::details);
         menus.choose(
                 live.request().title(),

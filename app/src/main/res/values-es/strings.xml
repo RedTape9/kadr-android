@@ -130,8 +130,6 @@
     <string name="background_menu_off">"Audio en segundo plano  ·  no"</string>
     <string name="background_on">Audio en segundo plano activado</string>
     <string name="background_off">Audio en segundo plano desactivado</string>
-    <string name="decoder_auto">"Decodificador  ·  automático"</string>
-    <string name="decoder_software">"Decodificador  ·  software"</string>
     <string name="gestures">Gestos</string>
     <string name="gestures_menu">Control por gestos</string>
     <string name="gestures_help">Doble toque en los bordes para saltar %1$s, en el centro para pausar.\n\nDeslice en horizontal para avanzar o retroceder. Deslice en vertical a la izquierda para el brillo y a la derecha para el volumen.</string>

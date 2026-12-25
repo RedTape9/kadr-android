@@ -9,6 +9,7 @@ class FakeVideoEngine extends FakeEngine implements VideoEngine {
     boolean released;
     ViewGroup container;
     Bitmap frame;
+    android.view.Surface surface;
 
     FakeVideoEngine(Listener listener) {
         super(listener);
@@ -17,6 +18,11 @@ class FakeVideoEngine extends FakeEngine implements VideoEngine {
     @Override
     public void attach(ViewGroup container) {
         this.container = container;
+    }
+
+    @Override
+    public android.view.Surface surface() {
+        return surface;
     }
 
     @Override

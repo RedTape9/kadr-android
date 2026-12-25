@@ -102,6 +102,15 @@ final class Texts {
         };
     }
 
+    static String decoder(Context context, Decoder decoder) {
+        return context.getString(
+                switch (decoder) {
+                    case AUTO -> R.string.decoder_option_auto;
+                    case HARDWARE -> R.string.decoder_option_hardware;
+                    case SOFTWARE -> R.string.decoder_option_software;
+                });
+    }
+
     static String count(Context context, long value) {
         return NumberFormat.getIntegerInstance(locale(context)).format(value);
     }

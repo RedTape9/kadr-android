@@ -18,7 +18,7 @@
     <string name="scale_default">Default scale</string>
     <string name="decoder">Decoder</string>
     <string name="decoder_summary">Software helps with difficult files but uses more power</string>
-    <string name="decoder_option_auto">Automatic</string>
+    <string name="decoder_option_auto">Hardware, software if it fails</string>
     <string name="decoder_option_software">Software</string>
     <string name="reconnect">Reconnect attempts</string>
     <string name="reconnect_summary">When a network stream breaks off</string>

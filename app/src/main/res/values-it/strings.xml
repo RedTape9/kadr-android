@@ -130,8 +130,6 @@
     <string name="background_menu_off">"Audio in background  ·  no"</string>
     <string name="background_on">Audio in background attivo</string>
     <string name="background_off">Audio in background disattivato</string>
-    <string name="decoder_auto">"Decoder  ·  automatico"</string>
-    <string name="decoder_software">"Decoder  ·  software"</string>
     <string name="gestures">Gesti</string>
     <string name="gestures_menu">Controllo con gesti</string>
     <string name="gestures_help">Doppio tocco ai bordi per saltare di %1$s, al centro per mettere in pausa.\n\nScorri in orizzontale per spostarti nel video. Scorri in verticale a sinistra per la luminosità, a destra per il volume.</string>

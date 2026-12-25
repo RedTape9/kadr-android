@@ -12,6 +12,9 @@ public class FakeEngine implements MediaEngine {
     public final List<Long> offsets = new ArrayList<>();
     public MediaOptions options;
     public long length = 60_000, time;
+    /** Of the video track, or 0 if the media does not say. */
+    public float frames;
+    public int pictures = 10;
     public boolean ducked;
     private boolean open, running, recording;
     private float speed = 1;
@@ -173,7 +176,8 @@ public class FakeEngine implements MediaEngine {
     public List<Track> tracks(Track.Kind kind) {
         if (!open) return List.of();
         return switch (kind) {
-            case VIDEO -> List.of(new Track(kind, 0, "Video"));
+            case VIDEO ->
+                    List.of(new Track(kind, 0, "Video", "", "", 0, 0, 0, 0, 0, frames));
             case AUDIO -> List.of(new Track(kind, 1, "One"), new Track(kind, 2, "Two"));
             case SUBTITLE -> List.of(new Track(kind, 3, "Text"));
         };
@@ -324,7 +328,7 @@ public class FakeEngine implements MediaEngine {
     @Override
     public Optional<Statistics> statistics() {
         return open
-                ? Optional.of(new Statistics(1_000_000, 900_000, 10, 10, 10, 0, 0, 0, 0))
+                ? Optional.of(new Statistics(1_000_000, 900_000, pictures, 10, pictures, 0, 0, 0, 0))
                 : Optional.empty();
     }
 

@@ -21,7 +21,7 @@
     <string name="scale_default">Типовий формат зображення</string>
     <string name="decoder">Декодер</string>
     <string name="decoder_summary">Програмний допомагає зі складними файлами, але споживає більше енергії</string>
-    <string name="decoder_option_auto">Автоматичний</string>
+    <string name="decoder_option_auto">Апаратний, у разі помилки програмний</string>
     <string name="decoder_option_software">Програмний</string>
     <string name="reconnect">Спроби повторного підключення</string>
     <string name="reconnect_summary">Коли мережевий потік переривається</string>

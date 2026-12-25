@@ -73,10 +73,10 @@ final class PlaybackMenu extends PlayerMenu {
                                 : R.string.background_menu_off,
                         this::background));
         rows.add(
-                row(
-                        service().preferences.hardware()
-                                ? R.string.decoder_auto
-                                : R.string.decoder_software,
+                new Row(
+                        labeled(
+                                R.string.decoder,
+                                Texts.decoder(screen, service().preferences.decoder())),
                         this::decoder));
         if (open) rows.add(row(R.string.screenshot, capture::screenshot));
         rows.add(row(R.string.info, new InfoMenu(screen)::show));
@@ -105,9 +105,18 @@ final class PlaybackMenu extends PlayerMenu {
                                 : R.string.background_off));
     }
 
-    private void decoder() {
-        service().preferences.chooseHardware(!service().preferences.hardware());
-        session().select(session().current());
+    void decoder() {
+        List<Row> rows = new ArrayList<>();
+        for (Decoder decoder : Decoder.values())
+            rows.add(
+                    new Row(
+                            (decoder == service().preferences.decoder() ? "✓  " : "")
+                                    + Texts.decoder(screen, decoder),
+                            () -> {
+                                service().preferences.chooseDecoder(decoder);
+                                service().reload();
+                            }));
+        choose(text(R.string.decoder), rows);
     }
 
     private void gestures() {
