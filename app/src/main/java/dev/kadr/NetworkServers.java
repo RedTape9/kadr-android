@@ -81,6 +81,11 @@ final class NetworkServers {
         return new Login(parts[0], parts.length < 2 ? "" : parts[1]);
     }
 
+    /** Whether there is a login that cannot be decrypted any more. */
+    boolean unreadable(long id) {
+        return secrets.contains(secret(id)) && secrets.get(secret(id)) == null;
+    }
+
     void remove(long id) {
         db.delete("servers", "id = ?", new String[] {String.valueOf(id)});
         secrets.remove(secret(id));

@@ -31,4 +31,17 @@ public class AboutLayoutTest extends Layouts {
                 .performClick();
         layout(Views.dialog(), "dialog-license-notice");
     }
+
+    @Test
+    public void settingUpTheExchangeFitsOnNarrowPhone() throws Exception {
+        SettingsActivity settings =
+                Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        SyncSettings.result(
+                settings,
+                31,
+                android.app.Activity.RESULT_OK,
+                new android.content.Intent()
+                        .setData(android.net.Uri.parse("content://files/kadr-sync.json")));
+        layout(Views.dialog(), "dialog-sync");
+    }
 }

@@ -248,6 +248,18 @@ final class Network {
                 });
     }
 
+    /** For the exchange with other devices. Its methods block. */
+    ServersSync sync() {
+        return new ServersSync(saved(), open::clear);
+    }
+
+    /** Where the devices of the user exchange their data. Blocks. */
+    WebDavFile file(long server, String name) throws SourceException {
+        Server target = saved().find(server);
+        if (target == null) throw new SourceException(Reason.NOT_FOUND);
+        return new WebDavFile(web, target.address(), saved().login(server), name);
+    }
+
     /** Names videos that may be played next without being in the library yet. */
     void remember(Map<String, String> titles) {
         this.titles.clear();

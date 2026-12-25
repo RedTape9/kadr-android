@@ -94,6 +94,11 @@ final class KeystoreSecrets implements SecretStore {
         }
     }
 
+    @Override
+    public boolean contains(String name) {
+        return values.contains(name);
+    }
+
     public void remove(String name) {
         values.edit().remove(name).commit();
     }

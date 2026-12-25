@@ -24,6 +24,7 @@ final class SettingsCatalog {
                 PlayerSettings.kids(),
                 PlayerSettings.privacy(),
                 backup(),
+                SyncSettings.page(),
                 AboutSettings.page());
     }
 

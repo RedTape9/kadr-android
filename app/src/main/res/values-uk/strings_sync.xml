@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync">Синхронізація</string>
+    <string name="sync_place">Спільне сховище</string>
+    <string name="sync_place_summary">Зашифрований файл на сервері WebDAV або в будь-якому місці, доступному Android, підтримує однакові джерела, обране, порядок і прогрес на всіх пристроях. Обліковий запис не потрібен.</string>
+    <string name="sync_off">Не налаштовано</string>
+    <string name="sync_now">Синхронізувати зараз</string>
+    <string name="sync_last">Остання: %1$s</string>
+    <string name="sync_running">Синхронізація…</string>
+    <string name="sync_done">Синхронізацію завершено</string>
+    <string name="sync_auto">Синхронізувати автоматично</string>
+    <string name="sync_auto_summary">Під час відкриття та закриття застосунку</string>
+    <string name="sync_stop">Вимкнути синхронізацію</string>
+    <string name="sync_stop_confirm">Дані на цьому пристрої збережуться. Зашифрований файл залишиться для інших пристроїв.</string>
+    <string name="sync_file_new">Новий файл…</string>
+    <string name="sync_file_open">Наявний файл…</string>
+    <string name="sync_lock_note">На всіх пристроях потрібен той самий пароль. Ним усе шифрується до надсилання з пристрою. Без пароля файл не прочитає ніхто.</string>
+    <string name="sync_begin">Налаштувати</string>
+    <string name="sync_damaged">Цей файл створено не Kadr або його пошкоджено. Його не змінено.</string>
+    <string name="sync_newer">Інший пристрій використовує новішу версію Kadr. Спершу потрібно оновити застосунок тут.</string>
+</resources>

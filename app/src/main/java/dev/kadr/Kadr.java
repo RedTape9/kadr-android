@@ -29,6 +29,7 @@ public final class Kadr extends Application {
     Network network;
     ProgressReports reports;
     Downloads downloads;
+    DeviceSync devices;
     ServerFinder.Factory finders = ServerFinder::new;
     VideoEngine.Factory engines = VlcEngine::new;
     /** Shared by everything that needs protection. */
@@ -142,6 +143,10 @@ public final class Kadr extends Application {
                         new DownloadFolder(this, settings),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor());
+        unregisterActivityLifecycleCallbacks(devices);
+        devices =
+                new DeviceSync(this, network, iptv, new KeystoreSecrets(this), Workers.single());
+        registerActivityLifecycleCallbacks(devices);
         plan();
         storage.loadMedia(
                 saved -> {
