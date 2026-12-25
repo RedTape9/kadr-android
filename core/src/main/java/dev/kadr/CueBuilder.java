@@ -5,7 +5,7 @@ import java.util.*;
 
 /** Turns the pieces of a text track into subtitles. */
 final class CueBuilder {
-    private static final int MOST = 100_000;
+    private static final int MOST = 100_000, LONGEST = 64 << 10, ALL = 16 << 20;
     /** For pieces that do not say when they end. */
     private static final long USUAL = 5000;
 
@@ -13,7 +13,7 @@ final class CueBuilder {
     private final String language;
     private final Captions.Ass styles;
     private final TreeMap<Long, List<Cue>> cues = new TreeMap<>();
-    private int count;
+    private int count, size;
 
     /**
      * @param header of the track; for SubStation Alpha it contains the styles
@@ -30,7 +30,8 @@ final class CueBuilder {
      * @param end -1 if unknown
      */
     void add(long start, long end, byte[] data) {
-        if (count >= MOST || start < 0) return;
+        if (count >= MOST || start < 0 || data.length > LONGEST || size > ALL) return;
+        size += data.length;
         byte[] text = format == TextTracks.Format.TIMED ? timed(data) : data;
         int length = text.length;
         while (length > 0 && text[length - 1] == 0) length--;

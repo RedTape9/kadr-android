@@ -215,6 +215,13 @@ final class Matroska extends TextTracks {
     }
 
     @Override
+    public boolean indexed(int index) throws IOException {
+        for (Point point : points())
+            if (point.track() == entries.get(index).number()) return true;
+        return false;
+    }
+
+    @Override
     public void read(int index, long near, BooleanSupplier going, Listener listener)
             throws IOException {
         Entry entry = entries.get(index);
@@ -264,7 +271,7 @@ final class Matroska extends TextTracks {
                                             if (value.id() == 0xF1) place[1] = number(value);
                                             if (value.id() == 0xF0) place[2] = number(value);
                                         });
-                                if (place[1] >= 0)
+                                if (place[1] >= 0 && result.size() < ENTRIES)
                                     result.add(
                                             new Point(
                                                     time[0], place[0], base + place[1], place[2]));

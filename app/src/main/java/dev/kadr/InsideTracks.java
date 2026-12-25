@@ -1,18 +1,21 @@
 package dev.kadr;
 
-import android.content.Context;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
+
+import dev.kadr.iptv.Task;
+import dev.kadr.sources.*;
 
 import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
-import java.util.List;
+import java.util.*;
 import java.util.function.BooleanSupplier;
 
 /**
- * Text tracks inside files on this device. Streams are left to the engine: finding the text would
- * take thousands of requests, and many servers allow a single connection only.
+ * Text tracks inside files on this device and on saved servers. On servers only if the file says
+ * where the text is, because searching would take thousands of requests. Streams are left to the
+ * engine: many of their servers allow a single connection only.
  */
 final class InsideTracks {
     private static final String NAME = "inside:";
@@ -20,7 +23,7 @@ final class InsideTracks {
     private InsideTracks() {}
 
     static boolean possible(String uri) {
-        return uri.startsWith("content://");
+        return uri.startsWith("content://") || SourceAddress.parse(uri) != null;
     }
 
     static String name(int index) {
@@ -39,12 +42,26 @@ final class InsideTracks {
     }
 
     /** Files that cannot be read this way are no problem; the engine may still know them. */
-    private static void open(Context context, String uri, Work work) {
+    private static void open(Kadr app, String uri, Work work) {
+        try {
+            SourceAddress remote = SourceAddress.parse(uri);
+            if (remote == null) local(app, uri, work);
+            else remote(app, remote, work);
+        } catch (IOException | RuntimeException unreadable) {
+            /* What was found so far stays. */
+        }
+    }
+
+    private static void work(TextTracks tracks, Work work) throws IOException {
+        if (tracks != null) work.run(tracks);
+    }
+
+    private static void local(Kadr app, String uri, Work work) throws IOException {
         try (ParcelFileDescriptor file =
-                        context.getContentResolver().openFileDescriptor(Uri.parse(uri), "r");
+                        app.getContentResolver().openFileDescriptor(Uri.parse(uri), "r");
                 FileInputStream in = new FileInputStream(file.getFileDescriptor())) {
             FileChannel channel = in.getChannel();
-            TextTracks tracks =
+            work(
                     TextTracks.open(
                             new TextTracks.Source() {
                                 public long size() throws IOException {
@@ -54,30 +71,60 @@ final class InsideTracks {
                                 public int read(long position, byte[] to) throws IOException {
                                     return channel.read(ByteBuffer.wrap(to), position);
                                 }
-                            });
-            if (tracks != null) work.run(tracks);
-        } catch (IOException | RuntimeException unreadable) {
-            /* What was found so far stays. */
+                            }),
+                    work);
+        }
+    }
+
+    private static void remote(Kadr app, SourceAddress video, Work work) throws IOException {
+        Task task = new Task();
+        Content content = app.network.content(video, task);
+        if (content == null) return;
+        try (RangeReader reader = new RangeReader(content, task)) {
+            work(
+                    TextTracks.open(
+                            new TextTracks.Source() {
+                                public long size() throws IOException {
+                                    return reader.size();
+                                }
+
+                                public int read(long position, byte[] to) throws IOException {
+                                    return reader.read(position, to);
+                                }
+                            }),
+                    work);
         }
     }
 
     /** All subtitle tracks, also those that are pictures; empty if unknown. Blocks. */
-    static List<TextTracks.Info> list(Context context, String uri) {
-        List<List<TextTracks.Info>> found = new java.util.ArrayList<>(List.of(List.of()));
-        open(context, uri, tracks -> found.set(0, tracks.infos()));
-        return found.get(0);
+    static List<TextTracks.Info> list(Kadr app, String uri) {
+        List<TextTracks.Info> found = new ArrayList<>();
+        boolean remote = SourceAddress.parse(uri) != null;
+        open(
+                app,
+                uri,
+                tracks -> {
+                    List<TextTracks.Info> all = new ArrayList<>();
+                    for (TextTracks.Info info : tracks.infos())
+                        all.add(
+                                remote && info.text() && !tracks.indexed(info.index())
+                                        ? info.withoutText()
+                                        : info);
+                    found.addAll(all);
+                });
+        return found;
     }
 
     /** Blocks until everything was found or nobody wants more. */
     static void read(
-            Context context,
+            Kadr app,
             String uri,
             int index,
             long near,
             BooleanSupplier going,
             TextTracks.Listener listener) {
         open(
-                context,
+                app,
                 uri,
                 tracks -> {
                     if (index < tracks.infos().size()) tracks.read(index, near, going, listener);

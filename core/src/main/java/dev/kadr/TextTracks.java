@@ -26,7 +26,12 @@ public abstract class TextTracks {
      * @param language a tag, or empty if unknown
      */
     public record Info(
-            int index, String language, String name, boolean forced, boolean text, boolean styled) {}
+            int index, String language, String name, boolean forced, boolean text, boolean styled) {
+        /** Leaves the track to the engine. */
+        public Info withoutText() {
+            return new Info(index, language, name, forced, false, styled);
+        }
+    }
 
     /** Learns about what was found so far; false ends the search. */
     public interface Listener {
@@ -48,6 +53,9 @@ public abstract class TextTracks {
 
     /** All subtitle tracks in the order of the file. */
     public abstract List<Info> infos();
+
+    /** Whether the file says where the text of a track is, so that nobody has to search for it. */
+    public abstract boolean indexed(int index) throws IOException;
 
     /**
      * Reads one track. Starts near the given time, because that is needed first.

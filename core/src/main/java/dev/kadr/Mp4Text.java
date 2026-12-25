@@ -155,6 +155,11 @@ final class Mp4Text extends TextTracks {
     }
 
     @Override
+    public boolean indexed(int index) {
+        return true;
+    }
+
+    @Override
     public void read(int index, long near, BooleanSupplier going, Listener listener)
             throws IOException {
         Entry entry = entries.get(index);
@@ -169,6 +174,7 @@ final class Mp4Text extends TextTracks {
         long runs = file.number(entry.times.start() + 4, 4);
         long sample = 0, time = 0, group = 0, run = 0, left = 0, length = 0;
         for (long chunk = 0; chunk < chunks && sample < samples; chunk++) {
+            if (!going.getAsBoolean()) return;
             while (group + 1 < groups && file.number(entry.chunks.start() + 8 + 12 * (group + 1), 4) <= chunk + 1)
                 group++;
             long inside = file.number(entry.chunks.start() + 8 + 12 * group + 4, 4);

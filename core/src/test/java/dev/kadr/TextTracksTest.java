@@ -62,6 +62,7 @@ public class TextTracksTest {
                         new TextTracks.Info(0, "de", "", false, true, false),
                         new TextTracks.Info(1, "en", "Signs", true, true, true)),
                 tracks.infos());
+        assertTrue(tracks.indexed(0));
         assertEquals(GERMAN, texts(tracks, 0, 0));
         assertEquals(GERMAN, texts(tracks, 0, 14_500));
         assertEquals(
@@ -75,6 +76,7 @@ public class TextTracksTest {
         for (int i = 0; i < file.length - 4; i++)
             if (file[i] == 0x1C && file[i + 1] == 0x53 && (file[i + 2] & 0xff) == 0xBB && file[i + 3] == 0x6B)
                 file[i + 3] = 0x6C;
+        assertFalse(open(file).indexed(0));
         assertEquals(GERMAN, texts(open(file), 0, 0));
         assertEquals(GERMAN, texts(open(file), 0, 9000));
     }
@@ -181,6 +183,18 @@ public class TextTracksTest {
                         element(0x18538067, element(0x1654AE6B, track(1)), join(clusters.toArray())));
         assertEquals(20, texts(open(file), 0, 0).size());
         assertTrue(read + " bytes", read < file.length / 10);
+    }
+
+    @Test
+    public void hugeTextsDoNotFillTheMemory() {
+        CueBuilder builder = new CueBuilder(TextTracks.Format.PLAIN, new byte[0], "");
+        byte[] text = new byte[60_000], tooLong = new byte[70_000];
+        Arrays.fill(text, (byte) 'a');
+        Arrays.fill(tooLong, (byte) 'a');
+        builder.add(0, 1, tooLong);
+        for (int i = 1; i < 2000; i++) builder.add(i, i + 1, text);
+        int kept = builder.build().cues().size();
+        assertTrue("" + kept, kept > 100 && kept < 300);
     }
 
     @Test
