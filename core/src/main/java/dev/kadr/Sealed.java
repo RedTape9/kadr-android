@@ -11,18 +11,20 @@ import javax.crypto.spec.*;
 final class Sealed {
     private static final int ROUNDS = 310_000, FEWEST = 100_000, MOST = 2_000_000;
     private static final int KEY = 256, TAG = 128;
-    private static final byte[] PURPOSE = "kadr-backup".getBytes(StandardCharsets.US_ASCII);
 
     private Sealed() {}
 
-    static Map<String, Object> seal(String text, char[] password) {
+    /**
+     * @param purpose has to be the same for opening, so that a file cannot pass for another kind
+     */
+    static Map<String, Object> seal(String text, char[] password, String purpose) {
         SecureRandom random = new SecureRandom();
         byte[] salt = new byte[16], start = new byte[12];
         random.nextBytes(salt);
         random.nextBytes(start);
         try {
             byte[] data =
-                    cipher(Cipher.ENCRYPT_MODE, password, salt, ROUNDS, start)
+                    cipher(Cipher.ENCRYPT_MODE, password, salt, ROUNDS, start, purpose)
                             .doFinal(text.getBytes(StandardCharsets.UTF_8));
             Base64.Encoder base64 = Base64.getEncoder();
             Map<String, Object> result = new LinkedHashMap<>();
@@ -40,7 +42,8 @@ final class Sealed {
     /**
      * @throws BackupException for a wrong password or changed data, which look the same
      */
-    static String open(Map<?, ?> sealed, char[] password) throws BackupException {
+    static String open(Map<?, ?> sealed, char[] password, String purpose)
+            throws BackupException {
         long rounds = Json.number(sealed.get("rounds"));
         if (rounds < FEWEST || rounds > MOST)
             throw new BackupException(BackupException.Reason.DAMAGED);
@@ -52,7 +55,8 @@ final class Sealed {
                                     password,
                                     base64.decode(Json.string(sealed.get("salt"))),
                                     (int) rounds,
-                                    base64.decode(Json.string(sealed.get("start"))))
+                                    base64.decode(Json.string(sealed.get("start"))),
+                                    purpose)
                             .doFinal(base64.decode(Json.string(sealed.get("data"))));
             return new String(data, StandardCharsets.UTF_8);
         } catch (AEADBadTagException wrong) {
@@ -62,7 +66,8 @@ final class Sealed {
         }
     }
 
-    private static Cipher cipher(int mode, char[] password, byte[] salt, int rounds, byte[] start)
+    private static Cipher cipher(
+            int mode, char[] password, byte[] salt, int rounds, byte[] start, String purpose)
             throws GeneralSecurityException {
         PBEKeySpec spec = new PBEKeySpec(password, salt, rounds, KEY);
         byte[] key =
@@ -72,7 +77,7 @@ final class Sealed {
         spec.clearPassword();
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(mode, new SecretKeySpec(key, "AES"), new GCMParameterSpec(TAG, start));
-        cipher.updateAAD(PURPOSE);
+        cipher.updateAAD(purpose.getBytes(StandardCharsets.US_ASCII));
         return cipher;
     }
 }

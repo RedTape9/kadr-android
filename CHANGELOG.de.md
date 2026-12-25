@@ -4,7 +4,7 @@
 
 Jede Version hat in allen drei Dateien einen Abschnitt, der genau wie `versionName` in `app/build.gradle` heißt.
 
-## 0.2.0
+## 0.1.0
 
 - Live-TV: M3U-Listen, Xtream, Stalker-Portale, FRITZ!Box, HDHomeRun, Enigma2 und TVHeadend mit Programmübersicht, Archiv und Erinnerungen
 - Filme und Serien aus IPTV-Quellen
@@ -12,9 +12,6 @@ Jede Version hat in allen drei Dateien einen Abschnitt, der genau wie `versionNa
 - Mediathek mit Ordnern, Filtern, Playlists, Import und Export
 - Player: Gesten, Equalizer, Bildeinstellungen, Bild-in-Bild, Kapitel, Clips und Kindersperre
 - Privater Bereich, App-Sperre und verschlüsselte Sicherungen
-- Sieben weitere Sprachen
+- Quellen, Favoriten und Fortschritt auf allen eigenen Geräten über eine verschlüsselte Datei
+- Zehn Sprachen
 - Abschaltbarer Hinweis auf neue Versionen
-
-## 0.1.0
-
-- Erste Version

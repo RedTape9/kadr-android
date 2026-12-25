@@ -77,8 +77,13 @@ final class DeviceSync implements Application.ActivityLifecycleCallbacks {
     void setUp(SyncPlace place, String password, Listener listener) {
         start(
                 () -> {
-                    journals.delete();
-                    SyncPlace used = exchange(place, password);
+                    SyncPlace old = place();
+                    // The old one is still needed if this fails.
+                    SyncJournal journal = JournalFile.fresh();
+                    SyncPlace used = exchange(place, password, journal);
+                    if (journal.fresh()) journals.delete();
+                    else journals.write(journal);
+                    if (old != null && !old.equals(used)) unfinished(old).clear();
                     secrets.put(PHRASE, password);
                     state.write(SERVER, Long.toString(used.server()));
                     state.write(FILE, used.file());
@@ -95,19 +100,26 @@ final class DeviceSync implements Application.ActivityLifecycleCallbacks {
                     String password = secrets.get(PHRASE);
                     // The keystore was reset; only entering it again helps.
                     if (password == null) throw new SourceException(SourceException.Reason.UNAUTHORIZED);
-                    exchange(place, password);
+                    SyncJournal journal = journals.read();
+                    try {
+                        exchange(place, password, journal);
+                    } finally {
+                        if (!journal.fresh()) journals.write(journal);
+                    }
                 },
                 listener);
     }
 
     /** The content stays here as well as there. */
     void stop() {
+        SyncPlace place = place();
         state.clear();
         problem = 0;
         worker.execute(
                 () -> {
                     secrets.remove(PHRASE);
                     journals.delete();
+                    if (place != null) unfinished(place).clear();
                 });
     }
 
@@ -196,21 +208,23 @@ final class DeviceSync implements Application.ActivityLifecycleCallbacks {
     }
 
     /** Returns the place, whose server may have got another number. */
-    private SyncPlace exchange(SyncPlace place, String password)
+    private SyncPlace exchange(SyncPlace place, String password, SyncJournal journal)
             throws IOException, BackupException {
-        SyncJournal journal = journals.read();
-        SyncPlace used = place;
-        if (journal.fresh()) used = join(place, password);
-        try {
-            syncer().run(journal, used.open(app, network), password.toCharArray());
-        } finally {
-            if (!journal.fresh()) journals.write(journal);
-        }
+        SyncPlace used = journal.fresh() ? join(place, password) : place;
+        syncer().run(journal, open(used), password.toCharArray());
         return used;
     }
 
+    private UnfinishedUpload unfinished(SyncPlace place) {
+        return new UnfinishedUpload(app.getFilesDir(), place);
+    }
+
+    private Syncer.Store open(SyncPlace place) throws IOException {
+        return new MendingStore(place.open(app, network), unfinished(place));
+    }
+
     private SyncPlace join(SyncPlace place, String password) throws IOException, BackupException {
-        Syncer.Copy copy = place.open(app, network).read();
+        Syncer.Copy copy = open(place).read();
         if (copy == null) return place;
         List<SyncItem> others = Syncer.peek(copy, password.toCharArray());
         Set<Long> used =

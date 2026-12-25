@@ -47,6 +47,10 @@ final class SyncDocument {
         return true;
     }
 
+    private static String purpose(long version) {
+        return FORMAT + "/" + version;
+    }
+
     String write(char[] password) {
         Map<String, Object> entries = new LinkedHashMap<>();
         stamps.forEach(
@@ -63,7 +67,7 @@ final class SyncDocument {
         Map<String, Object> file = new LinkedHashMap<>();
         file.put("format", FORMAT);
         file.put("version", (long) VERSION);
-        file.put("sealed", Sealed.seal(Json.write(entries), password));
+        file.put("sealed", Sealed.seal(Json.write(entries), password, purpose(VERSION)));
         return Json.write(file);
     }
 
@@ -76,7 +80,11 @@ final class SyncDocument {
             if (version > VERSION) throw new BackupException(BackupException.Reason.NEWER);
             SyncDocument result = new SyncDocument();
             Map<?, ?> entries =
-                    Json.map(Json.read(Sealed.open(Json.map(file.get("sealed")), password)));
+                    Json.map(
+                            Json.read(Sealed.open(
+                                            Json.map(file.get("sealed")),
+                                            password,
+                                            purpose(version))));
             if (entries.size() > MOST) throw new BackupException(BackupException.Reason.DAMAGED);
             entries.forEach((key, entry) -> result.add(key.toString(), Json.list(entry)));
             return result;

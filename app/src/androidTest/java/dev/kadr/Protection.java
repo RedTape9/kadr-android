@@ -68,6 +68,16 @@ record Protection(Kind kind, String license, Map<String, String> headers, Map<St
         return new Protection(Kind.CLEARKEY, "", Map.of(), keys);
     }
 
+    UUID[] keyIds() {
+        return keys.keySet().stream()
+                .map(
+                        id ->
+                                new UUID(
+                                        Long.parseUnsignedLong(id.substring(0, 16), 16),
+                                        Long.parseUnsignedLong(id.substring(16), 16)))
+                .toArray(UUID[]::new);
+    }
+
     /** The answer a licence server would give, in the form the ClearKey standard defines. */
     byte[] answer() {
         StringJoiner entries = new StringJoiner(",", "{\"keys\":[", "],\"type\":\"temporary\"}");

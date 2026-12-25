@@ -3,6 +3,8 @@ package dev.kadr;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Looper;
+import android.util.Log;
 import android.view.*;
 
 import androidx.media3.common.*;
@@ -10,8 +12,10 @@ import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.*;
 import androidx.media3.exoplayer.*;
+import androidx.media3.exoplayer.analytics.PlayerId;
 import androidx.media3.exoplayer.drm.*;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.extractor.mp4.PsshAtomUtil;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -75,6 +79,8 @@ final class Media3Engine implements VideoEngine {
 
         @Override
         public void onPlayerError(PlaybackException error) {
+            // Only the bundled and public samples of the study, so nothing private.
+            Log.w("KadrMedia3", error.getErrorCodeName(), error);
             close();
             listener.failed(cause(error));
         }
@@ -130,11 +136,52 @@ final class Media3Engine implements VideoEngine {
             protection.headers().forEach(server::setKeyRequestProperty);
             licences = server;
         } else licences = new LocalMediaDrmCallback(protection.answer());
-        return new DefaultDrmSessionManager.Builder()
-                .setUuidAndExoMediaDrmProvider(
-                        widevine ? C.WIDEVINE_UUID : C.CLEARKEY_UUID,
-                        FrameworkMediaDrm.DEFAULT_PROVIDER)
-                .build(licences);
+        DrmSessionManager manager =
+                new DefaultDrmSessionManager.Builder()
+                        .setUuidAndExoMediaDrmProvider(
+                                widevine ? C.WIDEVINE_UUID : C.CLEARKEY_UUID,
+                                FrameworkMediaDrm.DEFAULT_PROVIDER)
+                        .build(licences);
+        return protection.keys().isEmpty() ? manager : new KnownKeys(manager, protection.keyIds());
+    }
+
+    /** Streams with keys from a list seldom say themselves which ones they need. */
+    private record KnownKeys(DrmSessionManager manager, UUID[] ids) implements DrmSessionManager {
+        private Format complete(Format format) {
+            if (format.drmInitData == null) return format;
+            byte[] box = PsshAtomUtil.buildPsshAtom(C.COMMON_PSSH_UUID, ids, null);
+            DrmInitData data =
+                    new DrmInitData(
+                            new DrmInitData.SchemeData(
+                                    C.CLEARKEY_UUID, MimeTypes.VIDEO_MP4, box));
+            return format.buildUpon().setDrmInitData(data).build();
+        }
+
+        public void prepare() {
+            manager.prepare();
+        }
+
+        public void release() {
+            manager.release();
+        }
+
+        public void setPlayer(Looper looper, PlayerId player) {
+            manager.setPlayer(looper, player);
+        }
+
+        public DrmSessionReference preacquireSession(
+                DrmSessionEventListener.EventDispatcher events, Format format) {
+            return manager.preacquireSession(events, complete(format));
+        }
+
+        public DrmSession acquireSession(
+                DrmSessionEventListener.EventDispatcher events, Format format) {
+            return manager.acquireSession(events, complete(format));
+        }
+
+        public int getCryptoType(Format format) {
+            return manager.getCryptoType(complete(format));
+        }
     }
 
     private void close() {
@@ -193,7 +240,7 @@ final class Media3Engine implements VideoEngine {
     @Override
     public Set<Capability> capabilities() {
         return EnumSet.of(
-                Capability.TRACKS, Capability.SPEED, Capability.CHAPTERS, Capability.STATISTICS);
+                Capability.TRACKS, Capability.SPEED, Capability.STATISTICS);
     }
 
     @Override
@@ -407,22 +454,10 @@ final class Media3Engine implements VideoEngine {
         zoom = value;
     }
 
+    /** ExoPlayer does not read those of MKV and MP4 files. */
     @Override
     public List<Chapter> chapters() {
-        List<Chapter> result = new ArrayList<>();
-        for (Track.Kind kind : Track.Kind.values())
-            for (Tracks.Group group : groups(kind)) {
-                Metadata metadata = group.getTrackFormat(0).metadata;
-                for (int i = 0; metadata != null && i < metadata.length(); i++)
-                    if (metadata.get(i)
-                            instanceof androidx.media3.extractor.metadata.id3.ChapterFrame frame)
-                        result.add(
-                                new Chapter(
-                                        "",
-                                        frame.startTimeMs,
-                                        frame.endTimeMs - frame.startTimeMs));
-            }
-        return result;
+        return List.of();
     }
 
     @Override
@@ -431,10 +466,7 @@ final class Media3Engine implements VideoEngine {
     }
 
     @Override
-    public void chapter(int index) {
-        List<Chapter> chapters = chapters();
-        if (index >= 0 && index < chapters.size()) seek(chapters.get(index).start());
-    }
+    public void chapter(int index) {}
 
     @Override
     public Optional<Statistics> statistics() {

@@ -146,6 +146,68 @@ public class DeviceSyncTest {
         assertTrue(journals.read().fresh());
     }
 
+    /** The app can be ended after the new key was saved, but before the new file is there. */
+    @Test
+    public void journalSurvivesAnInterruptedWrite() throws Exception {
+        app.library.add(FILM, "Film");
+        app.devices.setUp(new SyncPlace(4, "", "NAS"), WORD, problem -> assertEquals(0, problem));
+        idle();
+        JournalFile journals = new JournalFile(app.getFilesDir(), fixture.secrets);
+        java.nio.file.Path file = new java.io.File(app.getFilesDir(), "sync.bin").toPath();
+        SyncJournal journal = journals.read();
+        for (int i = 0; i < 2; i++) {
+            byte[] before = java.nio.file.Files.readAllBytes(file);
+            journals.write(journal);
+            java.nio.file.Files.write(file, before);
+            assertEquals(journal.write(), journals.read().write());
+        }
+    }
+
+    @Test
+    public void failedMoveKeepsTheOldPlaceAndItsHistory() {
+        app.library.add(FILM, "Film");
+        app.devices.setUp(new SyncPlace(4, "", "NAS"), WORD, problem -> assertEquals(0, problem));
+        idle();
+        String before = new JournalFile(app.getFilesDir(), fixture.secrets).read().write();
+        int[] result = new int[1];
+        app.devices.setUp(new SyncPlace(4, "", "NAS"), "another one", problem -> result[0] = problem);
+        idle();
+        assertEquals(R.string.backup_lock_wrong, result[0]);
+        assertEquals("NAS", app.devices.place().label());
+        assertEquals(
+                before, new JournalFile(app.getFilesDir(), fixture.secrets).read().write());
+        app.devices.run(problem -> result[0] = problem);
+        idle();
+        assertEquals(0, result[0]);
+    }
+
+    @Test
+    public void brokenUploadIsFinishedLater() {
+        app.library.add(FILM, "Film");
+        app.devices.setUp(new SyncPlace(4, "", "NAS"), WORD, problem -> assertEquals(0, problem));
+        idle();
+        app.library.star(FILM);
+        boolean[] broken = {true};
+        fixture.server.handler =
+                request -> {
+                    FileServer.Answer answer = put(request);
+                    if (answer == null || !broken[0]) return answer;
+                    String half = file().substring(0, file().length() / 2);
+                    fixture.server.files.put(
+                            request.path(), half.getBytes(StandardCharsets.UTF_8));
+                    return FileServer.Answer.text(500, "");
+                };
+        int[] result = new int[1];
+        app.devices.run(problem -> result[0] = problem);
+        idle();
+        assertNotEquals(0, result[0]);
+        broken[0] = false;
+        app.devices.run(problem -> result[0] = problem);
+        idle();
+        assertEquals(0, result[0]);
+        assertTrue(file().endsWith("}"));
+    }
+
     @Test
     public void leavingTheAppSendsWhatHasChanged() {
         app.devices.setUp(new SyncPlace(4, "", "NAS"), WORD, problem -> assertEquals(0, problem));

@@ -11,7 +11,7 @@ on:
     inputs:
       soak:
         description: Minutes of continuous playback (0 to 240)
-        default: '5'
+        default: '30'
 
 permissions:
   contents: read
@@ -70,7 +70,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
-      SOAK: ${{ inputs.soak || '5' }}
+      SOAK: ${{ inputs.soak || '30' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5

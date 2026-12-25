@@ -354,7 +354,11 @@ public class SyncTest {
                         "{}",
                         good.substring(0, 80),
                         good.replace("\"version\":1", "\"version\":2"),
-                        good.replace("kadr-sync", "kadr-backup"))) {
+                        good.replace("kadr-sync", "kadr-backup"),
+                        changed(good, "data"),
+                        changed(good, "salt"),
+                        changed(good, "start"),
+                        good.replace("310000", "310001"))) {
             cloud.text = bad;
             assertThrows(
                     BackupException.class,
@@ -363,6 +367,95 @@ public class SyncTest {
         }
         assertEquals(Set.of(), tv.videos());
         assertEquals("SyncItem video", Syncer.peek(new Syncer.Copy(good, ""), "ein langes Wort".toCharArray()).get(0).toString());
+    }
+
+    /** Turns the first letter of a value into another one. */
+    private static String changed(String file, String name) {
+        int at = file.indexOf("\"" + name + "\":\"") + name.length() + 4;
+        return file.substring(0, at) + (file.charAt(at) == 'A' ? 'B' : 'A') + file.substring(at + 1);
+    }
+
+    @Test
+    public void everyFileIsEncryptedAnew() throws Exception {
+        SyncDocument document = new SyncDocument();
+        String one = document.write("ein langes Wort".toCharArray());
+        String two = document.write("ein langes Wort".toCharArray());
+        for (String name : List.of("salt", "start", "data")) {
+            Object first = Json.map(Json.map(Json.read(one)).get("sealed")).get(name);
+            assertNotEquals(first, Json.map(Json.map(Json.read(two)).get("sealed")).get(name));
+        }
+    }
+
+    @Test
+    public void backupCannotPassForTheSharedFile() {
+        Map<String, Object> file = new LinkedHashMap<>();
+        file.put("format", "kadr-sync");
+        file.put("version", 1L);
+        file.put("sealed", Sealed.seal("{}", "ein langes Wort".toCharArray(), "kadr-backup"));
+        assertThrows(
+                BackupException.class,
+                () -> SyncDocument.read(Json.write(file), "ein langes Wort".toCharArray()));
+    }
+
+    /** Keeps only the beginning of what is written while broken. */
+    private final class Fragile implements Syncer.Store {
+        boolean broken;
+
+        public Syncer.Copy read() {
+            return cloud.read();
+        }
+
+        public boolean write(String text, Syncer.Copy replaced) throws IOException {
+            if (!broken) return cloud.write(text, replaced);
+            cloud.write(text.substring(0, text.length() / 2), replaced);
+            throw new IOException("Connection lost");
+        }
+    }
+
+    private static final class Slot implements MendingStore.Slot {
+        String text;
+
+        public String read() {
+            return text;
+        }
+
+        public void write(String value) {
+            text = value;
+        }
+    }
+
+    @Test
+    public void brokenUploadIsFinishedLater() throws Exception {
+        char[] word = "ein langes Wort".toCharArray();
+        tv.library.add(B, "B");
+        both();
+        Fragile storage = new Fragile();
+        Slot slot = new Slot();
+        Syncer.Store store = new MendingStore(storage, slot);
+        phone.library.add(A, "A");
+        storage.broken = true;
+        assertThrows(IOException.class, () -> phone.syncer.run(phone.journal, store, word));
+        assertThrows(BackupException.class, () -> tv.syncer.run(tv.journal, cloud, word));
+        storage.broken = false;
+        phone.syncer.run(phone.journal, store, word);
+        assertNull(slot.text);
+        tv.sync();
+        assertEquals(Set.of(A, B), tv.videos());
+        assertEquals(Set.of(A, B), phone.videos());
+    }
+
+    @Test
+    public void brokenUploadGivesWayToWhatCameAfterIt() throws Exception {
+        Fragile storage = new Fragile();
+        Slot slot = new Slot();
+        Syncer.Store store = new MendingStore(storage, slot);
+        slot.text = "{old text of this device}";
+        tv.library.add(B, "B");
+        tv.sync();
+        String theirs = cloud.text;
+        assertEquals(theirs, store.read().text());
+        assertEquals(theirs, cloud.text);
+        assertNull(slot.text);
     }
 
     @Test

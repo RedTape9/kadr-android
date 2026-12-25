@@ -69,9 +69,13 @@ If a network stream breaks off, Kadr reconnects by itself, waiting longer each t
 
 Settings → Backup saves settings, history, favorites, bookmarks, folders, playlists and TV sources to a file and restores all or some of them, completing or replacing the present state. Addresses that seem to contain login data are only included on request and encrypted with a password (PBKDF2, AES-256-GCM). On a new device, add the same folders again so that Android grants access.
 
+### Syncing devices
+
+Settings → Sync devices keeps phone, tablet and TV alike through one file, on a WebDAV server of your own or in a place picked with Android's file dialog. There is no Kadr account. The file is encrypted on the device with a password (PBKDF2, AES-256-GCM). Included are TV sources, favorites, order, progress, servers and playlists, but no files of the device. The later change counts. All rules are in [docs/abgleich.md](docs/abgleich.md) (German).
+
 ### Compatibility and data
 
-The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services and cloud sync are not supported.
+The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services are not supported ([why](docs/media3.md), German). Videos in cloud storage open through WebDAV or Android's file dialog ([details](docs/cloud.md), German).
 
 Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. External subtitles are copied to the app cache. Clearing the app data in Android deletes all Kadr settings and the library.
 

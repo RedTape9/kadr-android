@@ -5,8 +5,7 @@ import static org.junit.Assert.*;
 import android.content.Context;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
-import android.os.Build;
-import android.os.ParcelFileDescriptor;
+import android.os.*;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -57,6 +56,10 @@ public class ClipExporterTest {
             while (done.read() >= 0) {}
         }
         assertTrue(GalleryFiles.allowed(context));
+        // Android opens the storage for the app a little later.
+        File storage = Environment.getExternalStorageDirectory();
+        for (int i = 0; i < 100 && !storage.canWrite(); i++) SystemClock.sleep(100);
+        assertTrue(Environment.getExternalStorageState() + " " + storage, storage.canWrite());
     }
 
     @Test
