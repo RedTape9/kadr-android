@@ -5,7 +5,7 @@ import dev.kadr.MediaWork.*;
 import java.util.*;
 
 /** Writes what is known about films and series through {@link Storage}. */
-final class MetaStore implements Recognized.Store, Companions.Store {
+final class MetaStore implements Recognized.Store, Companions.Store, CaptionDeck.Store {
     private final Storage storage;
 
     MetaStore(Storage storage) {
@@ -30,5 +30,17 @@ final class MetaStore implements Recognized.Store, Companions.Store {
 
     public void saveSides(String folder, List<SideFile> sides) {
         storage.write(db -> MetaTables.saveSides(db, folder, sides));
+    }
+
+    public void saveChoice(String video, CaptionDeck.Choice choice) {
+        storage.write(db -> MetaTables.saveCaptionChoice(db, video, choice));
+    }
+
+    public void saveSource(String video, CaptionDeck.Source source) {
+        storage.write(db -> MetaTables.saveCaption(db, video, source));
+    }
+
+    public void forgetCaptions(String video) {
+        storage.write(db -> MetaTables.forgetCaptions(db, video));
     }
 }

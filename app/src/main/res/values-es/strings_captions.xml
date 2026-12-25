@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="captions_second">Segundos subtítulos</string>
+    <string name="captions_first">Primeros subtítulos</string>
+    <string name="captions_off">Desactivado</string>
+    <string name="captions_sync">Ajustar sincronización</string>
+    <string name="captions_shift">Desplazar</string>
+    <string name="captions_shift_fine">Ajuste fino</string>
+    <string name="captions_sync_hint">Los valores positivos muestran los subtítulos más tarde. Si se desajustan cada vez más, la frecuencia de imagen no es correcta.</string>
+    <string name="captions_rate">Frecuencia de imagen</string>
+    <string name="captions_rate_same">Sin cambios</string>
+    <string name="captions_audio_language">Audio preferido</string>
+    <string name="captions_audio_language_summary">Cuenta el orden de selección: se usa el primer idioma disponible</string>
+    <string name="captions_language">Subtítulos preferidos</string>
+    <string name="captions_language_summary">El audio en uno de estos idiomas se considera comprensible</string>
+    <string name="captions_language_file">Según el vídeo</string>
+    <string name="captions_language_app">Idioma de la app</string>
+    <string name="captions_mode">Mostrar subtítulos</string>
+    <string name="captions_mode_foreign">Si el audio está en otro idioma</string>
+    <string name="captions_mode_always">Siempre</string>
+    <string name="captions_mode_forced">Solo para carteles y pasajes extranjeros</string>
+    <string name="captions_mode_never">Nunca</string>
+</resources>

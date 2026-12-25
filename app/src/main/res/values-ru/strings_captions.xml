@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="captions_second">Вторые субтитры</string>
+    <string name="captions_first">Первые субтитры</string>
+    <string name="captions_off">Выкл.</string>
+    <string name="captions_sync">Синхронизация</string>
+    <string name="captions_shift">Сдвиг</string>
+    <string name="captions_shift_fine">Точная настройка</string>
+    <string name="captions_sync_hint">Положительные значения показывают субтитры позже. Если расхождение растёт, неверна частота кадров.</string>
+    <string name="captions_rate">Частота кадров</string>
+    <string name="captions_rate_same">Без изменений</string>
+    <string name="captions_audio_language">Предпочитаемый звук</string>
+    <string name="captions_audio_language_summary">Важен порядок выбора: используется первый доступный язык</string>
+    <string name="captions_language">Предпочитаемые субтитры</string>
+    <string name="captions_language_summary">Звук на одном из этих языков считается понятным</string>
+    <string name="captions_language_file">Как задано в видео</string>
+    <string name="captions_language_app">Язык приложения</string>
+    <string name="captions_mode">Показывать субтитры</string>
+    <string name="captions_mode_foreign">Если звук на иностранном языке</string>
+    <string name="captions_mode_always">Всегда</string>
+    <string name="captions_mode_forced">Только надписи и иностранные фрагменты</string>
+    <string name="captions_mode_never">Никогда</string>
+</resources>

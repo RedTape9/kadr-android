@@ -267,6 +267,13 @@ public class StorageTest {
         }
     }
 
+    /** Takes back step 8. */
+    private static void dropFilms(SQLiteDatabase raw) {
+        for (String table :
+                List.of("sides", "links", "episodes", "works", "captions", "caption_choices"))
+            raw.execSQL("DROP TABLE " + table);
+    }
+
     private static List<String> tablesSinceVersionTwo(SQLiteDatabase raw) {
         List<String> result = new ArrayList<>();
         try (var c =
@@ -409,8 +416,9 @@ public class StorageTest {
                         context.getDatabasePath("kadr.db").getPath(),
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
-            for (String table : List.of("ignored", "files", "folders", "rules", "sides", "links", "episodes", "works"))
+            for (String table : List.of("ignored", "files", "folders", "rules"))
                 raw.execSQL("DROP TABLE " + table);
+            dropFilms(raw);
             raw.setVersion(3);
         }
         assertEquals(3, restart().videos().size());
@@ -425,8 +433,7 @@ public class StorageTest {
         restart();
         library.add("content://a/1", "A");
         SQLiteDatabase db = context.openOrCreateDatabase("kadr.db", 0, null);
-        for (String table : List.of("sides", "links", "episodes", "works"))
-            db.execSQL("DROP TABLE " + table);
+        dropFilms(db);
         db.setVersion(4);
         db.close();
         assertEquals(List.of("content://a/1"), uris(restart()));

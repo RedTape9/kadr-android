@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="captions_second">Drugie napisy</string>
+    <string name="captions_first">Pierwsze napisy</string>
+    <string name="captions_off">Wył.</string>
+    <string name="captions_sync">Dopasuj czas</string>
+    <string name="captions_shift">Przesunięcie</string>
+    <string name="captions_shift_fine">Dokładne dopasowanie</string>
+    <string name="captions_sync_hint">Wartości dodatnie opóźniają napisy. Jeśli rozjeżdżają się coraz bardziej, liczba klatek jest nieprawidłowa.</string>
+    <string name="captions_rate">Liczba klatek</string>
+    <string name="captions_rate_same">Bez zmian</string>
+    <string name="captions_audio_language">Preferowany dźwięk</string>
+    <string name="captions_audio_language_summary">Liczy się kolejność zaznaczania: używany jest pierwszy dostępny język</string>
+    <string name="captions_language">Preferowane napisy</string>
+    <string name="captions_language_summary">Dźwięk w jednym z tych języków uznaje się za zrozumiały</string>
+    <string name="captions_language_file">Zgodnie z plikiem</string>
+    <string name="captions_language_app">Język aplikacji</string>
+    <string name="captions_mode">Pokazuj napisy</string>
+    <string name="captions_mode_foreign">Gdy dźwięk jest w obcym języku</string>
+    <string name="captions_mode_always">Zawsze</string>
+    <string name="captions_mode_forced">Tylko napisy i obce fragmenty</string>
+    <string name="captions_mode_never">Nigdy</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="captions_second">Другі субтитри</string>
+    <string name="captions_first">Перші субтитри</string>
+    <string name="captions_off">Вимк.</string>
+    <string name="captions_sync">Синхронізація</string>
+    <string name="captions_shift">Зсув</string>
+    <string name="captions_shift_fine">Точне налаштування</string>
+    <string name="captions_sync_hint">Додатні значення показують субтитри пізніше. Якщо розбіжність зростає, неправильна частота кадрів.</string>
+    <string name="captions_rate">Частота кадрів</string>
+    <string name="captions_rate_same">Без змін</string>
+    <string name="captions_audio_language">Бажаний звук</string>
+    <string name="captions_audio_language_summary">Важливий порядок вибору: використовується перша доступна мова</string>
+    <string name="captions_language">Бажані субтитри</string>
+    <string name="captions_language_summary">Звук однією з цих мов вважається зрозумілим</string>
+    <string name="captions_language_file">Як задано у відео</string>
+    <string name="captions_language_app">Мова застосунку</string>
+    <string name="captions_mode">Показувати субтитри</string>
+    <string name="captions_mode_foreign">Якщо звук іноземною мовою</string>
+    <string name="captions_mode_always">Завжди</string>
+    <string name="captions_mode_forced">Лише написи та іноземні фрагменти</string>
+    <string name="captions_mode_never">Ніколи</string>
+</resources>

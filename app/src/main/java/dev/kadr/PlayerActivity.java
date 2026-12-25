@@ -22,6 +22,9 @@ public final class PlayerActivity extends Screen {
     private SkipButton[] skips;
     private boolean locked, bound, started, dragging, restored, pending = true;
     private PlayerMenus menus;
+    private CaptionMenu captions;
+    private CaptionView subtitles;
+    PlayerPanel panel;
     private LiveLayer layer;
     PlaybackService service;
 
@@ -54,14 +57,19 @@ public final class PlayerActivity extends Screen {
         stage.setBackgroundColor(0xff000000);
         surface = new FrameLayout(this);
         stage.addView(surface);
+        subtitles = new CaptionView(this);
+        stage.addView(subtitles);
         controls = new FrameLayout(this);
         controls.setBackgroundColor(0x55000000);
         safeArea(controls);
         stage.addView(controls);
         menus = new PlayerMenus(this);
+        captions = new CaptionMenu(this);
         buildControls();
         layer = new LiveLayer(this, menus, stage, controls);
         notice = new PlayerNotice(this, stage);
+        panel = new PlayerPanel(this);
+        stage.addView(panel);
         feedback = heading("", 16);
         pad(feedback, 18, 12);
         feedback.setBackground(tile(0xdf202527, 15));
@@ -92,6 +100,7 @@ public final class PlayerActivity extends Screen {
 
     private void startSession() {
         service.engine.attach(surface);
+        subtitles.follow(service.captions);
         if (!pending) return;
         pending = false;
         String uri = getIntent().getDataString();
@@ -145,6 +154,7 @@ public final class PlayerActivity extends Screen {
         if (service != null) {
             if (!service.continues()) service.pause();
             service.engine.detach();
+            subtitles.follow(null);
             if (isFinishing() && (!service.continues() || !service.session.needsAudio()))
                 service.stopPlayback();
         }
@@ -154,6 +164,7 @@ public final class PlayerActivity extends Screen {
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         menus.close();
+        if (captions != null) captions.close();
         if (bound) unbindService(connection);
         super.onDestroy();
     }
@@ -167,6 +178,7 @@ public final class PlayerActivity extends Screen {
         super.onPictureInPictureModeChanged(pip, config);
         controls.setVisibility(pip ? View.GONE : View.VISIBLE);
         if (pip) layer.back();
+        if (pip) panel.close();
         unlock.setVisibility(View.GONE);
         locked = false;
         if (!pip) {
@@ -222,7 +234,17 @@ public final class PlayerActivity extends Screen {
         hideLater();
     }
 
+    /** The controls make room for a panel. */
+    void panelChanged() {
+        controls.setVisibility(panel.open() || locked ? View.GONE : View.VISIBLE);
+        hideLater();
+    }
+
     void tap() {
+        if (panel.open()) {
+            panel.close();
+            return;
+        }
         if (locked) unlock.setVisibility(unlock.isShown() ? View.GONE : View.VISIBLE);
         else controls.setVisibility(controls.isShown() ? View.GONE : View.VISIBLE);
         hideLater();
@@ -355,7 +377,7 @@ public final class PlayerActivity extends Screen {
         flex(options, icon(R.drawable.ic_lock, R.string.lock, () -> lock(true)));
         flex(options, speed);
         flex(options, tool(R.drawable.ic_sound, R.string.audio, () -> menus.tracks(false)));
-        flex(options, tool(R.drawable.ic_cc, R.string.subtitles, () -> menus.tracks(true)));
+        flex(options, tool(R.drawable.ic_cc, R.string.subtitles, captions::show));
         flex(options, tool(R.drawable.ic_scale, R.string.scale, menus::scale));
         flex(options, icon(R.drawable.ic_rotate, R.string.rotate, this::rotate));
         footer.addView(options, MATCH_PARENT, WRAP_CONTENT);
@@ -373,7 +395,8 @@ public final class PlayerActivity extends Screen {
 
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (!layer.back()) super.onBackPressed();
+        if (panel != null && panel.open()) panel.close();
+        else if (!layer.back()) super.onBackPressed();
     }
 
     private void render() {
@@ -388,7 +411,8 @@ public final class PlayerActivity extends Screen {
         Video video = service.current();
         boolean playing = session.active(), failed = session.failure() != null;
         stage.setKeepScreenOn(playing);
-        boolean quiet = locked || isInPictureInPictureMode();
+        if (failed) panel.close();
+        boolean quiet = locked || panel.open() || isInPictureInPictureMode();
         if ((failed || session.ended()) && !quiet) controls.setVisibility(View.VISIBLE);
         notice.render(session, PlaybackStatus.text(this, session), quiet);
         transport.setVisibility(failed ? View.INVISIBLE : View.VISIBLE);
@@ -397,6 +421,7 @@ public final class PlayerActivity extends Screen {
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
         speed.setText(Texts.speed(this, engine.speed()));
+        subtitles.ratio(ratio(engine));
         long length = engine.duration(), time = Math.max(0, engine.position());
         if (!dragging) {
             position.setText(Playback.time(time));
@@ -404,6 +429,12 @@ public final class PlayerActivity extends Screen {
             seek.setEnabled(length > 0 && engine.seekable());
             seek.setProgress(length > 0 ? (int) (time * 10000 / length) : 0);
         }
+    }
+
+    private static float ratio(MediaEngine engine) {
+        for (Track track : engine.tracks(Track.Kind.VIDEO))
+            if (track.height() > 0) return (float) track.width() / track.height();
+        return 0;
     }
 
     public boolean onKeyDown(int key, KeyEvent e) {
@@ -414,7 +445,7 @@ public final class PlayerActivity extends Screen {
                 return true;
             }
             // Left and right move between the buttons of the error message.
-            if (service.session.failure() != null) return super.onKeyDown(key, e);
+            if (service.session.failure() != null || panel.open()) return super.onKeyDown(key, e);
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
                 jump(-1);
                 return true;
@@ -429,9 +460,6 @@ public final class PlayerActivity extends Screen {
 
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == PlayerMenus.SUBTITLE
-                && result == RESULT_OK
-                && data != null
-                && data.getData() != null) menus.importSubtitle(data.getData());
+        if (result == RESULT_OK) captions.result(request, data);
     }
 }

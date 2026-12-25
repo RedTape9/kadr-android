@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="captions_second">الترجمة الثانية</string>
+    <string name="captions_first">الترجمة الأولى</string>
+    <string name="captions_off">إيقاف</string>
+    <string name="captions_sync">ضبط التوقيت</string>
+    <string name="captions_shift">الإزاحة</string>
+    <string name="captions_shift_fine">ضبط دقيق</string>
+    <string name="captions_sync_hint">القيم الموجبة تؤخر الترجمة. إذا زاد الفارق باستمرار فمعدل الإطارات غير صحيح.</string>
+    <string name="captions_rate">معدل الإطارات</string>
+    <string name="captions_rate_same">دون تغيير</string>
+    <string name="captions_audio_language">الصوت المفضل</string>
+    <string name="captions_audio_language_summary">ترتيب الاختيار مهم: تُستخدم أول لغة متاحة</string>
+    <string name="captions_language">الترجمة المفضلة</string>
+    <string name="captions_language_summary">يُعد الصوت بإحدى هذه اللغات مفهومًا</string>
+    <string name="captions_language_file">كما يحدده الفيديو</string>
+    <string name="captions_language_app">لغة التطبيق</string>
+    <string name="captions_mode">عرض الترجمة</string>
+    <string name="captions_mode_foreign">إذا كان الصوت بلغة أجنبية</string>
+    <string name="captions_mode_always">دائمًا</string>
+    <string name="captions_mode_forced">للافتات والمقاطع الأجنبية فقط</string>
+    <string name="captions_mode_never">أبدًا</string>
+</resources>

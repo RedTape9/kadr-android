@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="captions_second">Second subtitles</string>
+    <string name="captions_first">First subtitles</string>
+    <string name="captions_off">Off</string>
+    <string name="captions_sync">Adjust timing</string>
+    <string name="captions_shift">Shift</string>
+    <string name="captions_shift_fine">Fine adjustment</string>
+    <string name="captions_sync_hint">Positive values show the subtitles later. If they drift further and further away, the frame rate is wrong.</string>
+    <string name="captions_rate">Frame rate</string>
+    <string name="captions_rate_same">Unchanged</string>
+    <string name="captions_audio_language">Preferred sound</string>
+    <string name="captions_audio_language_summary">The order of selection counts: the first available language is used</string>
+    <string name="captions_language">Preferred subtitles</string>
+    <string name="captions_language_summary">Sound in one of these languages counts as understood</string>
+    <string name="captions_language_file">As the video suggests</string>
+    <string name="captions_language_app">Language of the app</string>
+    <string name="captions_mode">Show subtitles</string>
+    <string name="captions_mode_foreign">If the sound is in a foreign language</string>
+    <string name="captions_mode_always">Always</string>
+    <string name="captions_mode_forced">Only for signs and foreign passages</string>
+    <string name="captions_mode_never">Never</string>
+</resources>

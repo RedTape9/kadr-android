@@ -9,6 +9,12 @@ import java.util.*;
 
 /** Films and series, which videos they belong to, and the files beside the videos. */
 final class MetaTables {
+    record SavedCaptions(
+            Map<String, List<CaptionDeck.Source>> files,
+            Map<String, CaptionDeck.Choice> choices) {
+        static final SavedCaptions NOTHING = new SavedCaptions(Map.of(), Map.of());
+    }
+
     private MetaTables() {}
 
     static void create(SQLiteDatabase db) {
@@ -37,6 +43,16 @@ final class MetaTables {
                         + " ON DELETE CASCADE, uri TEXT NOT NULL, name TEXT NOT NULL,"
                         + " path TEXT NOT NULL)");
         db.execSQL("CREATE INDEX sides_of_folder ON sides (folder)");
+        db.execSQL(
+                "CREATE TABLE captions (video TEXT NOT NULL, uri TEXT NOT NULL,"
+                        + " name TEXT NOT NULL, language TEXT NOT NULL,"
+                        + " PRIMARY KEY (video, uri)) WITHOUT ROWID");
+        // Null means nothing was picked, an empty text that none is wanted.
+        db.execSQL(
+                "CREATE TABLE caption_choices (video TEXT PRIMARY KEY, first TEXT, second TEXT,"
+                        + " delay INTEGER NOT NULL, rate TEXT NOT NULL,"
+                        + " second_delay INTEGER NOT NULL, second_rate TEXT NOT NULL)"
+                        + " WITHOUT ROWID");
     }
 
     static Recognized.Saved read(SQLiteDatabase db) {
@@ -211,5 +227,73 @@ final class MetaTables {
                     "INSERT INTO sides (uri, name, path, folder)"
                             + " SELECT ?, ?, ?, id FROM folders WHERE uri = ?",
                     new Object[] {side.uri(), side.name(), side.path(), folder});
+    }
+
+    static SavedCaptions captions(SQLiteDatabase db) {
+        return new SavedCaptions(captionFiles(db), captionChoices(db));
+    }
+
+    private static Map<String, List<CaptionDeck.Source>> captionFiles(SQLiteDatabase db) {
+        Map<String, List<CaptionDeck.Source>> result = new HashMap<>();
+        try (Cursor c = db.rawQuery("SELECT video, uri, name, language FROM captions", null)) {
+            while (c.moveToNext())
+                result.computeIfAbsent(c.getString(0), unused -> new ArrayList<>())
+                        .add(
+                                new CaptionDeck.Source(
+                                        c.getString(1), c.getString(2), c.getString(3), true));
+        }
+        return result;
+    }
+
+    private static Map<String, CaptionDeck.Choice> captionChoices(SQLiteDatabase db) {
+        Map<String, CaptionDeck.Choice> result = new HashMap<>();
+        try (Cursor c =
+                db.rawQuery(
+                        "SELECT video, first, second, delay, rate, second_delay, second_rate"
+                                + " FROM caption_choices",
+                        null)) {
+            while (c.moveToNext())
+                result.put(
+                        c.getString(0),
+                        new CaptionDeck.Choice(
+                                c.getString(1),
+                                c.getString(2),
+                                new Timing(c.getLong(3), rate(c.getString(4))),
+                                new Timing(c.getLong(5), rate(c.getString(6)))));
+        }
+        return result;
+    }
+
+    private static Timing.Rate rate(String name) {
+        for (Timing.Rate rate : Timing.rates()) if (rate.name().equals(name)) return rate;
+        return Timing.Rate.SAME;
+    }
+
+    static void saveCaption(SQLiteDatabase db, String video, CaptionDeck.Source source) {
+        db.execSQL(
+                "INSERT OR REPLACE INTO captions (video, uri, name, language)"
+                        + " VALUES (?, ?, ?, ?)",
+                new Object[] {video, source.uri(), source.name(), source.language()});
+    }
+
+    static void saveCaptionChoice(SQLiteDatabase db, String video, CaptionDeck.Choice choice) {
+        db.execSQL(
+                "INSERT OR REPLACE INTO caption_choices"
+                        + " (video, first, second, delay, rate, second_delay, second_rate)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                new Object[] {
+                    video,
+                    choice.first(),
+                    choice.second(),
+                    choice.timing().delay(),
+                    choice.timing().rate().name(),
+                    choice.secondTiming().delay(),
+                    choice.secondTiming().rate().name()
+                });
+    }
+
+    static void forgetCaptions(SQLiteDatabase db, String video) {
+        for (String table : List.of("captions", "caption_choices"))
+            db.execSQL("DELETE FROM " + table + " WHERE video = ?", new Object[] {video});
     }
 }

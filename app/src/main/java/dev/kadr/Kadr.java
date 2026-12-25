@@ -23,6 +23,7 @@ public final class Kadr extends Application {
     Posters posters;
     ServiceKeys keys;
     Metadata metadata;
+    CaptionDeck captions;
     Web web = new HttpWeb();
     VideoEngine.Factory engines = VlcEngine::new;
     // Keep arbitrarily large queues out of Binder transactions.
@@ -52,6 +53,12 @@ public final class Kadr extends Application {
                 new Tmdb(request -> web.send(request), () -> keys.get(ServiceKeys.TMDB));
         metadata = new Metadata(this, recognized, companions, source, Workers.single());
         posters = new Posters(this);
+        captions = new CaptionDeck(store);
+        // Before the videos, so that everything is known once the library is ready.
+        storage.read(
+                MetaTables::captions,
+                MetaTables.SavedCaptions.NOTHING,
+                saved -> captions.load(saved.files(), saved.choices()));
         storage.read(MetaTables::sides, Map.of(), companions::load);
         storage.read(
                 MetaTables::read,
@@ -104,6 +111,7 @@ public final class Kadr extends Application {
         playlists.forget(uri);
         remembered.forget(uri);
         thumbnails.forget(uri);
+        CaptionFiles.forget(this, uri);
         library.remove(uri);
     }
 }

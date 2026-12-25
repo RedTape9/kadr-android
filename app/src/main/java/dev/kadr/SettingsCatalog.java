@@ -17,6 +17,7 @@ final class SettingsCatalog {
                 general(),
                 playback(),
                 audio(),
+                CaptionSettings.page(),
                 library(),
                 tv(),
                 OnlineSettings.page(),

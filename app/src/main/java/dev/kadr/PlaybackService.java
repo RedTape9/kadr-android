@@ -40,6 +40,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     VideoEngine engine;
     Session session;
     PlaybackPreferences preferences;
+    CaptionControl captions;
     LiveTv live;
     MediaOptions options = MediaOptions.DEFAULT;
 
@@ -170,9 +171,12 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                             app().remembered,
                             new EngineTarget(engine),
                             address -> live.name(address));
+            captions =
+                    new CaptionControl(
+                            app(), engine, preferences, address -> live.name(address));
             session =
                     new Session(
-                            library, engine, this::requestFocus, uri -> options(), preferences);
+                            library, engine, this::requestFocus, uri -> options(), captions);
             live = new LiveTv(this, app().iptv, session, handler, this::changed);
             session.attempts(settings.get(Preferences.RECONNECT));
             network =
@@ -189,7 +193,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                 public void run() {
                     session.tick(SystemClock.elapsedRealtime());
                     live.check(SystemClock.elapsedRealtime());
-                    if (engine.playing()) preferences.playing();
+                    if (engine.playing()) {
+                        preferences.playing();
+                        captions.playing();
+                    }
                     if (!state().equals(shown)) changed();
                     if (++ticks % 40 == 0 && engine.playing()) {
                         session.checkpoint();
@@ -405,6 +412,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         checks.shutdownNow();
         if (network != null) network.stop();
         if (live != null) live.stop();
+        if (captions != null) captions.close();
         if (session != null) session.checkpoint();
         if (engine != null) engine.release();
         if (wake.isHeld()) wake.release();

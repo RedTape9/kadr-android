@@ -106,10 +106,10 @@ public class MetadataTest {
 
     @Test
     public void descriptionFilesAndPostersBesideTheVideoComeFirst() {
-        scan("Filme/M/The Matrix (1999).mkv", "Filme/M/The Matrix (1999).nfo", "Filme/M/poster.jpg", "Filme/Dark/tvshow.nfo", "Filme/Dark/Staffel 1/01.mkv", "Filme/Dark/Staffel 1/01.nfo", "Filme/Dark/folder.jpg");
         content("Filme/M/The Matrix (1999).nfo", "<movie><title>Mein Matrix</title></movie>");
         content("Filme/Dark/tvshow.nfo", "<tvshow><title>Dark (lokal)</title></tvshow>");
         content("Filme/Dark/Staffel 1/01.nfo", "<episodedetails><title>Eins</title><season>1</season><episode>1</episode></episodedetails>");
+        scan("Filme/M/The Matrix (1999).mkv", "Filme/M/The Matrix (1999).nfo", "Filme/M/poster.jpg", "Filme/Dark/tvshow.nfo", "Filme/Dark/Staffel 1/01.mkv", "Filme/Dark/Staffel 1/01.nfo", "Filme/Dark/folder.jpg");
         turnOn();
         Views.until(() -> work("Filme/M/The Matrix (1999).mkv") != null && work("Filme/Dark/Staffel 1/01.mkv") != null);
         assertEquals("Mein Matrix", work("Filme/M/The Matrix (1999).mkv").title());

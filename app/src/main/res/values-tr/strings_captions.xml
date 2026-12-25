@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="captions_second">İkinci altyazı</string>
+    <string name="captions_first">Birinci altyazı</string>
+    <string name="captions_off">Kapalı</string>
+    <string name="captions_sync">Zamanlamayı ayarla</string>
+    <string name="captions_shift">Kaydır</string>
+    <string name="captions_shift_fine">İnce ayar</string>
+    <string name="captions_sync_hint">Pozitif değerler altyazıyı geciktirir. Giderek kayıyorsa kare hızı yanlıştır.</string>
+    <string name="captions_rate">Kare hızı</string>
+    <string name="captions_rate_same">Değişmedi</string>
+    <string name="captions_audio_language">Tercih edilen ses</string>
+    <string name="captions_audio_language_summary">Seçim sırası önemlidir: mevcut ilk dil kullanılır</string>
+    <string name="captions_language">Tercih edilen altyazı</string>
+    <string name="captions_language_summary">Bu dillerden birindeki ses anlaşılır sayılır</string>
+    <string name="captions_language_file">Videonun önerdiği gibi</string>
+    <string name="captions_language_app">Uygulamanın dili</string>
+    <string name="captions_mode">Altyazıları göster</string>
+    <string name="captions_mode_foreign">Ses yabancı dildeyse</string>
+    <string name="captions_mode_always">Her zaman</string>
+    <string name="captions_mode_forced">Yalnızca tabelalar ve yabancı bölümler</string>
+    <string name="captions_mode_never">Hiçbir zaman</string>
+</resources>

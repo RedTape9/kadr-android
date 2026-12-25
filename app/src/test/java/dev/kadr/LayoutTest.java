@@ -363,6 +363,38 @@ public class LayoutTest extends Layouts {
         }
     }
 
+    @Test
+    public void captionMenusFitOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        FakeVideoEngine[] engine = new FakeVideoEngine[1];
+        app.engines = (context, listener) -> engine[0] = new FakeVideoEngine(listener);
+        PlaybackService service = Robolectric.setupService(PlaybackService.class);
+        shadowOf(app)
+                .setComponentNameAndServiceForBindService(
+                        new ComponentName(app, PlaybackService.class),
+                        service.onBind(new Intent()));
+        PlayerActivity player = player();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+        engine[0].advance(100);
+        CaptionDeck.Source file =
+                CaptionFiles.borrow(
+                        app,
+                        "a.srt",
+                        "",
+                        "1\n00:00:00,000 --> 00:00:50,000\nHallo <i>Welt</i>\nQuäntchen".getBytes("UTF-8"));
+        service.captions.add(service.captions.video(), file);
+        service.captions.choose(CaptionDeck.SECOND, file);
+        Views.until(() -> !service.captions.now(CaptionDeck.FIRST).isEmpty());
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+        layout(player, 600, 270, "captions");
+        click(player, R.string.subtitles);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-captions");
+        new CaptionSync(player).show();
+        ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null, 0, 0);
+        layout(player, 320, 568, "captions-sync");
+        layout(player, 600, 270, "captions-sync-landscape");
+    }
+
     private PlayerActivity player() {
         Intent input = new Intent().setData(Uri.parse("content://test/film.mkv"));
         return Robolectric.buildActivity(PlayerActivity.class, input).setup().get();
