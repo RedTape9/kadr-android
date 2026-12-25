@@ -40,11 +40,12 @@ final class CastButton extends ImageButton {
         List<Renderer> devices = new ArrayList<>(engine.renderers());
         String[] names = new String[devices.size() + 1];
         names[0] = player.getString(R.string.cast_here);
-        boolean television = false;
+        boolean televisions = false, others = false;
         for (int i = 0; i < devices.size(); i++) {
             boolean dlna = devices.get(i).type().equals(TvFinder.TYPE);
-            television |= dlna;
-            names[i + 1] = devices.get(i).name() + (dlna ? "  ·  DLNA" : "");
+            televisions |= dlna;
+            others |= !dlna;
+            names[i + 1] = devices.get(i).name() + (dlna ? " (DLNA)" : "");
         }
         AlertDialog dialog =
                 new AlertDialog.Builder(player)
@@ -58,9 +59,11 @@ final class CastButton extends ImageButton {
                                 })
                         .create();
         if (engine.remoteVolume() >= 0) dialog.getListView().addFooterView(volume(engine), null, false);
-        String advice = player.getString(R.string.cast_hint);
-        if (television) advice += "\n\n" + player.getString(R.string.cast_dlna_hint);
-        TextView hint = player.text(advice, 13, Screen.MUTED);
+        List<String> advice = new ArrayList<>();
+        String usual = player.getString(R.string.cast_hint);
+        if (others) advice.add(televisions ? "Chromecast: " + usual : usual);
+        if (televisions) advice.add(player.getString(R.string.cast_dlna_hint));
+        TextView hint = player.text(String.join("\n\n", advice), 13, Screen.MUTED);
         hint.setGravity(android.view.Gravity.START);
         hint.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         player.pad(hint, 24, 12);

@@ -1,6 +1,6 @@
 <resources>
     <string name="cast_volume">Głośność tam</string>
-    <string name="cast_dlna_hint">Telewizory oznaczone DLNA pobierają film bez zmian. To, czego nie potrafią odtworzyć, jest odrzucane, a nie konwertowane.</string>
+    <string name="cast_dlna_hint">Telewizory oznaczone DLNA pobierają film bez zmian. To, czego nie potrafią odtworzyć, jest odrzucane, a nie konwertowane. Napisy się tam nie pojawiają.</string>
     <string name="cast_no_subtitles">Na %1$s napisy się nie pojawiają.</string>
     <string name="cast_unavailable">Niedostępne, gdy odtwarza %1$s.</string>
     <string name="cast_volume_there">Głośność można ustawić tylko na %1$s.</string>
