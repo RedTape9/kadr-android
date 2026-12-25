@@ -56,13 +56,15 @@ jobs:
           target: ${{ matrix.target }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.widevine=true --console=plain
+          script: ./gradlew connectedDebugAndroidTest -PgrantAll -Pandroid.testInstrumentationRunnerArguments.widevine=true --console=plain
       - name: Upload device test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
           name: device-reports-${{ matrix.api }}
-          path: app/build/reports/androidTests/
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
           retention-days: 14
 
   measure:

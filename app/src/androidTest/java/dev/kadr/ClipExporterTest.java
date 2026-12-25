@@ -1,6 +1,7 @@
 package dev.kadr;
 
 import static org.junit.Assert.*;
+import static org.junit.Assume.assumeTrue;
 
 import android.content.Context;
 import android.media.MediaMetadataRetriever;
@@ -8,7 +9,6 @@ import android.net.Uri;
 import android.os.*;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-import androidx.test.platform.app.InstrumentationRegistry;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -43,33 +43,21 @@ public class ClipExporterTest {
         }
     }
 
-    /** Before Android 10 the user is asked; the app itself does that before saving. */
-    private void allowStorage() throws IOException {
-        if (Build.VERSION.SDK_INT >= 29) return;
-        String command =
-                "pm grant " + context.getPackageName() + " android.permission.WRITE_EXTERNAL_STORAGE";
-        try (InputStream done =
-                new ParcelFileDescriptor.AutoCloseInputStream(
-                        InstrumentationRegistry.getInstrumentation()
-                                .getUiAutomation()
-                                .executeShellCommand(command))) {
-            while (done.read() >= 0) {}
-        }
+    /**
+     * Before Android 10 the user is asked. Granting it from here does not open the storage for a
+     * process that is already running, so the app has to be installed with -PgrantAll.
+     */
+    private void needsStorage() {
+        assumeTrue(
+                "Only with permission",
+                Build.VERSION.SDK_INT >= 29
+                        || Environment.getExternalStorageDirectory().canWrite());
         assertTrue(GalleryFiles.allowed(context));
-        // Android opens the storage for the app a little later.
-        File storage = Environment.getExternalStorageDirectory();
-        for (int i = 0; i < 100 && !storage.canWrite(); i++) SystemClock.sleep(100);
-        StringBuilder mounts = new StringBuilder(storage + "\n");
-        try (BufferedReader in = new BufferedReader(new FileReader("/proc/self/mountinfo"))) {
-            for (String line; (line = in.readLine()) != null; )
-                if (line.contains("storage") || line.contains("runtime")) mounts.append(line).append('\n');
-        }
-        assertTrue(mounts.toString(), storage.canWrite());
     }
 
     @Test
     public void savesIntoTheGallery() throws Exception {
-        allowStorage();
+        needsStorage();
         Uri saved =
                 GalleryFiles.save(
                         context,

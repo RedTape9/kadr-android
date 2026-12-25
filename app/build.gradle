@@ -36,6 +36,8 @@ android {
     // The app language can differ from the languages of the system.
     bundle.language.enableSplit = false
     packaging.jniLibs.useLegacyPackaging = true
+    // For device tests that need a permission from the start.
+    if (project.hasProperty('grantAll')) installation.installOptions '-g'
     lint {
         error 'MissingTranslation', 'ExtraTranslation', 'HardcodedText', 'SetTextI18n'
     }
