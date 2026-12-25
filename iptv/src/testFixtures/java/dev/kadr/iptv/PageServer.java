@@ -16,6 +16,9 @@ public final class PageServer implements AutoCloseable {
     /** Body by path, made from the query. Everything else is answered with 404. */
     public final Map<String, Function<String, String>> pages = new ConcurrentHashMap<>();
 
+    /** Header fields of every request, by path. */
+    public final Map<String, Map<String, List<String>>> sent = new ConcurrentHashMap<>();
+
     public final String root;
     private final HttpServer server;
 
@@ -24,6 +27,7 @@ public final class PageServer implements AutoCloseable {
         server.createContext(
                 "/",
                 exchange -> {
+                    sent.put(exchange.getRequestURI().getPath(), exchange.getRequestHeaders());
                     var page = pages.get(exchange.getRequestURI().getPath());
                     String query = Objects.toString(exchange.getRequestURI().getRawQuery(), "");
                     byte[] body = page == null ? new byte[0] : page.apply(query).getBytes(UTF_8);

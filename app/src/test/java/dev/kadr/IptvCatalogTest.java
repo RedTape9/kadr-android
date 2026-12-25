@@ -108,6 +108,30 @@ public class IptvCatalogTest {
     }
 
     @Test
+    public void upgradeToVersionSixKeepsGuideAndFilms() {
+        database.close();
+        context.deleteDatabase("kadr.db");
+        try (SQLiteDatabase old =
+                SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("kadr.db"), null)) {
+            for (int version = 1; version < 6; version++) Database.migrate(old, version);
+            old.execSQL("INSERT INTO guides (id, name, address, priority) VALUES (1, 'g', '', 0)");
+            old.execSQL("INSERT INTO guide_channels VALUES (1, 1, 0, 'a', 'A', 'a', 1)");
+            old.execSQL(
+                    "INSERT INTO programmes VALUES (1, 5, 9, 'Tatort', 'tatort', '', '', '', '', '')");
+            old.setVersion(5);
+        }
+        open();
+        assertEquals(1, rows("programmes"));
+        assertEquals(
+                "",
+                android.database.DatabaseUtils.stringForQuery(
+                        db, "SELECT rating FROM programmes", null));
+        for (String table :
+                List.of("appointments", "keywords", "iptv_progress", "iptv_watchlist", "iptv_details"))
+            assertEquals(0, rows(table));
+    }
+
+    @Test
     public void startsWithoutAnyChannel() {
         assertEquals(0, catalog.count(CHANNELS));
     }

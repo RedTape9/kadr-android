@@ -322,6 +322,44 @@ public class LiveTvTest extends Layouts {
     }
 
     @Test
+    public void portalNamesAFreshAddressForEveryStart() {
+        oneLanguageIsEnough();
+        int[] links = new int[1];
+        fixture.pages.put(
+                "/portal.php",
+                query -> {
+                    if (query.contains("handshake")) return "{\"js\":{\"token\":\"T\"}}";
+                    if (query.contains("get_profile")) return "{\"js\":{\"id\":\"1\"}}";
+                    if (query.contains("get_all_channels"))
+                        return "{\"js\":{\"data\":[{\"id\":\"5\",\"name\":\"ARD\",\"cmd\":\"ffmpeg http://localhost/5\"}]}}";
+                    if (query.contains("create_link"))
+                        return "{\"js\":{\"cmd\":\"ffmpeg http://s/" + ++links[0] + "\"}}";
+                    return "{\"js\":[]}";
+                });
+        Object result =
+                fixture.add(
+                        IptvDraft.server(
+                                IptvType.PORTAL,
+                                "TV",
+                                new IptvAccess(fixture.root, "00:1A:79:12:34:56", "", Map.of())));
+        assertTrue("" + result, result instanceof IptvResult);
+        play(0);
+        assertEquals("http://s/1", loaded());
+        pass(4000);
+        engine.fail(Failure.NETWORK);
+        pass(400);
+        assertEquals("http://s/2", loaded());
+        assertEquals(
+                "Nothing of it is stored",
+                0,
+                android.database.DatabaseUtils.longForQuery(
+                        fixture.database.getReadableDatabase(),
+                        "SELECT COUNT(*) FROM iptv_streams WHERE address LIKE '%1A%79%'"
+                                + " OR address LIKE 'http%'",
+                        null));
+    }
+
+    @Test
     public void unknownArchiveIsExplained() {
         oneLanguageIsEnough();
         list(entry("catchup=\"vod\" catchup-days=\"3\"", "Eins", "http://h/1"));

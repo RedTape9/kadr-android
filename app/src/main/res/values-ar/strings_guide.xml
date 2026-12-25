@@ -84,4 +84,17 @@
     <string name="film_order_year">السنة</string>
     <string name="film_order_name">الاسم</string>
     <string name="film_seen_before">وضع علامة كمشاهَد حتى هنا</string>
+    <string name="source_portal">بوابة بعنوان MAC ‏(Stalker, Ministra)</string>
+    <string name="source_portal_type">بوابة بعنوان MAC</string>
+    <string name="source_portal_address">عنوان البوابة</string>
+    <string name="source_mac">عنوان MAC</string>
+    <string name="source_mac_hint">أدخل العنوان الذي خصصه لك المزود بالضبط.</string>
+    <string name="source_mac_invalid">يلزم ستة أزواج من الرموز، مثل 00:1A:79:…</string>
+    <string name="source_home">جهاز في الشبكة المنزلية</string>
+    <string name="source_device">الجهاز</string>
+    <string name="source_enigma2">Enigma2</string>
+    <string name="source_tvheadend">TVHeadend</string>
+    <string name="source_hdhomerun">HDHomeRun</string>
+    <string name="source_fritzbox">FRITZ!Box</string>
+    <string name="source_login_hint">اسم المستخدم وكلمة المرور مطلوبان فقط إذا طلبهما الجهاز.</string>
 </resources>

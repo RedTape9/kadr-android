@@ -52,4 +52,27 @@ public interface IptvSource {
     default Stream resolve(Stream stored) {
         return stored;
     }
+
+    /** Whether {@link #open} has to be asked for the address each time it is played. */
+    default boolean temporary(Stream stored) {
+        return false;
+    }
+
+    /** Like {@link #resolve}, but may ask the server. */
+    default Stream open(Stream stored, Task task) throws IOException {
+        return resolve(stored);
+    }
+
+    /** Called now and then during playback, for servers that end silent sessions. */
+    default void keepAlive(Task task) throws IOException {}
+
+    /**
+     * A programme guide in a format of its own.
+     *
+     * @param address as passed to {@link CatalogSink#guide}
+     * @return null if the address leads to an XMLTV file
+     */
+    default Guide guide(String address) {
+        return null;
+    }
 }

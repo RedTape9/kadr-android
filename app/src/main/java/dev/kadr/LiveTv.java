@@ -22,6 +22,8 @@ final class LiveTv {
     private static final long PROGRAMMES = 30_000;
     private static final long SAVED = 10_000;
     private static final long MINUTE = 60_000;
+    private static final long RENEW = 3000;
+    private static final long GREETING = 120_000;
     private static final long DAY = 24 * 3_600_000L;
     private final Context context;
     private final Iptv iptv;
@@ -37,7 +39,8 @@ final class LiveTv {
     private Fallback fallback = new Fallback(0);
     private MediaOptions options = MediaOptions.DEFAULT;
     private List<Programme> programmes = List.of();
-    private long programmesAt, asked, saved, reached, switchTime = -1;
+    private int renewals;
+    private long programmesAt, asked, saved, reached, renewed, greeted, switchTime = -1;
     private boolean missing, notified, opened, advancing, over;
 
     /**
@@ -224,13 +227,35 @@ final class LiveTv {
 
     private void open(long position) {
         IptvPlayable chosen = variants.get(fallback.current());
+        reached = position;
+        renewed = SystemClock.elapsedRealtime();
+        if (!chosen.temporary()) {
+            open(chosen, position);
+            return;
+        }
+        LiveRequest wanted = request;
+        iptv.fresh(
+                chosen,
+                new IptvListener<>() {
+                    public void done(IptvPlayable found) {
+                        if (wanted == request) open(found, position);
+                    }
+
+                    public void failed(IptvException failure) {
+                        if (wanted != request) return;
+                        missing = !opened;
+                        changed.run();
+                    }
+                });
+    }
+
+    private void open(IptvPlayable chosen, long position) {
         String address = Protocols.relayed(chosen.stream().address(), chosen.options().udpxy());
         if (Protocols.multicast(address)) multicast.acquire();
         else if (multicast.isHeld()) multicast.release();
         options = options(chosen);
         timeshift.show(request.programme() == null ? null : window(address));
         timeshift.startAt(address, position);
-        reached = position;
         opened = true;
         saved = SystemClock.elapsedRealtime();
         session.start(List.of(address), address);
@@ -341,10 +366,14 @@ final class LiveTv {
         if (!active()) return;
         if (engine.playing()) reached = Math.max(0, engine.position());
         if (engine.playing() && now - saved >= SAVED) save();
+        if (engine.playing()) greet(now);
         if (session.ended() && opened && !over) end();
         boolean lost = session.failure() != null || session.reconnect().waiting();
         boolean worthIt = session.failure() != Failure.AUDIO_BUSY;
-        if (lost && worthIt && !variants.isEmpty() && fallback.next(now)) open();
+        if (lost && worthIt && !variants.isEmpty()) {
+            if (fallback.next(now)) open();
+            else renew(now);
+        }
         if (channel() && now - programmesAt >= PROGRAMMES) loadProgrammes();
     }
 
@@ -388,6 +417,24 @@ final class LiveTv {
                 next -> {
                     if (next != null && request == from) play(next);
                 });
+    }
+
+    /** Trying the same address again is no use if it was only valid once. */
+    private void renew(long now) {
+        boolean temporary = variants.get(fallback.current()).temporary();
+        // The pause grows, so that a dead server is not asked all the time.
+        if (!temporary || now - renewed < RENEW << Math.min(renewals, 5)) return;
+        renewals++;
+        open();
+    }
+
+    /** Some servers end a session that says nothing. */
+    private void greet(long now) {
+        if (now - renewed > Fallback.STABLE) renewals = 0;
+        if (now - greeted < GREETING || variants.isEmpty()) return;
+        greeted = now;
+        IptvPlayable playing = variants.get(fallback.current());
+        if (playing.temporary()) iptv.keepAlive(playing.source());
     }
 
     /** A film or programme has played to its end; episodes go on. */

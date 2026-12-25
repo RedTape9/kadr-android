@@ -57,6 +57,7 @@ final class Iptv {
     private final Executor requests;
     private final Executor queries;
     private final Map<Long, Task> running = new ConcurrentHashMap<>();
+    private final Map<Long, IptvSources.Portal> portals = new ConcurrentHashMap<>();
     private final Map<Long, ZoneId> zones = new ConcurrentHashMap<>();
     private final Map<Long, Progress> progress = new ConcurrentHashMap<>();
 
@@ -96,7 +97,7 @@ final class Iptv {
     }
 
     private IptvSources sources() {
-        return new IptvSources(db(), secrets, http, this::file);
+        return new IptvSources(db(), secrets, http, this::file, portals);
     }
 
     private Content file(String address) {
@@ -525,6 +526,29 @@ final class Iptv {
         query(() -> query.apply(new IptvProgress(db())), fallback, result);
     }
 
+    /** Asks the server for an address that is only valid now. */
+    Task fresh(IptvPlayable playable, IptvListener<IptvPlayable> listener) {
+        return start(
+                requests,
+                listener,
+                task ->
+                        playable.at(
+                                sources().open(playable.source(), null)
+                                        .open(playable.stream(), task)));
+    }
+
+    /** Tells the server that something from it is still being watched. */
+    void keepAlive(long source) {
+        requests.execute(
+                () -> {
+                    try {
+                        sources().open(source, null).keepAlive(new Task());
+                    } catch (Exception failure) {
+                        report("keep alive", failure);
+                    }
+                });
+    }
+
     /** Reads or changes appointments; {@link Planner} takes care of the alarm. */
     <T> void schedule(Function<Schedule, T> query, T fallback, Consumer<T> result) {
         query(() -> query.apply(new Schedule(db())), fallback, result);
@@ -561,7 +585,9 @@ final class Iptv {
         return new IptvPlayable(
                 new Stream(resolved.address(), stored.label(), headers, stored.options()),
                 info.options(),
-                info.connections());
+                info.connections(),
+                info.id(),
+                source.temporary(stored));
     }
 
     /** Changes the user's own groups and what was watched lately. */

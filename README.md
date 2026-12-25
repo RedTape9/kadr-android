@@ -15,11 +15,13 @@ A video player for Android 8.1 and later. The interface is available in English,
 
 ## Live TV
 
-Kadr does not include any channels. Under **Live TV**, add your own M3U list (address, file, text or via the share menu) or an Xtream account. Logins are encrypted with the Android Keystore.
+Kadr does not include any channels. Under **Live TV**, add your own M3U list (address, file, text or via the share menu) or an Xtream account, a Stalker or Ministra portal with the MAC address your provider assigned, or a FRITZ!Box, HDHomeRun, Enigma2 or TVHeadend device. Lists can also be XSPF, PLS, ASX or [JSON](docs/listenformate.md) (German). Logins are encrypted with the Android Keystore.
 
 - **Finding:** groups, search across channels, programmes, films and series, favorites, own groups and recently watched channels. Touch and hold a channel to change it, or to select several.
 - **Watching:** swipe sideways, use the channel or arrow keys, or type a number. The list button shows channels and programme over the picture. If a stream fails, Kadr tries the next variant.
-- **Programme guide:** XMLTV as an address or file, also gz, xz and zip. Many lists bring their own.
+- **Programme guide:** XMLTV as an address or file, also gz, xz and zip. Many lists bring their own. The calendar button opens a grid of channels and times, also over the running picture.
+- **Archive and reminders:** past programmes start from the guide if the provider keeps them. Kadr reminds you of coming programmes, can switch to them, and watches the guide for keywords.
+- **Films and series:** details, trailer, progress, watchlist and the next episode automatically.
 - **Sources:** update automatically, optionally only on Wi-Fi, with a quality limit, buffer, proxy and udpxy.
 
 [docs/protokolle.md](docs/protokolle.md) (German) lists the supported protocols.
