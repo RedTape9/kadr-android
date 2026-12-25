@@ -170,6 +170,49 @@ final class Cells {
                 });
     }
 
+    /** A film or a whole series. */
+    Cell poster() {
+        LinearLayout tile = wide(screen.box(true));
+        screen.pad(tile, 6, 6);
+        ImageView image = picture();
+        tile.addView(image, MATCH_PARENT, screen.dp(170));
+        TextView name = screen.heading("", 14);
+        screen.single(name);
+        name.setPadding(0, screen.dp(8), 0, 0);
+        tile.addView(name, MATCH_PARENT, WRAP_CONTENT);
+        TextView note = screen.text("", 12, Screen.MUTED);
+        screen.single(note);
+        screen.pad(note, 0, 4);
+        tile.addView(note, MATCH_PARENT, WRAP_CONTENT);
+        return new Cell(
+                tile,
+                (Titles.Title title) -> {
+                    screen.app().posters.show(image, title);
+                    boolean missing =
+                            title.parts().stream().allMatch(part -> file(part.video()).missing());
+                    image.setAlpha(missing ? .4f : 1);
+                    String shown = TitleTexts.name(screen, title);
+                    name.setText(shown);
+                    note.setText(TitleTexts.note(screen, title));
+                    boolean selected =
+                            title.parts().stream()
+                                    .allMatch(part -> actions.selected(part.video().uri()));
+                    tile.setBackground(screen.tile(selected ? SELECTED : Screen.INK, 14));
+                    tile.setSelected(selected);
+                    tile.setFocusable(true);
+                    tile.setOnClickListener(v -> actions.open(title));
+                    tile.setOnLongClickListener(
+                            v -> {
+                                actions.hold(title);
+                                return true;
+                            });
+                    tile.setContentDescription(
+                            missing
+                                    ? shown + ", " + screen.getString(R.string.file_missing)
+                                    : null);
+                });
+    }
+
     private Cell cover() {
         LinearLayout tile = screen.box(true);
         tile.setLayoutParams(new RecyclerView.LayoutParams(screen.dp(152), WRAP_CONTENT));

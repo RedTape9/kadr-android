@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online">Services en ligne</string>
+    <string name="online_ready">Configuré</string>
+    <string name="online_missing">Non configuré</string>
+    <string name="online_key_page">Ouvrir la page des clés</string>
+    <string name="online_key_unsafe">Cet appareil n’a pas pu stocker la clé en sécurité, elle n’a pas été conservée</string>
+    <string name="online_key_wrong">Le service refuse la clé. Vérifiez-la sous Paramètres → Services en ligne.</string>
+    <string name="online_login_needed">Veuillez vous reconnecter sous Paramètres → Services en ligne</string>
+    <string name="online_limit">La limite du service est atteinte. Réessayez plus tard.</string>
+    <string name="online_nothing">Aucun résultat</string>
+    <string name="online_unreachable">Le service est injoignable ou ne répond pas correctement</string>
+    <string name="tmdb">TMDB</string>
+    <string name="tmdb_notice">Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.</string>
+    <string name="tmdb_use">Rechercher films et séries</string>
+    <string name="tmdb_use_summary">Ajoute affiches, descriptions, notes et titres d’épisodes. Les fichiers NFO et affiches à côté des vidéos ont priorité.</string>
+    <string name="tmdb_key">Clé TMDB</string>
+    <string name="tmdb_sends">Envoyé à themoviedb.org : titres, années, saisons et épisodes lus dans les noms de fichiers, la langue de l’app, la clé et, comme pour toute connexion, l’adresse IP. Les noms de fichiers, les dossiers et ce qui a été vu restent sur l’appareil. Les noms d’enregistrements de caméra ne sont pas envoyés.</string>
+    <string name="tmdb_key_hint">Un compte TMDB gratuit fournit la clé (clé d’API ou jeton d’accès en lecture). Elle est stockée chiffrée sur cet appareil. Un champ vide la supprime.</string>
+</resources>

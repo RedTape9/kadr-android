@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_posters">Filmy i seriale</string>
+    <plurals name="episodes">
+        <item quantity="one">%1$d odcinek</item>
+        <item quantity="few">%1$d odcinki</item>
+        <item quantity="many">%1$d odcinków</item>
+        <item quantity="other">%1$d odcinka</item>
+    </plurals>
+    <string name="season">Sezon %1$d</string>
+    <string name="season_specials">Odcinki specjalne</string>
+    <string name="episode">Odcinek %1$s</string>
+    <string name="title_cast">Obsada: %1$s</string>
+    <string name="title_trailer">Obejrzyj zwiastun</string>
+    <string name="title_continue">Wznów od %1$s</string>
+    <string name="title_from_tmdb">Informacje: TMDB</string>
+    <string name="title_from_file">Informacje wpisane ręcznie lub z pliku obok filmu</string>
+    <string name="title_correct">Popraw tytuł</string>
+    <string name="title_reset">Rozpoznaj ponownie</string>
+    <string name="title_name">Tytuł</string>
+    <string name="title_name_missing">Wpisz tytuł</string>
+    <string name="title_year">Rok (opcjonalnie)</string>
+    <string name="title_type">Rodzaj</string>
+    <string name="title_movie">Film</string>
+    <string name="title_series">Serial</string>
+    <string name="title_season">Sezon (tylko seriale)</string>
+    <string name="title_episode">Odcinek (tylko seriale)</string>
+    <string name="title_correct_hint">Tytuł jest wyszukiwany w TMDB. Wybór dotyczy też innych plików o tej samej nazwie i zostaje zachowany.</string>
+    <string name="title_correct_offline">TMDB nie jest skonfigurowane, więc używany jest tylko wpisany tu tytuł. Plakaty i opisy wymagają klucza w Ustawienia → Usługi online.</string>
+    <string name="title_plain">Użyj tylko nazwy „%1$s”</string>
+</resources>

@@ -111,6 +111,64 @@ public class LayoutTest extends Layouts {
     }
 
     @Test
+    public void titleScreensFitOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        app.library.add("content://test/1", "Dark S01E01.mkv");
+        app.library.add("content://test/2", "Dark S01E02.mkv");
+        app.library.add("content://test/3", "Film (1999).mkv");
+        app.library.progress("content://test/1", 65_000, 3_000_000);
+        app.settings.set(LibraryPreferences.VIEW, LibraryPreferences.View.POSTERS);
+        layout(library(), 320, 900, "library-titles");
+        for (String uri : List.of("content://test/1", "content://test/3")) {
+            Titles titles = app.metadata.titles();
+            Titles.Title title =
+                    titles.find(titles.key(app.library.get(uri)), app.library.list("", false));
+            if (uri.endsWith("3"))
+                app.metadata.choose(
+                        title,
+                        new MediaWork(
+                                new MediaWork.Ref(
+                                        MediaWork.Origin.TMDB, MediaWork.Kind.MOVIE, "1"),
+                                "Film",
+                                "",
+                                1999,
+                                "Ein Film. ".repeat(12).trim(),
+                                7.25,
+                                List.of("Drama"),
+                                List.of("A B", "C D"),
+                                "",
+                                "https://www.youtube.com/watch?v=abcdef",
+                                1,
+                                ""),
+                        -1,
+                        -1);
+            Intent intent = new Intent().putExtra("video", uri);
+            TitleActivity screen =
+                    Robolectric.buildActivity(TitleActivity.class, intent).setup().get();
+            layout(screen, 320, 700, "title-" + uri.charAt(uri.length() - 1));
+            click(screen, R.string.more);
+            layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-title-menu");
+            ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null, 0, 0);
+            layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-title-correct");
+        }
+    }
+
+    @Test
+    public void onlineServicesExplainThemselvesOnSmallPhone() throws Exception {
+        SettingsActivity screen = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        for (SettingsEntry service : OnlineSettings.page().children)
+            for (SettingsEntry entry : service.children) {
+                AlertDialog before = ShadowAlertDialog.getLatestAlertDialog();
+                entry.open(screen);
+                AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+                if (dialog != before)
+                    layout(
+                            dialog,
+                            "dialog-" + screen.getResources().getResourceEntryName(entry.title));
+            }
+    }
+
+    @Test
     public void backupDialogsFitOnSmallPhone() throws Exception {
         Kadr app = (Kadr) RuntimeEnvironment.getApplication();
         app.library.add("https://h.example/a?token=1", "A");

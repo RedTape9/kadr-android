@@ -20,6 +20,10 @@ public final class Kadr extends Application {
     Thumbnails thumbnails;
     Iptv iptv;
     Logos logos;
+    Posters posters;
+    ServiceKeys keys;
+    Metadata metadata;
+    Web web = new HttpWeb();
     VideoEngine.Factory engines = VlcEngine::new;
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
@@ -38,6 +42,26 @@ public final class Kadr extends Application {
         open(Executors.newSingleThreadExecutor());
     }
 
+    private void openMetadata(Storage storage, SecretStore secrets) {
+        keys = new ServiceKeys(secrets, details);
+        MetaStore store = new MetaStore(storage);
+        Recognized recognized = new Recognized(store);
+        Companions companions = new Companions(store);
+        library.listen(recognized);
+        WorkSource source =
+                new Tmdb(request -> web.send(request), () -> keys.get(ServiceKeys.TMDB));
+        metadata = new Metadata(this, recognized, companions, source, Workers.single());
+        posters = new Posters(this);
+        storage.read(MetaTables::sides, Map.of(), companions::load);
+        storage.read(
+                MetaTables::read,
+                new Recognized.Saved(Map.of(), Map.of(), Map.of()),
+                saved -> {
+                    recognized.load(saved);
+                    keys.load(metadata::loaded);
+                });
+    }
+
     void open(Executor io) {
         Storage storage = new Storage(this, io);
         library = new Library(storage);
@@ -50,13 +74,15 @@ public final class Kadr extends Application {
         thumbnails = new Thumbnails(this);
         // Before the videos, so that it is complete once the library is ready.
         storage.loadChoices(remembered::load);
+        SecretStore secrets = new KeystoreSecrets(this);
+        openMetadata(storage, secrets);
         logos = new Logos(this, new Http(), null);
         iptv =
                 new Iptv(
                         this,
                         settings,
                         storage.database(),
-                        new KeystoreSecrets(this),
+                        secrets,
                         new Http(),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor(),

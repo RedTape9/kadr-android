@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online">الخدمات عبر الإنترنت</string>
+    <string name="online_ready">تم الإعداد</string>
+    <string name="online_missing">غير مُعدّ</string>
+    <string name="online_key_page">فتح صفحة المفاتيح</string>
+    <string name="online_key_unsafe">تعذر على الجهاز حفظ المفتاح بأمان، لذلك لم يُحفظ</string>
+    <string name="online_key_wrong">لا تقبل الخدمة المفتاح. تحقق منه ضمن الإعدادات ← الخدمات عبر الإنترنت.</string>
+    <string name="online_login_needed">سجّل الدخول من جديد ضمن الإعدادات ← الخدمات عبر الإنترنت</string>
+    <string name="online_limit">استُنفد حد الخدمة. حاول لاحقًا.</string>
+    <string name="online_nothing">لم يُعثر على شيء</string>
+    <string name="online_unreachable">الخدمة غير متاحة أو لا تستجيب بشكل صحيح</string>
+    <string name="tmdb">TMDB</string>
+    <string name="tmdb_notice">يستخدم هذا المنتج واجهة TMDB لكنه غير معتمد أو موثق من TMDB.</string>
+    <string name="tmdb_use">البحث عن الأفلام والمسلسلات</string>
+    <string name="tmdb_use_summary">يضيف الملصقات والأوصاف والتقييمات وعناوين الحلقات. لملفات NFO والملصقات بجانب الفيديو الأولوية.</string>
+    <string name="tmdb_key">مفتاح TMDB</string>
+    <string name="tmdb_sends">يُرسل إلى themoviedb.org: العناوين والسنوات والمواسم والحلقات المقروءة من أسماء الملفات، ولغة التطبيق، والمفتاح، وعنوان IP كما في كل اتصال. تبقى أسماء الملفات والمجلدات وما تمت مشاهدته على الجهاز. لا تُرسل أسماء تسجيلات الكاميرا.</string>
+    <string name="tmdb_key_hint">يوفر حساب TMDB المجاني المفتاح (مفتاح API أو رمز القراءة). يُحفظ مشفرًا على هذا الجهاز. يؤدي ترك الحقل فارغًا إلى حذفه.</string>
+</resources>

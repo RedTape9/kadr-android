@@ -409,7 +409,7 @@ public class StorageTest {
                         context.getDatabasePath("kadr.db").getPath(),
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
-            for (String table : List.of("ignored", "files", "folders", "rules"))
+            for (String table : List.of("ignored", "files", "folders", "rules", "sides", "links", "episodes", "works"))
                 raw.execSQL("DROP TABLE " + table);
             raw.setVersion(3);
         }
@@ -418,5 +418,20 @@ public class StorageTest {
                 List.of(new MediaFolder("content://docs/tree/primary%3AFilme", "", true)),
                 files.folders());
         assertEquals(Set.of(inside), files.in("content://docs/tree/primary%3AFilme"));
+    }
+
+    @Test
+    public void versionFourGainsTablesForFilmsAndKeepsItsData() {
+        restart();
+        library.add("content://a/1", "A");
+        SQLiteDatabase db = context.openOrCreateDatabase("kadr.db", 0, null);
+        for (String table : List.of("sides", "links", "episodes", "works"))
+            db.execSQL("DROP TABLE " + table);
+        db.setVersion(4);
+        db.close();
+        assertEquals(List.of("content://a/1"), uris(restart()));
+        assertEquals(0, count("works"));
+        assertEquals(0, count("links"));
+        assertEquals(0, count("sides"));
     }
 }

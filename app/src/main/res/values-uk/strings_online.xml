@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online">Онлайн-сервіси</string>
+    <string name="online_ready">Налаштовано</string>
+    <string name="online_missing">Не налаштовано</string>
+    <string name="online_key_page">Відкрити сторінку ключів</string>
+    <string name="online_key_unsafe">Пристрій не зміг надійно зберегти ключ, тому його не збережено</string>
+    <string name="online_key_wrong">Сервіс не приймає ключ. Перевірте його в розділі Налаштування → Онлайн-сервіси.</string>
+    <string name="online_login_needed">Увійдіть знову в розділі Налаштування → Онлайн-сервіси</string>
+    <string name="online_limit">Ліміт сервісу вичерпано. Спробуйте пізніше.</string>
+    <string name="online_nothing">Нічого не знайдено</string>
+    <string name="online_unreachable">Сервіс недоступний або відповідає неправильно</string>
+    <string name="tmdb">TMDB</string>
+    <string name="tmdb_notice">Цей продукт використовує API TMDB, але не схвалений і не сертифікований TMDB.</string>
+    <string name="tmdb_use">Шукати фільми та серіали</string>
+    <string name="tmdb_use_summary">Додає постери, описи, оцінки та назви серій. Файли NFO та постери поруч із відео мають перевагу.</string>
+    <string name="tmdb_key">Ключ TMDB</string>
+    <string name="tmdb_sends">На themoviedb.org передаються: назви, роки, сезони та серії з імен файлів, мова застосунку, ключ і, як за будь-якого з’єднання, IP-адреса. Імена файлів, теки та історія перегляду залишаються на пристрої. Імена записів камери не надсилаються.</string>
+    <string name="tmdb_key_hint">Ключ (ключ API або токен читання) надає безкоштовний обліковий запис TMDB. Він зберігається на пристрої зашифрованим. Порожнє поле видаляє його.</string>
+</resources>

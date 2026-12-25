@@ -19,6 +19,7 @@ final class SettingsCatalog {
                 audio(),
                 library(),
                 tv(),
+                OnlineSettings.page(),
                 backup(),
                 about());
     }
@@ -151,6 +152,7 @@ final class SettingsCatalog {
         return page(
                 R.string.settings_about,
                 info(R.string.version, SettingsCatalog::version),
+                info(R.string.tmdb, screen -> screen.getString(R.string.tmdb_notice)),
                 page(
                         R.string.licenses,
                         action(

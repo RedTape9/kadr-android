@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online">Usługi online</string>
+    <string name="online_ready">Skonfigurowano</string>
+    <string name="online_missing">Nie skonfigurowano</string>
+    <string name="online_key_page">Otwórz stronę z kluczami</string>
+    <string name="online_key_unsafe">Urządzenie nie mogło bezpiecznie zapisać klucza, więc nie został zachowany</string>
+    <string name="online_key_wrong">Usługa nie przyjmuje klucza. Sprawdź go w Ustawienia → Usługi online.</string>
+    <string name="online_login_needed">Zaloguj się ponownie w Ustawienia → Usługi online</string>
+    <string name="online_limit">Limit usługi został wyczerpany. Spróbuj później.</string>
+    <string name="online_nothing">Nic nie znaleziono</string>
+    <string name="online_unreachable">Usługa jest nieosiągalna lub nie odpowiada poprawnie</string>
+    <string name="tmdb">TMDB</string>
+    <string name="tmdb_notice">Ten produkt korzysta z API TMDB, ale nie jest wspierany ani certyfikowany przez TMDB.</string>
+    <string name="tmdb_use">Wyszukuj filmy i seriale</string>
+    <string name="tmdb_use_summary">Dodaje plakaty, opisy, oceny i tytuły odcinków. Pliki NFO i plakaty obok filmów mają pierwszeństwo.</string>
+    <string name="tmdb_key">Klucz TMDB</string>
+    <string name="tmdb_sends">Do themoviedb.org trafiają: tytuły, lata, sezony i odcinki odczytane z nazw plików, język aplikacji, klucz oraz, jak przy każdym połączeniu, adres IP. Nazwy plików, foldery i historia oglądania zostają na urządzeniu. Nazwy nagrań z kamery nie są wysyłane.</string>
+    <string name="tmdb_key_hint">Bezpłatne konto TMDB daje klucz (klucz API lub token odczytu). Jest przechowywany zaszyfrowany na tym urządzeniu. Puste pole go usuwa.</string>
+</resources>

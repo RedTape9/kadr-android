@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online">Servizi online</string>
+    <string name="online_ready">Configurato</string>
+    <string name="online_missing">Non configurato</string>
+    <string name="online_key_page">Apri la pagina delle chiavi</string>
+    <string name="online_key_unsafe">Il dispositivo non ha potuto conservare la chiave in modo sicuro, quindi non è stata salvata</string>
+    <string name="online_key_wrong">Il servizio non accetta la chiave. Controllala in Impostazioni → Servizi online.</string>
+    <string name="online_login_needed">Accedi di nuovo in Impostazioni → Servizi online</string>
+    <string name="online_limit">Il limite del servizio è esaurito. Riprova più tardi.</string>
+    <string name="online_nothing">Nessun risultato</string>
+    <string name="online_unreachable">Il servizio non è raggiungibile o non risponde correttamente</string>
+    <string name="tmdb">TMDB</string>
+    <string name="tmdb_notice">Questo prodotto usa l’API di TMDB ma non è approvato né certificato da TMDB.</string>
+    <string name="tmdb_use">Cerca film e serie</string>
+    <string name="tmdb_use_summary">Aggiunge locandine, descrizioni, voti e titoli degli episodi. I file NFO e le locandine accanto ai video hanno la precedenza.</string>
+    <string name="tmdb_key">Chiave TMDB</string>
+    <string name="tmdb_sends">Inviato a themoviedb.org: titoli, anni, stagioni ed episodi letti dai nomi dei file, la lingua dell’app, la chiave e, come in ogni connessione, l’indirizzo IP. Nomi dei file, cartelle e visioni restano sul dispositivo. I nomi delle riprese della fotocamera non vengono inviati.</string>
+    <string name="tmdb_key_hint">Un account TMDB gratuito fornisce la chiave (chiave API o token di lettura). Viene conservata cifrata su questo dispositivo. Un campo vuoto la rimuove.</string>
+</resources>

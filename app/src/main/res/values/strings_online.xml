@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online">Online services</string>
+    <string name="online_ready">Set up</string>
+    <string name="online_missing">Not set up</string>
+    <string name="online_key_page">Open the page for keys</string>
+    <string name="online_key_unsafe">This device could not store the key safely, so it was not kept</string>
+    <string name="online_key_wrong">The service does not accept the key. Check it under Settings → Online services.</string>
+    <string name="online_login_needed">Please sign in again under Settings → Online services</string>
+    <string name="online_limit">The limit of the service is used up. Try again later.</string>
+    <string name="online_nothing">Nothing found</string>
+    <string name="online_unreachable">The service cannot be reached or does not answer properly</string>
+    <string name="tmdb">TMDB</string>
+    <string name="tmdb_notice">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <string name="tmdb_use">Look up films and series</string>
+    <string name="tmdb_use_summary">Adds posters, descriptions, ratings and episode titles. Description files and posters beside the videos come first.</string>
+    <string name="tmdb_key">TMDB key</string>
+    <string name="tmdb_sends">Sent to themoviedb.org: titles, years, seasons and episodes read from the file names, the language of the app, the key and, as with every connection, the IP address. File names, folders and what was watched stay on the device. Names of camera recordings are not sent.</string>
+    <string name="tmdb_key_hint">A free account at TMDB provides the key (API key or read access token). It is stored encrypted on this device. An empty field removes it.</string>
+</resources>

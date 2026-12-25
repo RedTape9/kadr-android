@@ -19,6 +19,7 @@ public final class LibraryActivity extends Screen {
     private static final String FILTER = "filter", FOLDER = "folder", PATH = "path";
     private final Set<String> selection = new LinkedHashSet<>();
     private final Runnable synced = this::synced;
+    private final Runnable recognized = this::refresh;
     private Library library;
     private Catalog catalog;
     private Filter filter = Filter.NONE;
@@ -48,6 +49,7 @@ public final class LibraryActivity extends Screen {
         root.addView(actions(), MATCH_PARENT, WRAP_CONTENT);
         setContentView(Navigation.frame(this, Destination.LIBRARY, root));
         app().sync.listen(synced);
+        app().metadata.listen(recognized);
         library.whenReady(this::refresh);
         app().sync.start();
     }
@@ -137,6 +139,7 @@ public final class LibraryActivity extends Screen {
 
     protected void onDestroy() {
         app().sync.unlisten(synced);
+        app().metadata.unlisten(recognized);
         imports.close();
         playlists.close();
         super.onDestroy();
@@ -174,7 +177,9 @@ public final class LibraryActivity extends Screen {
         if (mode == LibraryPreferences.View.FOLDERS && query.isEmpty()) folders(items, found);
         else visible = found;
         if (query.isEmpty() && filter.equals(Filter.NONE) && !isInside()) shelves(items);
-        items.addAll(visible);
+        if (mode == LibraryPreferences.View.POSTERS)
+            items.addAll(app().metadata.titles().group(visible));
+        else items.addAll(visible);
         rows.show(items, mode == LibraryPreferences.View.GRID);
         header.show(filter, mode, selection.size(), allStarred());
         title.setText(
@@ -276,6 +281,18 @@ public final class LibraryActivity extends Screen {
             if (!directory.place().path().isEmpty()) return;
             MediaFolder folder = app().files.folder(directory.place().folder());
             if (folder != null) dialogs.leave(folder);
+        }
+
+        public void open(Titles.Title title) {
+            if (selection.isEmpty()) TitleActivity.open(LibraryActivity.this, title);
+            else hold(title);
+        }
+
+        public void hold(Titles.Title title) {
+            List<String> uris = new ArrayList<>();
+            for (Titles.Part part : title.parts()) uris.add(part.video().uri());
+            if (!selection.removeAll(uris)) selection.addAll(uris);
+            refresh();
         }
 
         public boolean selected(String uri) {

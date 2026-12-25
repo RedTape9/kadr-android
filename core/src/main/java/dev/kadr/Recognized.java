@@ -129,6 +129,15 @@ public final class Recognized implements Library.Listener {
         store.saveEpisodes(series, season, found);
     }
 
+    /** Completes a season piece by piece, as description files do. */
+    public void add(MediaWork.Ref series, MediaWork.Episode episode) {
+        put(series, episode);
+        store.saveEpisodes(
+                series,
+                episode.season(),
+                new ArrayList<>(episodes.get(series).get(episode.season()).values()));
+    }
+
     /** Returns false if somebody more trustworthy has decided already. */
     public boolean link(String name, Link link) {
         Link present = links.get(name);

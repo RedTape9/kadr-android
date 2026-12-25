@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online">Online-Dienste</string>
+    <string name="online_ready">Eingerichtet</string>
+    <string name="online_missing">Nicht eingerichtet</string>
+    <string name="online_key_page">Seite für Schlüssel öffnen</string>
+    <string name="online_key_unsafe">Der Schlüssel ließ sich auf diesem Gerät nicht sicher ablegen und wurde nicht gespeichert</string>
+    <string name="online_key_wrong">Der Dienst nimmt den Schlüssel nicht an. Bitte unter Einstellungen → Online-Dienste prüfen.</string>
+    <string name="online_login_needed">Bitte unter Einstellungen → Online-Dienste neu anmelden</string>
+    <string name="online_limit">Das Limit des Dienstes ist ausgeschöpft. Bitte später erneut versuchen.</string>
+    <string name="online_nothing">Nichts gefunden</string>
+    <string name="online_unreachable">Der Dienst ist nicht erreichbar oder antwortet nicht richtig</string>
+    <string name="tmdb">TMDB</string>
+    <string name="tmdb_notice">Dieses Produkt nutzt die TMDB-API, wird aber von TMDB weder unterstützt noch zertifiziert.</string>
+    <string name="tmdb_use">Filme und Serien nachschlagen</string>
+    <string name="tmdb_use_summary">Ergänzt Poster, Beschreibung, Bewertung und Folgentitel. NFO-Dateien und Poster neben den Videos haben Vorrang.</string>
+    <string name="tmdb_key">TMDB-Schlüssel</string>
+    <string name="tmdb_sends">An themoviedb.org gehen: aus den Dateinamen gelesene Titel, Jahre, Staffeln und Folgen, die Sprache der App, der Schlüssel und wie bei jeder Verbindung die IP-Adresse. Dateinamen, Ordner und Gesehenes bleiben auf dem Gerät. Namen von Kameraaufnahmen werden nicht gesendet.</string>
+    <string name="tmdb_key_hint">Ein kostenloses Konto bei TMDB liefert den Schlüssel (API-Schlüssel oder Lesezugriffstoken). Er wird verschlüsselt auf diesem Gerät gespeichert. Ein leeres Feld entfernt ihn.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online">Çevrimiçi hizmetler</string>
+    <string name="online_ready">Ayarlandı</string>
+    <string name="online_missing">Ayarlanmadı</string>
+    <string name="online_key_page">Anahtar sayfasını aç</string>
+    <string name="online_key_unsafe">Bu cihaz anahtarı güvenle saklayamadı, bu yüzden kaydedilmedi</string>
+    <string name="online_key_wrong">Hizmet anahtarı kabul etmiyor. Ayarlar → Çevrimiçi hizmetler altında kontrol edin.</string>
+    <string name="online_login_needed">Ayarlar → Çevrimiçi hizmetler altında yeniden oturum açın</string>
+    <string name="online_limit">Hizmetin sınırı doldu. Daha sonra yeniden deneyin.</string>
+    <string name="online_nothing">Hiçbir şey bulunamadı</string>
+    <string name="online_unreachable">Hizmete ulaşılamıyor veya düzgün yanıt vermiyor</string>
+    <string name="tmdb">TMDB</string>
+    <string name="tmdb_notice">Bu ürün TMDB API’sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.</string>
+    <string name="tmdb_use">Filmleri ve dizileri ara</string>
+    <string name="tmdb_use_summary">Afiş, açıklama, puan ve bölüm adları ekler. Videoların yanındaki NFO dosyaları ve afişler önceliklidir.</string>
+    <string name="tmdb_key">TMDB anahtarı</string>
+    <string name="tmdb_sends">themoviedb.org adresine gönderilenler: dosya adlarından okunan başlıklar, yıllar, sezonlar ve bölümler, uygulamanın dili, anahtar ve her bağlantıda olduğu gibi IP adresi. Dosya adları, klasörler ve izlenenler cihazda kalır. Kamera kayıtlarının adları gönderilmez.</string>
+    <string name="tmdb_key_hint">Ücretsiz bir TMDB hesabı anahtarı sağlar (API anahtarı veya okuma belirteci). Bu cihazda şifreli saklanır. Boş alan anahtarı siler.</string>
+</resources>
