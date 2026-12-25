@@ -279,4 +279,13 @@ abstract class Screen extends Activity {
                     });
         }
     }
+
+    /** Lets the user choose a file; some televisions have nothing for that. */
+    void pick(Intent intent, int request) {
+        try {
+            startActivityForResult(intent, request);
+        } catch (android.content.ActivityNotFoundException none) {
+            toast(R.string.files_unreadable);
+        }
+    }
 }
