@@ -47,6 +47,11 @@ final class MetaTables {
                 "CREATE TABLE captions (video TEXT NOT NULL, uri TEXT NOT NULL,"
                         + " name TEXT NOT NULL, language TEXT NOT NULL,"
                         + " PRIMARY KEY (video, uri)) WITHOUT ROWID");
+        db.execSQL(
+                "CREATE TABLE history (id INTEGER PRIMARY KEY, name TEXT NOT NULL,"
+                        + " title TEXT NOT NULL, started INTEGER NOT NULL, ended INTEGER NOT NULL,"
+                        + " position INTEGER NOT NULL, duration INTEGER NOT NULL,"
+                        + " finished INTEGER NOT NULL, watched INTEGER NOT NULL)");
         // Null means nothing was picked, an empty text that none is wanted.
         db.execSQL(
                 "CREATE TABLE caption_choices (video TEXT PRIMARY KEY, first TEXT, second TEXT,"
@@ -295,5 +300,53 @@ final class MetaTables {
     static void forgetCaptions(SQLiteDatabase db, String video) {
         for (String table : List.of("captions", "caption_choices"))
             db.execSQL("DELETE FROM " + table + " WHERE video = ?", new Object[] {video});
+    }
+
+    static List<History.Entry> history(SQLiteDatabase db) {
+        List<History.Entry> result = new ArrayList<>();
+        try (Cursor c =
+                db.rawQuery(
+                        "SELECT id, name, title, started, ended, position, duration, finished,"
+                                + " watched FROM history ORDER BY id",
+                        null)) {
+            while (c.moveToNext())
+                result.add(
+                        new History.Entry(
+                                c.getLong(0),
+                                c.getString(1),
+                                c.getString(2),
+                                c.getLong(3),
+                                c.getLong(4),
+                                c.getLong(5),
+                                c.getLong(6),
+                                c.getInt(7) != 0,
+                                c.getLong(8)));
+        }
+        return result;
+    }
+
+    static void saveEntry(SQLiteDatabase db, History.Entry entry) {
+        db.execSQL(
+                "INSERT OR REPLACE INTO history (id, name, title, started, ended, position,"
+                        + " duration, finished, watched) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                new Object[] {
+                    entry.id(),
+                    entry.name(),
+                    entry.title(),
+                    entry.started(),
+                    entry.ended(),
+                    entry.position(),
+                    entry.duration(),
+                    entry.finished() ? 1 : 0,
+                    entry.watched()
+                });
+    }
+
+    static void deleteEntry(SQLiteDatabase db, long id) {
+        db.execSQL("DELETE FROM history WHERE id = ?", new Object[] {id});
+    }
+
+    static void clearHistory(SQLiteDatabase db) {
+        db.execSQL("DELETE FROM history");
     }
 }

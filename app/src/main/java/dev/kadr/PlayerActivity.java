@@ -116,7 +116,7 @@ public final class PlayerActivity extends Screen {
             }
         } else if (!resume || session.current() == null) {
             service.live.stop();
-            if (app().library.get(uri) == null) app().library.add(uri, "");
+            if (app().library.get(uri) == null) app().library.visit(java.util.Map.of(uri, ""));
             session.start(app().queue, uri);
         }
         startForegroundService(new Intent(this, PlaybackService.class));

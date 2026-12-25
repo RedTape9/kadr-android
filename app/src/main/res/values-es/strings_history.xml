@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">Historial</string>
+    <string name="history_show">Ver historial</string>
+    <string name="history_empty">Aún no se ha visto nada</string>
+    <string name="history_remove">Quitar del historial</string>
+    <string name="history_clear">Borrar historial</string>
+    <string name="history_clear_confirm">¿Quitar todas las entradas? Las posiciones y los vídeos de la biblioteca se conservan.</string>
+    <string name="history_week">Últimos 7 días: %1$s h %2$s min</string>
+    <string name="incognito">Modo incógnito</string>
+    <string name="incognito_summary">Mientras está activo no se guardan historial, posiciones, elecciones ni vídeos recién abiertos</string>
+    <string name="incognito_on">Modo incógnito activo · Toca para salir</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">Aplicación de Trakt</string>
+    <string name="trakt_client">ID de cliente</string>
+    <string name="trakt_client_key">Secreto de cliente</string>
+    <string name="trakt_client_missing">Se necesitan ambos valores</string>
+    <string name="trakt_key_hint">Crea gratis una aplicación en Trakt con la dirección de redirección urn:ietf:wg:oauth:2.0:oob e introduce aquí sus dos valores. Se guardan cifrados en este dispositivo. Un ID vacío los elimina.</string>
+    <string name="trakt_sends">Tras iniciar sesión, trakt.tv recibe: título, año, temporada y episodio de películas y series reconocidas, sus números de catálogo, cuándo se terminaron y hasta dónde se vieron, también de todo lo ya visto aquí, y, como en toda conexión, la dirección IP. No se envían nombres de archivo ni grabaciones privadas. En modo incógnito no se envía nada.</string>
+    <string name="trakt_account">Cuenta de Trakt</string>
+    <string name="trakt_connected">Sesión iniciada</string>
+    <string name="trakt_disconnected">Sin iniciar sesión</string>
+    <string name="trakt_sign_out">¿Cerrar sesión en Trakt? El historial local se conserva.</string>
+    <string name="trakt_code">Abre %1$s, inicia sesión y escribe el código de arriba. Después esta ventana se cierra sola.</string>
+    <string name="trakt_open">Abrir página</string>
+    <string name="trakt_refused">El inicio de sesión se rechazó o tardó demasiado</string>
+    <string name="trakt_sync">Sincronizar ahora</string>
+    <string name="trakt_sync_summary">También ocurre en cada inicio y después de ver</string>
+    <string name="trakt_never">Aún no</string>
+</resources>

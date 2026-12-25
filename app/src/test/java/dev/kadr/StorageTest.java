@@ -270,7 +270,7 @@ public class StorageTest {
     /** Takes back step 8. */
     private static void dropFilms(SQLiteDatabase raw) {
         for (String table :
-                List.of("sides", "links", "episodes", "works", "captions", "caption_choices"))
+                List.of("sides", "links", "episodes", "works", "captions", "caption_choices", "history"))
             raw.execSQL("DROP TABLE " + table);
     }
 

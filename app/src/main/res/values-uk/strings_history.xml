@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">Історія</string>
+    <string name="history_show">Показати історію</string>
+    <string name="history_empty">Поки нічого не переглянуто</string>
+    <string name="history_remove">Видалити з історії</string>
+    <string name="history_clear">Очистити історію</string>
+    <string name="history_clear_confirm">Видалити всі записи? Позиції та відео в медіатеці збережуться.</string>
+    <string name="history_week">Останні 7 днів: %1$s год %2$s хв</string>
+    <string name="incognito">Режим інкогніто</string>
+    <string name="incognito_summary">Поки він увімкнений, історія, позиції, вибір і нововідкриті відео не зберігаються</string>
+    <string name="incognito_on">Режим інкогніто увімкнено · Торкніться, щоб вимкнути</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">Застосунок Trakt</string>
+    <string name="trakt_client">ID клієнта</string>
+    <string name="trakt_client_key">Секрет клієнта</string>
+    <string name="trakt_client_missing">Потрібні обидва значення</string>
+    <string name="trakt_key_hint">Створіть у Trakt безкоштовний застосунок з адресою переспрямування urn:ietf:wg:oauth:2.0:oob і введіть тут обидва його значення. Вони зберігаються на пристрої зашифрованими. Порожній ID видаляє їх.</string>
+    <string name="trakt_sends">Після входу trakt.tv отримує: назву, рік, сезон і серію розпізнаних фільмів і серіалів, їхні номери в каталогах, коли їх додивилися та до якого місця переглянули, зокрема все вже переглянуте тут, і, як за будь-якого з’єднання, IP-адресу. Імена файлів та приватні записи не передаються. У режимі інкогніто нічого не передається.</string>
+    <string name="trakt_account">Обліковий запис Trakt</string>
+    <string name="trakt_connected">Вхід виконано</string>
+    <string name="trakt_disconnected">Вхід не виконано</string>
+    <string name="trakt_sign_out">Вийти з Trakt? Локальна історія збережеться.</string>
+    <string name="trakt_code">Відкрийте %1$s, увійдіть і введіть код вище. Після цього вікно закриється саме.</string>
+    <string name="trakt_open">Відкрити сторінку</string>
+    <string name="trakt_refused">Вхід відхилено або він тривав задовго</string>
+    <string name="trakt_sync">Синхронізувати зараз</string>
+    <string name="trakt_sync_summary">Відбувається також під час кожного запуску та після перегляду</string>
+    <string name="trakt_never">Ще ні</string>
+</resources>

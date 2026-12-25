@@ -33,7 +33,7 @@ public final class LibraryActivity extends Screen {
     private SwipeRefreshLayout pull;
     private RecyclerView list;
     private ScrollView empty;
-    private TextView title, hint;
+    private TextView title, hint, incognito;
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -45,6 +45,18 @@ public final class LibraryActivity extends Screen {
         restore(state);
         LinearLayout root = box(true);
         header = new LibraryHeader(this, root, new HeaderActions());
+        incognito = heading(getString(R.string.incognito_on), 14);
+        incognito.setTextColor(MINT);
+        incognito.setMinHeight(dp(48));
+        incognito.setFocusable(true);
+        incognito.setBackground(tile(PANEL, 0));
+        pad(incognito, 16, 6);
+        incognito.setOnClickListener(
+                v -> {
+                    app().settings.set(HistoryPreferences.INCOGNITO, false);
+                    refresh();
+                });
+        root.addView(incognito, MATCH_PARENT, WRAP_CONTENT);
         flex(root, body());
         root.addView(actions(), MATCH_PARENT, WRAP_CONTENT);
         setContentView(Navigation.frame(this, Destination.LIBRARY, root));
@@ -165,6 +177,8 @@ public final class LibraryActivity extends Screen {
 
     void refresh() {
         selection.removeIf(uri -> library.get(uri) == null);
+        incognito.setVisibility(
+                app().settings.get(HistoryPreferences.INCOGNITO) ? View.VISIBLE : View.GONE);
         String query = header.search.getText().toString().trim();
         LibraryPreferences.View mode = mode();
         List<Video> found =

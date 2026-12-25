@@ -5,7 +5,8 @@ import dev.kadr.MediaWork.*;
 import java.util.*;
 
 /** Writes what is known about films and series through {@link Storage}. */
-final class MetaStore implements Recognized.Store, Companions.Store, CaptionDeck.Store {
+final class MetaStore
+        implements Recognized.Store, Companions.Store, CaptionDeck.Store, History.Store {
     private final Storage storage;
 
     MetaStore(Storage storage) {
@@ -42,5 +43,17 @@ final class MetaStore implements Recognized.Store, Companions.Store, CaptionDeck
 
     public void forgetCaptions(String video) {
         storage.write(db -> MetaTables.forgetCaptions(db, video));
+    }
+
+    public void saveEntry(History.Entry entry) {
+        storage.write(db -> MetaTables.saveEntry(db, entry));
+    }
+
+    public void deleteEntry(long id) {
+        storage.write(db -> MetaTables.deleteEntry(db, id));
+    }
+
+    public void clearHistory() {
+        storage.write(MetaTables::clearHistory);
     }
 }

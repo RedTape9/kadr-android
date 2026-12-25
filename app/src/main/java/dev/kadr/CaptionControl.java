@@ -74,7 +74,8 @@ final class CaptionControl implements Session.Rules {
     }
 
     boolean remembers() {
-        return app.settings.get(Preferences.REMEMBER);
+        return app.settings.get(Preferences.REMEMBER)
+                && !app.settings.get(HistoryPreferences.INCOGNITO);
     }
 
     private List<CaptionDeck.Source> beside(String uri) {

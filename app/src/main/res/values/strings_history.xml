@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">History</string>
+    <string name="history_show">Show history</string>
+    <string name="history_empty">Nothing watched yet</string>
+    <string name="history_remove">Remove from history</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_confirm">Remove all entries? Positions and videos in the library are kept.</string>
+    <string name="history_week">Last 7 days: %1$s h %2$s min</string>
+    <string name="incognito">Incognito mode</string>
+    <string name="incognito_summary">While it is on, no history, positions, choices or newly opened videos are saved</string>
+    <string name="incognito_on">Incognito mode is on · Tap to end</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">Trakt application</string>
+    <string name="trakt_client">Client ID</string>
+    <string name="trakt_client_key">Client secret</string>
+    <string name="trakt_client_missing">Both values are needed</string>
+    <string name="trakt_key_hint">Create a free application on Trakt with the redirect address urn:ietf:wg:oauth:2.0:oob and enter its two values here. They are stored encrypted on this device. An empty client ID removes them.</string>
+    <string name="trakt_sends">After signing in, trakt.tv receives: title, year, season and episode of recognized films and series, their numbers in catalogues, when they were finished and how far they were watched, also for everything already watched here, and, as with every connection, the IP address. File names and private recordings are not sent. In incognito mode nothing is sent.</string>
+    <string name="trakt_account">Trakt account</string>
+    <string name="trakt_connected">Signed in</string>
+    <string name="trakt_disconnected">Not signed in</string>
+    <string name="trakt_sign_out">Sign out of Trakt? The local history is kept.</string>
+    <string name="trakt_code">Open %1$s, sign in there and type the code above. This window closes by itself afterwards.</string>
+    <string name="trakt_open">Open page</string>
+    <string name="trakt_refused">Sign-in was refused or took too long</string>
+    <string name="trakt_sync">Synchronize now</string>
+    <string name="trakt_sync_summary">Also happens at every start and after watching</string>
+    <string name="trakt_never">Not yet</string>
+</resources>

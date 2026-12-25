@@ -169,6 +169,22 @@ public class LayoutTest extends Layouts {
     }
 
     @Test
+    public void historyFitsOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        HistoryActivity screen =
+                Robolectric.buildActivity(HistoryActivity.class).setup().get();
+        layout(screen, 320, 568, "history-empty");
+        app.library.add("content://test/1", "Dark S01E01.mkv");
+        app.library.add("content://test/2", "Film (1999).mkv");
+        app.library.progress("content://test/1", 65_000, 3_000_000);
+        app.library.progress("content://test/2", 3_000_000, 3_000_000);
+        screen = Robolectric.buildActivity(HistoryActivity.class).setup().get();
+        layout(screen, 320, 568, "history");
+        app.settings.set(HistoryPreferences.INCOGNITO, true);
+        layout(library(), 320, 700, "library-incognito");
+    }
+
+    @Test
     public void backupDialogsFitOnSmallPhone() throws Exception {
         Kadr app = (Kadr) RuntimeEnvironment.getApplication();
         app.library.add("https://h.example/a?token=1", "A");

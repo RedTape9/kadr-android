@@ -25,6 +25,10 @@ public final class Kadr extends Application {
     Metadata metadata;
     CaptionDeck captions;
     SubtitleSearch subtitles;
+    History history;
+    TraktSync trakt;
+    private final Runnable incognito =
+            () -> library.quiet(settings.get(HistoryPreferences.INCOGNITO));
     Web web = new HttpWeb();
     VideoEngine.Factory engines = VlcEngine::new;
     // Keep arbitrarily large queues out of Binder transactions.
@@ -56,6 +60,14 @@ public final class Kadr extends Application {
         posters = new Posters(this);
         subtitles = new SubtitleSearch(this, Workers.single());
         captions = new CaptionDeck(store);
+        history = new History(store, System::currentTimeMillis, this::title);
+        library.listen(history);
+        trakt = new TraktSync(this, Workers.single());
+        library.listen(trakt);
+        incognito.run();
+        settings.unlisten(incognito);
+        settings.listen(incognito);
+        storage.read(MetaTables::history, List.of(), history::load);
         // Before the videos, so that everything is known once the library is ready.
         storage.read(
                 MetaTables::captions,
@@ -67,8 +79,17 @@ public final class Kadr extends Application {
                 new Recognized.Saved(Map.of(), Map.of(), Map.of()),
                 saved -> {
                     recognized.load(saved);
-                    keys.load(metadata::loaded);
+                    keys.load(
+                            () -> {
+                                metadata.loaded();
+                                trakt.start();
+                            });
                 });
+    }
+
+    private String title(String uri) {
+        Video video = library.get(uri);
+        return video == null ? "" : video.title();
     }
 
     void open(Executor io) {

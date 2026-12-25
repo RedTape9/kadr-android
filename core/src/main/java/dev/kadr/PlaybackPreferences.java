@@ -148,7 +148,9 @@ public final class PlaybackPreferences implements Session.Rules {
 
     private void remember(UnaryOperator<VideoChoices> change) {
         own = change.apply(own);
-        if (current != null && settings.get(Preferences.REMEMBER))
+        if (current != null
+                && settings.get(Preferences.REMEMBER)
+                && !settings.get(HistoryPreferences.INCOGNITO))
             remembered.put(current, change.apply(remembered.get(current)));
     }
 }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">Historique</string>
+    <string name="history_show">Afficher l’historique</string>
+    <string name="history_empty">Rien n’a encore été regardé</string>
+    <string name="history_remove">Retirer de l’historique</string>
+    <string name="history_clear">Effacer l’historique</string>
+    <string name="history_clear_confirm">Supprimer toutes les entrées ? Les positions et les vidéos de la médiathèque sont conservées.</string>
+    <string name="history_week">7 derniers jours : %1$s h %2$s min</string>
+    <string name="incognito">Mode incognito</string>
+    <string name="incognito_summary">Tant qu’il est actif, ni historique, ni positions, ni choix, ni vidéos nouvellement ouvertes ne sont enregistrés</string>
+    <string name="incognito_on">Mode incognito actif · Toucher pour quitter</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">Application Trakt</string>
+    <string name="trakt_client">ID client</string>
+    <string name="trakt_client_key">Secret client</string>
+    <string name="trakt_client_missing">Les deux valeurs sont nécessaires</string>
+    <string name="trakt_key_hint">Créez gratuitement une application sur Trakt avec l’adresse de redirection urn:ietf:wg:oauth:2.0:oob et saisissez ici ses deux valeurs. Elles sont stockées chiffrées sur cet appareil. Un ID vide les supprime.</string>
+    <string name="trakt_sends">Après connexion, trakt.tv reçoit : titre, année, saison et épisode des films et séries reconnus, leurs numéros de catalogue, quand ils ont été terminés et jusqu’où ils ont été vus, y compris tout ce qui a déjà été vu ici, et, comme pour toute connexion, l’adresse IP. Les noms de fichiers et enregistrements privés ne sont pas envoyés. En mode incognito, rien n’est envoyé.</string>
+    <string name="trakt_account">Compte Trakt</string>
+    <string name="trakt_connected">Connecté</string>
+    <string name="trakt_disconnected">Non connecté</string>
+    <string name="trakt_sign_out">Se déconnecter de Trakt ? L’historique local est conservé.</string>
+    <string name="trakt_code">Ouvrez %1$s, connectez-vous et saisissez le code ci-dessus. Cette fenêtre se ferme ensuite d’elle-même.</string>
+    <string name="trakt_open">Ouvrir la page</string>
+    <string name="trakt_refused">La connexion a été refusée ou a pris trop de temps</string>
+    <string name="trakt_sync">Synchroniser maintenant</string>
+    <string name="trakt_sync_summary">Se fait aussi à chaque démarrage et après le visionnage</string>
+    <string name="trakt_never">Pas encore</string>
+</resources>

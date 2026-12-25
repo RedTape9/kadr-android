@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">История</string>
+    <string name="history_show">Показать историю</string>
+    <string name="history_empty">Пока ничего не просмотрено</string>
+    <string name="history_remove">Удалить из истории</string>
+    <string name="history_clear">Очистить историю</string>
+    <string name="history_clear_confirm">Удалить все записи? Позиции и видео в медиатеке сохранятся.</string>
+    <string name="history_week">Последние 7 дней: %1$s ч %2$s мин</string>
+    <string name="incognito">Режим инкогнито</string>
+    <string name="incognito_summary">Пока он включён, история, позиции, выбор и новые открытые видео не сохраняются</string>
+    <string name="incognito_on">Режим инкогнито включён · Нажмите, чтобы выключить</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">Приложение Trakt</string>
+    <string name="trakt_client">ID клиента</string>
+    <string name="trakt_client_key">Секрет клиента</string>
+    <string name="trakt_client_missing">Нужны оба значения</string>
+    <string name="trakt_key_hint">Создайте в Trakt бесплатное приложение с адресом перенаправления urn:ietf:wg:oauth:2.0:oob и введите здесь оба его значения. Они хранятся на устройстве в зашифрованном виде. Пустой ID удаляет их.</string>
+    <string name="trakt_sends">После входа trakt.tv получает: название, год, сезон и серию распознанных фильмов и сериалов, их номера в каталогах, когда они досмотрены и до какого места просмотрены, в том числе всё уже просмотренное здесь, и, как при любом соединении, IP-адрес. Имена файлов и личные записи не передаются. В режиме инкогнито ничего не передаётся.</string>
+    <string name="trakt_account">Учётная запись Trakt</string>
+    <string name="trakt_connected">Вход выполнен</string>
+    <string name="trakt_disconnected">Вход не выполнен</string>
+    <string name="trakt_sign_out">Выйти из Trakt? Локальная история сохранится.</string>
+    <string name="trakt_code">Откройте %1$s, войдите и введите код выше. После этого окно закроется само.</string>
+    <string name="trakt_open">Открыть страницу</string>
+    <string name="trakt_refused">Вход отклонён или занял слишком много времени</string>
+    <string name="trakt_sync">Синхронизировать сейчас</string>
+    <string name="trakt_sync_summary">Происходит также при каждом запуске и после просмотра</string>
+    <string name="trakt_never">Ещё нет</string>
+</resources>

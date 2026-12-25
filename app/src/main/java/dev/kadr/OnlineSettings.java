@@ -12,7 +12,7 @@ final class OnlineSettings {
     private OnlineSettings() {}
 
     static SettingsEntry page() {
-        return SettingsEntry.page(R.string.online, tmdb(), subtitles());
+        return SettingsEntry.page(R.string.online, tmdb(), subtitles(), TraktSettings.page());
     }
 
     private static SettingsEntry tmdb() {

@@ -149,6 +149,7 @@ final class LiveTv {
             return;
         }
         open();
+        if (iptv.settings.get(HistoryPreferences.INCOGNITO)) return;
         iptv.lists(
                 lists -> {
                     lists.watched(wanted.entry(), System.currentTimeMillis());
