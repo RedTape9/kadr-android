@@ -68,7 +68,10 @@ final class DownloadHost {
         else {
             boolean known = progress.size() > 0;
             int percent = known ? (int) (100 * progress.done() / progress.size()) : 0;
-            builder.setContentText(progress.title()).setProgress(100, percent, !known);
+            // Titles are nobody's business while the app is locked.
+            Kadr app = (Kadr) context.getApplicationContext();
+            if (!app.settings.get(LockPreferences.APP)) builder.setContentText(progress.title());
+            builder.setProgress(100, percent, !known);
         }
         return builder.build();
     }

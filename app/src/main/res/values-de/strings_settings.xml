@@ -26,8 +26,6 @@
         <item quantity="one">%1$d Versuch</item>
         <item quantity="other">%1$d Versuche</item>
     </plurals>
-    <string name="resume">Fortsetzen</string>
-    <string name="resume_summary">Videos an der letzten Position weiterspielen</string>
     <string name="remember">Pro Video merken</string>
     <string name="remember_summary">Spuren, Untertitel, Versatz, Bildformat und Geschwindigkeit</string>
     <string name="remember_clear">Gemerktes vergessen</string>

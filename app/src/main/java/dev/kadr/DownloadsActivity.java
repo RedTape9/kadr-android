@@ -110,7 +110,7 @@ public final class DownloadsActivity extends Screen {
     private void resume() {
         downloads.list(
                 all -> {
-                    if (isDestroyed()) return;
+                    if (isDestroyed() || app().lock.locked()) return;
                     if (all.stream().noneMatch(each -> each.state() == Download.State.WAITING)) return;
                     if (downloads.folder.chosen()) {
                         askForNotifications();

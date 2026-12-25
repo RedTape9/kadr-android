@@ -42,6 +42,12 @@ public final class Settings {
         changed();
     }
 
+    /** Takes over written forms, null for none. Values nobody understands count as unset. */
+    void write(Map<String, String> changes) {
+        changes.forEach(store::write);
+        changed();
+    }
+
     public void listen(Runnable listener) {
         listeners.add(listener);
     }

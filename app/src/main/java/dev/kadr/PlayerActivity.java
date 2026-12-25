@@ -11,17 +11,33 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.*;
+
 public final class PlayerActivity extends Screen {
+    /** Plays from the private area and leaves no trace. */
+    static final String PRIVATE = "private";
+
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private FrameLayout stage, surface, controls;
+    final Skips skips = new Skips();
+    private GestureSurface stage;
+    private FrameLayout surface, controls;
     private LinearLayout transport, timeline, footer;
     private PlayerNotice notice;
+    private EpisodeCards cards;
     private ImageButton play, unlock;
     private TextView title, position, duration, speed, feedback;
     private SeekBar seek;
-    private SkipButton[] skips;
+    private SkipButton[] skipButtons;
     private boolean locked, bound, started, dragging, restored, pending = true;
     private PlayerMenus menus;
+    PlayerPanel panel;
+    private SmallWindow window;
+    private KidsLayer kids;
+    StatisticsOverlay statistics;
+    SeekPreview preview;
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LiveLayer layer;
     private CastButton cast;
     PlaybackService service;
@@ -60,9 +76,16 @@ public final class PlayerActivity extends Screen {
         safeArea(controls);
         stage.addView(controls);
         menus = new PlayerMenus(this);
+        window = new SmallWindow(this);
+        touches(new LiveGestures(this, stage));
         buildControls();
         layer = new LiveLayer(this, menus, stage, controls);
         notice = new PlayerNotice(this, stage);
+        cards = new EpisodeCards(this, stage);
+        statistics = new StatisticsOverlay(this, stage);
+        preview = new SeekPreview(this, stage);
+        panel = new PlayerPanel(this);
+        stage.addView(panel);
         feedback = heading("", 16);
         pad(feedback, 18, 12);
         feedback.setBackground(tile(0xdf202527, 15));
@@ -76,6 +99,8 @@ public final class PlayerActivity extends Screen {
                 new FrameLayout.LayoutParams(dp(54), dp(54), Gravity.END | Gravity.CENTER_VERTICAL);
         lp.setMarginEnd(dp(18));
         stage.addView(unlock, lp);
+        kids = new KidsLayer(this);
+        stage.addView(kids);
         stage.setOnClickListener(v -> tap());
         stage.setContentDescription(getString(R.string.toggle_controls));
         setContentView(stage);
@@ -92,6 +117,8 @@ public final class PlayerActivity extends Screen {
     }
 
     private void startSession() {
+        // Starts again as soon as the lock screen is gone.
+        if (app().lock.locked()) return;
         service.engine.attach(surface);
         service.engine.findRenderers(true);
         if (!pending) return;
@@ -101,6 +128,14 @@ public final class PlayerActivity extends Screen {
         boolean resume = restored || resuming();
         if (LiveLayer.wanted(getIntent())) {
             if (!restored || !service.live.active()) layer.start();
+        } else if (PRIVATE.equals(getIntent().getAction())) {
+            if (!app().privacy.unlocked()) {
+                finish();
+                return;
+            }
+            AppLock.secure(getWindow(), true);
+            service.live.stop();
+            if (!restored || session.current() == null) session.start(app().queue, uri);
         } else if (uri == null) {
             // The notification outlived the channel it belonged to.
             if (session.current() == null) {
@@ -110,11 +145,22 @@ public final class PlayerActivity extends Screen {
         } else if (!resume || session.current() == null) {
             service.live.stop();
             if (app().library.get(uri) == null) app().library.add(uri, "");
-            session.start(app().queue, uri);
+            session.start(queue(uri), uri);
         }
         startForegroundService(new Intent(this, PlaybackService.class));
         render();
         hideLater();
+    }
+
+    /** Playlists keep their order; everything else is joined by the rest of its folder. */
+    private List<String> queue(String uri) {
+        List<String> given = app().queue;
+        if (!app().settings.get(EpisodePreferences.FOLDER)) return given;
+        for (String name : app().playlists.names())
+            if (app().playlists.items(name).equals(given)) return given;
+        Map<String, String> titles = new HashMap<>();
+        for (Video video : app().library.list("", false)) titles.put(video.uri(), video.title());
+        return SeriesRules.queue(given, uri, titles);
     }
 
     private boolean resuming() {
@@ -132,31 +178,40 @@ public final class PlayerActivity extends Screen {
     protected void onStart() {
         super.onStart();
         started = true;
+        if (app().player != null) app().player.mini = false;
         if (service != null) connect();
         handler.post(update);
     }
 
     protected void onResume() {
         super.onResume();
-        if (skips != null) for (SkipButton skip : skips) skip.refresh();
+        if (skipButtons != null) for (SkipButton skip : skipButtons) skip.refresh();
     }
 
     protected void onStop() {
         started = false;
         handler.removeCallbacks(update);
         if (service != null) {
-            if (!service.continues()) service.pause();
-            service.engine.findRenderers(false);
-            service.engine.detach();
-            if (isFinishing() && (!service.continues() || !service.session.needsAudio()))
+            if (service.secret() && !isChangingConfigurations()) {
+                // Nothing private goes on out of sight.
                 service.stopPlayback();
+                finish();
+            }
+            if (!service.continues() && !service.mini) service.pause();
+            service.engine.findRenderers(false);
+            service.engine.detach(surface);
+            boolean goesOn =
+                    service.mini || service.continues() && service.session.needsAudio();
+            if (isFinishing() && !goesOn) service.stopPlayback();
         }
         super.onStop();
     }
 
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
-        menus.close();
+        if (menus != null) menus.close();
+        worker.shutdownNow();
+        if (preview != null) preview.close();
         if (bound) unbindService(connection);
         super.onDestroy();
     }
@@ -168,20 +223,15 @@ public final class PlayerActivity extends Screen {
 
     public void onPictureInPictureModeChanged(boolean pip, Configuration config) {
         super.onPictureInPictureModeChanged(pip, config);
+        if (pip) panel.close();
         controls.setVisibility(pip ? View.GONE : View.VISIBLE);
         if (pip) layer.back();
         unlock.setVisibility(View.GONE);
-        locked = false;
+        if (!pip && locked && !kids.active()) lock(true);
         if (!pip) {
             immersive();
             hideLater();
         }
-    }
-
-    private void pip() {
-        if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
-                || !enterPictureInPictureMode(new PictureInPictureParams.Builder().build()))
-            toast(R.string.picture_in_picture_unavailable);
     }
 
     private void immersive() {
@@ -209,6 +259,10 @@ public final class PlayerActivity extends Screen {
         return service != null && service.session.current() != null;
     }
 
+    View videoArea() {
+        return surface;
+    }
+
     /** The layer for channels and films of TV sources, or null while something else is on. */
     LiveLayer live() {
         return service != null && service.live.active() ? layer : null;
@@ -221,11 +275,78 @@ public final class PlayerActivity extends Screen {
     private void lock(boolean value) {
         locked = value;
         unlock.setVisibility(value ? View.VISIBLE : View.GONE);
+        if (value) panel.close();
         controls.setVisibility(value ? View.GONE : View.VISIBLE);
         hideLater();
     }
 
+    /** The controls make room for a panel. */
+    void panelChanged() {
+        controls.setVisibility(panel.open() || locked ? View.GONE : View.VISIBLE);
+        render();
+        hideLater();
+    }
+
+    /** Back to the library, which goes on showing the video if that is wanted. */
+    private void leave() {
+        if (ready()
+                && !kids.active()
+                && !service.secret()
+                && !isTaskRoot()
+                && !service.session.ended()
+                && service.session.failure() == null
+                && app().settings.get(Preferences.MINI_PLAYER)) service.mini = true;
+        finish();
+    }
+
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        window.leaving();
+    }
+
+    /** Kids mode has started or ended. */
+    void kidsChanged() {
+        locked = kids.active();
+        lock(locked);
+        unlock.setVisibility(View.GONE);
+        // Buttons below must not be reachable with keys or by screen readers.
+        for (int i = 0; i < stage.getChildCount(); i++)
+            if (stage.getChildAt(i) != kids)
+                stage.getChildAt(i)
+                        .setImportantForAccessibility(
+                                locked
+                                        ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                                        : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+    }
+
+    private boolean kept(Setting<Boolean> lock) {
+        return kids != null && kids.active() && app().settings.get(lock);
+    }
+
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int key = event.getKeyCode();
+        boolean volume =
+                key == KeyEvent.KEYCODE_VOLUME_UP
+                        || key == KeyEvent.KEYCODE_VOLUME_DOWN
+                        || key == KeyEvent.KEYCODE_VOLUME_MUTE;
+        if (volume && kept(KidsPreferences.LOCK_VOLUME)) return true;
+        return super.dispatchKeyEvent(event);
+    }
+
+    @SuppressWarnings({"deprecation", "MissingSuperCall"})
+    public void onBackPressed() {
+        if (kept(KidsPreferences.LOCK_BACK)) return;
+        if (layer != null && layer.back()) return;
+        if (panel != null && panel.open()) panel.close();
+        else leave();
+    }
+
     void tap() {
+        if (kids.active()) return;
+        if (panel.open()) {
+            panel.close();
+            return;
+        }
         if (locked) unlock.setVisibility(unlock.isShown() ? View.GONE : View.VISIBLE);
         else controls.setVisibility(controls.isShown() ? View.GONE : View.VISIBLE);
         hideLater();
@@ -253,11 +374,28 @@ public final class PlayerActivity extends Screen {
         handler.postDelayed(clear, 1000);
     }
 
+    /** Stays until it is replaced or taken away with null. */
+    void hold(String value) {
+        if (value != null) message(value);
+        handler.removeCallbacks(clear);
+        if (value == null) clear.run();
+    }
+
     void jump(int direction) {
         if (!ready()) return;
-        int seconds = direction * app().settings.get(Preferences.SKIP);
-        service.session.seek(service.engine.position() + seconds * 1000L);
-        message(getString(R.string.seconds_short, Texts.signed(this, seconds)));
+        service.session.seek(
+                skips.jump(
+                        direction,
+                        app().settings.get(Preferences.SKIP),
+                        Math.max(0, service.engine.position()),
+                        service.engine.duration(),
+                        SystemClock.uptimeMillis()));
+        message(getString(R.string.seconds_short, Texts.signed(this, skips.total())));
+    }
+
+    /** Lets another layer decide what touches on the video do. */
+    void touches(TouchLayer layer) {
+        stage.layer(layer);
     }
 
     private ImageButton tool(int icon, int description, Runnable action) {
@@ -273,35 +411,38 @@ public final class PlayerActivity extends Screen {
     private void buildControls() {
         LinearLayout header = box(false);
         pad(header, 6, 6);
-        header.addView(icon(R.drawable.ic_back, R.string.back, this::finish));
+        header.addView(icon(R.drawable.ic_back, R.string.back, this::leave));
         title = heading(getString(R.string.app_name), 16);
         single(title);
         flex(header, title);
-        header.addView(tool(
+        header.addView(
+                tool(
                         R.drawable.ic_queue,
                         R.string.queue,
                         () -> {
                             if (live() != null) layer.browse();
-                            else menus.queue();
+                            else menus.playback.queue();
                         }));
         header.addView(cast = new CastButton(this));
-        header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, this::pip));
-        header.addView(tool(
+        header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, window::enter));
+        header.addView(
+                tool(
                         R.drawable.ic_more,
                         R.string.more,
                         () -> {
                             if (live() != null) layer.menu();
-                            else menus.more();
+                            else menus.playback.show();
                         }));
         controls.addView(
                 header, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP));
 
         transport = box(false);
         transport.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        skips = new SkipButton[] {new SkipButton(this, -1), new SkipButton(this, 1)};
+        skipButtons =
+                new SkipButton[] {new SkipButton(this, -1), new SkipButton(this, 1)};
         transport.addView(tool(R.drawable.ic_prev, R.string.previous, () -> service.step(-1)));
-        for (SkipButton skip : skips) {
-            if (skip == skips[1]) {
+        for (SkipButton skip : skipButtons) {
+            if (skip == skipButtons[1]) {
                 play = tool(R.drawable.ic_pause, R.string.pause, () -> service.toggle());
                 play.setColorFilter(INK);
                 play.setBackground(tile(MINT, 38));
@@ -329,11 +470,15 @@ public final class PlayerActivity extends Screen {
                 new SeekBar.OnSeekBarChangeListener() {
                     public void onStartTrackingTouch(SeekBar s) {
                         dragging = true;
+                        transport.setVisibility(View.INVISIBLE);
                     }
 
                     public void onProgressChanged(SeekBar s, int i, boolean user) {
-                        if (user && ready())
-                            position.setText(Playback.time(service.engine.duration() * i / 10000));
+                        if (!user || !ready()) return;
+                        long time = service.engine.duration() * i / 10000;
+                        position.setText(Playback.time(time));
+                        if (dragging) preview.show(time, thumb());
+                        else service.session.seek(time);
                     }
 
                     public void onStopTrackingTouch(SeekBar s) {
@@ -341,6 +486,7 @@ public final class PlayerActivity extends Screen {
                             service.session.seek(
                                     service.engine.duration() * s.getProgress() / 10000);
                         dragging = false;
+                        preview.hide();
                         hideLater();
                     }
                 });
@@ -354,17 +500,29 @@ public final class PlayerActivity extends Screen {
         speed.setMinHeight(dp(48));
         speed.setOnClickListener(
                 v -> {
-                    if (ready()) menus.speed();
+                    if (ready()) menus.playback.speed();
                 });
         flex(options, icon(R.drawable.ic_lock, R.string.lock, () -> lock(true)));
         flex(options, speed);
-        flex(options, tool(R.drawable.ic_sound, R.string.audio, () -> menus.tracks(false)));
-        flex(options, tool(R.drawable.ic_cc, R.string.subtitles, () -> menus.tracks(true)));
-        flex(options, tool(R.drawable.ic_scale, R.string.scale, menus::scale));
+        flex(options, tool(R.drawable.ic_sound, R.string.audio, menus.sound::show));
+        flex(options, tool(R.drawable.ic_cc, R.string.subtitles, menus.subtitles::show));
+        flex(options, tool(R.drawable.ic_scale, R.string.scale, menus.picture::show));
         flex(options, icon(R.drawable.ic_rotate, R.string.rotate, this::rotate));
         footer.addView(options, MATCH_PARENT, WRAP_CONTENT);
         controls.addView(
                 footer, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM));
+    }
+
+    /** Distance of the finger on the timeline from the left edge. */
+    private int thumb() {
+        int[] bar = new int[2], left = new int[2];
+        seek.getLocationInWindow(bar);
+        stage.getLocationInWindow(left);
+        int way = seek.getWidth() - seek.getPaddingLeft() - seek.getPaddingRight();
+        return bar[0]
+                - left[0]
+                + seek.getPaddingLeft()
+                + (int) ((long) way * seek.getProgress() / seek.getMax());
     }
 
     private final Runnable update =
@@ -375,28 +533,30 @@ public final class PlayerActivity extends Screen {
                 }
             };
 
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
-        if (!layer.back()) super.onBackPressed();
-    }
-
     private void render() {
         layer.render(footer.getHeight());
         boolean broadcast = service != null && service.live.channel();
-        for (View view : new View[] {skips[0], skips[1], timeline, speed})
+        for (View view : new View[] {skipButtons[0], skipButtons[1], timeline, speed})
             view.setVisibility(broadcast ? View.GONE : View.VISIBLE);
         transport.setTranslationY(layer.lift(transport));
         if (!ready()) return;
+        kids.render(service.kids);
         VideoEngine engine = service.engine;
         Session session = service.session;
         Video video = service.current();
         boolean playing = session.active(), failed = session.failure() != null;
         stage.setKeepScreenOn(playing);
-        boolean quiet = locked || isInPictureInPictureMode();
+        window.update();
+        if (failed) panel.close();
+        boolean quiet = locked || panel.open() || isInPictureInPictureMode();
         if ((failed || session.ended()) && !quiet) controls.setVisibility(View.VISIBLE);
         notice.render(session, PlaybackStatus.text(this, session), quiet);
-        transport.setVisibility(failed ? View.INVISIBLE : View.VISIBLE);
+        cards.render(quiet || broadcast);
+        statistics.render(isInPictureInPictureMode());
+        boolean covered = failed || session.question() > 0 || preview.shown();
+        transport.setVisibility(covered ? View.INVISIBLE : View.VISIBLE);
         if (live() != null) title.setText(service.live.request().title());
+        else if (service.secret()) title.setText(app().privacy.title(session.current()));
         else if (video != null) title.setText(Texts.title(this, video));
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
@@ -418,8 +578,9 @@ public final class PlayerActivity extends Screen {
                 service.toggle();
                 return true;
             }
-            // Left and right move between the buttons of the error message.
-            if (service.session.failure() != null) return super.onKeyDown(key, e);
+            // Left and right move between the buttons of the error message or a panel.
+            if (service.session.failure() != null || panel.open() || cards.focused())
+                return super.onKeyDown(key, e);
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
                 jump(-1);
                 return true;
@@ -432,11 +593,28 @@ public final class PlayerActivity extends Screen {
         return super.onKeyDown(key, e);
     }
 
+    /** Does something slow in the background; the result is dropped if the player has closed. */
+    <T> void work(Supplier<T> slow, Consumer<T> done) {
+        worker.execute(
+                () -> {
+                    T result = slow.get();
+                    runOnUiThread(
+                            () -> {
+                                if (!isDestroyed() && ready()) done.accept(result);
+                            });
+                });
+    }
+
+    public void onRequestPermissionsResult(int request, String[] names, int[] results) {
+        super.onRequestPermissionsResult(request, names, results);
+        if (request == CaptureMenu.PERMISSION) menus.capture.permissionAnswered();
+    }
+
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == PlayerMenus.SUBTITLE
+        if (request == SubtitleMenu.FILE
                 && result == RESULT_OK
                 && data != null
-                && data.getData() != null) menus.importSubtitle(data.getData());
+                && data.getData() != null) menus.subtitles.add(data.getData());
     }
 }

@@ -107,6 +107,44 @@ public class LiveTvTest extends Layouts {
         player.finish();
     }
 
+    private void swipe(float fromX, float fromY, float toX, float toY) {
+        View surface = new View(player);
+        surface.layout(0, 0, 1000, 500);
+        LiveGestures gestures = new LiveGestures(player, surface);
+        long down = android.os.SystemClock.uptimeMillis();
+        for (int i = 0; i <= 11; i++) {
+            float share = Math.min(1, i / 10f);
+            var event =
+                    android.view.MotionEvent.obtain(
+                            down,
+                            down + i * 16,
+                            i == 0 ? 0 : i == 11 ? 1 : 2,
+                            fromX + (toX - fromX) * share,
+                            fromY + (toY - fromY) * share,
+                            0);
+            gestures.handle(surface, event);
+        }
+        pass(400);
+        pass(400);
+    }
+
+    @Test
+    public void swipesChangeTheChannelInsteadOfSeeking() {
+        oneLanguageIsEnough();
+        three();
+        play(0);
+        swipe(500, 400, 500, 100);
+        assertEquals("http://h/2", loaded());
+        swipe(500, 100, 500, 400);
+        assertEquals("http://h/1", loaded());
+        swipe(800, 250, 300, 250);
+        assertEquals("http://h/2", loaded());
+        int loads = engine.loaded.size();
+        swipe(100, 400, 100, 100);
+        assertEquals("the left side stays for the brightness", loads, engine.loaded.size());
+        player.finish();
+    }
+
     @Test
     public void keysAndNumbersChangeTheChannel() {
         oneLanguageIsEnough();

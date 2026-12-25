@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="filter_only">فقط</string>
+    <string name="filter_keep">كقائمة</string>
+    <string name="save">حفظ</string>
+    <string name="playlist_dynamic">قائمة ديناميكية</string>
+    <string name="playlist_dynamic_row">%1$s · ديناميكية</string>
+    <string name="playlist_name_taken">هذا الاسم مستخدم بالفعل</string>
+    <string name="playlist_edit_rule">تعديل القاعدة</string>
+    <string name="playlist_rename">إعادة تسمية</string>
+    <string name="playlist_duplicate">إنشاء نسخة</string>
+    <string name="playlist_copy_name">%1$s – نسخة</string>
+    <string name="playlist_delete">حذف</string>
+    <string name="playlist_delete_confirm">هل تريد حذف هذه القائمة؟ تبقى الفيديوهات في المكتبة.</string>
+    <string name="playlist_import">استيراد</string>
+    <string name="playlist_import_nothing">لم يُعثر على أي من العناصر. يجب أن تكون الفيديوهات المحلية في المكتبة أولًا، مثلًا بإضافة مجلدها.</string>
+    <string name="playlist_unreadable">تعذّرت قراءة القائمة</string>
+    <string name="playlist_export">تصدير</string>
+    <string name="playlist_exported">تم تصدير القائمة</string>
+    <string name="playlist_export_failed">تعذّر حفظ الملف</string>
+    <string name="playlist_nothing_to_play">لا يوجد ما يمكن تشغيله</string>
+    <string name="move">تغيير الموضع</string>
+    <string name="move_first">إلى الأعلى تمامًا</string>
+    <string name="move_up">لأعلى</string>
+    <string name="move_down">لأسفل</string>
+    <string name="move_last">إلى الأسفل تمامًا</string>
+    <plurals name="playlist_skipped">
+        <item quantity="zero">تم تخطي %1$d عنصر.</item>
+        <item quantity="one">تم تخطي عنصر واحد (%1$d) لأن الفيديو ليس في المكتبة أو لا يمكن تشغيل عنوانه.</item>
+        <item quantity="two">تم تخطي عنصرين (%1$d) لأن الفيديوهات ليست في المكتبة أو لا يمكن تشغيل عناوينها.</item>
+        <item quantity="few">تم تخطي %1$d عناصر لأن الفيديوهات ليست في المكتبة أو لا يمكن تشغيل عناوينها.</item>
+        <item quantity="many">تم تخطي %1$d عنصرًا لأن الفيديوهات ليست في المكتبة أو لا يمكن تشغيل عناوينها.</item>
+        <item quantity="other">تم تخطي %1$d عنصر لأن الفيديوهات ليست في المكتبة أو لا يمكن تشغيل عناوينها.</item>
+    </plurals>
+</resources>

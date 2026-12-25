@@ -313,6 +313,34 @@ final class Iptv {
         query(() -> sources().access(source), null, result);
     }
 
+    private IptvArchive archive() {
+        return new IptvArchive(db(), sources(), address -> Shared.foreign(context, address));
+    }
+
+    /** For a backup; null if the database cannot be read. */
+    void archive(Consumer<IptvArchive.Content> result) {
+        query(() -> archive().save(), null, result);
+    }
+
+    /** Takes over sources from a backup and loads them. */
+    void restore(Object open, Object secrets, boolean replace) {
+        if (replace) running.values().forEach(Task::cancel);
+        updates.execute(
+                () ->
+                        attempt(
+                                "restore",
+                                () -> {
+                                    List<Long> fresh = archive().restore(open, secrets, replace);
+                                    UpdateJob.plan(context, sources().list());
+                                    main.post(() -> load(fresh));
+                                }));
+    }
+
+    private void load(List<Long> sources) {
+        for (long source : sources) update(source, new SourcesActivity.Silent<>());
+        completeGuides(new SourcesActivity.Silent<>());
+    }
+
     /** Seasons of a series, asking the provider if they are not known yet. */
     Task seasons(IptvEntry series, IptvListener<List<Season>> listener) {
         return start(

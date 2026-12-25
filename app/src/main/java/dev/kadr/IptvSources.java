@@ -155,6 +155,16 @@ final class IptvSources {
         return saved == null ? null : IptvAccess.read(saved);
     }
 
+    void forgetAccess(long id) {
+        secrets.remove(secret(id));
+    }
+
+    /** Null for a guide that a source has named, or if it cannot be decrypted. */
+    IptvAccess guideAccess(long id) {
+        String saved = secrets.get(guideSecret(id));
+        return saved == null ? null : IptvAccess.read(saved);
+    }
+
     void changeAccess(long id, IptvAccess access) {
         secrets.put(secret(id), access.write());
     }

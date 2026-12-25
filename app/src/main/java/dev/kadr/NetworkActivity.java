@@ -33,7 +33,7 @@ public final class NetworkActivity extends Screen {
     private TextView title, message;
     private Button retry;
     private ProgressBar waiting;
-    private ImageButton more;
+    private ImageButton back, more;
     private ListView list;
     private View add;
 
@@ -44,10 +44,9 @@ public final class NetworkActivity extends Screen {
         forms = new ServerForms(this, saved -> enter(saved));
         rows = new NetworkRows(this);
         LinearLayout root = box(true);
-        safeArea(root);
         LinearLayout header = box(false);
         pad(header, 6, 10);
-        header.addView(icon(R.drawable.ic_back, R.string.back, this::onBackPressed));
+        header.addView(back = icon(R.drawable.ic_back, R.string.back, this::onBackPressed));
         title = heading("", 22);
         single(title);
         pad(title, 10, 0);
@@ -75,7 +74,7 @@ public final class NetworkActivity extends Screen {
         body.addView(notice(), new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER));
         flex(root, body);
         root.addView(add = addButton(), MATCH_PARENT, WRAP_CONTENT);
-        setContentView(root);
+        setContentView(Navigation.frame(this, Destination.NETWORK, root));
         if (state != null) restore(state);
     }
 
@@ -162,6 +161,7 @@ public final class NetworkActivity extends Screen {
         notice(true, "", false);
         boolean home = path.isEmpty();
         title.setText(home ? getString(R.string.network) : path.element().title());
+        back.setVisibility(home ? View.GONE : View.VISIBLE);
         add.setVisibility(home ? View.VISIBLE : View.GONE);
         more.setVisibility(View.GONE);
         if (home) finder.start();
@@ -399,9 +399,7 @@ public final class NetworkActivity extends Screen {
         for (Video video : app().library.list("", false)) {
             SourceAddress address = SourceAddress.parse(video.uri());
             if (address == null || address.server() != server.id()) continue;
-            app().playlists.forget(video.uri());
-            app().remembered.forget(video.uri());
-            app().library.remove(video.uri());
+            app().forget(video.uri());
         }
         network.remove(
                 server,

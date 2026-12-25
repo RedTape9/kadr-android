@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="network">Сеть</string>
-    <string name="network_servers">Серверы и общие папки</string>
-    <string name="network_servers_summary">Видео с NAS или компьютера без копирования</string>
     <string name="network_add">Добавить сервер</string>
     <string name="network_found">Найдено в сети</string>
     <string name="network_empty">Серверов пока нет. Kadr ищет их в локальной сети. Другие можно добавить по адресу.</string>
@@ -13,8 +11,8 @@
     <string name="network_name">Название (необязательно)</string>
     <string name="network_user">Имя пользователя</string>
     <string name="network_user_missing">Не указано имя пользователя</string>
-    <string name="network_password">Пароль</string>
-    <string name="network_password_kept">Без изменений</string>
+    <string name="network_lock">Пароль</string>
+    <string name="network_lock_kept">Без изменений</string>
     <string name="network_note">Данные для входа хранятся на устройстве в зашифрованном виде.</string>
     <string name="network_note_open">Этот протокол передаёт всё без шифрования. Используйте его только в доверенной сети.</string>
     <string name="network_connect">Подключить</string>
@@ -40,7 +38,7 @@
     <string name="network_error_storage">Не удалось сохранить данные на устройстве.</string>
     <string name="network_dlna">Медиасервер (DLNA)</string>
     <string name="network_note_dlna">Серверы в локальной сети находятся автоматически. В DLNA нет входа, видео видны всем в сети.</string>
-    <string name="network_note_token">Пароль нужен только для входа. Вместо него Kadr хранит на устройстве зашифрованный ключ доступа.</string>
+    <string name="network_note_access">Пароль нужен только для входа. Вместо него Kadr хранит на устройстве зашифрованный ключ доступа.</string>
     <string name="network_watched">Просмотрено</string>
     <string name="network_browser">Открыть браузер</string>
     <string name="network_no_browser">На этом устройстве нет браузера. Код можно ввести на любом другом устройстве.</string>
@@ -49,7 +47,6 @@
     <string name="network_plex_none">У этой учётной записи нет сервера Plex.</string>
     <string name="download">Скачать</string>
     <string name="downloads">Загрузки</string>
-    <string name="downloads_summary">Очередь и папка для просмотра без сети</string>
     <string name="download_wifi">Скачивать только по Wi-Fi</string>
     <string name="download_wifi_summary">Точнее: только через соединения без ограничения трафика</string>
     <string name="download_added">Добавлено в загрузки</string>
@@ -73,4 +70,5 @@
     <string name="cast_here">Это устройство</string>
     <string name="cast_on">Воспроизводится на %1$s</string>
     <string name="cast_hint">Это устройство передаёт видео и преобразует форматы, незнакомые другому. Это сильно расходует заряд. Субтитры там не отображаются, а громкость регулируется на другом устройстве.</string>
+    <string name="network_servers">Серверы</string>
 </resources>

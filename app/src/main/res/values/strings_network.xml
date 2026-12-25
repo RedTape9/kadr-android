@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="network">Network</string>
-    <string name="network_servers">Servers and shares</string>
-    <string name="network_servers_summary">Play videos from a NAS or PC without copying them</string>
     <string name="network_add">Add server</string>
     <string name="network_found">Found in the network</string>
     <string name="network_empty">No servers yet. Kadr is looking for servers in the local network. Others can be added by address.</string>
@@ -19,8 +17,8 @@
     <string name="network_name">Name (optional)</string>
     <string name="network_user">User name</string>
     <string name="network_user_missing">User name is missing</string>
-    <string name="network_password">Password</string>
-    <string name="network_password_kept">Unchanged</string>
+    <string name="network_lock">Password</string>
+    <string name="network_lock_kept">Unchanged</string>
     <string name="network_note">The login is stored encrypted on this device.</string>
     <string name="network_note_open">This protocol sends everything unencrypted. Use it only in a trusted network.</string>
     <string name="network_connect">Connect</string>
@@ -51,7 +49,7 @@
     <string name="network_example_dlna" translatable="false">http://192.168.1.10:8200/rootDesc.xml</string>
     <string name="network_example_media" translatable="false">192.168.1.10:8096</string>
     <string name="network_note_dlna">Servers in the local network are found automatically. DLNA has no login, everybody in the network can see the videos.</string>
-    <string name="network_note_token">The password is only used to sign in. Kadr keeps an access key instead, encrypted on this device.</string>
+    <string name="network_note_access">The password is only used to sign in. Kadr keeps an access key instead, encrypted on this device.</string>
     <string name="network_watched">Watched</string>
     <string name="network_browser">Open browser</string>
     <string name="network_no_browser">There is no browser on this device. The code can be entered on any other device.</string>
@@ -60,7 +58,6 @@
     <string name="network_plex_none">This account has no Plex server.</string>
     <string name="download">Download</string>
     <string name="downloads">Downloads</string>
-    <string name="downloads_summary">Queue and folder for watching offline</string>
     <string name="download_wifi">Download on Wi-Fi only</string>
     <string name="download_wifi_summary">More precisely: only on connections without a data limit</string>
     <string name="download_added">Added to downloads</string>
@@ -84,4 +81,5 @@
     <string name="cast_here">This device</string>
     <string name="cast_on">Playing on %1$s</string>
     <string name="cast_hint">This device sends the video and converts formats the other one doesn’t know. That uses a lot of battery. Subtitles don’t appear there, and the volume is set on the other device.</string>
+    <string name="network_servers">Servers</string>
 </resources>

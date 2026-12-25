@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="backup">Backup</string>
+    <string name="backup_save">Crea backup</string>
+    <string name="backup_save_summary">Impostazioni, raccolta con cronologia e segnalibri, playlist, sorgenti TV con preferiti. I video e gli elenchi di canali incollati non sono inclusi.</string>
+    <string name="backup_open">Ripristina backup</string>
+    <string name="backup_open_summary">Mostra il contenuto di un file prima di modificare qualcosa</string>
+    <string name="backup_from">Backup del %1$s</string>
+    <string name="backup_merge">Unisci</string>
+    <string name="backup_replace">Sostituisci</string>
+    <string name="backup_replace_confirm">Il contenuto attuale delle aree scelte viene prima eliminato.</string>
+    <string name="backup_access">Includere le credenziali?</string>
+    <string name="backup_access_hint">Alcuni indirizzi contengono credenziali o chiavi. Vengono salvati solo cifrati con una password e senza di essa non si possono ripristinare.</string>
+    <string name="backup_lock">Password</string>
+    <string name="backup_repeat">Ripeti password</string>
+    <string name="backup_lock_short">Almeno %1$d caratteri</string>
+    <string name="backup_lock_differs">Le password non coincidono</string>
+    <string name="backup_lock_wrong">Password errata</string>
+    <string name="backup_encrypt">Cifra</string>
+    <string name="backup_without">Ometti</string>
+    <string name="backup_locked">Questo backup contiene credenziali cifrate.</string>
+    <string name="backup_unlock">Decifra</string>
+    <string name="backup_saved">Backup salvato</string>
+    <string name="backup_damaged">Questo file non è un backup di Kadr o è danneggiato. Nulla è stato modificato.</string>
+    <string name="backup_newer">Questo backup proviene da una versione più recente di Kadr. Aggiorna prima l’app.</string>
+    <string name="backup_restored">Backup ripristinato</string>
+    <string name="backup_restored_hint">Su un nuovo dispositivo Android chiede di nuovo l’accesso: aggiungi le stesse cartelle alla raccolta. I video riavranno posizione e segnalibri.</string>
+</resources>

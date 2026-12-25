@@ -16,7 +16,6 @@
     <string name="open_link">Otwórz link</string>
     <string name="link_hint">"https://…  lub  rtsp://…"</string>
     <string name="link_privacy">Adres jest zapisywany na tym urządzeniu. Bezpieczne połączenie zapewnia HTTPS.</string>
-    <string name="link_invalid">Wymagany jest link HTTP, HTTPS lub RTSP</string>
     <string name="open">Otwórz</string>
     <string name="cancel">Anuluj</string>
     <string name="got_it">Rozumiem</string>
@@ -53,7 +52,6 @@
     <string name="playlist_create">Utwórz</string>
     <string name="playlist_play">Od początku</string>
     <string name="playlist_shuffle">Losowo</string>
-    <string name="playlist_remove">Usunąć z playlisty?</string>
     <string name="remove">Usuń</string>
 
     <!-- Player controls -->

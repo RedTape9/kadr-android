@@ -29,6 +29,21 @@ final class DownloadQueue {
                 new Object[] {source});
     }
 
+    /**
+     * Adds one from a backup unless it is known.
+     *
+     * @param file of a complete download, or empty
+     */
+    void restore(String source, String title, String file, long size) {
+        db.execSQL(
+                "INSERT OR IGNORE INTO downloads"
+                        + " (source, title, state, reason, file, size, done, version)"
+                        + " VALUES (?, ?, ?, '', ?, ?, ?, '')",
+                new Object[] {
+                    source, title, file.isEmpty() ? "PAUSED" : "DONE", file, size, Math.max(0, size)
+                });
+    }
+
     /** In the order they were added. */
     List<Download> list() {
         return read(COLUMNS + " ORDER BY id");

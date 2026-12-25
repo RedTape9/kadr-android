@@ -38,7 +38,7 @@ public class DownloadsTest {
         fixture.server.files.put("/dav/film.mkv", file);
         server = fixture.save(fixture.draft("NAS")).id();
         DownloadFolder folder = new DownloadFolder(app, app.settings);
-        app.settings.set(DownloadFolder.SETTING, TestDocuments.tree().toString());
+        folder.choose(TestDocuments.tree());
         downloads =
                 new Downloads(
                         fixture.database,

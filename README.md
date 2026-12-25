@@ -8,16 +8,17 @@ A video player for Android 8.1 and later. The interface is available in English,
 
 ## Quick start
 
-1. Tap **Open video** and choose one or more files. Files chosen together form a queue. The folder button adds videos from nested folders. The link button opens HTTP, HTTPS or RTSP.
-2. Tap the heart to add a video to your favorites. Touch and hold a video row to add it to a named playlist, remove it from the library or start it from the beginning. Removing a video from the library keeps the original file.
-3. Open playlists with the list button in the header. Touch and hold an entry inside a playlist to remove it. You can also play a queue from the current search or favorites without saving a playlist.
+1. Tap **Open video** and choose one or more files. Files chosen together form a queue. The folder button adds a folder with its subfolders; Kadr looks for new and deleted files there at every start and when the list is pulled down. The link button opens network addresses (HTTP, HTTPS, RTSP, RTMP, MMS, UDP, RTP).
+2. Switch between list, grid and folders on the right above the list; filter and sorting are in the header. Tap the heart to add a video to your favorites. Touch and hold a video to select one or more and add them to a playlist, star them, remove them from the library or start one from the beginning. Removing a video from the library keeps the original file. Files that are gone are marked, not deleted.
+3. Open playlists with the list button in the header. Inside a playlist, drag entries by their handle; tapping the handle with a D-pad or screen reader opens a menu instead. Playlists can be renamed, copied, and imported or exported as M3U, XSPF and PLS. A filter can be kept as a dynamic playlist.
+4. Kadr also opens videos, links and playlist files from other apps, and accepts shared links and files. Entries of foreign lists lead into the network or to videos already in the library, never to other local files.
 
 ## Live TV
 
 Kadr does not include any channels. Under **Live TV**, add your own M3U list (address, file, text or via the share menu) or an Xtream account. Logins are encrypted with the Android Keystore.
 
 - **Finding:** groups, search across channels, programmes, films and series, favorites, own groups and recently watched channels. Touch and hold a channel to change it, or to select several.
-- **Watching:** swipe sideways, use the channel or arrow keys, or type a number. The list button shows channels and programme over the picture. If a stream fails, Kadr tries the next variant.
+- **Watching:** swipe sideways or, in the middle, up and down, use the channel or arrow keys, or type a number. The list button shows channels and programme over the picture. If a stream fails, Kadr tries the next variant.
 - **Programme guide:** XMLTV as an address or file, also gz, xz and zip. Many lists bring their own.
 - **Sources:** update automatically, optionally only on Wi-Fi, with a quality limit, buffer, proxy and udpxy.
 
@@ -25,7 +26,7 @@ Kadr does not include any channels. Under **Live TV**, add your own M3U list (ad
 
 ## Network and downloads
 
-**Settings → Network** opens servers, shares and downloads. Logins are encrypted with the Android Keystore.
+**Network** in the navigation opens servers, shares and downloads. Logins are encrypted with the Android Keystore.
 
 - **Servers:** SMB, SFTP, NFS, FTP and WebDAV as well as DLNA, Jellyfin, Emby and Plex. Servers in the local network are found, others are added by address. Matching subtitles next to a video are offered, and whole folders can be added to the library.
 - **Progress:** Jellyfin, Emby and Plex learn how far a video was watched, and Kadr continues where another device stopped.
@@ -34,31 +35,41 @@ Kadr does not include any channels. Under **Live TV**, add your own M3U list (ad
 
 [docs/protokolle.md](docs/protokolle.md) (German) says what was tested against which servers.
 
+## Privacy
+
+Settings → **Privacy** locks the app with a PIN, fingerprint or face and opens the private area. Its videos appear neither in the library nor in search, history, notifications or backups. **Only hidden** files stay where they are, visible to other apps. **Encrypted** copies (AES-256-GCM, key in the Android Keystore) can only be read by Kadr; the original goes only after the copy was checked and you agree. Uninstalling the app destroys encrypted copies.
+
 ## Playback
 
 | Action | Where to find it |
 | --- | --- |
 | Seeking | Timeline, horizontal swipe, double-tap near the edges or arrow keys; the skip length is set from 5 to 60 seconds |
 | Pause | Center button, double-tap in the center, space bar |
+| Fine seeking | Slide the finger upwards while swiping |
 | Brightness and volume | Vertical swipe on the left and right respectively |
+| Zoom, faster playback | Two fingers; press and hold |
 | Speed from 0.25× to 4× | Speed button at the bottom |
-| Tracks, equalizer presets and audio offset | Sound wave icon |
+| Audio tracks, 10-band equalizer with your own profiles, volume up to 200%, night mode, balance, mono, passthrough, audio delay (also per Bluetooth device) | Sound wave icon |
 | Embedded and external subtitles, time offset | CC button. External files up to 8 MiB, such as SRT, ASS, SSA and VTT |
-| Scale, aspect ratio, rotation, touch lock | Bottom bar |
-| Picture-in-picture | Window icon at the top, if the device supports it |
-| Bookmarks, chapters, shuffle, repeat, sleep timer and background audio | “More” menu |
-| Repeating a section | In the “More” menu, set point A, then B. Tapping again clears the loop |
+| Scale, custom aspect ratios, black bar cropping, colors, turning, mirroring, deinterlacing, touch lock | Bottom bar |
+| Picture-in-picture | Window icon at the top or when leaving the app, if the device supports it |
+| Bookmarks, chapters, intro and credits, shuffle, repeat, sleep timer, background audio, media info, statistics, screenshot and kids mode | “More” menu |
+| Repeating a section | In the “More” menu, set point A, then B. Tapping again clears the loop. The section can be saved as a clip without re-encoding |
 | Hardware or software decoding | “More” → “Decoder” |
 
-Settings open from the last button in the library header and can be searched. They hold the language, skip length, defaults for speed, scale and decoder, reconnect attempts, resuming, background audio, sorting and a reset. With “Remember per video” on, Kadr also keeps the tracks, sync, scale and speed picked for each video.
+Settings open from the bar at the bottom (at the side in landscape) and can be searched. They hold the language, skip length, defaults for speed, scale and decoder, reconnect attempts, resuming, background audio, sorting and a reset. With “Remember per video” on, Kadr also keeps the tracks, sync, scale and speed picked for each video.
 
-The position is saved on pause, when switching videos and periodically while watching. The last 2% count as finished. Background audio is off by default. Playback can be controlled from the system notification and with media buttons.
+The position is saved on pause, when switching videos and periodically while watching. The last 2% count as finished. Videos of the same folder follow in natural order; a countdown announces the next episode. Background audio is off by default. Playback can be controlled from the system notification and with media buttons.
 
 If a network stream breaks off, Kadr reconnects by itself, waiting longer each time, and explains the problem after a number of failed attempts that the settings define (five by default). Live streams are streams without a known length; no position is saved for them. Calls pause playback and it continues afterwards, unless it was paused by hand.
 
+### Backup
+
+Settings → Backup saves settings, history, favorites, bookmarks, folders, playlists and TV sources to a file and restores all or some of them, completing or replacing the present state. Addresses that seem to contain login data are only included on request and encrypted with a password (PBKDF2, AES-256-GCM). On a new device, add the same folders again so that Android grants access.
+
 ### Compatibility and data
 
-The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services, cloud sync and encrypted storage are not supported.
+The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services and cloud sync are not supported.
 
 Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. External subtitles are copied to the app cache. Clearing the app data in Android deletes all Kadr settings and the library.
 
@@ -84,10 +95,10 @@ The device tests open synthetic clips through a private FileProvider in the debu
 
 ## Architecture
 
-- **core** — a Java 17 module without Android. `Library` handles the catalog and positions, `Playlists` the collections, `Playback` the queue and repeat rules, `Session` transitions and saving, and `Controls` gesture calculations and subtitle limits.
+- **core** — a Java 17 module without Android. `Library` handles the catalog and positions, `MediaFiles` folders and missing files, `Catalog` views and filters, `Backup` backups made of independent `BackupPart`s, `Playlists` the collections, `Playback` the queue and repeat rules, `Session` transitions and saving, and `Controls` gesture calculations and subtitle limits.
 - **iptv** — a Java 17 module without Android. `IptvSource` is the interface for every format, implemented by `M3uSource` and `XtreamSource`; `XmltvGuide` reads programme guides, `Http` downloads with limits. Everything is streamed. In the app, `Iptv` is the entry point for the screens, and `LiveTv` plays channels through the same `PlaybackService`.
-- **app** — Android adapters and the interface. `Storage` implements `Library.Store` and `Playlists.Store` on a background thread, using the SQLite schema in `Database`; `LegacyData` imports the data of version 0.1.0, `VlcEngine` implements `VideoEngine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
-- **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlayerMenus`. Settings are declared as a typed `Setting` in core and shown by one line in `SettingsCatalog`; search and navigation follow from that. Schema changes go into a new step in `Database.migrate`. Only `VlcEngine` and `VlcMedia` know LibVLC. Another video engine has to implement `VideoEngine` and pass `MediaEngineContract`.
+- **app** — Android adapters and the interface. `Storage` implements the stores of the core on a background thread, using the SQLite schema in `Database`; `LegacyData` imports the data of version 0.1.0, `VlcEngine` implements `VideoEngine`. `PlaybackService` manages the lifecycle, audio focus and MediaSession. `Kadr` creates the shared library.
+- **Extending** — start with a failing test in the relevant module. For a new repeat policy, for example, add a scenario to `PlaybackTest`, then the implementation to `Playback` and a menu item to `PlaybackMenu`. Settings are declared as a typed `Setting` in core and shown by one line in `SettingsCatalog`; search and navigation follow from that. Schema changes go into a new step in `Database.migrate`. Only `VlcEngine` and `VlcMedia` know LibVLC. Another video engine has to implement `VideoEngine` and pass `MediaEngineContract`.
 - **Translations** — all interface text lives in `app/src/main/res/values*/strings*.xml`, with English as the default. To add a language, add a `values-<code>` folder with the complete set of strings and its code to `Preferences.LANGUAGE` and `locales_config.xml`. `StringResourcesTest` lists every missing text with its English original. Spanish, French, Italian, Polish, Turkish, Ukrainian and Arabic are machine translations that native speakers have not reviewed yet.
 
 ## Licenses

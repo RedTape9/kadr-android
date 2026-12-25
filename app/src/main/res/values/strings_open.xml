@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open_unsupported">Kadr can’t open this. Supported are videos, playlists and links without a login.</string>
+</resources>

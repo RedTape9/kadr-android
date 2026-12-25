@@ -39,6 +39,11 @@ public final class Protocols {
         return PLAYABLE.contains(scheme) || MISSING.contains(scheme) || SERVER.equals(scheme);
     }
 
+    /** Whether it is a video on a saved server. */
+    public static boolean server(String address) {
+        return SERVER.equals(scheme(address));
+    }
+
     public static boolean playable(String address) {
         return PLAYABLE.contains(scheme(address));
     }

@@ -18,7 +18,8 @@ final class VlcMedia {
 
     static ScaleType scale(Aspect aspect) {
         return switch (aspect) {
-            case FIT -> ScaleType.SURFACE_BEST_FIT;
+            // PictureView stretches what LibVLC has no type for.
+            case FIT, RATIO_1_1, RATIO_21_9, CUSTOM -> ScaleType.SURFACE_BEST_FIT;
             case CROP -> ScaleType.SURFACE_FIT_SCREEN;
             case STRETCH -> ScaleType.SURFACE_FILL;
             case ORIGINAL -> ScaleType.SURFACE_ORIGINAL;
@@ -129,6 +130,22 @@ final class VlcMedia {
                 width,
                 height,
                 frames);
+    }
+
+    static PictureSize size(IMedia media) {
+        for (int i = 0; i < media.getTrackCount(); i++)
+            if (media.getTrack(i) instanceof IMedia.VideoTrack video) return size(video);
+        return PictureSize.UNKNOWN;
+    }
+
+    private static PictureSize size(IMedia.VideoTrack video) {
+        int width = video.width;
+        if (video.sarNum > 0 && video.sarDen > 0)
+            width = (int) ((long) width * video.sarNum / video.sarDen);
+        // From the fourth on, LibVLC's orientations swap width and height.
+        return video.orientation >= 4
+                ? new PictureSize(video.height, width)
+                : new PictureSize(width, video.height);
     }
 
     static Optional<Statistics> statistics(IMedia media) {

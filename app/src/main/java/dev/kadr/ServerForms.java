@@ -78,10 +78,10 @@ final class ServerForms {
         EditText name = form.field(R.string.network_name, draft.name(), Form.NAME);
         boolean login = kind.access != ServerKind.Access.NONE;
         EditText user = login ? form.field(R.string.network_user, draft.login().user(), Form.PLAIN) : null;
-        EditText password = login ? form.field(R.string.network_password, "", Form.SECRET) : null;
+        EditText password = login ? form.field(R.string.network_lock, "", Form.SECRET) : null;
         // A saved password is never shown again.
         boolean keeps = !draft.login().password().isEmpty();
-        if (keeps) password.setHint(R.string.network_password_kept);
+        if (keeps) password.setHint(R.string.network_lock_kept);
         TextView note = form.note(note(kind));
         AlertDialog[] dialog = new AlertDialog[1];
         Task[] running = {new Task()};
@@ -139,7 +139,7 @@ final class ServerForms {
         return switch (kind) {
             case FTP, NFS -> R.string.network_note_open;
             case DLNA -> R.string.network_note_dlna;
-            case JELLYFIN, EMBY -> R.string.network_note_token;
+            case JELLYFIN, EMBY -> R.string.network_note_access;
             default -> R.string.network_note;
         };
     }

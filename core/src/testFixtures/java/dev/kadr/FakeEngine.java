@@ -14,10 +14,16 @@ public class FakeEngine implements MediaEngine {
     public long length = 60_000, time;
     public boolean ducked;
     private boolean open, running, recording;
-    private float speed = 1, zoom = 1;
+    private float speed = 1;
+    private Zoom zoom = Zoom.NONE;
+    private Look look = Look.PLAIN;
+    private float ratio;
+    public PictureSize size = new PictureSize(1920, 1080);
     private int volume = 100;
     private long subtitleDelay, audioDelay;
     private Equalizer equalizer;
+    private Sound sound = Sound.PLAIN;
+    private Processing processing = Processing.NONE;
     private Aspect aspect = Aspect.FIT;
 
     public FakeEngine(Listener listener) {
@@ -234,6 +240,26 @@ public class FakeEngine implements MediaEngine {
     }
 
     @Override
+    public Sound sound() {
+        return sound;
+    }
+
+    @Override
+    public void sound(Sound value) {
+        sound = value;
+    }
+
+    @Override
+    public Processing processing() {
+        return processing;
+    }
+
+    @Override
+    public void processing(Processing value) {
+        processing = value;
+    }
+
+    @Override
     public Aspect aspect() {
         return aspect;
     }
@@ -244,13 +270,38 @@ public class FakeEngine implements MediaEngine {
     }
 
     @Override
-    public float zoom() {
+    public float ratio() {
+        return ratio;
+    }
+
+    @Override
+    public void ratio(float value) {
+        ratio = value;
+    }
+
+    @Override
+    public Look look() {
+        return look;
+    }
+
+    @Override
+    public void look(Look value) {
+        look = value;
+    }
+
+    @Override
+    public PictureSize size() {
+        return open ? size : PictureSize.UNKNOWN;
+    }
+
+    @Override
+    public Zoom zoom() {
         return zoom;
     }
 
     @Override
-    public void zoom(float factor) {
-        zoom = Math.max(1, Math.min(MAX_ZOOM, factor));
+    public void zoom(Zoom value) {
+        zoom = value;
     }
 
     @Override
@@ -275,6 +326,11 @@ public class FakeEngine implements MediaEngine {
         return open
                 ? Optional.of(new Statistics(1_000_000, 900_000, 10, 10, 10, 0, 0, 0, 0))
                 : Optional.empty();
+    }
+
+    @Override
+    public int buffered() {
+        return open ? 100 : 0;
     }
 
     @Override

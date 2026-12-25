@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="network">Sieć</string>
-    <string name="network_servers">Serwery i udziały</string>
-    <string name="network_servers_summary">Filmy z serwera NAS lub komputera bez kopiowania</string>
     <string name="network_add">Dodaj serwer</string>
     <string name="network_found">Znalezione w sieci</string>
     <string name="network_empty">Brak serwerów. Kadr szuka ich w sieci lokalnej. Inne można dodać, podając adres.</string>
@@ -13,8 +11,8 @@
     <string name="network_name">Nazwa (opcjonalnie)</string>
     <string name="network_user">Nazwa użytkownika</string>
     <string name="network_user_missing">Brak nazwy użytkownika</string>
-    <string name="network_password">Hasło</string>
-    <string name="network_password_kept">Bez zmian</string>
+    <string name="network_lock">Hasło</string>
+    <string name="network_lock_kept">Bez zmian</string>
     <string name="network_note">Dane logowania są przechowywane na tym urządzeniu w postaci zaszyfrowanej.</string>
     <string name="network_note_open">Ten protokół przesyła wszystko bez szyfrowania. Należy go używać tylko w zaufanej sieci.</string>
     <string name="network_connect">Połącz</string>
@@ -40,7 +38,7 @@
     <string name="network_error_storage">Nie udało się zapisać danych na tym urządzeniu.</string>
     <string name="network_dlna">Serwer multimediów (DLNA)</string>
     <string name="network_note_dlna">Serwery w sieci lokalnej są wykrywane automatycznie. DLNA nie ma logowania, filmy widzi każdy w sieci.</string>
-    <string name="network_note_token">Hasło służy tylko do zalogowania. Kadr przechowuje zamiast niego zaszyfrowany klucz dostępu na tym urządzeniu.</string>
+    <string name="network_note_access">Hasło służy tylko do zalogowania. Kadr przechowuje zamiast niego zaszyfrowany klucz dostępu na tym urządzeniu.</string>
     <string name="network_watched">Obejrzane</string>
     <string name="network_browser">Otwórz przeglądarkę</string>
     <string name="network_no_browser">Na tym urządzeniu nie ma przeglądarki. Kod można wpisać na dowolnym innym urządzeniu.</string>
@@ -49,7 +47,6 @@
     <string name="network_plex_none">To konto nie ma serwera Plex.</string>
     <string name="download">Pobierz</string>
     <string name="downloads">Pobrane</string>
-    <string name="downloads_summary">Kolejka i folder do oglądania bez sieci</string>
     <string name="download_wifi">Pobieraj tylko przez Wi-Fi</string>
     <string name="download_wifi_summary">Dokładniej: tylko przez połączenia bez limitu danych</string>
     <string name="download_added">Dodano do pobierania</string>
@@ -73,4 +70,5 @@
     <string name="cast_here">To urządzenie</string>
     <string name="cast_on">Odtwarzanie na %1$s</string>
     <string name="cast_hint">To urządzenie wysyła film i konwertuje formaty, których drugie nie zna. Zużywa to dużo baterii. Napisy się tam nie pojawiają, a głośność ustawia się na drugim urządzeniu.</string>
+    <string name="network_servers">Serwery</string>
 </resources>

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="network">Red</string>
-    <string name="network_servers">Servidores y carpetas compartidas</string>
-    <string name="network_servers_summary">Reproducir vídeos de un NAS o PC sin copiarlos</string>
     <string name="network_add">Añadir servidor</string>
     <string name="network_found">Encontrados en la red</string>
     <string name="network_empty">Aún no hay servidores. Kadr busca en la red local. Otros se pueden añadir por su dirección.</string>
@@ -13,8 +11,8 @@
     <string name="network_name">Nombre (opcional)</string>
     <string name="network_user">Nombre de usuario</string>
     <string name="network_user_missing">Falta el nombre de usuario</string>
-    <string name="network_password">Contraseña</string>
-    <string name="network_password_kept">Sin cambios</string>
+    <string name="network_lock">Contraseña</string>
+    <string name="network_lock_kept">Sin cambios</string>
     <string name="network_note">Los datos de acceso se guardan cifrados en este dispositivo.</string>
     <string name="network_note_open">Este protocolo lo transmite todo sin cifrar. Úselo solo en una red de confianza.</string>
     <string name="network_connect">Conectar</string>
@@ -40,7 +38,7 @@
     <string name="network_error_storage">No se pudieron guardar los datos en este dispositivo.</string>
     <string name="network_dlna">Servidor multimedia (DLNA)</string>
     <string name="network_note_dlna">Los servidores de la red local se encuentran automáticamente. DLNA no tiene inicio de sesión: todos en la red pueden ver los vídeos.</string>
-    <string name="network_note_token">La contraseña solo se usa para iniciar sesión. Kadr guarda en su lugar una clave de acceso cifrada en este dispositivo.</string>
+    <string name="network_note_access">La contraseña solo se usa para iniciar sesión. Kadr guarda en su lugar una clave de acceso cifrada en este dispositivo.</string>
     <string name="network_watched">Visto</string>
     <string name="network_browser">Abrir navegador</string>
     <string name="network_no_browser">Este dispositivo no tiene navegador. El código se puede introducir en cualquier otro dispositivo.</string>
@@ -49,7 +47,6 @@
     <string name="network_plex_none">Esta cuenta no tiene ningún servidor Plex.</string>
     <string name="download">Descargar</string>
     <string name="downloads">Descargas</string>
-    <string name="downloads_summary">Cola y carpeta para ver sin conexión</string>
     <string name="download_wifi">Descargar solo con wifi</string>
     <string name="download_wifi_summary">Más exactamente: solo con conexiones sin límite de datos</string>
     <string name="download_added">Añadido a las descargas</string>
@@ -73,4 +70,5 @@
     <string name="cast_here">Este dispositivo</string>
     <string name="cast_on">Reproduciendo en %1$s</string>
     <string name="cast_hint">Este dispositivo envía el vídeo y convierte los formatos que el otro no conoce. Eso gasta mucha batería. Allí no se ven los subtítulos y el volumen se ajusta en el otro dispositivo.</string>
+    <string name="network_servers">Servidores</string>
 </resources>

@@ -8,16 +8,17 @@ Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch
 
 ## Schnellstart
 
-1. **Video öffnen** antippen und eine oder mehrere Dateien auswählen. Gemeinsam ausgewählte Dateien bilden eine Warteschlange. Die Ordnertaste fügt Videos aus verschachtelten Ordnern hinzu. Die Kettentaste öffnet HTTP, HTTPS oder RTSP.
-2. Das Herz antippen, um ein Video zu den Favoriten hinzuzufügen. Eine Videozeile gedrückt halten, um das Video in eine benannte Playlist aufzunehmen, aus der Mediathek zu entfernen oder von Anfang an zu starten. Beim Entfernen aus der Mediathek bleibt die Originaldatei erhalten.
-3. Playlists über die Listentaste in der Kopfzeile öffnen. Einen Eintrag in der Playlist gedrückt halten, um ihn zu entfernen. Auch ohne gespeicherte Playlist lässt sich eine Warteschlange aus der aktuellen Suche oder den Favoriten starten.
+1. **Video öffnen** antippen und eine oder mehrere Dateien auswählen. Gemeinsam ausgewählte Dateien bilden eine Warteschlange. Die Ordnertaste fügt einen Ordner samt Unterordnern hinzu; Kadr sucht dort bei jedem Start und beim Herunterziehen der Liste nach neuen und gelöschten Dateien. Die Kettentaste öffnet Netzwerkadressen (HTTP, HTTPS, RTSP, RTMP, MMS, UDP, RTP).
+2. Rechts über der Liste zwischen Liste, Raster und Ordnern umschalten; Filter und Sortierung liegen in der Kopfzeile. Das Herz antippen, um ein Video zu den Favoriten hinzuzufügen. Ein Video gedrückt halten, um eines oder mehrere auszuwählen und sie in eine Playlist oder die Favoriten aufzunehmen, aus der Mediathek zu entfernen oder eines von Anfang an zu starten. Beim Entfernen aus der Mediathek bleibt die Originaldatei erhalten. Verschwundene Dateien werden gekennzeichnet, nicht gelöscht.
+3. Playlists über die Listentaste in der Kopfzeile öffnen. In einer Playlist lassen sich Einträge am Griff ziehen; mit Steuerkreuz oder Screenreader öffnet der Griff stattdessen ein Menü. Playlists können umbenannt, kopiert und als M3U, XSPF oder PLS importiert und exportiert werden. Ein Filter lässt sich als dynamische Playlist behalten.
+4. Kadr öffnet auch Videos, Links und Playlist-Dateien aus anderen Apps und nimmt geteilte Links und Dateien an. Einträge fremder Listen führen ins Netzwerk oder zu Videos, die bereits in der Mediathek sind, nie zu anderen lokalen Dateien.
 
 ## Live-TV
 
 Kadr enthält keine Sender. Unter **Live-TV** lassen sich eigene M3U-Listen (Adresse, Datei, Text oder Teilen-Menü) und Xtream-Konten hinzufügen. Zugangsdaten werden mit dem Android Keystore verschlüsselt.
 
 - **Finden:** Gruppen, Suche über Sender, Sendungen, Filme und Serien, Favoriten, eigene Gruppen und zuletzt gesehene Sender. Gedrückthalten öffnet die Bearbeitung, auch für mehrere Sender auf einmal.
-- **Ansehen:** Umschalten durch seitliches Wischen, Sender- oder Pfeiltasten oder Nummerneingabe. Der Listenknopf zeigt Sender und Programm über dem Bild. Fällt ein Stream aus, versucht Kadr die nächste Variante.
+- **Ansehen:** Umschalten durch Wischen zur Seite oder in der Mitte nach oben und unten, Sender- oder Pfeiltasten oder Nummerneingabe. Der Listenknopf zeigt Sender und Programm über dem Bild. Fällt ein Stream aus, versucht Kadr die nächste Variante.
 - **Programmdaten:** XMLTV als Adresse oder Datei, auch gz, xz und zip. Viele Listen bringen sie mit.
 - **Quellen:** automatische Aktualisierung, auf Wunsch nur im WLAN, dazu Qualitätsgrenze, Puffer, Proxy und udpxy.
 
@@ -25,7 +26,7 @@ Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md)
 
 ## Netzwerk und Downloads
 
-**Einstellungen → Netzwerk** öffnet Server, Freigaben und Downloads. Zugangsdaten werden mit dem Android Keystore verschlüsselt.
+**Netzwerk** in der Navigation öffnet Server, Freigaben und Downloads. Zugangsdaten werden mit dem Android Keystore verschlüsselt.
 
 - **Server:** SMB, SFTP, NFS, FTP und WebDAV sowie DLNA, Jellyfin, Emby und Plex. Server im Heimnetz werden gefunden, andere über ihre Adresse hinzugefügt. Passende Untertitel neben dem Video werden angeboten, ganze Ordner lassen sich in die Mediathek aufnehmen.
 - **Fortschritt:** Jellyfin, Emby und Plex erfahren, wie weit ein Video gesehen wurde, und Kadr setzt dort fort, wo ein anderes Gerät aufgehört hat.
@@ -34,31 +35,41 @@ Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md)
 
 Was gegen welche Server geprüft wurde, steht in [docs/protokolle.md](docs/protokolle.md).
 
+## Privatsphäre
+
+Einstellungen → **Privatsphäre** sperrt die App mit PIN, Fingerabdruck oder Gesicht und öffnet den privaten Bereich. Dessen Videos erscheinen weder in Mediathek und Suche noch in Verlauf, Benachrichtigung oder Sicherung. **Nur ausgeblendete** Dateien bleiben an ihrem Ort und für andere Apps sichtbar. **Verschlüsselte** Kopien (AES-256-GCM, Schlüssel im Android Keystore) kann nur Kadr lesen; das Original wird erst nach geprüfter Kopie und Rückfrage gelöscht. Eine Deinstallation vernichtet verschlüsselte Kopien.
+
 ## Wiedergabe
 
 | Aktion | Wo zu finden |
 | --- | --- |
 | Spulen | Zeitleiste, horizontales Wischen, Doppeltippen am Rand oder Pfeiltasten (Sprungweite einstellbar) |
 | Pause | Mittlere Taste, Doppeltippen in der Mitte, Leertaste |
+| Feinspulen | Beim Wischen den Finger nach oben schieben |
 | Helligkeit und Lautstärke | Vertikales Wischen links beziehungsweise rechts |
+| Zoom, schneller abspielen | Zwei Finger; gedrückt halten |
 | Geschwindigkeit von 0,25× bis 4× | Geschwindigkeitstaste unten |
-| Tonspuren, Equalizer-Voreinstellungen und Tonversatz | Schallwellensymbol |
+| Tonspuren, 10-Band-Equalizer mit eigenen Profilen, Verstärkung bis 200 %, Nachtmodus, Balance, Mono, Durchleiten, Tonversatz (auch je Bluetooth-Gerät) | Schallwellensymbol |
 | Eingebettete und externe Untertitel, Zeitversatz | CC-Taste. Externe Dateien bis 8 MiB, zum Beispiel SRT, ASS, SSA und VTT |
-| Skalierung, Seitenverhältnis, Drehung, Berührungssperre | Untere Leiste |
-| Bild-in-Bild | Fenstersymbol oben, sofern das Gerät die Funktion unterstützt |
-| Lesezeichen, Kapitel, Mischen, Wiederholung, Sleeptimer und Hintergrundton | Menü „Mehr“ |
-| Abschnitt wiederholen | Im Menü „Mehr“ Punkt A und dann B setzen. Erneutes Antippen hebt die Schleife auf |
+| Skalierung, eigene Seitenverhältnisse, Balken abschneiden, Farben, Drehen, Spiegeln, Deinterlacing, Berührungssperre | Untere Leiste |
+| Bild-in-Bild | Fenstersymbol oben oder beim Verlassen der App, sofern das Gerät die Funktion unterstützt |
+| Lesezeichen, Kapitel, Vor- und Abspann, Mischen, Wiederholung, Sleeptimer, Hintergrundton, Medieninfo, Statistik, Screenshot und Kindersperre | Menü „Mehr“ |
+| Abschnitt wiederholen | Im Menü „Mehr“ Punkt A und dann B setzen. Erneutes Antippen hebt die Schleife auf. Der Abschnitt lässt sich ohne Neukodierung als Clip speichern |
 | Hardware- oder Softwaredecodierung | „Mehr“ → „Decoder“ |
 
-Die Einstellungen öffnet der letzte Knopf in der Kopfzeile der Mediathek; sie lassen sich durchsuchen. Dort liegen Sprache, Sprungweite (5 bis 60 Sekunden), Standardwerte für Geschwindigkeit, Bildformat und Decoder, Neuverbindungsversuche, Fortsetzen, Hintergrundton, Sortierung und das Zurücksetzen. Mit „Pro Video merken“ behält Kadr außerdem Spuren, Versatz, Bildformat und Geschwindigkeit für jedes Video.
+Die Einstellungen öffnet die Leiste am unteren Rand (im Querformat seitlich); sie lassen sich durchsuchen. Dort liegen Sprache, Sprungweite (5 bis 60 Sekunden), Standardwerte für Geschwindigkeit, Bildformat und Decoder, Neuverbindungsversuche, Fortsetzen, Hintergrundton, Sortierung und das Zurücksetzen. Mit „Pro Video merken“ behält Kadr außerdem Spuren, Versatz, Bildformat und Geschwindigkeit für jedes Video.
 
-Die Position wird beim Pausieren, beim Wechsel zwischen Videos und regelmäßig während der Wiedergabe gespeichert. Die letzten 2 % gelten als Ende. Hintergrundton ist standardmäßig ausgeschaltet. Die Wiedergabe lässt sich über die Systembenachrichtigung und Medientasten steuern.
+Die Position wird beim Pausieren, beim Wechsel zwischen Videos und regelmäßig während der Wiedergabe gespeichert. Die letzten 2 % gelten als Ende. Videos desselben Ordners folgen in natürlicher Reihenfolge; die nächste Folge wird mit einem Countdown angekündigt. Hintergrundton ist standardmäßig ausgeschaltet. Die Wiedergabe lässt sich über die Systembenachrichtigung und Medientasten steuern.
 
 Bricht ein Netzwerkstream ab, verbindet sich Kadr mit wachsendem Abstand von selbst neu und erklärt nach einer einstellbaren Zahl erfolgloser Versuche (Standard: fünf) das Problem. Als live gelten Streams ohne bekannte Dauer; für sie wird keine Position gespeichert. Anrufe pausieren die Wiedergabe, danach geht es weiter, sofern nicht selbst pausiert wurde.
 
+### Sicherung
+
+Einstellungen → Sicherung speichert Einstellungen, Verlauf, Favoriten, Lesezeichen, Ordner, Playlists und TV-Quellen in eine Datei und stellt alles oder einzelne Bereiche wieder her, ergänzend oder ersetzend. Adressen, die Zugangsdaten zu enthalten scheinen, kommen nur auf Wunsch und mit einem Passwort verschlüsselt hinein (PBKDF2, AES-256-GCM). Auf einem neuen Gerät dieselben Ordner erneut hinzufügen, damit Android den Zugriff erlaubt.
+
 ### Kompatibilität und Daten
 
-Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste, Cloud-Synchronisierung und verschlüsselter Speicher werden nicht unterstützt.
+Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste und Cloud-Synchronisierung werden nicht unterstützt.
 
 Videos werden über den Systemdialog von Android geöffnet, ohne Leseberechtigung für den gesamten Speicher. Aus einer anderen App geöffnete Dateien müssen eventuell erneut ausgewählt werden. Verlauf, vollständige URLs, Lesezeichen und Playlists werden lokal gespeichert. Keine geheimen Links verwenden. Für eine vertrauliche Verbindung HTTPS wählen. Externe Untertitel werden in den App-Cache kopiert. Das Löschen der App-Daten in Android entfernt alle Einstellungen und die Mediathek von Kadr.
 
@@ -84,10 +95,10 @@ Die Gerätetests öffnen synthetische Clips über einen privaten FileProvider de
 
 ## Architektur
 
-- **core** — ein Java-17-Modul ohne Android. `Library` ist für Katalog und Position zuständig, `Playlists` für Sammlungen, `Playback` für Warteschlange und Wiederholungsregeln, `Session` für Übergänge und Speicherung, `Controls` für Gestenberechnung und Untertitelgrenzen.
+- **core** — ein Java-17-Modul ohne Android. `Library` ist für Katalog und Position zuständig, `MediaFiles` für Ordner und fehlende Dateien, `Catalog` für Ansichten und Filter, `Backup` für Sicherungen aus unabhängigen Bausteinen (`BackupPart`), `Playlists` für Sammlungen, `Playback` für Warteschlange und Wiederholungsregeln, `Session` für Übergänge und Speicherung, `Controls` für Gestenberechnung und Untertitelgrenzen.
 - **iptv** — ein Java-17-Modul ohne Android. `IptvSource` ist die Schnittstelle für jedes Format, umgesetzt von `M3uSource` und `XtreamSource`; `XmltvGuide` liest Programmdaten, `Http` lädt mit Grenzen herunter. Alles wird als Datenstrom gelesen. In der App ist `Iptv` der Einstiegspunkt für die Bildschirme, und `LiveTv` spielt Sender über denselben `PlaybackService`.
-- **app** — Android-Adapter und Oberfläche. `Storage` implementiert `Library.Store` und `Playlists.Store` in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `VideoEngine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
-- **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlayerMenus`. Einstellungen werden als typisiertes `Setting` in core angelegt und mit einer Zeile in `SettingsCatalog` angezeigt; Suche und Navigation ergeben sich daraus. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Nur `VlcEngine` und `VlcMedia` kennen LibVLC. Eine andere Video-Engine muss `VideoEngine` implementieren und `MediaEngineContract` bestehen.
+- **app** — Android-Adapter und Oberfläche. `Storage` implementiert die Speicherschnittstellen des Kerns in einem Hintergrundthread auf Basis des SQLite-Schemas in `Database`; `LegacyData` übernimmt die Daten aus Version 0.1.0, `VlcEngine` implementiert `VideoEngine`. `PlaybackService` verwaltet Lebenszyklus, Audiofokus und MediaSession. `Kadr` erzeugt die gemeinsame Mediathek.
+- **Erweiterung** — mit einem fehlschlagenden Test im passenden Modul beginnen. Für eine neue Wiederholungsregel zum Beispiel ein Szenario in `PlaybackTest` ergänzen, danach die Umsetzung in `Playback` und den Menüpunkt in `PlaybackMenu`. Einstellungen werden als typisiertes `Setting` in core angelegt und mit einer Zeile in `SettingsCatalog` angezeigt; Suche und Navigation ergeben sich daraus. Schemaänderungen kommen als neuer Schritt in `Database.migrate`. Nur `VlcEngine` und `VlcMedia` kennen LibVLC. Eine andere Video-Engine muss `VideoEngine` implementieren und `MediaEngineContract` bestehen.
 - **Übersetzungen** — alle Texte der Oberfläche liegen in `app/src/main/res/values*/strings*.xml`, Englisch ist der Standard. Eine neue Sprache braucht einen Ordner `values-<Code>` mit allen Texten sowie ihren Code in `Preferences.LANGUAGE` und `locales_config.xml`. `StringResourcesTest` listet jeden fehlenden Text mit dem englischen Original auf. Spanisch, Französisch, Italienisch, Polnisch, Türkisch, Ukrainisch und Arabisch sind maschinell übersetzt und noch nicht von Muttersprachlern geprüft.
 
 ## Lizenzen

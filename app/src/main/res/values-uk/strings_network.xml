@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="network">Мережа</string>
-    <string name="network_servers">Сервери та спільні теки</string>
-    <string name="network_servers_summary">Відео з NAS або комп’ютера без копіювання</string>
     <string name="network_add">Додати сервер</string>
     <string name="network_found">Знайдено в мережі</string>
     <string name="network_empty">Серверів ще немає. Kadr шукає їх у локальній мережі. Інші можна додати за адресою.</string>
@@ -13,8 +11,8 @@
     <string name="network_name">Назва (необов’язково)</string>
     <string name="network_user">Ім’я користувача</string>
     <string name="network_user_missing">Не вказано ім’я користувача</string>
-    <string name="network_password">Пароль</string>
-    <string name="network_password_kept">Без змін</string>
+    <string name="network_lock">Пароль</string>
+    <string name="network_lock_kept">Без змін</string>
     <string name="network_note">Дані для входу зберігаються на пристрої зашифрованими.</string>
     <string name="network_note_open">Цей протокол передає все без шифрування. Використовуйте його лише в надійній мережі.</string>
     <string name="network_connect">Під’єднати</string>
@@ -40,7 +38,7 @@
     <string name="network_error_storage">Не вдалося зберегти дані на пристрої.</string>
     <string name="network_dlna">Медіасервер (DLNA)</string>
     <string name="network_note_dlna">Сервери в локальній мережі знаходяться автоматично. У DLNA немає входу, відео бачать усі в мережі.</string>
-    <string name="network_note_token">Пароль потрібен лише для входу. Замість нього Kadr зберігає на пристрої зашифрований ключ доступу.</string>
+    <string name="network_note_access">Пароль потрібен лише для входу. Замість нього Kadr зберігає на пристрої зашифрований ключ доступу.</string>
     <string name="network_watched">Переглянуто</string>
     <string name="network_browser">Відкрити браузер</string>
     <string name="network_no_browser">На цьому пристрої немає браузера. Код можна ввести на будь-якому іншому пристрої.</string>
@@ -49,7 +47,6 @@
     <string name="network_plex_none">Цей обліковий запис не має сервера Plex.</string>
     <string name="download">Завантажити</string>
     <string name="downloads">Завантаження</string>
-    <string name="downloads_summary">Черга й тека для перегляду без мережі</string>
     <string name="download_wifi">Завантажувати лише через Wi-Fi</string>
     <string name="download_wifi_summary">Точніше: лише через з’єднання без обмеження трафіку</string>
     <string name="download_added">Додано до завантажень</string>
@@ -73,4 +70,5 @@
     <string name="cast_here">Цей пристрій</string>
     <string name="cast_on">Відтворюється на %1$s</string>
     <string name="cast_hint">Цей пристрій передає відео та перетворює формати, яких інший не знає. Це витрачає багато заряду. Субтитри там не з’являються, а гучність налаштовується на іншому пристрої.</string>
+    <string name="network_servers">Сервери</string>
 </resources>

@@ -230,6 +230,24 @@ final class Network {
         }
     }
 
+    /** For a backup. */
+    Task archive(NetworkListener<NetworkArchive.Content> listener) {
+        return start(listener, task -> new NetworkArchive(db(), secrets).save());
+    }
+
+    /** Takes over servers from a backup. */
+    void restoreServers(Object data, Object logins, boolean replace) {
+        reports.execute(
+                () -> {
+                    try {
+                        new NetworkArchive(db(), secrets).restoreServers(data, logins, replace);
+                        open.clear();
+                    } catch (RuntimeException failure) {
+                        report("restore", failure);
+                    }
+                });
+    }
+
     /** Names videos that may be played next without being in the library yet. */
     void remember(Map<String, String> titles) {
         this.titles.clear();

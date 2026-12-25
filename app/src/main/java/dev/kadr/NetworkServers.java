@@ -38,7 +38,7 @@ final class NetworkServers {
     }
 
     /** Null for one that a newer version of the app has added. */
-    private static ServerKind kind(String name) {
+    static ServerKind kind(String name) {
         for (ServerKind kind : ServerKind.values()) if (kind.name().equals(name)) return kind;
         return null;
     }
@@ -61,12 +61,17 @@ final class NetworkServers {
     void save(Server server, Login login) {
         if (login.empty()) secrets.remove(secret(server.id()));
         else secrets.put(secret(server.id()), login.user() + "\n" + login.password());
+        db.insertWithOnConflict(
+                "servers", null, values(server), SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    private static ContentValues values(Server server) {
         ContentValues values = new ContentValues();
         values.put("id", server.id());
         values.put("kind", server.kind().name());
         values.put("name", server.name());
         values.put("address", server.address());
-        db.insertWithOnConflict("servers", null, values, SQLiteDatabase.CONFLICT_REPLACE);
+        return values;
     }
 
     Login login(long id) {

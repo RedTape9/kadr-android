@@ -23,6 +23,7 @@ android {
     }
     testOptions.unitTests.includeAndroidResources = true
     testOptions.unitTests.all {
+        maxHeapSize = '1g'
         systemProperties System.properties.findAll { key, val ->
             key.startsWith('https.proxy') || key == 'javax.net.ssl.trustStore'
         }
@@ -38,6 +39,8 @@ dependencies {
     implementation project(':core')
     implementation project(':iptv')
     implementation project(':sources')
+    implementation 'androidx.recyclerview:recyclerview:1.2.1'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'org.videolan.android:libvlc-all:3.7.8'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'

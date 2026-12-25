@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="backup">Резервна копія</string>
+    <string name="backup_save">Створити копію</string>
+    <string name="backup_save_summary">Налаштування, медіатека з історією та закладками, плейлисти, ТВ-джерела з вибраним. Відео та вставлені текстом списки каналів не входять.</string>
+    <string name="backup_open">Відновити копію</string>
+    <string name="backup_open_summary">Показує вміст файлу, перш ніж щось зміниться</string>
+    <string name="backup_from">Копія від %1$s</string>
+    <string name="backup_merge">Об’єднати</string>
+    <string name="backup_replace">Замінити</string>
+    <string name="backup_replace_confirm">Поточний вміст вибраних розділів спершу буде видалено.</string>
+    <string name="backup_access">Включити дані для входу?</string>
+    <string name="backup_access_hint">Деякі адреси містять дані для входу або ключі. Вони зберігаються лише зашифрованими паролем і без нього не відновлюються.</string>
+    <string name="backup_lock">Пароль</string>
+    <string name="backup_repeat">Повторіть пароль</string>
+    <string name="backup_lock_short">Мінімальна довжина: %1$d</string>
+    <string name="backup_lock_differs">Паролі не збігаються</string>
+    <string name="backup_lock_wrong">Неправильний пароль</string>
+    <string name="backup_encrypt">Зашифрувати</string>
+    <string name="backup_without">Без них</string>
+    <string name="backup_locked">Ця копія містить зашифровані дані для входу.</string>
+    <string name="backup_unlock">Розшифрувати</string>
+    <string name="backup_saved">Копію збережено</string>
+    <string name="backup_damaged">Цей файл не є копією Kadr або пошкоджений. Нічого не змінено.</string>
+    <string name="backup_newer">Цю копію створено новішою версією Kadr. Спершу оновіть застосунок.</string>
+    <string name="backup_restored">Копію відновлено</string>
+    <string name="backup_restored_hint">На новому пристрої Android знову запитує доступ: додайте ті самі папки до медіатеки. Їхні відео повернуть позицію та закладки.</string>
+</resources>

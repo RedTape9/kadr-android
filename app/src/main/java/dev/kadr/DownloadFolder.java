@@ -39,7 +39,14 @@ class DownloadFolder {
     }
 
     boolean chosen() {
-        return !address().isEmpty();
+        String folder = address();
+        // A backup knows the folder of another device, and permissions can be withdrawn.
+        return !folder.isEmpty()
+                && resolver.getPersistedUriPermissions().stream()
+                        .anyMatch(
+                                each ->
+                                        each.isWritePermission()
+                                                && each.getUri().toString().equals(folder));
     }
 
     String address() {

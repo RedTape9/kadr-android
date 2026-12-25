@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="network">الشبكة</string>
-    <string name="network_servers">الخوادم والمجلدات المشتركة</string>
-    <string name="network_servers_summary">تشغيل الفيديو من NAS أو الكمبيوتر دون نسخه</string>
     <string name="network_add">إضافة خادم</string>
     <string name="network_found">عُثر عليها في الشبكة</string>
     <string name="network_empty">لا توجد خوادم بعد. يبحث Kadr في الشبكة المحلية، ويمكن إضافة خوادم أخرى بعناوينها.</string>
@@ -13,8 +11,8 @@
     <string name="network_name">الاسم (اختياري)</string>
     <string name="network_user">اسم المستخدم</string>
     <string name="network_user_missing">اسم المستخدم مفقود</string>
-    <string name="network_password">كلمة المرور</string>
-    <string name="network_password_kept">دون تغيير</string>
+    <string name="network_lock">كلمة المرور</string>
+    <string name="network_lock_kept">دون تغيير</string>
     <string name="network_note">تُحفظ بيانات الدخول مشفّرة على هذا الجهاز.</string>
     <string name="network_note_open">ينقل هذا البروتوكول كل شيء دون تشفير. يُستخدم فقط في شبكة موثوقة.</string>
     <string name="network_connect">اتصال</string>
@@ -40,7 +38,7 @@
     <string name="network_error_storage">تعذر حفظ البيانات على هذا الجهاز.</string>
     <string name="network_dlna">خادم وسائط (DLNA)</string>
     <string name="network_note_dlna">يُعثر على الخوادم في الشبكة المحلية تلقائيًا. لا يدعم DLNA تسجيل الدخول، فالمقاطع مرئية لكل من في الشبكة.</string>
-    <string name="network_note_token">تُستخدم كلمة المرور لتسجيل الدخول فقط. يحتفظ Kadr بدلًا منها بمفتاح وصول مشفّر على هذا الجهاز.</string>
+    <string name="network_note_access">تُستخدم كلمة المرور لتسجيل الدخول فقط. يحتفظ Kadr بدلًا منها بمفتاح وصول مشفّر على هذا الجهاز.</string>
     <string name="network_watched">تمت المشاهدة</string>
     <string name="network_browser">فتح المتصفح</string>
     <string name="network_no_browser">لا يوجد متصفح على هذا الجهاز. يمكن إدخال الرمز على أي جهاز آخر.</string>
@@ -49,7 +47,6 @@
     <string name="network_plex_none">لا يوجد خادم Plex في هذا الحساب.</string>
     <string name="download">تنزيل</string>
     <string name="downloads">التنزيلات</string>
-    <string name="downloads_summary">قائمة الانتظار والمجلد للمشاهدة دون اتصال</string>
     <string name="download_wifi">التنزيل عبر Wi-Fi فقط</string>
     <string name="download_wifi_summary">بتعبير أدق: عبر الاتصالات غير محدودة البيانات فقط</string>
     <string name="download_added">أُضيف إلى التنزيلات</string>
@@ -73,4 +70,5 @@
     <string name="cast_here">هذا الجهاز</string>
     <string name="cast_on">يُشغَّل على %1$s</string>
     <string name="cast_hint">يرسل هذا الجهاز الفيديو ويحوّل الصيغ التي لا يعرفها الآخر، وهذا يستهلك البطارية كثيرًا. لا تظهر الترجمة هناك، ويُضبط مستوى الصوت على الجهاز الآخر.</string>
+    <string name="network_servers">الخوادم</string>
 </resources>

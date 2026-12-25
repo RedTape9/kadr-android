@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not yet reviewed by a native speaker. -->
+<resources>
+    <string name="view">Вигляд</string>
+    <string name="view_list">Список</string>
+    <string name="view_grid">Сітка</string>
+    <string name="view_folders">Папки</string>
+    <string name="filter">Фільтр</string>
+    <string name="filter_active">Фільтр, увімкнено</string>
+    <string name="filter_row">%1$s: %2$s</string>
+    <string name="filter_progress">Перегляд</string>
+    <string name="filter_quality">Роздільність</string>
+    <string name="filter_length">Тривалість</string>
+    <string name="filter_folder">Папка</string>
+    <string name="filter_any">Будь-які</string>
+    <string name="filter_unseen">Не розпочато</string>
+    <string name="filter_started">Розпочато</string>
+    <string name="filter_finished">Переглянуто</string>
+    <string name="filter_under">Менше %1$s</string>
+    <string name="filter_from">Від %1$s</string>
+    <string name="filter_reset">Скинути</string>
+    <string name="filter_empty">Немає відповідних відео</string>
+    <string name="filter_empty_hint">Змініть або скиньте фільтр</string>
+    <string name="done">Готово</string>
+    <string name="shelf_started">Продовжити перегляд</string>
+    <string name="shelf_added">Нещодавно додані</string>
+    <string name="file_missing">Не знайдено</string>
+    <string name="file_missing_hint">Файл видалено або переміщено, або сховище не підключено. Позиція та закладки зберігаються, доки відео не вилучено з медіатеки.</string>
+    <string name="folder_up">До батьківської папки</string>
+    <string name="folder_unavailable">Папка недоступна</string>
+    <string name="folder_remove_confirm">Вилучити цю папку та її відео з медіатеки? Позиції, вибране та закладки цих відео буде втрачено. Файли залишаться на пристрої.</string>
+    <string name="selection_end">Завершити вибір</string>
+    <string name="select_all">Вибрати все</string>
+    <string name="library_refresh">Оновити медіатеку</string>
+    <string name="library_refresh_summary">Шукає нові та видалені файли в доданих папках. Виконується й під час кожного запуску.</string>
+    <string name="library_refresh_started">Медіатека оновлюється…</string>
+    <plurals name="videos">
+        <item quantity="one">%1$d відео</item>
+        <item quantity="few">%1$d відео</item>
+        <item quantity="many">%1$d відео</item>
+        <item quantity="other">%1$d відео</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="one">Вибрано: %1$d</item>
+        <item quantity="few">Вибрано: %1$d</item>
+        <item quantity="many">Вибрано: %1$d</item>
+        <item quantity="other">Вибрано: %1$d</item>
+    </plurals>
+    <plurals name="remove_confirm">
+        <item quantity="one">Вилучити %1$d відео з медіатеки? Файл залишиться на пристрої.</item>
+        <item quantity="few">Вилучити %1$d відео з медіатеки? Файли залишаться на пристрої.</item>
+        <item quantity="many">Вилучити %1$d відео з медіатеки? Файли залишаться на пристрої.</item>
+        <item quantity="other">Вилучити %1$d відео з медіатеки? Файли залишаться на пристрої.</item>
+    </plurals>
+</resources>

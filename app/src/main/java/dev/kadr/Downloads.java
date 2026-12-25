@@ -107,6 +107,16 @@ final class Downloads {
                 });
     }
 
+    /** Takes over the queue from a backup. */
+    void restore(Object data, boolean replace) {
+        change(
+                queue -> {
+                    NetworkArchive.restoreDownloads(queue, data, replace, folder::exists);
+                    return true;
+                },
+                restored -> changed());
+    }
+
     void state(Download download, Download.State state, Runnable done) {
         change(
                 queue -> {

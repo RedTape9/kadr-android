@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.view.*;
 import android.widget.*;
 
+import androidx.recyclerview.widget.RecyclerView;
+
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
@@ -219,8 +221,10 @@ public class SettingsActivityTest {
         app.library.add("content://c", "C");
         app.settings.set(Preferences.SORT, Sort.TITLE);
         LibraryActivity library = Robolectric.buildActivity(LibraryActivity.class).setup().get();
-        ListAdapter rows = ((ListView) find(library.getWindow().getDecorView(), ListView.class)).getAdapter();
-        assertEquals("A", ((Video) rows.getItem(0)).title());
-        assertEquals("C", ((Video) rows.getItem(2)).title());
+        RecyclerView list = (RecyclerView) find(library.getWindow().getDecorView(), RecyclerView.class);
+        LibraryAdapter rows = (LibraryAdapter) list.getAdapter();
+        int first = rows.getItemCount() - 3; // below the shelves
+        assertEquals("A", ((Video) rows.item(first)).title());
+        assertEquals("C", ((Video) rows.item(first + 2)).title());
     }
 }

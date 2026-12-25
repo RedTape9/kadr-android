@@ -73,4 +73,20 @@ public class VlcOptionsTest {
                 List.of("--x", "--sout-chromecast-show-perf-warning=0"),
                 VlcOptions.withRenderers(List.of("--x")));
     }
+
+    @Test
+    public void processingAddsFiltersToTheInstance() {
+        var auto = MediaOptions.Deinterlace.AUTO;
+        assertEquals(
+                VlcOptions.instance(auto), VlcOptions.instance(auto, Processing.NONE, 0));
+        List<String> options =
+                VlcOptions.instance(auto, new Processing(150, true, true), 17);
+        assertTrue(
+                options.containsAll(
+                        List.of(
+                                "--audiotrack-session-id=17",
+                                "--stereo-mode=7",
+                                "--video-filter=adjust",
+                                "--gamma=1.5")));
+    }
 }

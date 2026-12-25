@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open_unsupported">Das kann Kadr nicht öffnen. Unterstützt werden Videos, Playlists und Links ohne Zugangsdaten.</string>
+</resources>

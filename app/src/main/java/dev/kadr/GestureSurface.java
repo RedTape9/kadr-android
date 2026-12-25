@@ -1,19 +1,26 @@
 package dev.kadr;
 
+import android.annotation.SuppressLint;
 import android.view.MotionEvent;
 import android.widget.FrameLayout;
 
+@SuppressLint("ViewConstructor")
 final class GestureSurface extends FrameLayout {
-    private final PlayerGestures gestures;
+    private TouchLayer layer;
 
     GestureSurface(PlayerActivity screen) {
         super(screen);
-        gestures = new PlayerGestures(screen, this);
+        layer = new PlayerGestures(screen, this);
+    }
+
+    /** Replaces everything that touches do. */
+    void layer(TouchLayer value) {
+        layer = value;
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        return gestures.handle(this, event);
+        return layer.handle(this, event);
     }
 
     @Override

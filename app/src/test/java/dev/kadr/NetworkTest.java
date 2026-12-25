@@ -227,15 +227,15 @@ public class NetworkTest {
     }
 
     @Test
-    public void upgradeKeepsWhatVersionThreeHad() {
+    public void upgradeKeepsWhatVersionFiveHad() {
         fixture.database.close();
         var context = RuntimeEnvironment.getApplication();
         context.deleteDatabase("old.db");
         try (SQLiteDatabase old =
                 context.openOrCreateDatabase("old.db", 0, null)) {
-            for (int version = 1; version <= 3; version++) Database.migrate(old, version);
+            for (int version = 1; version <= 5; version++) Database.migrate(old, version);
             old.execSQL("INSERT INTO playlists (name) VALUES ('P')");
-            for (int version = 4; version <= Database.VERSION; version++) Database.migrate(old, version);
+            for (int version = 6; version <= Database.VERSION; version++) Database.migrate(old, version);
             old.execSQL("INSERT INTO servers VALUES (1, 'SMB', 'n', 'a')");
             old.execSQL("INSERT INTO servers VALUES (2, 'FUTURE', 'n', 'a')");
             assertEquals(1, new NetworkServers(old, fixture.secrets).list().size());

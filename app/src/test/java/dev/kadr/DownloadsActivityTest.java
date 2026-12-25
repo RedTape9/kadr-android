@@ -69,7 +69,7 @@ public class DownloadsActivityTest extends Layouts {
         queue.fail(ids.get(2), SourceException.Reason.NO_SPACE);
         queue.file(ids.get(3), "content://a/fertig");
         queue.complete(ids.get(3));
-        app.settings.set(DownloadFolder.SETTING, "content://a/tree/1234-ABCD%3AFilme");
+        app.downloads.folder.choose(Uri.parse("content://a/tree/1234-ABCD%3AFilme"));
         DownloadsActivity screen = Robolectric.buildActivity(DownloadsActivity.class).setup().get();
         settle();
         View root = layout(screen, 320, 568, "downloads");

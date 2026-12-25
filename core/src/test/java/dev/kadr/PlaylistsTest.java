@@ -76,4 +76,49 @@ public class PlaylistsTest {
         assertEquals(List.of("one", "two", "three"), open().items("X"));
         assertEquals(List.of("X", "Y"), open().names());
     }
+
+    @Test
+    public void playlistsAreRenamedCopiedAndDeleted() {
+        MemoryStore store = new MemoryStore();
+        Playlists lists = new Playlists(store, uri -> !uri.equals("hidden"));
+        lists.put("A", List.of("1", "hidden", "2", "1"));
+        assertTrue(lists.rename("A", " B "));
+        assertFalse(lists.exists("A"));
+        assertEquals(List.of("1", "hidden", "2"), store.playlists.get("B"));
+        lists.duplicate("B", "C");
+        assertEquals(List.of("1", "hidden", "2"), store.playlists.get("C"));
+        assertFalse(lists.rename("B", "C"));
+        assertFalse(lists.rename("B", " "));
+        assertTrue(lists.rename("B", "B"));
+        lists.delete("B");
+        assertEquals(java.util.Set.of("C"), store.playlists.keySet());
+    }
+
+    @Test
+    public void arrangingKeepsHiddenEntriesInPlace() {
+        MemoryStore store = new MemoryStore();
+        Playlists lists = new Playlists(store, uri -> !uri.equals("hidden"));
+        lists.put("A", List.of("1", "hidden", "2", "3"));
+        lists.arrange("A", List.of("3", "1", "2"));
+        assertEquals(List.of("3", "hidden", "1", "2"), store.playlists.get("A"));
+        lists.arrange("A", List.of("1"));
+        assertEquals(List.of("3", "1", "2"), lists.items("A"));
+    }
+
+    @Test
+    public void rulesAreRenamedAndDeleted() {
+        java.util.Map<String, Filter> saved = new java.util.HashMap<>();
+        SmartPlaylists lists =
+                new SmartPlaylists(
+                        (name, rule) -> {
+                            if (rule == null) saved.remove(name);
+                            else saved.put(name, rule);
+                        });
+        Filter rule = Filter.NONE.with(Filter.Length.UNDER_30).with(Filter.Progress.UNSEEN);
+        lists.put(" Kurz ", rule);
+        assertTrue(lists.rename("Kurz", "Abends"));
+        assertEquals(java.util.Map.of("Abends", rule), saved);
+        lists.delete("Abends");
+        assertTrue(saved.isEmpty() && lists.names().isEmpty());
+    }
 }

@@ -214,4 +214,20 @@ public class PlaybackPreferencesTest {
         assertEquals(VideoChoices.NONE, remembered.get("b"));
         assertTrue(saved.isEmpty());
     }
+
+    @Test
+    public void delayOfTheDeviceComesOnTop() {
+        open("a");
+        preferences.deviceDelay(200);
+        assertEquals(200, target.audioDelay);
+        assertTrue(preferences.chooseAudioDelay(-50));
+        assertEquals(150, target.audioDelay);
+        assertEquals(-50, preferences.audioDelay());
+        open("b");
+        assertEquals(200, target.audioDelay);
+        open("a");
+        assertEquals(150, target.audioDelay);
+        preferences.deviceDelay(0);
+        assertEquals(-50, target.audioDelay);
+    }
 }

@@ -67,7 +67,7 @@ Belege: Durchsicht der `libvlc.so` (arm64) aus `libvlc-all:3.7.8`, die auf VLC 3
 
 ## Downloads
 
-- **Quellen:** WebDAV, FTP, DLNA, Jellyfin, Emby, Plex und Filme aus IPTV-Quellen. Für SMB, SFTP und NFS gibt LibVLC den Dateiinhalt nicht an die App weiter; dafür bräuchte es eigene Bibliotheken.
+- **Quellen:** WebDAV, FTP, DLNA, Jellyfin, Emby, Plex und Filme aus IPTV-Quellen. SMB, SFTP und NFS fehlen bewusst: LibVLC kann solche Dateien zwar mit `:demux=dump` kopieren, wurde die SFTP-Verbindung im Versuch aber nach 94 MB von 3 GB getrennt, meldete es trotzdem ein normales Ende. Die Dateigröße nennt es nicht, und an einer Stelle fortsetzen kann es auch nicht. Eine abgeschnittene Datei sähe also vollständig aus. Verlässlich ginge es nur mit eigenen Bibliotheken je Protokoll.
 - **Anbindung:** Eine neue Quelle braucht nur eine Form in `Origins`, die ohne Adresse und Anmeldung auskommt und zu einem `Location` mit `Content` führt. Die Warteschlange (`Downloads`) kennt nur diese Verweise.
 - **Fortsetzen:** `Transfer` fragt nach dem Rest ab der vorhandenen Länge (`Range`, bei FTP `REST`). Hat sich die Datei auf dem Server geändert (ETag, Änderungsdatum), beginnt der Download von vorn. Nach fünf vergeblichen Versuchen ohne Fortschritt bleibt er als fehlgeschlagen stehen und lässt sich von Hand fortsetzen.
 - **Im Hintergrund:** Ab Android 14 läuft ein vom Benutzer gestarteter Auftrag (`JobScheduler`, `setUserInitiated`), weil `dataSync`-Dienste ab Android 15 zeitlich begrenzt sind. Davor ist es ein Vordergrunddienst vom Typ `dataSync`.

@@ -48,6 +48,21 @@ final class SettingsEntry {
                 List.of());
     }
 
+    /** For switches that need more than being stored. */
+    static SettingsEntry toggle(
+            int title,
+            int summary,
+            Setting<Boolean> setting,
+            BiConsumer<SettingsActivity, Boolean> write) {
+        return new SettingsEntry(
+                title,
+                summary,
+                null,
+                screen -> screen.app().settings.get(setting),
+                screen -> write.accept(screen, !screen.app().settings.get(setting)),
+                List.of());
+    }
+
     static <T> SettingsEntry choice(
             int title,
             int summary,

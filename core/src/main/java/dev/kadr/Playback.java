@@ -36,11 +36,36 @@ public final class Playback {
         return current();
     }
 
+    /** What comes after the current item by itself, or null if nothing new does. */
+    public String following() {
+        if (repeat == Repeat.ONE || items.size() < 2) return null;
+        if (index + 1 < items.size()) return items.get(index + 1);
+        return repeat == Repeat.ALL ? items.get(0) : null;
+    }
+
     public String advance(int direction, boolean automatic) {
         if (automatic && repeat == Repeat.ONE) return current();
         int next = index + direction;
         if (automatic && repeat == Repeat.OFF && next >= items.size()) return null;
         return select(items.get(Math.floorMod(next, items.size())));
+    }
+
+    /** Brings the queue into this order; the running video keeps running. */
+    public void arrange(List<String> order) {
+        if (order.size() != items.size() || !new HashSet<>(order).equals(new HashSet<>(items)))
+            return;
+        String playing = current();
+        items.clear();
+        items.addAll(order);
+        index = items.indexOf(playing);
+    }
+
+    /** Takes an entry out of the queue; the running video cannot be removed. */
+    public boolean remove(String uri) {
+        String playing = current();
+        if (uri.equals(playing) || !items.remove(uri)) return false;
+        index = items.indexOf(playing);
+        return true;
     }
 
     public void shuffle(Random random) {

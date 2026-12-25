@@ -1,7 +1,10 @@
 package dev.kadr;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.view.ViewGroup;
+
+import java.util.function.Consumer;
 
 /** A {@link MediaEngine} that draws into Android views. */
 interface VideoEngine extends MediaEngine {
@@ -18,8 +21,18 @@ interface VideoEngine extends MediaEngine {
     /** Playback goes on without a picture. */
     void detach();
 
+    /** The same, unless the picture is shown elsewhere by now. */
+    void detach(ViewGroup container);
+
     /** The container has a new size or orientation. */
     void resized();
+
+    /**
+     * Reads the current frame in the given size, without subtitles.
+     *
+     * @param result gets null if there is no picture to read
+     */
+    void capture(int width, int height, Consumer<Bitmap> result);
 
     void release();
 }

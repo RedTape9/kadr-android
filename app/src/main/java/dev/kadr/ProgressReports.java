@@ -18,6 +18,7 @@ final class ProgressReports implements Library.Store {
     private final Library.Store store;
     private final BiConsumer<SourceAddress, Report> server;
     private final Map<String, Long> positions = new HashMap<>();
+    private boolean quiet;
 
     ProgressReports(Library.Store store, BiConsumer<SourceAddress, Report> server) {
         this.store = store;
@@ -27,6 +28,16 @@ final class ProgressReports implements Library.Store {
     /** Videos of the library as it was saved. */
     void known(Collection<Video> videos) {
         for (Video video : videos) positions.putIfAbsent(video.uri(), video.position());
+    }
+
+    /** For changes that say nothing about watching, such as those from an old backup. */
+    void quietly(Runnable changes) {
+        quiet = true;
+        try {
+            changes.run();
+        } finally {
+            quiet = false;
+        }
     }
 
     public void upsert(Collection<Video> videos) {
@@ -41,7 +52,7 @@ final class ProgressReports implements Library.Store {
         long before = positions.getOrDefault(video.uri(), 0L);
         positions.put(video.uri(), video.position());
         // Favourites and titles do not concern the server.
-        if (before == video.position()) return;
+        if (quiet || before == video.position()) return;
         long rest = video.duration() - before;
         boolean finished =
                 video.position() == 0

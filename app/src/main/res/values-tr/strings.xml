@@ -16,7 +16,6 @@
     <string name="open_link">Bağlantı aç</string>
     <string name="link_hint">"https://…  veya  rtsp://…"</string>
     <string name="link_privacy">Adres bu cihazda saklanır. Güvenli bağlantı için HTTPS kullanın.</string>
-    <string name="link_invalid">HTTP, HTTPS veya RTSP bağlantısı gerekli</string>
     <string name="open">Aç</string>
     <string name="cancel">İptal</string>
     <string name="got_it">Anladım</string>
@@ -51,7 +50,6 @@
     <string name="playlist_create">Oluştur</string>
     <string name="playlist_play">Baştan</string>
     <string name="playlist_shuffle">Karıştır</string>
-    <string name="playlist_remove">Listeden çıkarılsın mı?</string>
     <string name="remove">Çıkar</string>
 
     <!-- Player controls -->

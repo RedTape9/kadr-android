@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="network">Netzwerk</string>
-    <string name="network_servers">Server und Freigaben</string>
-    <string name="network_servers_summary">Videos vom NAS oder PC ohne Kopieren abspielen</string>
     <string name="network_add">Server hinzufügen</string>
     <string name="network_found">Im Netzwerk gefunden</string>
     <string name="network_empty">Noch keine Server. Kadr sucht im lokalen Netzwerk. Andere lassen sich über ihre Adresse hinzufügen.</string>
@@ -13,8 +11,8 @@
     <string name="network_name">Name (optional)</string>
     <string name="network_user">Benutzername</string>
     <string name="network_user_missing">Der Benutzername fehlt</string>
-    <string name="network_password">Passwort</string>
-    <string name="network_password_kept">Unverändert</string>
+    <string name="network_lock">Passwort</string>
+    <string name="network_lock_kept">Unverändert</string>
     <string name="network_note">Die Zugangsdaten werden verschlüsselt auf diesem Gerät gespeichert.</string>
     <string name="network_note_open">Dieses Protokoll überträgt alles unverschlüsselt. Nur in vertrauenswürdigen Netzwerken verwenden.</string>
     <string name="network_connect">Verbinden</string>
@@ -40,7 +38,7 @@
     <string name="network_error_storage">Die Daten konnten auf diesem Gerät nicht gespeichert werden.</string>
     <string name="network_dlna">Medienserver (DLNA)</string>
     <string name="network_note_dlna">Server im lokalen Netzwerk werden automatisch gefunden. DLNA kennt keine Anmeldung, die Videos sind für alle im Netzwerk sichtbar.</string>
-    <string name="network_note_token">Das Passwort dient nur zur Anmeldung. Kadr behält stattdessen einen Zugangsschlüssel, verschlüsselt auf diesem Gerät.</string>
+    <string name="network_note_access">Das Passwort dient nur zur Anmeldung. Kadr behält stattdessen einen Zugangsschlüssel, verschlüsselt auf diesem Gerät.</string>
     <string name="network_watched">Gesehen</string>
     <string name="network_browser">Browser öffnen</string>
     <string name="network_no_browser">Auf diesem Gerät gibt es keinen Browser. Der Code lässt sich auf jedem anderen Gerät eingeben.</string>
@@ -49,7 +47,6 @@
     <string name="network_plex_none">Zu diesem Konto gehört kein Plex-Server.</string>
     <string name="download">Herunterladen</string>
     <string name="downloads">Downloads</string>
-    <string name="downloads_summary">Warteschlange und Ordner zum Ansehen ohne Netz</string>
     <string name="download_wifi">Nur im WLAN herunterladen</string>
     <string name="download_wifi_summary">Genauer: nur über Verbindungen ohne Datenlimit</string>
     <string name="download_added">Zu den Downloads hinzugefügt</string>
@@ -73,4 +70,5 @@
     <string name="cast_here">Dieses Gerät</string>
     <string name="cast_on">Wiedergabe auf %1$s</string>
     <string name="cast_hint">Dieses Gerät sendet das Video und wandelt Formate um, die das andere nicht kennt. Das braucht viel Akku. Untertitel erscheinen dort nicht, und die Lautstärke wird am anderen Gerät eingestellt.</string>
+    <string name="network_servers">Server</string>
 </resources>

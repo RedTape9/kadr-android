@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="network">Ağ</string>
-    <string name="network_servers">Sunucular ve paylaşımlar</string>
-    <string name="network_servers_summary">NAS veya PC’deki videoları kopyalamadan oynatma</string>
     <string name="network_add">Sunucu ekle</string>
     <string name="network_found">Ağda bulunanlar</string>
     <string name="network_empty">Henüz sunucu yok. Kadr yerel ağda arıyor. Diğerleri adresleriyle eklenebilir.</string>
@@ -13,8 +11,8 @@
     <string name="network_name">Ad (isteğe bağlı)</string>
     <string name="network_user">Kullanıcı adı</string>
     <string name="network_user_missing">Kullanıcı adı eksik</string>
-    <string name="network_password">Parola</string>
-    <string name="network_password_kept">Değişmedi</string>
+    <string name="network_lock">Parola</string>
+    <string name="network_lock_kept">Değişmedi</string>
     <string name="network_note">Giriş bilgileri bu cihazda şifreli olarak saklanır.</string>
     <string name="network_note_open">Bu protokol her şeyi şifrelemeden gönderir. Yalnızca güvenilir ağlarda kullanın.</string>
     <string name="network_connect">Bağlan</string>
@@ -40,7 +38,7 @@
     <string name="network_error_storage">Veriler bu cihaza kaydedilemedi.</string>
     <string name="network_dlna">Medya sunucusu (DLNA)</string>
     <string name="network_note_dlna">Yerel ağdaki sunucular otomatik bulunur. DLNA’da oturum açma yoktur, videoları ağdaki herkes görebilir.</string>
-    <string name="network_note_token">Parola yalnızca oturum açmak için kullanılır. Kadr bunun yerine bu cihazda şifreli bir erişim anahtarı saklar.</string>
+    <string name="network_note_access">Parola yalnızca oturum açmak için kullanılır. Kadr bunun yerine bu cihazda şifreli bir erişim anahtarı saklar.</string>
     <string name="network_watched">İzlendi</string>
     <string name="network_browser">Tarayıcıyı aç</string>
     <string name="network_no_browser">Bu cihazda tarayıcı yok. Kod başka herhangi bir cihazda girilebilir.</string>
@@ -49,7 +47,6 @@
     <string name="network_plex_none">Bu hesabın Plex sunucusu yok.</string>
     <string name="download">İndir</string>
     <string name="downloads">İndirilenler</string>
-    <string name="downloads_summary">Çevrimdışı izlemek için kuyruk ve klasör</string>
     <string name="download_wifi">Yalnızca Wi-Fi ile indir</string>
     <string name="download_wifi_summary">Daha doğrusu: yalnızca veri sınırı olmayan bağlantılarda</string>
     <string name="download_added">İndirilenlere eklendi</string>
@@ -73,4 +70,5 @@
     <string name="cast_here">Bu cihaz</string>
     <string name="cast_on">%1$s üzerinde oynatılıyor</string>
     <string name="cast_hint">Bu cihaz videoyu gönderir ve diğerinin tanımadığı biçimleri dönüştürür. Bu çok pil harcar. Altyazılar orada görünmez, ses düzeyi diğer cihazdan ayarlanır.</string>
+    <string name="network_servers">Sunucular</string>
 </resources>
