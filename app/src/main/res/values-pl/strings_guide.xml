@@ -23,4 +23,11 @@
         <item quantity="many">%1$d minut</item>
         <item quantity="other">%1$d minuty</item>
     </plurals>
+    <string name="replay_start">Oglądaj od początku</string>
+    <string name="replay_continue">Kontynuuj od %1$s</string>
+    <string name="replay_failed">Archiwum dostawcy nie udostępnia tej audycji w sposób znany aplikacji Kadr.</string>
+    <string name="replay_before">Zaczynaj wcześniej</string>
+    <string name="replay_before_summary">Dodatkowy czas przed audycjami z archiwum</string>
+    <string name="replay_after">Kończ później</string>
+    <string name="replay_after_summary">Dodatkowy czas po audycjach z archiwum</string>
 </resources>

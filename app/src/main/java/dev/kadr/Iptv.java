@@ -11,7 +11,9 @@ import dev.kadr.iptv.*;
 import dev.kadr.iptv.IptvException.Reason;
 
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -52,6 +54,7 @@ final class Iptv {
     private final Executor requests;
     private final Executor queries;
     private final Map<Long, Task> running = new ConcurrentHashMap<>();
+    private final Map<Long, ZoneId> zones = new ConcurrentHashMap<>();
     private final Map<Long, Progress> progress = new ConcurrentHashMap<>();
 
     /**
@@ -423,6 +426,59 @@ final class Iptv {
                 },
                 List.of(),
                 result);
+    }
+
+    /**
+     * Ways to play past programmes of a channel, the preferred one first. Asks the server for its
+     * clock if the addresses depend on it.
+     */
+    Task replays(IptvEntry channel, int limit, IptvListener<List<Replay>> listener) {
+        return start(
+                requests,
+                listener,
+                task -> {
+                    IptvCatalog catalog = new IptvCatalog(db());
+                    Catchup stored = catalog.catchup(channel);
+                    if (stored == null) return List.of();
+                    IptvSourceInfo info = sources().find(channel.source());
+                    IptvSource source = sources().open(info.id(), null);
+                    String template = source.resolve(new Stream(stored.source())).address();
+                    Catchup catchup = new Catchup(stored.mode(), template, stored.days());
+                    ZoneId zone =
+                            stored.mode().equals("xc")
+                                    ? zone(info.id(), source, task)
+                                    : ZoneId.systemDefault();
+                    List<Replay> result = new ArrayList<>();
+                    for (IptvCatalog.Stored each : catalog.streams(channel))
+                        // Other sources have archives of their own, or none.
+                        if (each.source() == info.id())
+                            result.add(
+                                    new Replay(
+                                            playable(source, info, each.stream()), catchup, zone));
+                    return result.size() < 2
+                            ? result
+                            : Qualities.order(
+                                    result, each -> each.live().stream().label(), limit);
+                });
+    }
+
+    private ZoneId zone(long id, IptvSource source, Task task) throws IptvException {
+        ZoneId known = zones.get(id);
+        if (known != null) return known;
+        try {
+            ZoneId found = source.zone(task);
+            zones.put(id, found);
+            return found;
+        } catch (IOException unavailable) {
+            task.check();
+            // Most viewers live in the time zone of their provider.
+            return ZoneId.systemDefault();
+        }
+    }
+
+    /** Reads or changes how far films, episodes and past programmes have been watched. */
+    <T> void progress(Function<IptvProgress, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new IptvProgress(db())), fallback, result);
     }
 
     /** The headers of the source also apply to its streams, unless the list names others. */

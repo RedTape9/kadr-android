@@ -130,6 +130,16 @@ final class SettingsCatalog {
                         R.string.iptv_buffer_summary,
                         IptvPreferences.BUFFER,
                         IptvTexts::buffer),
+                range(
+                        R.string.replay_before,
+                        R.string.replay_before_summary,
+                        IptvPreferences.BEFORE,
+                        GuideTexts::minutes),
+                range(
+                        R.string.replay_after,
+                        R.string.replay_after_summary,
+                        IptvPreferences.AFTER,
+                        GuideTexts::minutes),
                 page(
                         R.string.iptv_names,
                         toggle(

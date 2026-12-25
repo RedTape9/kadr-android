@@ -4,6 +4,8 @@ import dev.kadr.iptv.IptvException.Reason;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.*;
 
 /**
@@ -65,6 +67,16 @@ public final class XtreamSource implements IptvSource {
                 Json.number(user, "exp_date") * 1000,
                 (int) Json.number(user, "max_connections"),
                 (int) Json.number(user, "active_cons"));
+    }
+
+    @Override
+    public ZoneId zone(Task task) throws IOException {
+        String name = Json.text(Json.object(document("", task), "server_info"), "timezone");
+        try {
+            return ZoneId.of(name);
+        } catch (DateTimeException unknown) {
+            return ZoneId.systemDefault();
+        }
     }
 
     public int load(CatalogSink sink, Task task) throws IOException {

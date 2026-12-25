@@ -26,36 +26,59 @@ final class ProgrammeActions {
         void changed();
     }
 
+    /**
+     * What the actions depend on.
+     *
+     * @param live how to watch the channel
+     * @param progress how far the programme has been watched
+     */
+    record Situation(Broadcast broadcast, LiveRequest live, IptvProgress.State progress) {}
+
     interface Provider {
-        /**
-         * Adds what is possible at the moment.
-         *
-         * @param live how to watch the channel, or null
-         */
-        void add(Host host, Broadcast broadcast, LiveRequest live, Consumer<Action> to);
+        /** Adds what is possible at the moment. */
+        void add(Host host, Situation situation, Consumer<Action> to);
     }
 
-    private static final List<Provider> PROVIDERS = List.of(ProgrammeActions::watch);
+    private static final List<Provider> PROVIDERS = 
+            List.of(ProgrammeActions::watch, ProgrammeActions::replay, ProgrammeActions::day);
 
     private ProgrammeActions() {}
 
-    static List<Action> of(Host host, Broadcast broadcast, LiveRequest live) {
+    static List<Action> of(Host host, Situation situation) {
         List<Action> result = new ArrayList<>();
-        for (Provider provider : PROVIDERS) provider.add(host, broadcast, live, result::add);
+        for (Provider provider : PROVIDERS) provider.add(host, situation, result::add);
         return result;
     }
 
-    private static void watch(
-            Host host, Broadcast broadcast, LiveRequest live, Consumer<Action> to) {
-        Screen screen = host.screen();
-        if (live != null)
+    private static void watch(Host host, Situation situation, Consumer<Action> to) {
+        to.accept(
+                new Action(
+                        host.screen().getString(R.string.guide_watch),
+                        () -> host.play(situation.live())));
+    }
+
+    private static void replay(Host host, Situation situation, Consumer<Action> to) {
+        Broadcast broadcast = situation.broadcast();
+        if (!broadcast.replayable(System.currentTimeMillis())) return;
+        long position = situation.progress().position();
+        if (position > 0)
             to.accept(
                     new Action(
-                            screen.getString(R.string.guide_watch), () -> host.play(live)));
-        if (host.day() != null)
+                            host.screen()
+                                    .getString(R.string.replay_continue, Playback.time(position)),
+                            () -> host.play(LiveRequest.replay(broadcast, false))));
+        to.accept(
+                new Action(
+                        host.screen().getString(R.string.replay_start),
+                        () -> host.play(LiveRequest.replay(broadcast, true))));
+    }
+
+    private static void day(Host host, Situation situation, Consumer<Action> to) {
+        Consumer<IptvEntry> day = host.day();
+        if (day != null)
             to.accept(
                     new Action(
-                            screen.getString(R.string.guide_channel_day),
-                            () -> host.day().accept(broadcast.channel())));
+                            host.screen().getString(R.string.guide_channel_day),
+                            () -> day.accept(situation.broadcast().channel())));
     }
 }

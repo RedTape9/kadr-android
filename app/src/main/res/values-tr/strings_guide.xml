@@ -21,4 +21,11 @@
         <item quantity="one">%1$d dakika</item>
         <item quantity="other">%1$d dakika</item>
     </plurals>
+    <string name="replay_start">Baştan izle</string>
+    <string name="replay_continue">%1$s konumundan devam et</string>
+    <string name="replay_failed">Sağlayıcının arşivi bu programı Kadr’ın bildiği bir yolla sunmuyor.</string>
+    <string name="replay_before">Daha erken başla</string>
+    <string name="replay_before_summary">Arşivdeki programlardan önce ek süre</string>
+    <string name="replay_after">Daha geç bitir</string>
+    <string name="replay_after_summary">Arşivdeki programlardan sonra ek süre</string>
 </resources>

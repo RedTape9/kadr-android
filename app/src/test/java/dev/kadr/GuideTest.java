@@ -176,6 +176,7 @@ public class GuideTest extends Layouts {
         assertTrue(text, text.contains(app.getString(R.string.guide_replayable)));
         assertTrue(node.isClickable());
         assertTrue(nodes.performAction(ids.id(running), AccessibilityNodeInfo.ACTION_CLICK, null));
+        settle();
         assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing());
     }
 

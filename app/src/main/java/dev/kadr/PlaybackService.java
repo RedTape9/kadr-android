@@ -163,7 +163,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     void prepare() {
         if (engine == null) {
-            engine = app().engines.create(this, this);
+            Timeshift.Shifted shifted = Timeshift.create(app().engines, this, this);
+            engine = shifted.engine();
             preferences =
                     new PlaybackPreferences(
                             settings,
@@ -173,7 +174,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
             session =
                     new Session(
                             library, engine, this::requestFocus, uri -> options(), preferences);
-            live = new LiveTv(this, app().iptv, session, handler, this::changed);
+            live = new LiveTv(this, app().iptv, session, shifted, handler, this::changed);
             session.attempts(settings.get(Preferences.RECONNECT));
             network =
                     new NetworkMonitor(

@@ -2,6 +2,7 @@ package dev.kadr.iptv;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -25,11 +26,25 @@ public final class M3uSource implements IptvSource {
     private final Content content;
     private final String address;
     private final AddressMask mask;
+    private final Http http;
+    private final Map<String, String> headers;
 
     /**
      * @param address where the content comes from, or empty for files and pasted text
      */
     public M3uSource(Content content, String address) {
+        this(content, address, null, Map.of());
+    }
+
+    /** A list on a server. */
+    public M3uSource(Http http, String address, Map<String, String> headers) {
+        this(http.content(address, headers, LIMIT), address, http, headers);
+    }
+
+    private M3uSource(
+            Content content, String address, Http http, Map<String, String> headers) {
+        this.http = http;
+        this.headers = headers;
         this.content = content;
         this.address = address;
         mask = AddressMask.of(address);
@@ -37,6 +52,15 @@ public final class M3uSource implements IptvSource {
 
     public Set<Capability> capabilities() {
         return EnumSet.allOf(Capability.class);
+    }
+
+    /** Lists of an account name its server, which knows the zone. */
+    @Override
+    public ZoneId zone(Task task) throws IOException {
+        XtreamAccess account = XtreamAccess.parse(address).orElse(null);
+        return account == null || http == null
+                ? ZoneId.systemDefault()
+                : new XtreamSource(http, account, headers, XtreamSource.Format.TS).zone(task);
     }
 
     public Stream resolve(Stream stored) {

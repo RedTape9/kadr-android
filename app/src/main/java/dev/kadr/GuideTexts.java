@@ -51,7 +51,10 @@ final class GuideTexts {
     }
 
     static String length(Context context, long milliseconds) {
-        int minutes = (int) (milliseconds / MINUTE);
+        return minutes(context, (int) (milliseconds / MINUTE));
+    }
+
+    static String minutes(Context context, int minutes) {
         return context.getResources().getQuantityString(R.plurals.guide_minutes, minutes, minutes);
     }
 

@@ -24,6 +24,11 @@ final class IptvPreferences {
     /** Whether live TV starts with the channel seen last. */
     static final Setting<Boolean> RESUME = Setting.toggle("iptv.resume", false);
 
+    /** Minutes to add around programmes from the archive. */
+    static final Setting.Range BEFORE = Setting.range("iptv.replay.before", 0, 30, 5, 0);
+
+    static final Setting.Range AFTER = Setting.range("iptv.replay.after", 0, 60, 5, 0);
+
     static final Setting<Boolean> PREFIX = Setting.toggle("iptv.names.prefix", false);
     static final Setting<Boolean> QUALITY = Setting.toggle("iptv.names.quality", false);
     static final Setting<Boolean> BRACKETS = Setting.toggle("iptv.names.brackets", false);

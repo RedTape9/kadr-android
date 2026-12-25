@@ -30,7 +30,7 @@ final class LiveLayer {
     private final NumberEntry number = new NumberEntry();
     private ChannelPanel panel;
     private PictureGuide guide;
-    private LiveRequest shown;
+    private LiveRequest shown, failed;
     private long until, asked;
 
     LiveLayer(PlayerActivity screen, PlayerMenus menus, FrameLayout stage, View controls) {
@@ -107,6 +107,11 @@ final class LiveLayer {
             shown = live.request();
             announce();
             if (panel != null) panel.playing(shown);
+        }
+        if (live.missing() && !live.channel() && failed != shown) {
+            failed = shown;
+            screen.toast(
+                    shown.programme() == null ? R.string.iptv_gone : R.string.replay_failed);
         }
         if (live.notice())
             screen.toast(
@@ -261,6 +266,14 @@ final class LiveLayer {
                     () -> {
                         if (!live.last()) screen.toast(R.string.iptv_last_none);
                     });
+        List<Programme> programmes = live.programmes();
+        if (live.channel() && !programmes.isEmpty()) {
+            Broadcast running = new Broadcast(live.request().entry(), programmes.get(0));
+            if (running.replayable(System.currentTimeMillis()))
+                row.accept(
+                        screen.getString(R.string.replay_start),
+                        () -> live.play(LiveRequest.replay(running, true)));
+        }
         if (live.variants().size() > 1)
             row.accept(screen.getString(R.string.iptv_variants), this::variants);
         row.accept(screen.getString(R.string.guide_title), this::guide);

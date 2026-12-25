@@ -25,4 +25,11 @@
         <item quantity="many">%1$d دقيقة</item>
         <item quantity="other">%1$d دقيقة</item>
     </plurals>
+    <string name="replay_start">المشاهدة من البداية</string>
+    <string name="replay_continue">المتابعة من %1$s</string>
+    <string name="replay_failed">لا يقدم أرشيف المزود هذا البرنامج بطريقة يعرفها Kadr.</string>
+    <string name="replay_before">البدء مبكرًا</string>
+    <string name="replay_before_summary">وقت إضافي قبل البرامج من الأرشيف</string>
+    <string name="replay_after">الانتهاء لاحقًا</string>
+    <string name="replay_after_summary">وقت إضافي بعد البرامج من الأرشيف</string>
 </resources>

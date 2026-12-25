@@ -12,8 +12,25 @@ import dev.kadr.iptv.Programme;
 final class ProgrammeDetails {
     private ProgrammeDetails() {}
 
-    static AlertDialog show(ProgrammeActions.Host host, Broadcast broadcast, LiveRequest live) {
+    static void show(ProgrammeActions.Host host, Broadcast broadcast, LiveRequest live) {
         Screen screen = host.screen();
+        String part = LiveRequest.replay(broadcast, false).part();
+        screen.app()
+                .iptv
+                .progress(
+                        progress -> progress.of(broadcast.channel(), part),
+                        IptvProgress.State.NONE,
+                        progress -> {
+                            if (screen.isDestroyed()) return;
+                            show(
+                                    host,
+                                    new ProgrammeActions.Situation(broadcast, live, progress));
+                        });
+    }
+
+    private static void show(ProgrammeActions.Host host, ProgrammeActions.Situation situation) {
+        Screen screen = host.screen();
+        Broadcast broadcast = situation.broadcast();
         Programme programme = broadcast.programme();
         LinearLayout content = screen.box(true);
         screen.pad(content, 22, 12);
@@ -34,7 +51,7 @@ final class ProgrammeDetails {
                         .setView(scroll)
                         .setNegativeButton(R.string.got_it, null)
                         .create();
-        for (ProgrammeActions.Action action : ProgrammeActions.of(host, broadcast, live)) {
+        for (ProgrammeActions.Action action : ProgrammeActions.of(host, situation)) {
             TextView button = screen.button(action.label());
             button.setOnClickListener(
                     v -> {
@@ -47,7 +64,6 @@ final class ProgrammeDetails {
             content.addView(button, place);
         }
         dialog.show();
-        return dialog;
     }
 
     private static void line(

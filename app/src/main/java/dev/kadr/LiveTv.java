@@ -6,7 +6,7 @@ import android.net.wifi.WifiManager;
 import android.os.Handler;
 import android.os.SystemClock;
 
-import dev.kadr.iptv.Programme;
+import dev.kadr.iptv.*;
 
 import java.util.*;
 
@@ -20,25 +20,38 @@ final class LiveTv {
     static final long SETTLE = 250;
 
     private static final long PROGRAMMES = 30_000;
+    private static final long SAVED = 10_000;
+    private static final long MINUTE = 60_000;
     private static final long DAY = 24 * 3_600_000L;
     private final Context context;
     private final Iptv iptv;
     private final Session session;
+    private final MediaEngine engine;
+    private final Timeshift timeshift;
     private final Runnable changed;
     private final Handler handler;
     private final WifiManager.MulticastLock multicast;
     private LiveRequest request, previous;
     private List<IptvPlayable> variants = List.of();
+    private List<Replay> replays = List.of();
     private Fallback fallback = new Fallback(0);
     private MediaOptions options = MediaOptions.DEFAULT;
     private List<Programme> programmes = List.of();
-    private long programmesAt, asked, switchTime = -1;
-    private boolean missing, notified;
+    private long programmesAt, asked, saved, reached, switchTime = -1;
+    private boolean missing, notified, opened;
 
     /**
      * @param changed something to show is different
      */
-    LiveTv(Context context, Iptv iptv, Session session, Handler handler, Runnable changed) {
+    LiveTv(
+            Context context,
+            Iptv iptv,
+            Session session,
+            Timeshift.Shifted shifted,
+            Handler handler,
+            Runnable changed) {
+        engine = shifted.engine();
+        timeshift = shifted.timeshift();
         this.context = context;
         this.iptv = iptv;
         this.session = session;
@@ -60,8 +73,9 @@ final class LiveTv {
         return request != null;
     }
 
+    /** Whether a channel is on, as opposed to a film or a past programme. */
     boolean channel() {
-        return active() && request.entry().kind() == IptvKind.CHANNEL;
+        return active() && request.live();
     }
 
     boolean radio() {
@@ -98,21 +112,25 @@ final class LiveTv {
 
     /** Leaves the player to other media. */
     void stop() {
+        save();
         handler.removeCallbacks(resolve);
-        if (request != null) previous = request;
+        if (channel()) previous = request;
         request = null;
+        timeshift.show(null);
         variants = List.of();
         missing = false;
         if (multicast.isHeld()) multicast.release();
     }
 
     void play(LiveRequest next) {
-        if (request != null && !request.same(next)) previous = request;
+        save();
+        if (channel() && !request.same(next)) previous = request;
         boolean quickly = request != null;
         request = next;
         variants = List.of();
         programmes = List.of();
-        missing = notified = false;
+        missing = notified = opened = false;
+        reached = 0;
         asked = SystemClock.elapsedRealtime();
         switchTime = -1;
         changed.run();
@@ -125,7 +143,20 @@ final class LiveTv {
 
     private void resolve() {
         LiveRequest wanted = request;
-        if (wanted.episode() != null)
+        if (wanted.programme() != null)
+            iptv.replays(
+                    wanted.entry(),
+                    limit(),
+                    new IptvListener<>() {
+                        public void done(List<Replay> found) {
+                            replay(wanted, found);
+                        }
+
+                        public void failed(IptvException failure) {
+                            replay(wanted, List.of());
+                        }
+                    });
+        else if (wanted.episode() != null)
             iptv.stream(wanted.entry(), wanted.episode(), found -> start(wanted, found));
         else iptv.streams(wanted.entry(), limit(), found -> start(wanted, found));
     }
@@ -135,6 +166,24 @@ final class LiveTv {
                 context.getSystemService(ConnectivityManager.class).isActiveNetworkMetered();
         return iptv.settings.get(
                 metered ? IptvPreferences.LIMIT_METERED : IptvPreferences.LIMIT);
+    }
+
+    private void replay(LiveRequest wanted, List<Replay> found) {
+        if (wanted != request) return;
+        long now = System.currentTimeMillis();
+        replays = new ArrayList<>(found);
+        replays.removeIf(each -> each.address(from(wanted), until(wanted), now) == null);
+        List<IptvPlayable> live = new ArrayList<>();
+        for (Replay each : replays) live.add(each.live());
+        start(wanted, live);
+    }
+
+    private long from(LiveRequest wanted) {
+        return wanted.programme().start() - iptv.settings.get(IptvPreferences.BEFORE) * MINUTE;
+    }
+
+    private long until(LiveRequest wanted) {
+        return wanted.programme().stop() + iptv.settings.get(IptvPreferences.AFTER) * MINUTE;
     }
 
     private void start(LiveRequest wanted, List<IptvPlayable> found) {
@@ -148,7 +197,8 @@ final class LiveTv {
             changed.run();
             return;
         }
-        open();
+        if (wanted.live() || wanted.fresh() || !iptv.settings.get(Preferences.RESUME)) open(0);
+        else resume(wanted);
         iptv.lists(
                 lists -> {
                     lists.watched(wanted.entry(), System.currentTimeMillis());
@@ -158,14 +208,68 @@ final class LiveTv {
                 done -> {});
     }
 
+    private void resume(LiveRequest wanted) {
+        iptv.progress(
+                progress -> progress.of(wanted.entry(), wanted.part()).position(),
+                0L,
+                position -> {
+                    if (wanted == request) open(position);
+                });
+    }
+
+    /** Another variant or other settings, at the same place. */
     private void open() {
+        open(channel() ? 0 : reached);
+    }
+
+    private void open(long position) {
         IptvPlayable chosen = variants.get(fallback.current());
         String address = Protocols.relayed(chosen.stream().address(), chosen.options().udpxy());
         if (Protocols.multicast(address)) multicast.acquire();
         else if (multicast.isHeld()) multicast.release();
         options = options(chosen);
+        timeshift.show(request.programme() == null ? null : window(address));
+        timeshift.startAt(address, position);
+        reached = position;
+        opened = true;
+        saved = SystemClock.elapsedRealtime();
         session.start(List.of(address), address);
         changed.run();
+    }
+
+    /** The programme as if it was a file; the address of the channel stands for it. */
+    private Timeshift.Window window(String uri) {
+        LiveRequest wanted = request;
+        Replay replay = replays.get(fallback.current());
+        long from = from(wanted), until = until(wanted);
+        return new Timeshift.Window(
+                uri,
+                until - from,
+                CatchupAddress.precision(replay.catchup()),
+                offset -> replay.address(from + offset, until, System.currentTimeMillis()),
+                () -> Math.min(until, System.currentTimeMillis()) - from);
+    }
+
+    /** Remembers how far a film or programme has been watched. */
+    private void save() {
+        if (!opened || !active() || channel()) return;
+        long duration = engine.duration();
+        long position = session.ended() ? duration : reached;
+        if (duration <= 0) return;
+        saved = SystemClock.elapsedRealtime();
+        LiveRequest watched = request;
+        iptv.progress(
+                progress -> {
+                    progress.save(
+                            watched.entry(),
+                            watched.part(),
+                            position,
+                            duration,
+                            System.currentTimeMillis());
+                    return true;
+                },
+                false,
+                done -> {});
     }
 
     private MediaOptions options(IptvPlayable chosen) {
@@ -235,6 +339,8 @@ final class LiveTv {
     /** Called regularly and after every failure. */
     void check(long now) {
         if (!active()) return;
+        if (engine.playing()) reached = Math.max(0, engine.position());
+        if (engine.playing() && now - saved >= SAVED) save();
         boolean lost = session.failure() != null || session.reconnect().waiting();
         boolean worthIt = session.failure() != Failure.AUDIO_BUSY;
         if (lost && worthIt && !variants.isEmpty() && fallback.next(now)) open();
@@ -258,7 +364,9 @@ final class LiveTv {
 
     /** One channel up or down, starting over at the ends of the list. */
     void zap(int direction) {
-        if (!active() || request.filter() == null) return;
+        if (!active()) return;
+        if (request.programme() != null) neighbour(direction);
+        if (request.filter() == null || !channel()) return;
         LiveRequest from = request;
         iptv.read(
                 catalog -> {
@@ -277,6 +385,28 @@ final class LiveTv {
                 null,
                 next -> {
                     if (next != null && request == from) play(next);
+                });
+    }
+
+    /** The past programme before or after this one. */
+    private void neighbour(int direction) {
+        LiveRequest from = request;
+        long start = from.programme().start(), stop = from.programme().stop();
+        long now = System.currentTimeMillis();
+        iptv.<List<Programme>>guides(
+                guides -> guides.programmes(from.entry(), start - DAY, stop + DAY),
+                List.of(),
+                found -> {
+                    if (request != from) return;
+                    Broadcast next = null;
+                    for (Programme each : found) {
+                        Broadcast candidate = new Broadcast(from.entry(), each);
+                        if (!candidate.replayable(now)) continue;
+                        if (direction < 0 && each.start() < start) next = candidate;
+                        if (direction > 0 && each.start() > start && next == null)
+                            next = candidate;
+                    }
+                    if (next != null) play(LiveRequest.replay(next, false));
                 });
     }
 

@@ -22,4 +22,11 @@
         <item quantity="many">%1$d de minutos</item>
         <item quantity="other">%1$d minutos</item>
     </plurals>
+    <string name="replay_start">Ver desde el principio</string>
+    <string name="replay_continue">Continuar en %1$s</string>
+    <string name="replay_failed">El archivo del proveedor no ofrece este programa de una forma que Kadr conozca.</string>
+    <string name="replay_before">Empezar antes</string>
+    <string name="replay_before_summary">Tiempo adicional antes de los programas del archivo</string>
+    <string name="replay_after">Terminar más tarde</string>
+    <string name="replay_after_summary">Tiempo adicional después de los programas del archivo</string>
 </resources>

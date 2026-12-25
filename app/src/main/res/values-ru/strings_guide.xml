@@ -23,4 +23,11 @@
         <item quantity="many">%1$d минут</item>
         <item quantity="other">%1$d минуты</item>
     </plurals>
+    <string name="replay_start">Смотреть с начала</string>
+    <string name="replay_continue">Продолжить с %1$s</string>
+    <string name="replay_failed">Архив провайдера не предлагает эту передачу известным Kadr способом.</string>
+    <string name="replay_before">Начинать раньше</string>
+    <string name="replay_before_summary">Запас перед передачами из архива</string>
+    <string name="replay_after">Заканчивать позже</string>
+    <string name="replay_after_summary">Запас после передач из архива</string>
 </resources>

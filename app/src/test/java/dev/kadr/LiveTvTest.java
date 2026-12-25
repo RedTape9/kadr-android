@@ -224,6 +224,76 @@ public class LiveTvTest extends Layouts {
         assertEquals("", engine.options.userAgent());
     }
 
+    private Broadcast recorded(long ago, long length) {
+        long start = (System.currentTimeMillis() - ago) / 1000 * 1000;
+        Programme programme =
+                new Programme("a", start, start + length, "Film", "", "", "", "", "");
+        return new Broadcast(fixture.page(CHANNELS).get(0), programme);
+    }
+
+    private void replay(LiveRequest request) {
+        app.live = request;
+        player =
+                Robolectric.buildActivity(PlayerActivity.class, new Intent().setAction("live"))
+                        .setup()
+                        .get();
+        pass(100);
+    }
+
+    @Test
+    public void pastProgrammeHasATimelineAndIsContinued() {
+        oneLanguageIsEnough();
+        list(entry("tvg-id=\"a\" catchup=\"append\" catchup-days=\"3\""
+                + " catchup-source=\"?from={utc}\"", "Eins", "http://h/1"));
+        Broadcast film = recorded(5 * 3_600_000, 3_600_000);
+        long start = film.programme().start() / 1000;
+        replay(LiveRequest.replay(film, false));
+        assertEquals("http://h/1?from=" + start, loaded());
+        assertFalse(service.live.channel());
+        assertEquals(3_600_000, service.engine.duration());
+        assertTrue(service.engine.seekable());
+        service.session.seek(600_500);
+        pass(5000);
+        assertEquals("Opened anew at the wanted second", "http://h/1?from=" + (start + 601), loaded());
+        assertEquals(606_000, service.engine.position(), 1000);
+        pass(20_000);
+        service.live.stop();
+        shadowOf(Looper.getMainLooper()).idle();
+        replay(LiveRequest.replay(film, false));
+        String again = loaded();
+        assertTrue(again, Long.parseLong(again.substring(16)) - start > 610);
+        replay(LiveRequest.replay(film, true));
+        assertEquals("http://h/1?from=" + start, loaded());
+    }
+
+    @Test
+    public void archiveOfARunningProgrammeGrows() {
+        oneLanguageIsEnough();
+        list(entry("tvg-id=\"a\" catchup=\"append\" catchup-days=\"3\""
+                + " catchup-source=\"?from={utc}\"", "Eins", "http://h/1"));
+        Broadcast running = recorded(1_800_000, 3_600_000);
+        replay(LiveRequest.replay(running, true));
+        int opened = engine.loaded.size();
+        pass(120_000);
+        engine.end();
+        assertEquals(opened + 1, engine.loaded.size());
+        assertFalse(service.session.ended());
+        engine.end();
+        assertTrue("A broken archive is not asked forever", service.session.ended());
+    }
+
+    @Test
+    public void unknownArchiveIsExplained() {
+        oneLanguageIsEnough();
+        list(entry("catchup=\"vod\" catchup-days=\"3\"", "Eins", "http://h/1"));
+        replay(LiveRequest.replay(recorded(3_600_000, 60_000), true));
+        assertTrue(service.live.missing());
+        pass(500);
+        assertEquals(
+                app.getString(R.string.replay_failed),
+                org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+    }
+
     @Test
     public void informationAndListFitOverThePicture() throws Exception {
         list(

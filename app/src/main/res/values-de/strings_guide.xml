@@ -21,4 +21,11 @@
         <item quantity="one">%1$d Minute</item>
         <item quantity="other">%1$d Minuten</item>
     </plurals>
+    <string name="replay_start">Von Anfang an ansehen</string>
+    <string name="replay_continue">Weiter ab %1$s</string>
+    <string name="replay_failed">Das Archiv des Anbieters bietet diese Sendung nicht auf einem Weg an, den Kadr kennt.</string>
+    <string name="replay_before">Früher beginnen</string>
+    <string name="replay_before_summary">Vorlauf bei Sendungen aus dem Archiv</string>
+    <string name="replay_after">Später enden</string>
+    <string name="replay_after_summary">Nachlauf bei Sendungen aus dem Archiv</string>
 </resources>

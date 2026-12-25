@@ -179,9 +179,7 @@ final class IptvSources {
         Http http = http(source.options());
         return switch (source.type()) {
             case M3U_ADDRESS ->
-                    new M3uSource(
-                            http.content(access.address(), access.headers(), M3uSource.LIMIT),
-                            access.address());
+                    new M3uSource(http, access.address(), access.headers());
             case M3U_FILE -> new M3uSource(files.apply(access.address()), "");
             case M3U_TEXT ->
                     new M3uSource(
@@ -229,7 +227,7 @@ final class IptvSources {
     /**
      * @param language preferred one for titles and descriptions
      */
-    XmltvGuide openGuide(long id, String language) throws IptvException {
+    Guide openGuide(long id, String language) throws IptvException {
         IptvAccess access;
         Http http = this.http;
         try (Cursor c =

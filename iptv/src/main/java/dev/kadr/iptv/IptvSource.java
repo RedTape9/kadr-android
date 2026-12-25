@@ -1,6 +1,7 @@
 package dev.kadr.iptv;
 
 import java.io.IOException;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 
@@ -32,6 +33,11 @@ public interface IptvSource {
     /** Episodes that {@link #load} left out because the provider only offers them per series. */
     default List<Episode> episodes(String seriesKey, Task task) throws IOException {
         return List.of();
+    }
+
+    /** Time zone in which the provider names past programmes. */
+    default ZoneId zone(Task task) throws IOException {
+        return ZoneId.systemDefault();
     }
 
     /**
