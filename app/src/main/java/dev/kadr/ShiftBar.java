@@ -63,6 +63,7 @@ final class ShiftBar {
         back.setContentDescription(screen.getString(R.string.shift_live));
         back.setTextColor(Screen.MINT);
         back.setMinHeight(screen.dp(48));
+        back.setMinWidth(screen.dp(48));
         back.setFocusable(true);
         screen.pad(back, 8, 0);
         back.setOnClickListener(v -> live.backToLive());
