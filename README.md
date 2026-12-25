@@ -37,6 +37,10 @@ Kadr does not include any channels. Under **Live TV**, add your own M3U list (ad
 
 [docs/protokolle.md](docs/protokolle.md) (German) says what was tested against which servers.
 
+## Appearance
+
+Light, dark, black for AMOLED screens or the same as the device, with a choice of five accent colours (Settings → Appearance). The player stays dark above the video; its menus open at the bottom in portrait and at the side in landscape, so the video stays visible. On tablets and unfolded phones a list and its content are side by side. “Films and series” brings together recognized files of the library and the catalogues of the TV sources.
+
 ## Television, keyboard and accessibility
 
 The same APK installs on Android TV, TV boxes and Fire TV. It keeps clear of the edges of the picture, uses larger letters and can be used with a D-pad alone; the focused control has a light frame. None of this has been tried on a real television yet.

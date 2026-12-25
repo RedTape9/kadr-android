@@ -3,7 +3,7 @@
     <string name="network">Netzwerk</string>
     <string name="network_add">Server hinzufügen</string>
     <string name="network_found">Im Netzwerk gefunden</string>
-    <string name="network_empty">Noch keine Server. Kadr sucht im lokalen Netzwerk. Andere lassen sich über ihre Adresse hinzufügen.</string>
+    <string name="network_empty">Kadr sucht im lokalen Netzwerk. Andere lassen sich über ihre Adresse hinzufügen.</string>
     <string name="network_folder_empty">Hier sind keine Videos oder Ordner</string>
     <string name="network_smb">Windows-Freigabe (SMB)</string>
     <string name="network_ftps">FTP mit TLS</string>
@@ -50,7 +50,7 @@
     <string name="download_wifi">Nur im WLAN herunterladen</string>
     <string name="download_wifi_summary">Genauer: nur über Verbindungen ohne Datenlimit</string>
     <string name="download_added">Zu den Downloads hinzugefügt</string>
-    <string name="download_empty">Noch nichts vorhanden. Videos auf Servern und Filme aus TV-Quellen lassen sich über ihr Menü herunterladen. Bei Windows-Freigaben, SFTP und NFS geht das noch nicht.</string>
+    <string name="download_empty">Videos auf Servern und Filme aus TV-Quellen lassen sich über ihr Menü herunterladen. Bei Windows-Freigaben, SFTP und NFS geht das noch nicht.</string>
     <string name="download_folder">Speicherort</string>
     <string name="download_folder_none">Noch nicht gewählt</string>
     <string name="download_folder_root">Oberster Ordner</string>

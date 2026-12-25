@@ -65,6 +65,7 @@ public class SubtitleSearchTest {
     }
 
     private void online() {
+        screen.panel.close();
         Views.row(screen.getWindow().getDecorView(), screen.getString(R.string.subtitles)).performClick();
         PanelRows.pick(screen, 1);
         Views.idle();

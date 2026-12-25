@@ -3,7 +3,7 @@
     <string name="network">Сеть</string>
     <string name="network_add">Добавить сервер</string>
     <string name="network_found">Найдено в сети</string>
-    <string name="network_empty">Серверов пока нет. Kadr ищет их в локальной сети. Другие можно добавить по адресу.</string>
+    <string name="network_empty">Kadr ищет их в локальной сети. Другие можно добавить по адресу.</string>
     <string name="network_folder_empty">Здесь нет видео и папок</string>
     <string name="network_smb">Общая папка Windows (SMB)</string>
     <string name="network_ftps">FTP с TLS</string>
@@ -50,7 +50,7 @@
     <string name="download_wifi">Скачивать только по Wi-Fi</string>
     <string name="download_wifi_summary">Точнее: только через соединения без ограничения трафика</string>
     <string name="download_added">Добавлено в загрузки</string>
-    <string name="download_empty">Здесь пока пусто. Видео с серверов и фильмы из ТВ-источников можно скачать через их меню. Для общих папок Windows, SFTP и NFS это пока невозможно.</string>
+    <string name="download_empty">Видео с серверов и фильмы из ТВ-источников можно скачать через их меню. Для общих папок Windows, SFTP и NFS это пока невозможно.</string>
     <string name="download_folder">Папка для загрузок</string>
     <string name="download_folder_none">Ещё не выбрана</string>
     <string name="download_folder_root">Корневая папка</string>

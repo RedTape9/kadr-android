@@ -23,7 +23,7 @@ public class LooksTest extends Layouts {
     }
 
     private final Kadr app = (Kadr) RuntimeEnvironment.getApplication();
-    @Rule public final org.junit.rules.TestName name = new org.junit.rules.TestName();
+    @Rule public final org.junit.rules.TestName test = new org.junit.rules.TestName();
     private Showroom showroom;
 
     public LooksTest(String language) {
@@ -35,7 +35,7 @@ public class LooksTest extends Layouts {
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
                 .setInTouchMode(true);
         Showroom.quiet(app);
-        if (!name.getMethodName().startsWith("nothing")) showroom = new Showroom(app);
+        if (!test.getMethodName().startsWith("nothing")) showroom = new Showroom(app);
     }
 
     @After
@@ -77,7 +77,7 @@ public class LooksTest extends Layouts {
                         FilmsActivity.class,
                         NetworkActivity.class,
                         SettingsActivity.class))
-            show(type, size, "look-" + name + "-" + type.getSimpleName().replace("Activity", ""));
+            show(type, size, "look-" + picture + "-" + type.getSimpleName().replace("Activity", ""));
     }
 
     @Test
