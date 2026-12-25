@@ -24,7 +24,6 @@ public final class DlnaSource implements Source {
             Pattern.compile("<(?:\\w+:)?Result[^>]*>(.*)</(?:\\w+:)?Result>", Pattern.DOTALL);
     private static final Pattern RETURNED =
             Pattern.compile("<(?:\\w+:)?NumberReturned[^>]*>\\s*(\\d{1,9})");
-    private static final Pattern ERROR = Pattern.compile("<(?:\\w+:)?errorCode[^>]*>\\s*(\\d{1,4})");
     private static final Pattern DURATION = Pattern.compile("(\\d{1,4}):(\\d{1,2}):(\\d{1,2})(\\.\\d+)?.*");
 
     /**
@@ -163,56 +162,32 @@ public final class DlnaSource implements Source {
 
     private Page browse(String id, String flag, int start, Task task) throws SourceException {
         DlnaDevice target = device(task);
-        String body =
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope"
-                        + " xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\""
-                        + " s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body>"
-                        + "<u:Browse xmlns:u=\"" + escape(target.type()) + "\"><ObjectID>"
-                        + escape(id.isEmpty() ? "0" : id) + "</ObjectID><BrowseFlag>" + flag
-                        + "</BrowseFlag><Filter>*</Filter><StartingIndex>" + start
-                        + "</StartingIndex><RequestedCount>" + (flag.endsWith("Metadata") ? 0 : PAGE)
-                        + "</RequestedCount><SortCriteria></SortCriteria></u:Browse></s:Body></s:Envelope>";
-        Map<String, String> headers =
-                Map.of(
-                        "Content-Type", "text/xml; charset=\"utf-8\"",
-                        "SOAPACTION", "\"" + target.type() + "#Browse\"");
-        String answer;
-        try (Web.Reply reply = web.exchange("POST", target.control(), headers, body, task)) {
-            answer = Web.text(reply.body(), Web.LISTING);
-            Matcher error = ERROR.matcher(answer);
-            if (reply.status() == 500 && error.find())
+        Map<String, String> values = new LinkedHashMap<>();
+        values.put("ObjectID", id.isEmpty() ? "0" : id);
+        values.put("BrowseFlag", flag);
+        values.put("Filter", "*");
+        values.put("StartingIndex", "" + start);
+        values.put("RequestedCount", "" + (flag.endsWith("Metadata") ? 0 : PAGE));
+        values.put("SortCriteria", "");
+        try {
+            Soap.Answer answer =
+                    Soap.call(web, target.control(), target.type(), "Browse", values, task);
+            if (answer.error() != 0)
                 throw new SourceException(
-                        error.group(1).equals("701") || error.group(1).equals("710")
+                        answer.error() == 701 || answer.error() == 710
                                 ? Reason.NOT_FOUND
                                 : Reason.SERVER_ERROR);
-            if (reply.status() != 200) throw SourceException.status(reply.status());
-            Matcher result = RESULT.matcher(answer);
+            if (answer.status() != 200) throw SourceException.status(answer.status());
+            Matcher result = RESULT.matcher(answer.text());
             if (!result.find()) throw new SourceException(Reason.WRONG_FORMAT);
-            List<Item> items = items(unescape(result.group(1)));
-            Matcher returned = RETURNED.matcher(answer);
+            List<Item> items = items(Soap.unescape(result.group(1)));
+            Matcher returned = RETURNED.matcher(answer.text());
             return new Page(items, returned.find() ? Integer.parseInt(returned.group(1)) : items.size());
         } catch (IOException | RuntimeException failure) {
             // The device may have got another address meanwhile.
             device = null;
             throw SourceException.of(failure, task);
         }
-    }
-
-    private static String escape(String text) {
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
-    }
-
-    /** The answer holds a second document as text. */
-    private static String unescape(String text) {
-        String trimmed = text.trim();
-        if (trimmed.startsWith("<![CDATA[")) return trimmed.substring(9, trimmed.length() - 3);
-        return trimmed.replace("&lt;", "<")
-                .replace("&gt;", ">")
-                .replace("&quot;", "\"")
-                .replace("&apos;", "'")
-                .replaceAll("&#(?:39|x27);", "'")
-                .replaceAll("&#(?:34|x22);", "\"")
-                .replace("&amp;", "&");
     }
 
     private static List<Item> items(String didl) throws IOException {
