@@ -27,13 +27,15 @@ final class InfoMenu extends PlayerMenu {
 
     private void rows(PlayerPanel panel) {
         Video video = service().current();
-        if (video == null) return;
+        String name = video == null ? "" : video.title();
         MediaInfo info = engine().info();
-        panel.info(null, Texts.title(screen, video));
-        if (!info.title().isEmpty() && !info.title().equals(video.title()))
+        panel.info(null, service().secret()
+                        ? screen.app().privacy.title(session().current())
+                        : Texts.title(screen, video));
+        if (!info.title().isEmpty() && !info.title().equals(name))
             panel.info(null, info.title());
         if (!info.nowPlaying().isEmpty()) panel.info(null, info.nowPlaying());
-        String container = MediaFormats.container(details.mime(), video.title());
+        String container = MediaFormats.container(details.mime(), name);
         if (!container.isEmpty()) panel.info(text(R.string.info_container), container);
         if (details.size() > 0)
             panel.info(

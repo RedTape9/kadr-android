@@ -24,6 +24,10 @@ Kadr does not include any channels. Under **Live TV**, add your own M3U list (ad
 
 [docs/protokolle.md](docs/protokolle.md) (German) lists the supported protocols.
 
+## Privacy
+
+Settings → **Privacy** locks the app with a PIN, fingerprint or face and opens the private area. Its videos appear neither in the library nor in search, history, notifications or backups. **Only hidden** files stay where they are, visible to other apps. **Encrypted** copies (AES-256-GCM, key in the Android Keystore) can only be read by Kadr; the original goes only after the copy was checked and you agree. Uninstalling the app destroys encrypted copies.
+
 ## Playback
 
 | Action | Where to find it |
@@ -54,7 +58,7 @@ Settings → Backup saves settings, history, favorites, bookmarks, folders, play
 
 ### Compatibility and data
 
-The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services, Chromecast, cloud sync and encrypted storage are not supported.
+The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services, Chromecast and cloud sync are not supported.
 
 Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. External subtitles are copied to the app cache. Clearing the app data in Android deletes all Kadr settings and the library.
 

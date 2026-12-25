@@ -16,6 +16,9 @@ import java.util.concurrent.*;
 import java.util.function.*;
 
 public final class PlayerActivity extends Screen {
+    /** Plays from the private area and leaves no trace. */
+    static final String PRIVATE = "private";
+
     private final Handler handler = new Handler(Looper.getMainLooper());
     final Skips skips = new Skips();
     private GestureSurface stage;
@@ -113,6 +116,8 @@ public final class PlayerActivity extends Screen {
     }
 
     private void startSession() {
+        // Starts again as soon as the lock screen is gone.
+        if (app().lock.locked()) return;
         service.engine.attach(surface);
         if (!pending) return;
         pending = false;
@@ -121,6 +126,14 @@ public final class PlayerActivity extends Screen {
         boolean resume = restored || resuming();
         if (LiveLayer.wanted(getIntent())) {
             if (!restored || !service.live.active()) layer.start();
+        } else if (PRIVATE.equals(getIntent().getAction())) {
+            if (!app().privacy.unlocked()) {
+                finish();
+                return;
+            }
+            AppLock.secure(getWindow(), true);
+            service.live.stop();
+            if (!restored || session.current() == null) session.start(app().queue, uri);
         } else if (uri == null) {
             // The notification outlived the channel it belonged to.
             if (session.current() == null) {
@@ -177,6 +190,11 @@ public final class PlayerActivity extends Screen {
         started = false;
         handler.removeCallbacks(update);
         if (service != null) {
+            if (service.secret() && !isChangingConfigurations()) {
+                // Nothing private goes on out of sight.
+                service.stopPlayback();
+                finish();
+            }
             if (!service.continues() && !service.mini) service.pause();
             service.engine.detach(surface);
             boolean goesOn =
@@ -270,6 +288,7 @@ public final class PlayerActivity extends Screen {
     private void leave() {
         if (ready()
                 && !kids.active()
+                && !service.secret()
                 && !isTaskRoot()
                 && !service.session.ended()
                 && service.session.failure() == null
@@ -533,6 +552,7 @@ public final class PlayerActivity extends Screen {
         boolean covered = failed || session.question() > 0 || preview.shown();
         transport.setVisibility(covered ? View.INVISIBLE : View.VISIBLE);
         if (live() != null) title.setText(service.live.request().title());
+        else if (service.secret()) title.setText(app().privacy.title(session.current()));
         else if (video != null) title.setText(Texts.title(this, video));
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));

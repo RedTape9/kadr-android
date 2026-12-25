@@ -26,6 +26,9 @@ public final class Kadr extends Application {
     /** Shared by everything that needs protection. */
     Pin pin;
 
+    Privacy privacy;
+    AppLock lock;
+
     private final ExecutorService checks = Executors.newSingleThreadExecutor();
 
     /** The running player or null. */
@@ -45,6 +48,8 @@ public final class Kadr extends Application {
         super.onCreate();
         pin = new Pin(new PinStore(this), System::currentTimeMillis);
         Language.migrate(this, settings);
+        lock = new AppLock(this);
+        registerActivityLifecycleCallbacks(lock);
         registerActivityLifecycleCallbacks(new MiniPlayerHost(this));
         open(Executors.newSingleThreadExecutor());
     }
@@ -62,6 +67,10 @@ public final class Kadr extends Application {
     void open(Executor io) {
         Storage storage = new Storage(this, io);
         library = new Library(storage);
+        privacy = new Privacy(this, new KeystoreSecrets(this));
+        library.exclude(uri -> privacy.secret(uri));
+        // First, so that nothing private is taken in.
+        io.execute(() -> privacy.load());
         playlists = new Playlists(storage, uri -> library.get(uri) != null);
         remembered = new Remembered(storage);
         files = new MediaFiles(storage, System::currentTimeMillis);

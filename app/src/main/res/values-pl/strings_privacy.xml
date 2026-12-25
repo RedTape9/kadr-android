@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy">Prywatność</string>
+    <string name="private_area">Obszar prywatny</string>
+    <string name="private_area_summary">Filmy, których nie ma w bibliotece, wyszukiwaniu, historii, powiadomieniach ani kopiach</string>
+    <string name="private_empty">Na razie nic tu nie ma</string>
+    <string name="private_add">Dodaj filmy</string>
+    <string name="private_from_library">Z biblioteki</string>
+    <string name="private_from_files">Wybierz pliki</string>
+    <string name="private_hide">Tylko ukryj</string>
+    <string name="private_hide_hint">Plik zostaje na swoim miejscu, bez ochrony. Tylko Kadr przestaje go pokazywać; galeria, menedżery plików i osoby z dostępem do pamięci nadal go widzą.</string>
+    <string name="private_seal">Skopiuj zaszyfrowany</string>
+    <string name="private_seal_hint">Kadr przechowuje zaszyfrowaną kopię, której inne aplikacje nie odczytają. Oryginał jest usuwany dopiero po potwierdzeniu. Odinstalowanie aplikacji lub usunięcie jej danych bezpowrotnie niszczy kopię.</string>
+    <string name="private_hidden">tylko ukryty</string>
+    <string name="private_sealed">zaszyfrowany</string>
+    <string name="private_working">Szyfrowanie i sprawdzanie: %1$s</string>
+    <string name="private_exporting">Odszyfrowywanie: %1$s</string>
+    <plurals name="private_delete_originals">
+        <item quantity="one">Sprawdzono %1$d zaszyfrowaną kopię. Usunąć niechroniony oryginał?</item>
+        <item quantity="few">Sprawdzono %1$d zaszyfrowane kopie. Usunąć niechronione oryginały?</item>
+        <item quantity="many">Sprawdzono %1$d zaszyfrowanych kopii. Usunąć niechronione oryginały?</item>
+        <item quantity="other">Sprawdzono %1$d zaszyfrowanej kopii. Usunąć niechronione oryginały?</item>
+    </plurals>
+    <string name="private_keep_original">Zachowaj</string>
+    <string name="private_delete">Usuń</string>
+    <string name="private_original_kept">Oryginał nadal istnieje, bo Kadr nie może go usunąć. Usuń go w menedżerze plików.</string>
+    <string name="private_failed">Nie dodano „%1$s”. Oryginał pozostał bez zmian.</string>
+    <string name="private_no_space">Za mało miejsca na zaszyfrowaną kopię „%1$s”</string>
+    <string name="private_unreadable">Nie można otworzyć obszaru prywatnego, bo Android nie udostępnia już klucza. Niczego nie usunięto; może pomóc ponowne uruchomienie urządzenia.</string>
+    <string name="private_return">Pokaż znów w bibliotece</string>
+    <string name="private_export">Zapisz odszyfrowany w %1$s</string>
+    <string name="private_delete_copy">Usuń zaszyfrowaną kopię</string>
+    <string name="private_delete_copy_confirm">„%1$s” nie da się potem przywrócić, chyba że oryginał lub kopia istnieje gdzie indziej.</string>
+    <string name="lock_app">Zablokuj aplikację</string>
+    <string name="lock_app_summary">Pyta o kod PIN lub odcisk palca przy otwieraniu Kadr</string>
+    <string name="lock_delay">Zablokuj po</string>
+    <string name="lock_at_once">Od razu</string>
+    <string name="lock_biometric">Odcisk palca lub twarz</string>
+    <string name="lock_biometric_summary">Zamiast kodu PIN, jeśli skonfigurowano na urządzeniu</string>
+    <string name="lock_recents">Ukryj podgląd w ostatnich aplikacjach</string>
+    <string name="lock_recents_summary">Przed Androidem 13 blokuje to także zrzuty ekranu aplikacji</string>
+    <string name="lock_use_pin">Użyj kodu PIN</string>
+    <string name="lock_locked">Kadr jest zablokowany</string>
+    <string name="pin_needed">Kod PIN jest nadal potrzebny do blokady aplikacji lub obszaru prywatnego</string>
+</resources>

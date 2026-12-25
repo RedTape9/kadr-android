@@ -3,6 +3,7 @@ package dev.kadr;
 import static dev.kadr.SettingsEntry.*;
 
 import android.content.Context;
+import android.content.Intent;
 
 /** The player's own areas of the {@link SettingsCatalog}. */
 final class PlayerSettings {
@@ -45,19 +46,64 @@ final class PlayerSettings {
                         R.string.kids_unlock_pin_summary,
                         KidsPreferences.PIN),
                 toggle(R.string.kids_lock_back, 0, KidsPreferences.LOCK_BACK),
-                toggle(R.string.kids_lock_volume, 0, KidsPreferences.LOCK_VOLUME),
+                toggle(R.string.kids_lock_volume, 0, KidsPreferences.LOCK_VOLUME));
+    }
+
+    static SettingsEntry privacy() {
+        return page(
+                R.string.privacy,
+                action(
+                        R.string.private_area,
+                        R.string.private_area_summary,
+                        screen -> screen.startActivity(new Intent(screen, PrivateActivity.class))),
+                toggle(
+                        R.string.lock_app,
+                        R.string.lock_app_summary,
+                        LockPreferences.APP,
+                        PlayerSettings::lock),
+                choice(R.string.lock_delay, 0, LockPreferences.DELAY, PlayerSettings::delay),
+                toggle(
+                        R.string.lock_biometric,
+                        R.string.lock_biometric_summary,
+                        LockPreferences.BIOMETRIC),
+                toggle(
+                        R.string.lock_recents,
+                        R.string.lock_recents_summary,
+                        LockPreferences.RECENTS),
                 action(
                         R.string.pin_new,
                         0,
                         screen -> new PinDialog(screen).create(screen::refresh)),
-                action(
-                        R.string.pin_remove,
-                        0,
-                        screen -> {
-                            if (screen.app().pin.exists())
-                                new PinDialog(screen).remove(screen::refresh);
-                            else screen.toast(R.string.pin_none);
-                        }));
+                action(R.string.pin_remove, 0, PlayerSettings::removePin));
+    }
+
+    private static String delay(Context context, int seconds) {
+        if (seconds == 0) return context.getString(R.string.lock_at_once);
+        return seconds < 60
+                ? Texts.seconds(context, seconds)
+                : context.getString(R.string.minutes, seconds / 60);
+    }
+
+    /** Switching on needs a PIN, switching off its knowledge. */
+    private static void lock(SettingsActivity screen, boolean on) {
+        Runnable save =
+                () -> {
+                    screen.app().lock.unlock();
+                    screen.app().settings.set(LockPreferences.APP, on);
+                    screen.refresh();
+                };
+        if (on && !screen.app().pin.exists()) new PinDialog(screen).create(save);
+        else if (on) save.run();
+        else Unlock.ask(screen, save);
+    }
+
+    private static void removePin(SettingsActivity screen) {
+        Kadr app = screen.app();
+        boolean used = !app.privacy.videos.ready() || !app.privacy.videos.all().isEmpty();
+        if (!app.pin.exists()) screen.toast(R.string.pin_none);
+        else if (used || app.settings.get(LockPreferences.APP))
+            screen.toast(R.string.pin_needed);
+        else new PinDialog(screen).remove(screen::refresh);
     }
 
     private static String strength(Context context, int percent) {

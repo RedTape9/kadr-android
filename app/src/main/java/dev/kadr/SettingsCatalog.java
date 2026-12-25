@@ -21,6 +21,7 @@ final class SettingsCatalog {
                 library(),
                 tv(),
                 PlayerSettings.kids(),
+                PlayerSettings.privacy(),
                 backup(),
                 about());
     }
@@ -214,10 +215,17 @@ final class SettingsCatalog {
                 R.string.settings_reset,
                 R.string.settings_reset_confirm,
                 () -> {
-                    screen.app().settings.reset();
-                    screen.toast(R.string.settings_reset_done);
-                    Language.choose(screen, "");
+                    // Otherwise a reset would be a way around the lock.
+                    if (screen.app().settings.get(LockPreferences.APP))
+                        Unlock.ask(screen, () -> resetNow(screen));
+                    else resetNow(screen);
                 });
+    }
+
+    private static void resetNow(SettingsActivity screen) {
+        screen.app().settings.reset();
+        screen.toast(R.string.settings_reset_done);
+        Language.choose(screen, "");
     }
 
     private static void forget(SettingsActivity screen) {

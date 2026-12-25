@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy">Privacy</string>
+    <string name="private_area">Private area</string>
+    <string name="private_area_summary">Videos that appear neither in the library nor in search, history, notifications or backups</string>
+    <string name="private_empty">Nothing here yet</string>
+    <string name="private_add">Add videos</string>
+    <string name="private_from_library">From the library</string>
+    <string name="private_from_files">Choose files</string>
+    <string name="private_hide">Only hide</string>
+    <string name="private_hide_hint">The file stays where it is, unprotected. Only Kadr stops showing it; the gallery, file managers and anyone with access to the storage still see it.</string>
+    <string name="private_seal">Copy encrypted</string>
+    <string name="private_seal_hint">Kadr keeps an encrypted copy that other apps cannot read. The original only goes if you agree afterwards. Uninstalling the app or deleting its data destroys the copy for good.</string>
+    <string name="private_hidden">only hidden</string>
+    <string name="private_sealed">encrypted</string>
+    <string name="private_working">Encrypting and checking: %1$s</string>
+    <string name="private_exporting">Decrypting: %1$s</string>
+    <plurals name="private_delete_originals">
+        <item quantity="one">%1$d encrypted copy was checked. Delete the unprotected original?</item>
+        <item quantity="other">%1$d encrypted copies were checked. Delete the unprotected originals?</item>
+    </plurals>
+    <string name="private_keep_original">Keep</string>
+    <string name="private_delete">Delete</string>
+    <string name="private_original_kept">The original is still there, because Kadr may not delete it. Please remove it with a file manager.</string>
+    <string name="private_failed">“%1$s” was not added. The original is unchanged.</string>
+    <string name="private_no_space">Not enough storage space for an encrypted copy of “%1$s”</string>
+    <string name="private_unreadable">The private area can’t be opened, because Android no longer provides its key. Nothing was deleted; restarting the device may help.</string>
+    <string name="private_return">Show in the library again</string>
+    <string name="private_export">Save decrypted in %1$s</string>
+    <string name="private_delete_copy">Delete encrypted copy</string>
+    <string name="private_delete_copy_confirm">“%1$s” cannot be restored after this unless the original or a saved copy exists elsewhere.</string>
+    <string name="lock_app">Lock app</string>
+    <string name="lock_app_summary">Asks for the PIN or fingerprint when Kadr is opened</string>
+    <string name="lock_delay">Lock after</string>
+    <string name="lock_at_once">At once</string>
+    <string name="lock_biometric">Fingerprint or face</string>
+    <string name="lock_biometric_summary">Instead of the PIN, if set up on the device</string>
+    <string name="lock_recents">Hide preview in recent apps</string>
+    <string name="lock_recents_summary">Before Android 13 this also blocks screenshots of the app</string>
+    <string name="lock_use_pin">Use PIN</string>
+    <string name="lock_locked">Kadr is locked</string>
+    <string name="pin_needed">The PIN is still needed for the app lock or the private area</string>
+</resources>

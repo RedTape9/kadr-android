@@ -266,8 +266,13 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     }
 
     /** Whether playback goes on when the screen is left; nobody watches a radio channel. */
+    /** Whether the current video belongs to the private area. */
+    boolean secret() {
+        return session != null && app().privacy.secret(session.current());
+    }
+
     boolean continues() {
-        return background() || live != null && live.radio();
+        return !secret() && background() || live != null && live.radio();
     }
 
     private boolean idle() {

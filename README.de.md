@@ -18,11 +18,15 @@ Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch
 Kadr enthält keine Sender. Unter **Live-TV** lassen sich eigene M3U-Listen (Adresse, Datei, Text oder Teilen-Menü) und Xtream-Konten hinzufügen. Zugangsdaten werden mit dem Android Keystore verschlüsselt.
 
 - **Finden:** Gruppen, Suche über Sender, Sendungen, Filme und Serien, Favoriten, eigene Gruppen und zuletzt gesehene Sender. Gedrückthalten öffnet die Bearbeitung, auch für mehrere Sender auf einmal.
-- **Ansehen:** Umschalten durch seitliches Wischen, Sender- oder Pfeiltasten oder Nummerneingabe. Der Listenknopf zeigt Sender und Programm über dem Bild. Fällt ein Stream aus, versucht Kadr die nächste Variante.
+- **Ansehen:** Umschalten durch Wischen zur Seite oder in der Mitte nach oben und unten, Sender- oder Pfeiltasten oder Nummerneingabe. Der Listenknopf zeigt Sender und Programm über dem Bild. Fällt ein Stream aus, versucht Kadr die nächste Variante.
 - **Programmdaten:** XMLTV als Adresse oder Datei, auch gz, xz und zip. Viele Listen bringen sie mit.
 - **Quellen:** automatische Aktualisierung, auf Wunsch nur im WLAN, dazu Qualitätsgrenze, Puffer, Proxy und udpxy.
 
 Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md).
+
+## Privatsphäre
+
+Einstellungen → **Privatsphäre** sperrt die App mit PIN, Fingerabdruck oder Gesicht und öffnet den privaten Bereich. Dessen Videos erscheinen weder in Mediathek und Suche noch in Verlauf, Benachrichtigung oder Sicherung. **Nur ausgeblendete** Dateien bleiben an ihrem Ort und für andere Apps sichtbar. **Verschlüsselte** Kopien (AES-256-GCM, Schlüssel im Android Keystore) kann nur Kadr lesen; das Original wird erst nach geprüfter Kopie und Rückfrage gelöscht. Eine Deinstallation vernichtet verschlüsselte Kopien.
 
 ## Wiedergabe
 
@@ -54,7 +58,7 @@ Einstellungen → Sicherung speichert Einstellungen, Verlauf, Favoriten, Lesezei
 
 ### Kompatibilität und Daten
 
-Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste, Chromecast, Cloud-Synchronisierung und verschlüsselter Speicher werden nicht unterstützt.
+Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste, Chromecast, und Cloud-Synchronisierung werden nicht unterstützt.
 
 Videos werden über den Systemdialog von Android geöffnet, ohne Leseberechtigung für den gesamten Speicher. Aus einer anderen App geöffnete Dateien müssen eventuell erneut ausgewählt werden. Verlauf, vollständige URLs, Lesezeichen und Playlists werden lokal gespeichert. Keine geheimen Links verwenden. Für eine vertrauliche Verbindung HTTPS wählen. Externe Untertitel werden in den App-Cache kopiert. Das Löschen der App-Daten in Android entfernt alle Einstellungen und die Mediathek von Kadr.
 

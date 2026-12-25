@@ -170,4 +170,15 @@ public class PlayerPanelLayoutTest {
         ScreenCheck.layout(rig.screen, 640, 360, "statistics-640");
         ScreenCheck.layout(rig.screen, 320, 568, "statistics-320");
     }
+
+    @Test
+    public void queueCanBeRearranged() throws Exception {
+        rig.close();
+        rig.app.library.add(FILM, "One");
+        rig.app.library.add(FILM + "2", "Two");
+        rig.play(FILM, FILM, FILM + "2");
+        rig.click(R.string.queue);
+        assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing());
+        dialog("queue");
+    }
 }

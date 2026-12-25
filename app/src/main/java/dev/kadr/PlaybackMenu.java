@@ -38,11 +38,13 @@ final class PlaybackMenu extends PlayerMenu {
         Playback p = policy();
         long left = p.remaining(SystemClock.elapsedRealtime());
         List<Row> rows = new ArrayList<>();
-        rows.add(row(R.string.bookmarks, this::bookmarks));
+        // What is private is neither remembered nor copied out of its area.
+        boolean open = !service().secret();
+        if (open) rows.add(row(R.string.bookmarks, this::bookmarks));
         rows.add(row(R.string.chapters, this::chapters));
-        if (engine().duration() > 0) rows.add(row(R.string.marks, new MarksMenu(screen)::show));
+        if (open && engine().duration() > 0) rows.add(row(R.string.marks, new MarksMenu(screen)::show));
         rows.add(row(loopLabel(p), this::loop));
-        if (capture.canClip()) rows.add(row(R.string.clip_save, capture::clip));
+        if (open && capture.canClip()) rows.add(row(R.string.clip_save, capture::clip));
         rows.add(
                 new Row(
                         text(R.string.repeat_mode, repeats()[p.repeat.ordinal()]),
@@ -76,7 +78,7 @@ final class PlaybackMenu extends PlayerMenu {
                                 ? R.string.decoder_auto
                                 : R.string.decoder_software,
                         this::decoder));
-        rows.add(row(R.string.screenshot, capture::screenshot));
+        if (open) rows.add(row(R.string.screenshot, capture::screenshot));
         rows.add(row(R.string.info, new InfoMenu(screen)::show));
         rows.add(
                 row(

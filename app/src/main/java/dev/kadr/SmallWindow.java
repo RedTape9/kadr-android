@@ -45,6 +45,7 @@ final class SmallWindow {
                 && !screen.isFinishing()
                 && screen.service.session.active()
                 && !screen.service.kids.active()
+                && !screen.service.secret()
                 && screen.app().settings.get(Preferences.AUTO_PIP);
     }
 
