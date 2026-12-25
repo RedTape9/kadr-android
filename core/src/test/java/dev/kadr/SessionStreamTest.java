@@ -88,6 +88,20 @@ public class SessionStreamTest implements MediaEngine.Listener {
     }
 
     @Test
+    public void reloadGoesOnAtTheSamePosition() {
+        open(FILM, 60_000);
+        pass(5000);
+        library.remove(FILM);
+        session.reload();
+        assertEquals(List.of(FILM, FILM), engine.loaded);
+        assertTrue("Even if the library does not know it", engine.offsets.get(1) >= 5000);
+        open(LIVE, 0);
+        session.reload();
+        assertEquals(0L, (long) engine.offsets.get(3));
+        assertTrue(session.active());
+    }
+
+    @Test
     public void endOfFilmGoesOn() {
         open(FILM, 60_000);
         engine.end();

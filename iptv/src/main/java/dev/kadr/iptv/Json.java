@@ -10,7 +10,7 @@ import java.util.*;
  * Reads JSON of servers that do not agree on types: all values become text, so 1, "1" and 1.0 do
  * not have to be told apart. Objects become maps, arrays lists, and null is left out.
  */
-final class Json {
+public final class Json {
     private static final int DEEPEST = 32;
     private static final int MOST_VALUES = 200_000;
     private static final int LONGEST = 1 << 16;
@@ -29,7 +29,7 @@ final class Json {
     }
 
     /** Reads a document that fits into memory: a map, list or text, or null. */
-    static Object read(InputStream in) throws IOException {
+    public static Object read(InputStream in) throws IOException {
         return new Json(in).value(0);
     }
 
@@ -115,27 +115,27 @@ final class Json {
     }
 
     /** The object of that name, or an empty one. */
-    static Map<String, Object> object(Object parent, String name) {
+    public static Map<String, Object> object(Object parent, String name) {
         return parent instanceof Map<?, ?> map && map.get(name) instanceof Map<?, ?> child
                 ? cast(child)
                 : Map.of();
     }
 
     /** Entries of a list, or values of an object. */
-    static Collection<?> entries(Object value) {
+    public static Collection<?> entries(Object value) {
         if (value instanceof List<?> list) return list;
         return value instanceof Map<?, ?> map ? map.values() : List.of();
     }
 
     /** The first of these values that is a text and not empty, or an empty one. */
-    static String text(Map<String, Object> object, String... names) {
+    public static String text(Map<String, Object> object, String... names) {
         for (String name : names)
             if (object.get(name) instanceof String text && !text.trim().isEmpty()) return text.trim();
         return "";
     }
 
     /** Also accepts fractions; 0 if it is no number. */
-    static long number(Map<String, Object> object, String... names) {
+    public static long number(Map<String, Object> object, String... names) {
         String text = text(object, names);
         try {
             return Long.parseLong(text);

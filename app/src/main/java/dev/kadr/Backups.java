@@ -37,12 +37,19 @@ final class Backups {
      * @param tv what was read for saving; null for restoring
      */
     static List<BackupPart> parts(Kadr app, IptvArchive.Content tv) {
+        return parts(app, tv, NetworkArchive.Content.EMPTY);
+    }
+
+    private static List<BackupPart> parts(
+            Kadr app, IptvArchive.Content tv, NetworkArchive.Content network) {
         return List.of(
                 new SettingsBackup(app.settings, new PreferenceStore(app)::all),
                 new LibraryBackup(app.library, app.files, app.remembered),
                 new PlaylistsBackup(app.playlists, app.smart),
                 new SeriesMarksBackup(app.seriesMarks),
-                new IptvBackup(app.iptv, tv));
+                new IptvBackup(app.iptv, tv),
+                new ServersBackup(app.network, network),
+                new DownloadsBackup(app.downloads, network));
     }
 
     private static int title(BackupPart part) {
@@ -52,6 +59,8 @@ final class Backups {
             case "playlists" -> R.string.playlists;
             case "series" -> R.string.marks;
             case "iptv" -> R.string.iptv_sources;
+            case "servers" -> R.string.network_servers;
+            case "downloads" -> R.string.downloads;
             default -> throw new IllegalArgumentException(part.name());
         };
     }
@@ -107,18 +116,35 @@ final class Backups {
                 .archive(
                         tv -> {
                             if (screen.isDestroyed()) return;
-                            if (tv != null) collect(file, tv);
-                            else {
-                                // Better none than one that silently lacks something.
-                                discard(file);
-                                screen.toast(R.string.playlist_export_failed);
+                            if (tv == null) fail(file);
+                            else collect(file, tv);
+                        });
+    }
+
+    /** Better none than one that silently lacks something. */
+    private void fail(Uri file) {
+        discard(file);
+        screen.toast(R.string.playlist_export_failed);
+    }
+
+    private void collect(Uri file, IptvArchive.Content tv) {
+        screen.app()
+                .network
+                .archive(
+                        new NetworkListener<>() {
+                            public void done(NetworkArchive.Content network) {
+                                if (!screen.isDestroyed()) collect(file, tv, network);
+                            }
+
+                            public void failed(dev.kadr.sources.SourceException failure) {
+                                if (!screen.isDestroyed()) fail(file);
                             }
                         });
     }
 
-    private void collect(Uri file, IptvArchive.Content tv) {
+    private void collect(Uri file, IptvArchive.Content tv, NetworkArchive.Content network) {
         Backup.Content content =
-                Backup.collect(parts(screen.app(), tv), System.currentTimeMillis());
+                Backup.collect(parts(screen.app(), tv, network), System.currentTimeMillis());
         if (content.secrets().isEmpty()) write(file, content, null);
         else askForNewPassword(file, content);
     }
@@ -326,7 +352,12 @@ final class Backups {
     }
 
     private void restore(Backup backup, List<BackupPart> parts, boolean replace) {
-        for (BackupPart part : parts) backup.restore(part, replace);
+        screen.app()
+                .reports
+                .quietly(
+                        () -> {
+                            for (BackupPart part : parts) backup.restore(part, replace);
+                        });
         screen.app().sync.refresh();
         screen.refresh();
         new AlertDialog.Builder(screen)

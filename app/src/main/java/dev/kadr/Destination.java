@@ -4,6 +4,7 @@ package dev.kadr;
 enum Destination {
     LIBRARY(R.string.settings_library, R.drawable.ic_library, LibraryActivity.class),
     LIVE(R.string.iptv_live, R.drawable.ic_tv, LiveActivity.class),
+    NETWORK(R.string.network, R.drawable.ic_server, NetworkActivity.class),
     SETTINGS(R.string.settings, R.drawable.ic_settings, SettingsActivity.class);
 
     final int label, icon;
