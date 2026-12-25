@@ -74,7 +74,7 @@ Belege: Durchsicht der `libvlc.so` (arm64) aus `libvlc-all:3.7.8`, die auf VLC 3
 - **Nicht geladen werden** Abspiellisten (HLS, DASH), DTCP-Inhalte, MP4-Dateien mit Kennzeichen für Verschlüsselung am Dateianfang und Titel, deren Server das Herunterladen untersagt (`CanDownload`).
 - **Ungeprüft:** Speicherkarten, Verhalten der Aufträge und Dienste auf echten Geräten.
 
-## Andere Geräte (Chromecast)
+## Andere Geräte (Chromecast und DLNA)
 
 Alle vier Architekturen der `libvlc.so` 3.7.8 enthalten die Suche (`microdns_renderer`) und die Ausgabe (`stream_out/chromecast`). Kadr nutzt sie über die Fähigkeit `RENDERER` der `MediaEngine`. Der Knopf im Player erscheint erst, wenn ein Gerät gefunden wurde.
 
@@ -82,8 +82,17 @@ Alle vier Architekturen der `libvlc.so` 3.7.8 enthalten die Suche (`microdns_ren
 | --- | --- |
 | Pause und Spulen | über LibVLC |
 | Unbekannte Formate | wandelt LibVLC auf dem sendenden Gerät um; die Rückfrage dazu ist abgeschaltet, stattdessen warnt Kadr bei der Auswahl |
-| Untertitel | **nein**, das Chromecast-Modul von VLC 3 verarbeitet nur Bild und Ton |
-| Lautstärke des Geräts | **nein**, dafür hat das Modul keine Funktion |
-| DLNA-Fernseher als Ziel | **nein**, `AVTransport` und `MediaRenderer` kommen in der Bibliothek nicht vor |
+| Untertitel | **nein**, das Chromecast-Modul von VLC 3 verarbeitet nur Bild und Ton; die Taste CC sagt das |
+| Lautstärke des Geräts | **nein**, dafür hat das Modul keine Funktion; Tasten und Gesten sagen das |
+| DLNA-Fernseher als Ziel | nicht über LibVLC, sondern über Kadr selbst, siehe unten |
 
 **Mit einem echten Chromecast wurde nichts davon geprüft.** Getestet ist nur, dass Kadr die Wiedergabe an derselben Stelle übergibt und zurückholt (mit nachgebauter Engine).
+
+### Fernseher mit DLNA
+
+`Television` (Modul `sources`) steuert den Dienst `AVTransport`, `TvEngine` und `TvPlayback` (Modul `app`) lassen ihn für den Rest der App wie jedes andere Wiedergabegerät aussehen.
+
+- **Übertragung:** Der Fernseher holt das Video von einem kleinen HTTP-Server in Kadr (`Relay`). Er bekommt eine zufällige Adresse, weder die echte noch eine Anmeldung, und nur seine IP-Adresse erhält Antworten. Die Übertragung im Heimnetz ist unverschlüsselt.
+- **Formate:** Vorher fragt Kadr mit `GetProtocolInfo`, was der Fernseher abspielt. Umgewandelt wird nichts; Unbekanntes, Abspiellisten (HLS, DASH), RTSP, SMB, SFTP, NFS, Multicast und Quellen mit Proxy werden mit einer Meldung abgelehnt.
+- **Steuerung:** Pause, Spulen und Lautstärke (Tasten, Geste, Regler in der Geräteauswahl). Angenommen wird der übliche Bereich von 0 bis 100. Untertitel, Tonspur, Geschwindigkeit und Bildformat gibt es dort nicht.
+- **Ungeprüft:** Kein echter Fernseher stand zur Verfügung. Getestet ist gegen einen nachgebauten Renderer.

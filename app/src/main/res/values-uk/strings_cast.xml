@@ -1,0 +1,9 @@
+<resources>
+    <string name="cast_volume">Гучність там</string>
+    <string name="cast_dlna_hint">Телевізори з позначкою DLNA отримують відео без змін. Те, що вони не відтворюють, відхиляється, а не перетворюється. Субтитри там не з’являються.</string>
+    <string name="cast_no_subtitles">На пристрої %1$s субтитри не з’являються.</string>
+    <string name="cast_unavailable">Недоступно, поки відтворює %1$s.</string>
+    <string name="cast_volume_there">Гучність можна змінити лише на самому пристрої %1$s.</string>
+    <string name="failure_remote_format">Інший пристрій не може відтворити це відео. Виберіть «Цей пристрій» або інший.</string>
+    <string name="failure_remote_lost">Інший пристрій зупинився або більше не відповідає.</string>
+</resources>

@@ -34,6 +34,10 @@ final class Form {
         screen.pad(fields, 22, 8);
     }
 
+    Screen screen() {
+        return screen;
+    }
+
     EditText field(int label, String value, int type) {
         label(label);
         EditText field = new EditText(screen);

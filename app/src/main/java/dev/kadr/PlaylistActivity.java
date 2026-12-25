@@ -102,7 +102,10 @@ public final class PlaylistActivity extends Screen {
     }
 
     private List<String> uris() {
-        if (rule() == null) return lists.items(name);
+        if (rule() == null)
+            return lists.items(name).stream()
+                    .filter(uri -> !app().iptv.parental.hides(uri))
+                    .collect(Collectors.toList());
         return new Catalog(app().library, app().files)
                 .find(
                         "",
@@ -121,7 +124,9 @@ public final class PlaylistActivity extends Screen {
                 getResources().getQuantityString(R.plurals.videos, uris.size(), uris.size());
         summary.setText(
                 rule() == null ? count : count + " · " + FilterTexts.summary(this, rule()));
-        order.show(uris, "", rule() == null);
+        // Rearranging only a part would drop the rest.
+        boolean complete = rule() == null && uris.size() == lists.items(name).size();
+        order.show(uris, "", complete);
     }
 
     private void play(boolean shuffled) {

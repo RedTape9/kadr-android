@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles">الملفات الشخصية</string>
+    <string name="profiles_summary">الرقابة الأبوية، ومفضلة وسجل خاصان بكل شخص</string>
+    <string name="profiles_hint">اضغط على ملف شخصي لاستخدامه. الخروج من ملف مقيّد يتطلب رمز PIN.</string>
+    <string name="profile_first">الملف الأساسي</string>
+    <string name="profile_new">ملف جديد</string>
+    <string name="profile_name">الاسم</string>
+    <string name="profile_chosen">الملف النشط: «%1$s»</string>
+    <string name="profile_free">بلا قيود</string>
+    <string name="profile_rules">القيود</string>
+    <string name="profile_age">البرامج حسب الدليل</string>
+    <string name="profile_age_any">كل الفئات العمرية</string>
+    <string name="profile_words">كلمات محظورة في الأسماء</string>
+    <string name="profile_words_suggested">إدراج كلمات شائعة لقنوات البالغين</string>
+    <string name="profile_words_long">هذه القائمة طويلة جدًا</string>
+    <string name="profile_listed">إظهار المقفل مع قفل بدلًا من إخفائه</string>
+    <string name="profile_settings_lock">قفل الإعدادات والمصادر</string>
+    <string name="profile_settings">الإعدادات مقفلة</string>
+    <string name="profile_lock">قفل لهذا الملف</string>
+    <string name="profile_allow">السماح لهذا الملف</string>
+    <string name="profile_locked">مقفل</string>
+    <string name="profile_lock_hint">لقفل المجموعات أو القنوات أو الأفلام أو المسلسلات اختر الملف ثم اضغط مطولًا على عنصر في قوائم التلفاز.</string>
+    <string name="profile_relock">القفل مجددًا الآن</string>
+    <string name="profile_refused">مقفل لهذا الملف</string>
+    <string name="profile_delete_confirm">هل تريد حذف الملف مع مفضلته وسجله؟</string>
+    <plurals name="profile_age_until">
+        <item quantity="zero">حتى سن %1$d</item>
+        <item quantity="one">حتى سن %1$d</item>
+        <item quantity="two">حتى سن %1$d</item>
+        <item quantity="few">حتى سن %1$d</item>
+        <item quantity="many">حتى سن %1$d</item>
+        <item quantity="other">حتى سن %1$d</item>
+    </plurals>
+    <plurals name="profile_locks">
+        <item quantity="zero">%1$d قفل</item>
+        <item quantity="one">قفل واحد (%1$d)</item>
+        <item quantity="two">قفلان (%1$d)</item>
+        <item quantity="few">%1$d أقفال</item>
+        <item quantity="many">%1$d قفلًا</item>
+        <item quantity="other">%1$d قفل</item>
+    </plurals>
+</resources>

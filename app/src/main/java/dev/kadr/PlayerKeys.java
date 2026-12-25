@@ -64,8 +64,9 @@ final class PlayerKeys {
                 screen.finish();
             }
             case REWIND, FORWARD -> {
-                if (channel()) return false;
-                screen.jump(command == Command.FORWARD ? 1 : -1);
+                int direction = command == Command.FORWARD ? 1 : -1;
+                if (channel()) return live.shift(direction);
+                screen.jump(direction);
             }
             case PREVIOUS -> service.step(-1);
             case NEXT -> service.step(1);
@@ -91,9 +92,11 @@ final class PlayerKeys {
                 else if (screen.panel.open()) screen.panel.close();
                 else new InfoMenu(screen).show();
             }
-            case SUBTITLES -> menus.subtitles.show();
-            case AUDIO -> menus.sound.show();
-            case PICTURE -> menus.picture.show();
+            case SUBTITLES ->
+                    screen.menu(
+                            MediaEngine.Capability.EXTERNAL_SUBTITLES, menus.subtitles::show);
+            case AUDIO -> screen.menu(MediaEngine.Capability.TRACKS, menus.sound::show);
+            case PICTURE -> screen.menu(MediaEngine.Capability.ASPECT, menus.picture::show);
             case MENU -> menu();
             case SMALL_WINDOW -> screen.shrink();
             default -> {

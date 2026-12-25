@@ -1,0 +1,9 @@
+<resources>
+    <string name="cast_volume">Volume sull’altro</string>
+    <string name="cast_dlna_hint">I televisori contrassegnati con DLNA ricevono il video così com’è. Ciò che non possono riprodurre viene rifiutato, non convertito. Lì i sottotitoli non compaiono.</string>
+    <string name="cast_no_subtitles">Su %1$s i sottotitoli non compaiono.</string>
+    <string name="cast_unavailable">Non disponibile durante la riproduzione su %1$s.</string>
+    <string name="cast_volume_there">Il volume si regola solo su %1$s.</string>
+    <string name="failure_remote_format">L’altro dispositivo non può riprodurre questo video. Scegli «Questo dispositivo» o un altro.</string>
+    <string name="failure_remote_lost">L’altro dispositivo si è fermato o non risponde più.</string>
+</resources>

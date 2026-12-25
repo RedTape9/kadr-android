@@ -42,6 +42,16 @@ final class IptvPreferences {
     /** Whether the player changes to the channel at the start. */
     static final Setting<Boolean> SWITCH = Setting.toggle("iptv.remind.switch", false);
 
+    /** Minutes to record around a programme, because hardly any starts on time. */
+    static final Setting.Choice<Integer> RECORD_BEFORE =
+            Setting.choice("iptv.record.before", List.of(0, 1, 2, 5, 10, 15, 30), 2);
+
+    static final Setting.Choice<Integer> RECORD_AFTER =
+            Setting.choice("iptv.record.after", List.of(0, 5, 10, 15, 30, 45, 60, 90), 10);
+
+    /** Address of a folder chosen by the user, or empty for that of the app. */
+    static final Setting<String> RECORD_FOLDER = Setting.text("iptv.record.folder", "", 4000);
+
     static final Setting.Choice<IptvOrder> ORDER =
             Setting.choice("iptv.films.order", List.of(IptvOrder.values()), IptvOrder.PROVIDER);
 

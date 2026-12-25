@@ -134,6 +134,11 @@ public final class CaptionDeck {
         if (name.equals(video)) sources.add(source);
     }
 
+    /** Adds what was found inside the video. */
+    public void offer(List<Source> inside) {
+        for (Source source : inside) if (!sources.contains(source)) sources.add(source);
+    }
+
     /** Files of the app that belong to a video. */
     public List<Source> kept(String name) {
         return new ArrayList<>(kept.getOrDefault(name, List.of()));

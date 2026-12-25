@@ -22,9 +22,11 @@ public final class TitleActivity extends Screen {
     private ListView list;
     private LinearLayout content;
     private TextView status;
+    private final Runnable supplemented = this::supplemented;
     private Title title;
+    private Supplement supplement;
     private Map<String, IptvProgress.State> progress = Map.of();
-    private boolean wanted;
+    private boolean wanted, asking;
 
     /** The key stays the same after an update and contains no address. */
     static Intent intent(Context context, IptvEntry entry) {
@@ -68,6 +70,7 @@ public final class TitleActivity extends Screen {
         status = text(getString(R.string.iptv_updating), 15, MUTED);
         pad(status, 0, 30);
         content.addView(status, MATCH_PARENT, WRAP_CONTENT);
+        app().metadata.listen(supplemented);
         find();
     }
 
@@ -92,6 +95,8 @@ public final class TitleActivity extends Screen {
                         new IptvListener<>() {
                             public void done(Title found) {
                                 title = found;
+                                supplement = new Supplement(app().metadata, found);
+                                supplement.renew();
                                 refresh();
                             }
 
@@ -110,7 +115,29 @@ public final class TitleActivity extends Screen {
 
     protected void onDestroy() {
         if (loading != null) loading.cancel();
+        app().metadata.unlisten(supplemented);
         super.onDestroy();
+    }
+
+    /** The catalogue has answered, for this title or another one. */
+    private void supplemented() {
+        if (supplement == null || isDestroyed()) return;
+        Metadata metadata = app().metadata;
+        boolean answered = metadata.asked(Supplement.id(title.entry()));
+        if (asking && !answered && !metadata.busy()) {
+            ServiceException.Reason problem = metadata.problem();
+            toast(
+                    TitleTexts.problem(
+                            this, problem == null ? ServiceException.Reason.SERVER : problem));
+        }
+        asking &= !answered && metadata.busy();
+        refresh();
+    }
+
+    private void ask() {
+        asking = true;
+        supplement.ask();
+        refresh();
     }
 
     /** Something may have been watched meanwhile. */
@@ -140,7 +167,7 @@ public final class TitleActivity extends Screen {
         if (series()) seriesActions();
         else filmActions();
         commonActions();
-        Details details = title.details();
+        Details details = supplement.details();
         content.addView(new Space(this), 1, dp(8));
         paragraph(details.plot(), WHITE);
         if (!details.director().isEmpty())
@@ -153,9 +180,29 @@ public final class TitleActivity extends Screen {
                             R.string.film_details_failed,
                             IptvTexts.failure(this, title.failure())),
                     MUTED);
+        supplementActions();
         if (series()) seasons();
         View again = index < 0 ? null : content.getChildAt(index);
         if (again != null) again.requestFocus();
+    }
+
+    private void supplementActions() {
+        if (asking) paragraph(getString(R.string.film_catalogue_asking), MUTED);
+        else if (supplement.useful())
+            action(getString(R.string.film_catalogue_ask), false, this::ask);
+        if (supplement.work() != null) {
+            paragraph(getString(R.string.film_catalogue_used), MUTED);
+            action(getString(R.string.film_catalogue_remove), false, supplement::remove);
+        } else if (supplement.unknown()) {
+            paragraph(getString(R.string.film_catalogue_nothing), MUTED);
+            action(
+                    getString(R.string.film_catalogue_again),
+                    false,
+                    () -> {
+                        supplement.remove();
+                        ask();
+                    });
+        }
     }
 
     private boolean series() {
@@ -169,7 +216,7 @@ public final class TitleActivity extends Screen {
         ImageView poster = new ImageView(this);
         poster.setBackground(tile(PANEL, 10));
         poster.setContentDescription(getString(R.string.film_poster));
-        app().logos.show(poster, title.details().poster(), R.drawable.ic_play);
+        app().logos.show(poster, supplement.details().poster(), R.drawable.ic_play);
         row.addView(poster, dp(110), dp(160));
         LinearLayout texts = box(true);
         texts.setPaddingRelative(dp(14), 0, 0, 0);
@@ -185,13 +232,12 @@ public final class TitleActivity extends Screen {
     }
 
     private List<String> facts() {
-        Details details = title.details();
+        Details details = supplement.details();
         List<String> lines = new ArrayList<>(), first = new ArrayList<>();
         if (details.year() > 0) first.add("" + details.year());
         if (details.duration() > 0) first.add(GuideTexts.length(this, details.duration()));
         if (!first.isEmpty()) lines.add(String.join("  ·  ", first));
-        // Providers write 0 if nobody has rated it.
-        if (!details.rating().matches("0?([.,]0+)?"))
+        if (!Supplement.unrated(details.rating()))
             lines.add(getString(R.string.film_rating, details.rating()));
         for (String text : List.of(details.genre(), details.country()))
             if (!text.isEmpty()) lines.add(text);
@@ -275,13 +321,13 @@ public final class TitleActivity extends Screen {
                                 },
                                 false,
                                 done -> refresh()));
-        if (!title.details().trailer().isEmpty())
+        if (!supplement.details().trailer().isEmpty())
             action(getString(R.string.film_trailer), false, this::trailer);
     }
 
     private void trailer() {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(title.details().trailer())));
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(supplement.details().trailer())));
         } catch (ActivityNotFoundException none) {
             toast(R.string.film_trailer_none);
         }

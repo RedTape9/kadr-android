@@ -70,6 +70,13 @@ public class LanguageTest {
         return shown.actions[2].title.toString();
     }
 
+    /** Otherwise the app crashes with every broadcast, for example when the device has started. */
+    @Test
+    @Config(sdk = {27, 34})
+    public void broadcastsFindTheContextAndroidNeeds() {
+        assertEquals("android.app.ContextImpl", app.getBaseContext().getClass().getName());
+    }
+
     @Test
     @Config(sdk = {27, 32})
     public void arabicTurnsTheScreenAroundAndKeepsWesternDigits() {

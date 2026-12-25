@@ -129,18 +129,24 @@ final class IptvLists {
                 db,
                 () -> {
                     db.execSQL(
-                            "INSERT OR REPLACE INTO iptv_recent (source, kind, key, seen)"
-                                    + " VALUES (?, ?, ?, ?)",
+                            "INSERT OR REPLACE INTO iptv_recent (profile, source, kind, key,"
+                                    + " seen) VALUES ("
+                                    + Profiles.ACTIVE
+                                    + ", ?, ?, ?, ?)",
                             new Object[] {entry.source(), entry.kind().name(), entry.key(), now});
                     db.execSQL(
-                            "DELETE FROM iptv_recent WHERE seen < (SELECT MIN(seen) FROM (SELECT"
-                                    + " seen FROM iptv_recent ORDER BY seen DESC LIMIT "
+                            "DELETE FROM iptv_recent WHERE profile = "
+                                    + Profiles.ACTIVE
+                                    + " AND seen < (SELECT MIN(seen) FROM (SELECT"
+                                    + " seen FROM iptv_recent WHERE profile = "
+                                    + Profiles.ACTIVE
+                                    + " ORDER BY seen DESC LIMIT "
                                     + RECENT
                                     + "))");
                 });
     }
 
     void forgetWatched() {
-        db.execSQL("DELETE FROM iptv_recent");
+        db.execSQL("DELETE FROM iptv_recent WHERE profile = " + Profiles.ACTIVE);
     }
 }

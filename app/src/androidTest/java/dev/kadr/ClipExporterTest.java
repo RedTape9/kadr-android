@@ -1,10 +1,12 @@
 package dev.kadr;
 
 import static org.junit.Assert.*;
+import static org.junit.Assume.assumeTrue;
 
 import android.content.Context;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
+import android.os.*;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -41,8 +43,21 @@ public class ClipExporterTest {
         }
     }
 
+    /**
+     * Before Android 10 the user is asked. Granting it from here does not open the storage for a
+     * process that is already running, so the app has to be installed with -PgrantAll.
+     */
+    private void needsStorage() {
+        assumeTrue(
+                "Only with permission",
+                Build.VERSION.SDK_INT >= 29
+                        || Environment.getExternalStorageDirectory().canWrite());
+        assertTrue(GalleryFiles.allowed(context));
+    }
+
     @Test
     public void savesIntoTheGallery() throws Exception {
+        needsStorage();
         Uri saved =
                 GalleryFiles.save(
                         context,

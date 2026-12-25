@@ -21,14 +21,22 @@ final class ProgrammeDetails {
                 IptvProgress.State.NONE,
                 progress ->
                         iptv.schedule(
-                                schedule -> schedule.find(Reminders.PURPOSE, broadcast),
-                                null,
-                                reminder -> {
+                                schedule ->
+                                        new Appointment[] {
+                                            schedule.find(Reminders.PURPOSE, broadcast),
+                                            schedule.find(Recordings.PURPOSE, broadcast)
+                                        },
+                                new Appointment[2],
+                                planned -> {
                                     if (!screen.isDestroyed())
                                         show(
                                                 host,
                                                 new ProgrammeActions.Situation(
-                                                        broadcast, live, progress, reminder));
+                                                        broadcast,
+                                                        live,
+                                                        progress,
+                                                        planned[0],
+                                                        planned[1]));
                                 }));
     }
 

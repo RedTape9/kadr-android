@@ -1,0 +1,140 @@
+name: Release
+
+# Publishes the version in app/build.gradle once. Needs the owner's key, see docs/release.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Is there something to publish?
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.decide.outputs.publish }}
+      version: ${{ steps.decide.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: decide
+        name: Look for the key and an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.KADR_KEYSTORE_BASE64 != '' && secrets.KADR_KEYSTORE_PASSWORD != '' && secrets.KADR_KEY_ALIAS != '' && secrets.KADR_KEY_PASSWORD != '' }}
+        run: |
+          stop() { echo "::notice title=Nothing published::$1"; echo "publish=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          [ "$HAS_KEY" = true ] || stop "The signing secrets KADR_KEYSTORE_BASE64, KADR_KEYSTORE_PASSWORD, KADR_KEY_ALIAS and KADR_KEY_PASSWORD are not all set. docs/release.md explains how to add them."
+          version=$(scripts/changelog.sh --version)
+          if answer=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" --jq .tag_name 2>&1); then
+            stop "Version $version already has a release."
+          elif ! grep -q 'HTTP 404' <<< "$answer"; then
+            echo "::error::GitHub did not say whether version $version exists."
+            exit 1
+          fi
+          # Android refuses an update whose versionCode is not higher.
+          code() { sed -nE 's/^ *versionCode ([0-9]+)$/\1/p'; }
+          if last=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null); then
+            before=$(gh api "repos/$GITHUB_REPOSITORY/contents/app/build.gradle?ref=$last" -H 'Accept: application/vnd.github.raw' | code)
+            if [ "$(code < app/build.gradle)" -le "$before" ]; then
+              echo "::error::versionCode has to be higher than $before, that of $last."
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and sign
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      # Nothing of a signed build may end up in a cache.
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-disabled: true
+      - name: Use Maven mirror
+        run: install -D .github/maven-mirror.gradle ~/.gradle/init.d/maven-mirror.gradle
+      - name: Collect the release notes
+        run: |
+          mkdir release
+          scripts/changelog.sh > release/notes.md
+      - name: Test
+        run: ./gradlew test lintDebug --console=plain
+      - name: Build and sign
+        env:
+          KEYSTORE: ${{ secrets.KADR_KEYSTORE_BASE64 }}
+          KADR_KEYSTORE_FILE: ${{ runner.temp }}/release-key
+          KADR_KEYSTORE_PASSWORD: ${{ secrets.KADR_KEYSTORE_PASSWORD }}
+          KADR_KEY_ALIAS: ${{ secrets.KADR_KEY_ALIAS }}
+          KADR_KEY_PASSWORD: ${{ secrets.KADR_KEY_PASSWORD }}
+        run: |
+          trap 'rm -f "$KADR_KEYSTORE_FILE"' EXIT
+          (umask 077 && base64 --decode <<< "$KEYSTORE" > "$KADR_KEYSTORE_FILE")
+          unset KEYSTORE
+          ./gradlew assembleRelease -PperAbi --no-daemon --console=plain
+          ./gradlew bundleRelease --no-daemon --console=plain
+      - name: Check and name the files
+        run: |
+          set -o pipefail
+          files=release/files
+          mkdir "$files"
+          for apk in app/build/outputs/apk/release/app-*-release.apk; do
+            abi=$(basename "$apk" -release.apk)
+            cp "$apk" "$files/kadr-$VERSION-${abi#app-}.apk"
+          done
+          cp app/build/outputs/bundle/release/app-release.aab "$files/kadr-$VERSION.aab"
+          [ "$(ls "$files" | wc -l)" = 6 ]
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          for apk in "$files"/*.apk; do
+            "$signer" verify --print-certs "$apk" | tee certificate.txt
+            if grep -q 'CN=Android Debug' certificate.txt; then exit 1; fi
+          done
+          (cd "$files" && sha256sum * > SHA256SUMS)
+      - name: Hand over the files
+        uses: actions/upload-artifact@v6
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+  # Only this job may write, and it runs neither code of the project nor knows the key.
+  publish:
+    name: Publish
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - name: Fetch the files
+        run: gh run download "$GITHUB_RUN_ID" --name release --dir release
+      - name: Create the release
+        run: |
+          (cd release/files && sha256sum --check SHA256SUMS)
+          gh release create "v$VERSION" release/files/* --target "$GITHUB_SHA" \
+            --title "Kadr $VERSION" --notes-file release/notes.md

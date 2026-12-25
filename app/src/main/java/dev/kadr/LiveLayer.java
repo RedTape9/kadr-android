@@ -31,7 +31,7 @@ final class LiveLayer {
     private final NumberEntry number = new NumberEntry();
     private ChannelPanel panel;
     private PictureGuide guide;
-    private LiveRequest shown, failed;
+    private LiveRequest shown, failed, refused;
     private long until, asked;
 
     LiveLayer(PlayerActivity screen, PlayerMenus menus, FrameLayout stage, View controls) {
@@ -149,6 +149,19 @@ final class LiveLayer {
             screen.toast(
                     shown.programme() == null ? R.string.iptv_gone : R.string.replay_failed);
         }
+        if (live.restricted() && refused != shown) {
+            refused = shown;
+            LiveRequest wanted = shown;
+            screen.app()
+                    .iptv
+                    .parental
+                    .ask(
+                            screen,
+                            () -> {
+                                refused = null;
+                                if (screen.service != null) live().play(wanted);
+                            });
+        }
         if (live.notice())
             screen.toast(
                     screen.getString(
@@ -158,7 +171,7 @@ final class LiveLayer {
         digits.setText(number.text());
         digits.setVisibility(number.text().isEmpty() ? View.GONE : View.VISIBLE);
         boolean controlled = controls.getVisibility() == View.VISIBLE;
-        boolean visible = live.channel() && !screen.locked() && (controlled || now < until);
+        boolean visible = live.channel() && !screen.locked() && (controlled || now < until || info.busy());
         info.view.setVisibility(visible && panel == null && guide == null ? View.VISIBLE : View.GONE);
         info.view.setTranslationY(controlled ? -footer : 0);
         if (visible) info.show(live, screen.service);
@@ -199,6 +212,14 @@ final class LiveLayer {
         int digit = Keys.digit(key);
         if (digit >= 0) return digit(digit);
         return (!number.text().isEmpty() || !controlled) && arrow(key);
+    }
+
+    /** Goes back or forth in the buffer; false if this channel has none. */
+    boolean shift(int direction) {
+        if (!live().rewindable()) return false;
+        live().rewind(direction * ShiftBar.STEP);
+        announce();
+        return true;
     }
 
     private boolean arrow(int key) {
@@ -292,6 +313,7 @@ final class LiveLayer {
                     () -> {
                         if (!live.last()) screen.toast(R.string.iptv_last_none);
                     });
+        if (live.behind()) row.accept(screen.getString(R.string.shift_live), live::backToLive);
         List<Programme> programmes = live.programmes();
         if (live.channel() && !programmes.isEmpty()) {
             Broadcast running = new Broadcast(live.request().entry(), programmes.get(0));
@@ -300,10 +322,24 @@ final class LiveLayer {
                         screen.getString(R.string.replay_start),
                         () -> live.play(LiveRequest.replay(running, true)));
         }
+        if (live.channel()) RecordingActions.menu(screen, live, row);
         if (live.variants().size() > 1)
             row.accept(screen.getString(R.string.iptv_variants), this::variants);
+        if (live.channel() && !live.restricted())
+            row.accept(
+                    screen.getString(R.string.multi_more),
+                    () -> {
+                        MultiActivity.open(screen, List.of(live.request().entry()));
+                        screen.finish();
+                    });
         row.accept(screen.getString(R.string.guide_title), this::guide);
         row.accept(screen.getString(R.string.iptv_buffer), this::buffer);
+        if (!live.channel()) {
+            // A film has everything that a file has.
+            row.accept(screen.getString(R.string.iptv_stream_info), this::details);
+            menus.playback.show(live.request().title(), labels, actions);
+            return;
+        }
         row.accept(screen.getString(R.string.sleep_timer), menus::timer);
         if (!live.radio())
             row.accept(

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">Pausa della diretta</string>
+    <string name="shift_mode">Conserva la trasmissione</string>
+    <string name="shift_mode_summary">Se il fornitore conserva i programmi, viene usato il suo archivio.</string>
+    <string name="shift_off">Mai</string>
+    <string name="shift_pause">Dalla prima pausa</string>
+    <string name="shift_always">Sempre, scrive molto nella memoria</string>
+    <string name="shift_length">Al massimo</string>
+    <string name="shift_size">Spazio riservato</string>
+    <string name="shift_place">Dove conservarla</string>
+    <string name="shift_device">Sul dispositivo</string>
+    <string name="shift_card">Sulla scheda di memoria</string>
+    <string name="shift_card_none">Nessuna scheda di memoria</string>
+    <string name="shift_live">Torna alla diretta</string>
+    <string name="shift_live_short">Diretta</string>
+    <string name="shift_back">Indietro di 10 secondi</string>
+    <string name="shift_forward">Avanti di 10 secondi</string>
+    <string name="shift_position">Posizione negli ultimi minuti</string>
+    <string name="shift_occupied">Le registrazioni usano tutte le connessioni di questa fonte</string>
+</resources>

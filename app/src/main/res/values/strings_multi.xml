@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="multi_title">Several channels</string>
+    <string name="multi_watch">Watch at the same time</string>
+    <string name="multi_more">Watch more channels alongside</string>
+    <string name="multi_add">Add channel</string>
+    <string name="multi_replace">Other channel</string>
+    <string name="multi_arrange">Change arrangement</string>
+    <string name="multi_alone">Watch alone</string>
+    <string name="multi_swap">Swap places</string>
+    <string name="multi_swap_hint">Now tap the picture to swap with</string>
+    <string name="multi_remove">Remove</string>
+    <string name="multi_empty">Add channels to watch them at the same time.</string>
+    <string name="multi_there">This channel is already there</string>
+    <string name="multi_failed">Not available. Tap to try again.</string>
+    <string name="multi_occupied">The source allows no further connection</string>
+    <string name="multi_heard">with sound</string>
+    <string name="multi_tired">This device can hardly keep up. Fewer channels may play more smoothly.</string>
+    <string name="multi_sets">Saved views</string>
+    <string name="multi_save">Save these channels</string>
+    <string name="multi_sets_hint">Hold a saved view to delete it.</string>
+    <string name="multi_saved">Saved views updated</string>
+    <string name="multi_delete_confirm">Delete this view?</string>
+    <plurals name="multi_most">
+        <item quantity="one">This device can show %1$d channel at once</item>
+        <item quantity="other">This device can show %1$d channels at once</item>
+    </plurals>
+</resources>

@@ -51,6 +51,8 @@ final class Iptv {
     // Settings belong to the main thread, updates do not.
     private volatile NameRules rules;
     private volatile Runnable guideChanged = () -> {};
+    /** What the active profile may see. */
+    final Parental parental = new Parental(this);
     private final SecretStore secrets;
     private final Http http;
     private final Executor updates;
@@ -90,6 +92,7 @@ final class Iptv {
         this.updates = updates;
         this.requests = requests;
         this.queries = queries;
+        parental.load(() -> {});
     }
 
     private SQLiteDatabase db() {
@@ -343,6 +346,24 @@ final class Iptv {
                                 }));
     }
 
+    /** For the exchange with other devices. Its methods block. */
+    IptvSync sync() {
+        return new IptvSync(
+                db(),
+                sources(),
+                new IptvSync.Listener() {
+                    public void removing(long source) {
+                        Task task = running.get(source);
+                        if (task != null) task.cancel();
+                    }
+
+                    public void applied(List<Long> fresh) {
+                        UpdateJob.plan(context, sources().list());
+                        main.post(() -> load(fresh));
+                    }
+                });
+    }
+
     private void load(List<Long> sources) {
         for (long source : sources) update(source, new SourcesActivity.Silent<>());
         completeGuides(new SourcesActivity.Silent<>());
@@ -422,7 +443,8 @@ final class Iptv {
      * @param fallback result if the database cannot be read
      */
     <T> void read(Function<IptvCatalog, T> query, T fallback, Consumer<T> result) {
-        query(() -> query.apply(new IptvCatalog(db())), fallback, result);
+        query(
+                () -> query.apply(new IptvCatalog(db(), parental.concealing())), fallback, result);
     }
 
     /** Changes names, order, favourites and the like. */
@@ -446,7 +468,7 @@ final class Iptv {
         query(() -> variants(entry, limit), List.of(), result);
     }
 
-    private List<IptvPlayable> variants(IptvEntry entry, int limit) throws Exception {
+    private List<IptvPlayable> variants(IptvEntry entry, int limit) throws IptvException {
         Map<Long, IptvSource> open = new HashMap<>();
         List<IptvPlayable> variants = new ArrayList<>();
         for (IptvCatalog.Stored stored : new IptvCatalog(db()).streams(entry)) {
@@ -556,7 +578,83 @@ final class Iptv {
 
     /** Reads or changes appointments; {@link Planner} takes care of the alarm. */
     <T> void schedule(Function<Schedule, T> query, T fallback, Consumer<T> result) {
-        query(() -> query.apply(new Schedule(db())), fallback, result);
+        query(() -> query.apply(new Schedule(db(), parental.concealing())), fallback, result);
+    }
+
+    <T> void recordings(Function<RecordingStore, T> query, T fallback, Consumer<T> result) {
+        query(
+                () -> query.apply(new RecordingStore(db(), parental.concealing())),
+                fallback,
+                result);
+    }
+
+    /** For the thread of a recording: blocks, and may be called from any thread. */
+    RecordingStore recordings() {
+        return new RecordingStore(db());
+    }
+
+    /**
+     * How to reach a channel right now. Blocks.
+     *
+     * @param attempt chooses another variant after each failure
+     */
+    IptvPlayable reach(long source, String key, int attempt, int limit, Task task)
+            throws IptvException {
+        IptvEntry channel = new IptvCatalog(db()).find(IptvKind.CHANNEL, source, key);
+        List<IptvPlayable> variants = channel == null ? List.of() : variants(channel, limit);
+        if (variants.isEmpty()) throw new IptvException(Reason.EMPTY);
+        IptvPlayable chosen = variants.get(attempt % variants.size());
+        return chosen.temporary() ? renew(chosen, task) : chosen;
+    }
+
+    /** The same address as {@link #fresh}. Blocks. */
+    IptvPlayable renew(IptvPlayable playable, Task task) throws IptvException {
+        try {
+            return playable.at(
+                    sources().open(playable.source(), null).open(playable.stream(), task));
+        } catch (IptvException known) {
+            throw known;
+        } catch (IOException lost) {
+            throw new IptvException(Reason.UNREACHABLE);
+        }
+    }
+
+    /** The access to servers a source is set up with. */
+    Http http(IptvPlayable playable) throws IptvException {
+        return http.through(playable.options().proxy());
+    }
+
+    /** Whether the active profile must not see an entry, whatever was known about it before. */
+    void locked(IptvEntry entry, Consumer<Boolean> result) {
+        query(
+                () ->
+                        parental.concealing()
+                                && ProfileLocks.locked(
+                                        db(),
+                                        entry.kind(),
+                                        entry.source(),
+                                        entry.key(),
+                                        entry.name()),
+                true,
+                result);
+    }
+
+    <T> void profiles(Function<Profiles, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new Profiles(db())), fallback, result);
+    }
+
+    <T> void multiSets(Function<MultiSet.Store, T> query, T fallback, Consumer<T> result) {
+        query(
+                () ->
+                        query.apply(
+                                new MultiSet.Store(
+                                        db(), new IptvCatalog(db(), parental.concealing()))),
+                fallback,
+                result);
+    }
+
+    private IptvGuides visibleGuides() {
+        return new IptvGuides(db(), parental.concealing(), parental.age());
     }
 
     /** Lets appointments follow their programmes after a guide has changed. */
@@ -572,7 +670,7 @@ final class Iptv {
     }
 
     <T> void keywords(Function<Keywords, T> query, T fallback, Consumer<T> result) {
-        query(() -> query.apply(new Keywords(db())), fallback, result);
+        query(() -> query.apply(new Keywords(db(), visibleGuides())), fallback, result);
     }
 
     /** Called on the main thread after a guide was loaded. */
@@ -613,7 +711,7 @@ final class Iptv {
      * or changes the order and time shift of guides.
      */
     <T> void guides(Function<IptvGuides, T> query, T fallback, Consumer<T> result) {
-        query(() -> query.apply(new IptvGuides(db())), fallback, result);
+        query(() -> query.apply(visibleGuides()), fallback, result);
     }
 
     /**

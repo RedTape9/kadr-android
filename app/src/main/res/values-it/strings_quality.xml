@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Kadr si è chiuso in modo imprevisto</string>
+    <string name="crash_hint">Un rapporto è stato salvato solo su questo dispositivo. Non contiene indirizzi, dati di accesso o nomi di file e non viene mai inviato da solo.</string>
+    <string name="crash_show">Mostra rapporto</string>
+    <string name="crash_report">Rapporto di errore</string>
+    <string name="crash_report_summary">Resta su questo dispositivo finché non viene condiviso</string>
+    <string name="crash_none">Nessun errore registrato</string>
+    <string name="crash_delete">Elimina rapporto</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_check">Nach neuen Versionen suchen</string>
+    <string name="update_check_summary">Fragt höchstens einmal am Tag bei GitHub nach. Angaben über Videos oder Nutzung werden nicht gesendet.</string>
+    <string name="update_releases">Versionen und Änderungen</string>
+    <string name="update_releases_summary">Öffnet die Seite auf GitHub</string>
+    <string name="update_available">Kadr %1$s ist verfügbar</string>
+    <string name="update_hint">Die Seite auf GitHub nennt die Änderungen und bietet den Download an. Dieser Hinweis lässt sich unter Einstellungen → Über abschalten.</string>
+    <string name="update_open">Seite öffnen</string>
+    <string name="update_later">Später</string>
+    <string name="license_vlc_notice">LibVLC: Quellcode und Austausch</string>
+    <string name="license_vlc_notice_text">Kadr spielt Videos mit LibVLC für Android %1$s ab, unverändert wie von VideoLAN veröffentlicht. LibVLC steht unter der GNU LGPL 2.1 oder neuer. Die veröffentlichten Dateien enthalten auch Bestandteile unter anderen Lizenzen, darunter x264, libdvdread und libdvdcss unter der GNU GPL 2 oder neuer.\n\nQuellcode und Bauskripte:\n%2$s\n\nLibVLC liegt als eigene Dateien bei (libvlc.so und libvlcjni.so). Es darf verändert und ausgetauscht werden: Der Quellcode von Kadr ist öffentlich, die App lässt sich daher jederzeit mit einer anderen Fassung von LibVLC bauen:\n%3$s</string>
+</resources>

@@ -395,12 +395,15 @@ public final class SourcesActivity extends Screen {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(
                         R.string.iptv_delete,
-                        (dialog, button) -> iptv.remove(source.id(), this::reload))
+                        (dialog, button) ->
+                                iptv.parental.permit(
+                                        this, () -> iptv.remove(source.id(), this::reload)))
                 .show();
     }
 
     protected void onStart() {
         super.onStart();
+        app().iptv.parental.guard(this);
         reload();
         handler.postDelayed(watch, REFRESH);
     }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles">Profiller</string>
+    <string name="profiles_summary">Ebeveyn denetimi, herkes için ayrı favoriler ve geçmiş</string>
+    <string name="profiles_hint">Kullanmak için bir profile dokun. Sınırlı bir profilden çıkmak için PIN gerekir.</string>
+    <string name="profile_first">Standart profil</string>
+    <string name="profile_new">Yeni profil</string>
+    <string name="profile_name">Ad</string>
+    <string name="profile_chosen">Etkin profil: “%1$s”</string>
+    <string name="profile_free">Sınırsız</string>
+    <string name="profile_rules">Sınırlar</string>
+    <string name="profile_age">Rehberdeki programlar</string>
+    <string name="profile_age_any">Tüm yaş sınırları</string>
+    <string name="profile_words">Adlarda kilitli sözcükler</string>
+    <string name="profile_words_suggested">Yetişkin kanallarının yaygın sözcüklerini ekle</string>
+    <string name="profile_words_long">Bu liste çok uzun</string>
+    <string name="profile_listed">Kilitli ögeleri gizlemek yerine kilitle göster</string>
+    <string name="profile_settings_lock">Ayarları ve kaynakları kilitle</string>
+    <string name="profile_settings">Ayarlar kilitli</string>
+    <string name="profile_lock">Bu profil için kilitle</string>
+    <string name="profile_allow">Bu profil için izin ver</string>
+    <string name="profile_locked">kilitli</string>
+    <string name="profile_lock_hint">Grup, kanal, film veya dizi kilitlemek için profili seç ve TV listelerinde bir ögeyi basılı tut.</string>
+    <string name="profile_relock">Şimdi yeniden kilitle</string>
+    <string name="profile_refused">Bu profil için kilitli</string>
+    <string name="profile_delete_confirm">Profil, favorileri ve geçmişiyle silinsin mi?</string>
+    <plurals name="profile_age_until">
+        <item quantity="one">%1$d yaşa kadar</item>
+        <item quantity="other">%1$d yaşa kadar</item>
+    </plurals>
+    <plurals name="profile_locks">
+        <item quantity="one">%1$d kilit</item>
+        <item quantity="other">%1$d kilit</item>
+    </plurals>
+</resources>

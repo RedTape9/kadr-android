@@ -15,6 +15,10 @@ import java.util.concurrent.*;
  * of an address and sources can use any protocol. Addresses cannot be guessed by other apps.
  */
 public final class Relay {
+    /** Tells devices that they may jump to any byte, and that nothing is converted. */
+    static final String FEATURES =
+            "DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000";
+
     private static final int KEPT = 64;
     private static final int CONNECTIONS = 16;
     private static final int TIMEOUT = 60_000;
@@ -27,7 +31,32 @@ public final class Relay {
                     return size() > KEPT;
                 }
             };
+    private final InetAddress own, guest;
     private ServerSocket server;
+    private boolean closed;
+
+    public Relay() {
+        this(null, null);
+    }
+
+    /**
+     * For a device in the network instead of this one.
+     *
+     * @param own address where the device can reach this one
+     * @param guest nobody else gets an answer
+     */
+    Relay(InetAddress own, InetAddress guest) {
+        this.own = own;
+        this.guest = guest;
+    }
+
+    /** Ends the server; transfers that are running may go on for a moment. */
+    public synchronized void close() {
+        closed = true;
+        contents.clear();
+        if (server != null) RawHttp.close(server);
+        workers.shutdown();
+    }
 
     /**
      * Valid until many others have been published.
@@ -35,9 +64,10 @@ public final class Relay {
      * @param name lets the engine recognize the format
      */
     public synchronized String publish(Content content, String name) throws SourceException {
+        if (closed) throw new SourceException(SourceException.Reason.CANCELLED);
         try {
             if (server == null || server.isClosed()) {
-                server = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
+                server = new ServerSocket(0, 50, own == null ? InetAddress.getByName("127.0.0.1") : own);
                 ServerSocket current = server;
                 Thread thread = new Thread(() -> accept(current), "relay");
                 thread.setDaemon(true);
@@ -50,7 +80,9 @@ public final class Relay {
         random.nextBytes(key);
         String token = String.format(Locale.ROOT, "%032x", new java.math.BigInteger(1, key));
         contents.put(token, content);
-        return "http://127.0.0.1:" + server.getLocalPort() + "/" + token + "/" + Paths.encode(name);
+        String host = own == null ? "127.0.0.1" : own.getHostAddress().split("%")[0];
+        if (own instanceof Inet6Address) host = "[" + host + "]";
+        return "http://" + host + ":" + server.getLocalPort() + "/" + token + "/" + Paths.encode(name);
     }
 
     private synchronized Content find(String path) {
@@ -62,6 +94,10 @@ public final class Relay {
         while (!server.isClosed()) {
             try {
                 Socket socket = server.accept();
+                if (guest != null && !guest.equals(socket.getInetAddress())) {
+                    socket.close();
+                    continue;
+                }
                 try {
                     workers.execute(() -> serve(socket));
                 } catch (RejectedExecutionException busy) {
@@ -90,7 +126,7 @@ public final class Relay {
         }
     }
 
-    private static void send(Content content, String range, boolean head, OutputStream out)
+    private void send(Content content, String range, boolean head, OutputStream out)
             throws IOException {
         // Other forms, such as the last 500 bytes, may be ignored.
         boolean partial = range.matches("bytes=\\d{1,18}-\\d{0,18}");
@@ -112,6 +148,10 @@ public final class Relay {
             }
             Map<String, String> headers = new LinkedHashMap<>();
             headers.put("Accept-Ranges", "bytes");
+            if (guest != null) {
+                headers.put("transferMode.dlna.org", "Streaming");
+                headers.put("contentFeatures.dlna.org", FEATURES);
+            }
             if (!part.type().isEmpty()) headers.put("Content-Type", part.type());
             // Without a size there is no valid answer to a range.
             boolean ranged = partial && end >= 0;

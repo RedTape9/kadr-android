@@ -15,8 +15,19 @@ final class IptvCatalog {
                     + " duration, address, label, extras) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     private final SQLiteDatabase db;
 
+    private final boolean concealing;
+
+    /** Sees everything. */
     IptvCatalog(SQLiteDatabase db) {
+        this(db, false);
+    }
+
+    /**
+     * @param concealing whether to leave out what is locked, unless a filter asks for it
+     */
+    IptvCatalog(SQLiteDatabase db, boolean concealing) {
         this.db = db;
+        this.concealing = concealing;
     }
 
     /** One page in the order of the user, or of the provider where the user has none. */
@@ -119,7 +130,8 @@ final class IptvCatalog {
                         kind,
                         columns(kind)
                                 + " WHERE e.source = ? AND e.key = ? AND e.generation = (SELECT"
-                                + " generation FROM iptv_sources WHERE id = e.source)",
+                                + " generation FROM iptv_sources WHERE id = e.source)"
+                                + (concealing ? " AND e.locked = 0" : ""),
                         List.of("" + source, key));
         return found.isEmpty() ? null : found.get(0);
     }
@@ -128,6 +140,7 @@ final class IptvCatalog {
         return "SELECT e.id, e.source, e.key, e.name, e.favorite, e.hidden, "
                 + (kind == IptvKind.GROUP ? "0, ''" : "e.grp, e.logo")
                 + (kind == IptvKind.CHANNEL ? ", e.number, e.radio, e.catchup_days" : ", 0, 0, 0")
+                + ", e.locked"
                 + " FROM "
                 + kind.table
                 + " e";
@@ -144,7 +157,9 @@ final class IptvCatalog {
         }
         if (filter.recent()) {
             sql.append(
-                    " JOIN iptv_recent r ON r.kind = ? AND r.source = e.source AND r.key = e.key");
+                    " JOIN iptv_recent r ON r.profile = "
+                            + Profiles.ACTIVE
+                            + " AND r.kind = ? AND r.source = e.source AND r.key = e.key");
             arguments.add(filter.kind().name());
         }
         if (filter.shelf() != IptvShelf.NONE) {
@@ -180,6 +195,7 @@ final class IptvCatalog {
         }
         if (filter.favorites()) sql.append(" AND e.favorite = 1");
         sql.append(filter.shelf().condition(filter.kind()));
+        if (concealing && !filter.locked()) sql.append(" AND e.locked = 0");
         boolean explicit =
                 filter.list() != 0 || filter.recent() || filter.shelf() != IptvShelf.NONE;
         if (filter.hidden()) sql.append(" AND e.hidden < " + IptvMerge.MERGED);
@@ -233,7 +249,8 @@ final class IptvCatalog {
                                 c.getInt(5) != 0,
                                 c.getInt(8),
                                 c.getInt(9) != 0,
-                                c.getInt(10)));
+                                c.getInt(10),
+                                c.getInt(11) != 0));
         }
         return result;
     }

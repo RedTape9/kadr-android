@@ -268,34 +268,25 @@ public class StorageTest {
     }
 
     /** Takes back step 8. */
-    private static void dropFilms(SQLiteDatabase raw) {
-        for (String table :
-                List.of("sides", "links", "episodes", "works", "captions", "caption_choices", "history"))
-            raw.execSQL("DROP TABLE " + table);
-    }
-
     /** What version 6 has added. */
     @Test
     public void versionSixGainsServersAndDownloads() {
         restart();
-        library.add("a", "A");
-        try (SQLiteDatabase raw =
-                SQLiteDatabase.openDatabase(
-                        context.getDatabasePath("kadr.db").getPath(),
-                        null,
-                        SQLiteDatabase.OPEN_READWRITE)) {
-            dropNetwork(raw);
-            dropFilms(raw);
-            raw.setVersion(6);
-        }
+        older(6);
         assertEquals(List.of("a"), uris(restart()));
         assertEquals(0, count("servers"));
         assertEquals(0, count("downloads"));
     }
 
-    private static void dropNetwork(SQLiteDatabase raw) {
-        for (String table : List.of("servers", "server_progress", "downloads"))
-            raw.execSQL("DROP TABLE " + table);
+    /** A database as an older version of the app has left it. */
+    private void older(int version) {
+        java.io.File file = context.getDatabasePath("kadr.db");
+        context.deleteDatabase("kadr.db");
+        try (SQLiteDatabase raw = SQLiteDatabase.openOrCreateDatabase(file, null)) {
+            for (int step = 1; step <= version; step++) Database.migrate(raw, step);
+            raw.execSQL("INSERT INTO videos VALUES (1, 'a', 'A', 0, 0, 0, 1)");
+            raw.setVersion(version);
+        }
     }
 
     private static List<String> tablesSinceVersionTwo(SQLiteDatabase raw) {
@@ -453,15 +444,21 @@ public class StorageTest {
     @Test
     public void versionSevenGainsTablesForFilmsAndKeepsItsData() {
         restart();
-        library.add("content://a/1", "A");
-        SQLiteDatabase db = context.openOrCreateDatabase("kadr.db", 0, null);
-        dropFilms(db);
-        db.setVersion(7);
-        db.close();
-        assertEquals(List.of("content://a/1"), uris(restart()));
+        older(7);
+        assertEquals(List.of("a"), uris(restart()));
         assertEquals(0, count("works"));
         assertEquals(0, count("links"));
         assertEquals(0, count("sides"));
+    }
+
+    @Test
+    public void versionEightGainsRecordingsProfilesAndSeveralPictures() {
+        restart();
+        older(8);
+        assertEquals(List.of("a"), uris(restart()));
+        for (String table : List.of("recordings", "recording_rules", "iptv_locks", "multi_sets"))
+            assertEquals(0, count(table));
+        assertEquals(1, count("iptv_profiles"));
     }
 
     @Test

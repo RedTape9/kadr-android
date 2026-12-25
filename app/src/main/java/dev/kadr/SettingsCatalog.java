@@ -28,7 +28,8 @@ final class SettingsCatalog {
                 PlayerSettings.kids(),
                 PlayerSettings.privacy(),
                 backup(),
-                about());
+                SyncSettings.page(),
+                AboutSettings.page());
     }
 
     private static SettingsEntry general() {
@@ -216,6 +217,15 @@ final class SettingsCatalog {
                         R.string.replay_after_summary,
                         IptvPreferences.AFTER,
                         GuideTexts::minutes),
+                action(
+                        R.string.profiles,
+                        R.string.profiles_summary,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(
+                                                screen, ProfilesActivity.class))),
+                RecordingSettings.shift(),
+                RecordingSettings.page(),
                 page(
                         R.string.iptv_names,
                         toggle(
@@ -249,29 +259,6 @@ final class SettingsCatalog {
                                                 screen, DownloadsActivity.class))));
     }
 
-    private static SettingsEntry about() {
-        return page(
-                R.string.settings_about,
-                info(R.string.version, SettingsCatalog::version),
-                info(R.string.tmdb, screen -> screen.getString(R.string.tmdb_notice)),
-                page(
-                        R.string.licenses,
-                        action(
-                                R.string.license_kadr,
-                                R.string.license_kadr_name,
-                                screen ->
-                                        SettingsDialogs.document(
-                                                screen, R.string.license_kadr, R.raw.license_mit)),
-                        action(
-                                R.string.license_vlc,
-                                R.string.license_vlc_name,
-                                screen ->
-                                        SettingsDialogs.document(
-                                                screen,
-                                                R.string.license_vlc,
-                                                R.raw.license_lgpl))));
-    }
-
     private static void reset(SettingsActivity screen) {
         SettingsDialogs.confirm(
                 screen,
@@ -300,15 +287,5 @@ final class SettingsCatalog {
                     screen.app().remembered.forgetAll();
                     screen.toast(R.string.remember_clear_done);
                 });
-    }
-
-    private static String version(Screen screen) {
-        try {
-            return screen.getPackageManager()
-                    .getPackageInfo(screen.getPackageName(), 0)
-                    .versionName;
-        } catch (android.content.pm.PackageManager.NameNotFoundException impossible) {
-            throw new IllegalStateException(impossible);
-        }
     }
 }

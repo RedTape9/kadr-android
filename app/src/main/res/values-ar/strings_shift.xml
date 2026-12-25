@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">إيقاف البث المباشر</string>
+    <string name="shift_mode">الاحتفاظ بالبث</string>
+    <string name="shift_mode_summary">إذا كان المزوّد يحتفظ بالبرامج بنفسه فسيُستخدم أرشيفه.</string>
+    <string name="shift_off">أبدًا</string>
+    <string name="shift_pause">بدءًا من أول إيقاف مؤقت</string>
+    <string name="shift_always">دائمًا، يكتب كثيرًا على التخزين</string>
+    <string name="shift_length">بحد أقصى</string>
+    <string name="shift_size">المساحة المخصصة</string>
+    <string name="shift_place">مكان الاحتفاظ به</string>
+    <string name="shift_device">على الجهاز</string>
+    <string name="shift_card">على بطاقة الذاكرة</string>
+    <string name="shift_card_none">لا توجد بطاقة ذاكرة</string>
+    <string name="shift_live">العودة إلى البث المباشر</string>
+    <string name="shift_live_short">مباشر</string>
+    <string name="shift_back">الرجوع 10 ثوانٍ</string>
+    <string name="shift_forward">التقدم 10 ثوانٍ</string>
+    <string name="shift_position">الموضع في الدقائق الأخيرة</string>
+    <string name="shift_occupied">تستخدم التسجيلات كل اتصالات هذا المصدر</string>
+</resources>

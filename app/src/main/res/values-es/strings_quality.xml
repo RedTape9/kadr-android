@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Kadr se cerró inesperadamente</string>
+    <string name="crash_hint">Se guardó un informe solo en este dispositivo. No contiene direcciones, datos de acceso ni nombres de archivo y nunca se envía por sí solo.</string>
+    <string name="crash_show">Ver informe</string>
+    <string name="crash_report">Informe de fallo</string>
+    <string name="crash_report_summary">Permanece en este dispositivo hasta que se comparta</string>
+    <string name="crash_none">Ningún fallo registrado</string>
+    <string name="crash_delete">Eliminar informe</string>
+</resources>

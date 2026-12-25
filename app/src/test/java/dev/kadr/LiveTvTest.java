@@ -499,4 +499,49 @@ public class LiveTvTest extends Layouts {
                 .withZone(java.time.ZoneOffset.UTC)
                 .format(java.time.Instant.ofEpochMilli(at));
     }
+
+    private void pick(int label) {
+        android.app.AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        var rows = dialog.getListView().getAdapter();
+        for (int i = 0; i < rows.getCount(); i++)
+            if (rows.getItem(i).toString().endsWith(player.getString(label))) {
+                dialog.getListView().performItemClick(null, i, i);
+                return;
+            }
+        fail(player.getString(label));
+    }
+
+    @Test
+    public void filmsHaveAllFunctionsOfThePlayer() {
+        oneLanguageIsEnough();
+        list(entry("", "Film", "http://h/movie/1.mp4"));
+        LiveRequest film =
+                new LiveRequest(null, 0, fixture.page(IptvFilter.of(IptvKind.MOVIE)).get(0));
+        app.live = film;
+        player =
+                Robolectric.buildActivity(PlayerActivity.class, new Intent().setAction("live"))
+                        .setup()
+                        .get();
+        pass(100);
+        engine.length = 600_000;
+        pass(30_000);
+        for (int label :
+                new int[] {
+                    R.string.chapters, R.string.marks, R.string.screenshot, R.string.info,
+                    R.string.stats_show, R.string.kids_mode, R.string.iptv_buffer, R.string.bookmarks
+                }) {
+            player.panel.close();
+            if (Views.all(player.getWindow().getDecorView(), player.getString(R.string.more)).isEmpty())
+                player.tap();
+            click(player, R.string.more);
+            pick(label);
+        }
+        pick(R.string.bookmark_add);
+        List<Long> marks = new FilmMarks(app).of(film.name());
+        assertEquals(1, marks.size());
+        assertTrue(marks.get(0) >= 30_000);
+        new FilmMarks(app).flip(film.name(), marks.get(0));
+        assertEquals(List.of(), new FilmMarks(app).of(film.name()));
+        assertNull("Still no part of the library", app.library.get("http://h/movie/1.mp4"));
+    }
 }

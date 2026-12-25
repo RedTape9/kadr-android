@@ -188,7 +188,15 @@ public final class LiveActivity extends Screen {
     }
 
     private void loadGroups() {
-        groups.load(filter.kind(), hidden, () -> groups.current(filter.withHidden(false).sorted(IptvOrder.PROVIDER)));
+        groups.load(
+                filter.kind(),
+                hidden,
+                iptv.parental.listed(),
+                () ->
+                        groups.current(
+                                filter.withHidden(false)
+                                        .withLocked(false)
+                                        .sorted(IptvOrder.PROVIDER)));
     }
 
     private IptvOrder order(IptvKind kind) {
@@ -215,14 +223,33 @@ public final class LiveActivity extends Screen {
                 .show();
     }
 
+    /** Another profile is active, or the PIN was entered. */
+    void refreshLocks() {
+        filter = filter.withLocked(iptv.parental.listed());
+        reload();
+    }
+
     private void show(GroupList.Row row) {
+        IptvEntry group = row.group();
+        if (group != null && group.locked() && !iptv.parental.unlocked()) {
+            iptv.parental.ask(
+                    this,
+                    () -> {
+                        refreshLocks();
+                        show(row);
+                    });
+            return;
+        }
         shownGroup = row.group();
         show(row.filter(), row.title());
     }
 
     private void show(IptvFilter wanted, String name) {
         moving = null;
-        filter = wanted.withHidden(hidden).sorted(order(wanted.kind()));
+        filter =
+                wanted.withHidden(hidden)
+                        .withLocked(iptv.parental.listed())
+                        .sorted(order(wanted.kind()));
         groupName = name;
         group.setText(getString(R.string.iptv_group_current, name));
         groups.current(wanted);
@@ -293,6 +320,15 @@ public final class LiveActivity extends Screen {
     }
 
     private void open(IptvFilter from, int index, IptvEntry entry) {
+        if (entry.locked() && !iptv.parental.unlocked()) {
+            iptv.parental.ask(
+                    this,
+                    () -> {
+                        refreshLocks();
+                        open(from, index, entry);
+                    });
+            return;
+        }
         if (entry.kind() == IptvKind.CHANNEL)
             LiveLayer.open(this, new LiveRequest(from, index, entry));
         else startActivity(TitleActivity.intent(this, entry));
@@ -358,6 +394,9 @@ public final class LiveActivity extends Screen {
             getString(R.string.iptv_recent_clear),
             getString(R.string.film_order),
             getString(R.string.remind_title),
+            getString(R.string.record_title),
+            getString(R.string.profiles),
+            getString(R.string.multi_title),
             getString(R.string.settings)
         };
         new android.app.AlertDialog.Builder(this)
@@ -384,6 +423,11 @@ public final class LiveActivity extends Screen {
                                 case 3 -> sort();
                                 case 4 ->
                                         startActivity(new Intent(this, RemindersActivity.class));
+                                case 5 ->
+                                        startActivity(new Intent(this, RecordingsActivity.class));
+                                case 6 ->
+                                        startActivity(new Intent(this, ProfilesActivity.class));
+                                case 7 -> MultiActivity.open(this, List.of());
                                 default ->
                                         startActivity(new Intent(this, SettingsActivity.class));
                             }
@@ -396,7 +440,7 @@ public final class LiveActivity extends Screen {
         boolean channels = filter.kind() == IptvKind.CHANNEL;
         GuideActivity.open(
                 this,
-                channels ? filter : IptvFilter.of(IptvKind.CHANNEL),
+                channels ? filter.withLocked(false) : IptvFilter.of(IptvKind.CHANNEL),
                 channels ? groupName : getString(R.string.iptv_all));
     }
 
@@ -449,7 +493,8 @@ public final class LiveActivity extends Screen {
 
     protected void onStart() {
         super.onStart();
-        reload();
+        // The app was left, or another profile was chosen.
+        iptv.parental.load(this::refreshLocks);
         // The system may have dropped the alarm, for example after a forced stop.
         app().planner.check(() -> {});
         handler.postDelayed(minute, MINUTE);

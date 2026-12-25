@@ -162,6 +162,10 @@ final class DayList extends BaseAdapter {
             more.add("●");
             spoken.add(screen.getString(R.string.guide_reminded));
         }
+        if (marks.recorded(entry, programme)) {
+            more.add("◉");
+            spoken.add(screen.getString(R.string.record_marked));
+        }
         for (String text :
                 List.of(programme.subtitle(), programme.episode(), programme.category()))
             if (!text.isEmpty()) {

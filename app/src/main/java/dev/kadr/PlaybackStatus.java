@@ -24,6 +24,8 @@ final class PlaybackStatus {
             case FORMAT -> R.string.failure_format;
             case PROTOCOL -> R.string.failure_protocol;
             case AUDIO_BUSY -> R.string.failure_audio_busy;
+            case REMOTE_FORMAT -> R.string.failure_remote_format;
+            case REMOTE_LOST -> R.string.failure_remote_lost;
         };
     }
 }

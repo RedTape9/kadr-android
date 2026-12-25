@@ -1,0 +1,8 @@
+<resources>
+    <string name="film_catalogue_ask">Доповнити з TMDB</string>
+    <string name="film_catalogue_asking">Запит до TMDB…</string>
+    <string name="film_catalogue_used">Відсутні відомості взято з TMDB. Відомості постачальника мають пріоритет.</string>
+    <string name="film_catalogue_remove">Вилучити відомості TMDB</string>
+    <string name="film_catalogue_nothing">TMDB не знає цієї назви.</string>
+    <string name="film_catalogue_again">Запитати TMDB ще раз</string>
+</resources>

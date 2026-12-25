@@ -53,6 +53,13 @@ class FakeVideoEngine extends FakeEngine implements VideoEngine {
     @Override
     public void resized() {}
 
+    int unloaded;
+
+    @Override
+    public void unload() {
+        unloaded++;
+    }
+
     @Override
     public void release() {
         released = true;

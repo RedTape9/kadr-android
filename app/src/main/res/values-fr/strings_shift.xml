@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">Pause du direct</string>
+    <string name="shift_mode">Conserver la diffusion</string>
+    <string name="shift_mode_summary">Si le fournisseur conserve les émissions, son archive est utilisée.</string>
+    <string name="shift_off">Jamais</string>
+    <string name="shift_pause">Dès la première pause</string>
+    <string name="shift_always">Toujours, écrit beaucoup sur le stockage</string>
+    <string name="shift_length">Au maximum</string>
+    <string name="shift_size">Espace réservé</string>
+    <string name="shift_place">Où la conserver</string>
+    <string name="shift_device">Sur l’appareil</string>
+    <string name="shift_card">Sur la carte mémoire</string>
+    <string name="shift_card_none">Aucune carte mémoire</string>
+    <string name="shift_live">Revenir au direct</string>
+    <string name="shift_live_short">Direct</string>
+    <string name="shift_back">Reculer de 10 secondes</string>
+    <string name="shift_forward">Avancer de 10 secondes</string>
+    <string name="shift_position">Position dans les dernières minutes</string>
+    <string name="shift_occupied">Les enregistrements occupent toutes les connexions de cette source</string>
+</resources>

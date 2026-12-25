@@ -98,6 +98,7 @@ public final class HistoryActivity extends Screen {
         rows.clear();
         String day = "";
         for (History.Entry entry : app().history.entries()) {
+            if (app().iptv.parental.hides(entry.name())) continue;
             String its = Texts.date(this, entry.started());
             if (!its.equals(day)) rows.add(its);
             day = its;

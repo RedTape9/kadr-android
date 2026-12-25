@@ -48,5 +48,8 @@ interface VideoEngine extends MediaEngine {
      */
     void capture(int width, int height, Consumer<Bitmap> result);
 
+    /** Closes the media without telling anybody. */
+    default void unload() {}
+
     void release();
 }

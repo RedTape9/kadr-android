@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync">Synchronizacja urządzeń</string>
+    <string name="sync_place">Wspólne miejsce zapisu</string>
+    <string name="sync_place_summary">Zaszyfrowany plik na serwerze WebDAV lub w dowolnym miejscu dostępnym dla Androida utrzymuje te same źródła, ulubione, kolejność i postęp na wszystkich urządzeniach. Bez konta.</string>
+    <string name="sync_off">Nie skonfigurowano</string>
+    <string name="sync_now">Synchronizuj teraz</string>
+    <string name="sync_last">Ostatnia: %1$s</string>
+    <string name="sync_running">Synchronizacja…</string>
+    <string name="sync_done">Zsynchronizowano urządzenia</string>
+    <string name="sync_auto">Synchronizuj automatycznie</string>
+    <string name="sync_auto_summary">Przy otwieraniu i opuszczaniu aplikacji</string>
+    <string name="sync_stop">Zakończ synchronizację</string>
+    <string name="sync_stop_confirm">To urządzenie zachowa swoją zawartość. Zaszyfrowany plik pozostanie dla innych urządzeń.</string>
+    <string name="sync_file_new">Nowy plik…</string>
+    <string name="sync_file_open">Istniejący plik…</string>
+    <string name="sync_lock_note">Na każdym urządzeniu należy użyć tego samego hasła. Wszystko jest nim szyfrowane przed opuszczeniem urządzenia. Bez hasła nikt nie odczyta pliku.</string>
+    <string name="sync_begin">Skonfiguruj</string>
+    <string name="sync_damaged">Ten plik nie pochodzi z Kadr lub jest uszkodzony. Nie został zmieniony.</string>
+    <string name="sync_newer">Inne urządzenie używa nowszej wersji Kadr. Najpierw należy zaktualizować aplikację tutaj.</string>
+</resources>

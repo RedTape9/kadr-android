@@ -36,6 +36,8 @@ final class IptvTexts {
                     case SINGLE_STREAM -> R.string.iptv_error_stream;
                     case EMPTY -> R.string.iptv_error_empty;
                     case DAMAGED -> R.string.iptv_error_damaged;
+                    case PROTECTED -> R.string.record_error_protected;
+                    case SEPARATE_SOUND -> R.string.record_error_sound;
                     case STORAGE -> R.string.iptv_error_storage;
                 });
     }

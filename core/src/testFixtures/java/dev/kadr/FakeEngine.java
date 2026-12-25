@@ -61,7 +61,8 @@ public class FakeEngine implements MediaEngine {
         listener.failed(cause);
     }
 
-    private void close() {
+    @Override
+    public void close() {
         open = running = recording = false;
         subtitleDelay = audioDelay = time = 0;
         events.clear();

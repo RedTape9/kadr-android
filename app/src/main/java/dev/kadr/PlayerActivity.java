@@ -132,12 +132,30 @@ public final class PlayerActivity extends Screen {
     private void startSession() {
         // Starts again as soon as the lock screen is gone.
         if (app().lock.locked()) return;
+        String on = service.session.current();
+        if (!pending && app().iptv.parental.hides(on)) {
+            app().iptv.parental.open(this, on, this::goOn, this::finish);
+            return;
+        }
         service.engine.attach(surface);
         subtitles.follow(service.captions);
         service.engine.findRenderers(true);
         if (!pending) return;
         pending = false;
+        service.endMulti();
         String uri = getIntent().getDataString();
+        app().iptv.parental.open(this, uri, () -> startSession(uri), this::finish);
+    }
+
+    /** The PIN was entered for what the service has stopped meanwhile. */
+    private void goOn() {
+        if (service == null) return;
+        startForegroundService(new Intent(this, PlaybackService.class));
+        startSession();
+    }
+
+    private void startSession(String uri) {
+        if (service == null) return;
         Session session = service.session;
         boolean resume = restored || resuming();
         if (LiveLayer.wanted(getIntent())) {
@@ -168,7 +186,8 @@ public final class PlayerActivity extends Screen {
 
     /** Playlists keep their order; everything else is joined by the rest of its folder. */
     private List<String> queue(String uri) {
-        List<String> given = app().queue;
+        List<String> given = new ArrayList<>(app().queue);
+        given.removeIf(app().iptv.parental::hides);
         if (!app().settings.get(EpisodePreferences.FOLDER)) return given;
         for (String name : app().playlists.names())
             if (app().playlists.items(name).equals(given)) return given;
@@ -350,7 +369,23 @@ public final class PlayerActivity extends Screen {
         if (volume && kept(KidsPreferences.LOCK_VOLUME)) return true;
         // Whoever is moving between the buttons still needs them.
         if (controls != null) hideLater();
+        int change = key == KeyEvent.KEYCODE_VOLUME_UP ? 5 : -5;
+        if (volume && key != KeyEvent.KEYCODE_VOLUME_MUTE && elsewhere(event, change)) return true;
         return super.dispatchKeyEvent(event);
+    }
+
+    private boolean elsewhere(KeyEvent event, int change) {
+        if (cast == null || !ready() || service.engine.renderer() == null) return false;
+        return event.getAction() != KeyEvent.ACTION_DOWN || cast.volume(change);
+    }
+
+    /** Whether the volume belongs to another device; tells so if it cannot be changed here. */
+    boolean volumeElsewhere() {
+        return cast.volume(0);
+    }
+
+    void menu(MediaEngine.Capability needed, Runnable menu) {
+        if (cast.allows(needed)) menu.run();
     }
 
     @SuppressWarnings({"deprecation", "MissingSuperCall"})
@@ -590,13 +625,13 @@ public final class PlayerActivity extends Screen {
         speed.setMinHeight(dp(48));
         speed.setOnClickListener(
                 v -> {
-                    if (ready()) menus.playback.speed();
+                    if (ready()) menu(MediaEngine.Capability.SPEED, menus.playback::speed);
                 });
         flex(options, icon(R.drawable.ic_lock, R.string.lock, () -> lock(true)));
         flex(options, speed);
-        flex(options, tool(R.drawable.ic_sound, R.string.audio, menus.sound::show));
-        flex(options, tool(R.drawable.ic_cc, R.string.subtitles, menus.subtitles::show));
-        flex(options, tool(R.drawable.ic_scale, R.string.scale, menus.picture::show));
+        flex(options, tool(R.drawable.ic_sound, R.string.audio, () -> menu(MediaEngine.Capability.TRACKS, menus.sound::show)));
+        flex(options, tool(R.drawable.ic_cc, R.string.subtitles, () -> menu(MediaEngine.Capability.EXTERNAL_SUBTITLES, menus.subtitles::show)));
+        flex(options, tool(R.drawable.ic_scale, R.string.scale, () -> menu(MediaEngine.Capability.ASPECT, menus.picture::show)));
         // Nobody turns a television.
         if (!Tv.is(this))
             flex(options, icon(R.drawable.ic_rotate, R.string.rotate, this::rotate));
