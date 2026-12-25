@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">Pausar y rebobinar la TV en directo</string>
+    <string name="shift_title">Pausar el directo</string>
     <string name="shift_mode">Guardar la emisión</string>
     <string name="shift_mode_summary">Si el proveedor guarda los programas, se usa su archivo.</string>
     <string name="shift_off">Nunca</string>

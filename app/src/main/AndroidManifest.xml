@@ -136,6 +136,7 @@
         <activity android:name=".GuideActivity" android:exported="false" android:label="@string/guide_title"/>
         <activity android:name=".TitleActivity" android:exported="false"/>
         <activity android:name=".RemindersActivity" android:exported="false" android:label="@string/remind_title"/>
+        <activity android:name=".ProfilesActivity" android:exported="false" android:label="@string/profiles"/>
         <activity android:name=".RecordingsActivity" android:exported="false" android:label="@string/record_title"/>
         <provider android:name=".RecordingProvider" android:authorities="${applicationId}.recordings" android:exported="false"/>
         <!-- No other type may start by itself after a restart and run for longer than six hours. -->

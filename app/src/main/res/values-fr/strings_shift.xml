@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">Mettre en pause et revenir en arrière</string>
+    <string name="shift_title">Pause du direct</string>
     <string name="shift_mode">Conserver la diffusion</string>
     <string name="shift_mode_summary">Si le fournisseur conserve les émissions, son archive est utilisée.</string>
     <string name="shift_off">Jamais</string>

@@ -9,6 +9,7 @@ import android.widget.*;
 final class ShiftBar {
     static final long STEP = 10_000;
     private static final int PARTS = 1000;
+    private static final int NARROW = 480;
     final LinearLayout view;
     private final Screen screen;
     private final SeekBar bar;
@@ -19,9 +20,12 @@ final class ShiftBar {
 
     ShiftBar(Screen screen) {
         this.screen = screen;
-        view = screen.box(false);
+        // Too little room for everything in one line on an upright phone.
+        boolean narrow = screen.getResources().getConfiguration().screenWidthDp < NARROW;
+        view = screen.box(narrow);
         view.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        view.addView(
+        LinearLayout buttons = narrow ? screen.box(false) : view;
+        buttons.addView(
                 screen.icon(R.drawable.ic_rewind, R.string.shift_back, () -> live.rewind(-STEP)));
         bar = new SeekBar(screen);
         bar.setMax(PARTS);
@@ -46,14 +50,15 @@ final class ShiftBar {
                         if (state != null) live.moveTo(moment(state, s.getProgress()));
                     }
                 });
-        screen.flex(view, bar);
+        if (narrow) view.addView(bar, MATCH_PARENT, screen.dp(48));
+        else screen.flex(view, bar);
         time = screen.text("", 13, Screen.WHITE);
         screen.pad(time, 4, 0);
-        view.addView(time, WRAP_CONTENT, WRAP_CONTENT);
+        buttons.addView(time, WRAP_CONTENT, WRAP_CONTENT);
         forward =
                 screen.icon(
                         R.drawable.ic_forward, R.string.shift_forward, () -> live.rewind(STEP));
-        view.addView(forward);
+        buttons.addView(forward);
         back = screen.heading(screen.getString(R.string.shift_live_short), 14);
         back.setContentDescription(screen.getString(R.string.shift_live));
         back.setTextColor(Screen.MINT);
@@ -61,7 +66,8 @@ final class ShiftBar {
         back.setFocusable(true);
         screen.pad(back, 8, 0);
         back.setOnClickListener(v -> live.backToLive());
-        view.addView(back, WRAP_CONTENT, WRAP_CONTENT);
+        buttons.addView(back, WRAP_CONTENT, WRAP_CONTENT);
+        if (narrow) view.addView(buttons, MATCH_PARENT, WRAP_CONTENT);
     }
 
     private static long moment(LiveShift.State state, int part) {

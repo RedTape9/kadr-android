@@ -43,8 +43,27 @@ final class IptvGuides {
 
     private final SQLiteDatabase db;
 
+    private final boolean concealing;
+    private final int age;
+
+    /** Sees everything. */
     IptvGuides(SQLiteDatabase db) {
+        this(db, false, 0);
+    }
+
+    /**
+     * @param concealing whether to leave out channels that are locked
+     * @param age up to which programmes are shown, or 0 for all
+     */
+    IptvGuides(SQLiteDatabase db, boolean concealing, int age) {
         this.db = db;
+        this.concealing = concealing;
+        this.age = age;
+    }
+
+    /** The same without leaving out anything. */
+    IptvGuides unlimited() {
+        return new IptvGuides(db);
     }
 
     /** In the order of their priority. */
@@ -165,6 +184,7 @@ final class IptvGuides {
                                 c.getString(7),
                                 c.getString(8)));
         }
+        result.removeIf(programme -> Parental.tooOld(programme, age));
         return result;
     }
 
@@ -225,7 +245,9 @@ final class IptvGuides {
                                 IptvKind.CHANNEL,
                                 IptvCatalog.columns(IptvKind.CHANNEL)
                                         + " JOIN iptv_sources s ON s.id = e.source AND s.generation"
-                                        + " = e.generation AND s.enabled = 1 WHERE e.hidden = 0 AND"
+                                        + " = e.generation AND s.enabled = 1 WHERE e.hidden = 0"
+                                        + (concealing ? " AND e.locked = 0" : "")
+                                        + " AND"
                                         + " (e.guide_key = (SELECT key FROM guide_channels WHERE id"
                                         + " = ?1) OR e.guide_name IN (SELECT name FROM guide_names"
                                         + " WHERE channel = ?1) OR EXISTS (SELECT 1 FROM iptv_custom"

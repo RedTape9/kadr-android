@@ -41,7 +41,9 @@ final class IptvProgress {
         try (Cursor c =
                 db.rawQuery(
                         "SELECT part, position, duration, finished, updated FROM iptv_progress"
-                                + " WHERE source = ? AND kind = ? AND key = ?",
+                                + " WHERE profile = "
+                                + Profiles.ACTIVE
+                                + " AND source = ? AND kind = ? AND key = ?",
                         name(entry))) {
             while (c.moveToNext())
                 result.put(
@@ -75,7 +77,9 @@ final class IptvProgress {
     void finish(IptvEntry entry, String part, boolean finished, long now) {
         if (!finished)
             db.execSQL(
-                    "DELETE FROM iptv_progress WHERE source = ? AND kind = ? AND key = ? AND"
+                    "DELETE FROM iptv_progress WHERE profile = "
+                            + Profiles.ACTIVE
+                            + " AND source = ? AND kind = ? AND key = ? AND"
                             + " part = ?",
                     new Object[] {entry.source(), entry.kind().name(), entry.key(), part});
         else write(entry, new State(part, 0, of(entry, part).duration(), true, now));
@@ -86,9 +90,11 @@ final class IptvProgress {
                 db,
                 () -> {
                     db.execSQL(
-                            "INSERT OR REPLACE INTO iptv_progress (source, kind, key, part,"
-                                    + " position, duration, finished, updated)"
-                                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                            "INSERT OR REPLACE INTO iptv_progress (profile, source, kind, key,"
+                                    + " part, position, duration, finished, updated)"
+                                    + " VALUES ("
+                                    + Profiles.ACTIVE
+                                    + ", ?, ?, ?, ?, ?, ?, ?, ?)",
                             new Object[] {
                                 entry.source(),
                                 entry.kind().name(),
@@ -101,9 +107,13 @@ final class IptvProgress {
                             });
                     // Past programmes are gone after some days, films may be continued any time.
                     db.execSQL(
-                            "DELETE FROM iptv_progress WHERE kind = 'CHANNEL' AND updated < (SELECT"
+                            "DELETE FROM iptv_progress WHERE profile = "
+                                    + Profiles.ACTIVE
+                                    + " AND kind = 'CHANNEL' AND updated < (SELECT"
                                     + " MIN(updated) FROM (SELECT updated FROM iptv_progress WHERE"
-                                    + " kind = 'CHANNEL' ORDER BY updated DESC LIMIT "
+                                    + " profile = "
+                                    + Profiles.ACTIVE
+                                    + " AND kind = 'CHANNEL' ORDER BY updated DESC LIMIT "
                                     + KEPT
                                     + "))");
                 });

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles">Профили</string>
+    <string name="profiles_summary">Родительский контроль, у каждого своё избранное и история</string>
+    <string name="profiles_hint">Нажмите на профиль, чтобы перейти в него. Чтобы выйти из профиля с ограничениями, нужен PIN-код.</string>
+    <string name="profile_first">Основной профиль</string>
+    <string name="profile_new">Новый профиль</string>
+    <string name="profile_name">Имя</string>
+    <string name="profile_chosen">Активный профиль: «%1$s»</string>
+    <string name="profile_free">Без ограничений</string>
+    <string name="profile_rules">Ограничения</string>
+    <string name="profile_age">Передачи по телепрограмме</string>
+    <string name="profile_age_any">Любой возраст</string>
+    <string name="profile_words">Запрещённые слова в названиях</string>
+    <string name="profile_words_suggested">Вставить обычные слова каналов для взрослых</string>
+    <string name="profile_words_long">Этот список слишком длинный</string>
+    <string name="profile_listed">Показывать заблокированное с замком, а не скрывать</string>
+    <string name="profile_settings_lock">Заблокировать настройки и источники</string>
+    <string name="profile_settings">Настройки заблокированы</string>
+    <string name="profile_lock">Заблокировать для профиля</string>
+    <string name="profile_allow">Разрешить для профиля</string>
+    <string name="profile_locked">заблокировано</string>
+    <string name="profile_lock_hint">Чтобы заблокировать группы, каналы, фильмы или сериалы, выберите профиль и удерживайте запись в списках ТВ.</string>
+    <string name="profile_relock">Снова заблокировать</string>
+    <string name="profile_refused">Заблокировано для этого профиля</string>
+    <string name="profile_delete_confirm">Удалить профиль с избранным и историей?</string>
+    <plurals name="profile_age_until">
+        <item quantity="one">До %1$d года</item>
+        <item quantity="few">До %1$d лет</item>
+        <item quantity="many">До %1$d лет</item>
+        <item quantity="other">До %1$d лет</item>
+    </plurals>
+    <plurals name="profile_locks">
+        <item quantity="one">%1$d блокировка</item>
+        <item quantity="few">%1$d блокировки</item>
+        <item quantity="many">%1$d блокировок</item>
+        <item quantity="other">%1$d блокировки</item>
+    </plurals>
+</resources>

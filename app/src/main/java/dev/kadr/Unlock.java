@@ -15,12 +15,19 @@ final class Unlock {
 
     /** Without a PIN there is nothing to unlock. */
     static void ask(Screen screen, Runnable action) {
+        ask(screen, action, () -> {});
+    }
+
+    /**
+     * @param cancelled called if the user gives up
+     */
+    static void ask(Screen screen, Runnable action, Runnable cancelled) {
         boolean wanted = screen.app().settings.get(LockPreferences.BIOMETRIC);
         if (Build.VERSION.SDK_INT >= 28
                 && wanted
                 && screen.app().pin.exists()
-                && possible(screen)) prompt(screen, action);
-        else new PinDialog(screen).unlock(action);
+                && possible(screen)) prompt(screen, action, cancelled);
+        else new PinDialog(screen).unlock(action, cancelled);
     }
 
     static boolean possible(Screen screen) {
@@ -43,10 +50,10 @@ final class Unlock {
     }
 
     @android.annotation.TargetApi(28)
-    private static void prompt(Screen screen, Runnable action) {
+    private static void prompt(Screen screen, Runnable action, Runnable cancelled) {
         Executor executor = screen.getMainExecutor();
         DialogInterface.OnClickListener other =
-                (dialog, button) -> new PinDialog(screen).unlock(action);
+                (dialog, button) -> new PinDialog(screen).unlock(action, cancelled);
         new BiometricPrompt.Builder(screen)
                 .setTitle(screen.getString(R.string.lock_locked))
                 .setNegativeButton(screen.getString(R.string.lock_use_pin), executor, other)
@@ -63,11 +70,12 @@ final class Unlock {
 
                             @Override
                             public void onAuthenticationError(int code, CharSequence reason) {
-                                boolean cancelled =
+                                boolean gaveUp =
                                         code == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED
                                                 || code == BiometricPrompt.BIOMETRIC_ERROR_CANCELED;
-                                if (!cancelled && !screen.isFinishing())
-                                    new PinDialog(screen).unlock(action);
+                                if (screen.isFinishing()) return;
+                                if (gaveUp) cancelled.run();
+                                else new PinDialog(screen).unlock(action, cancelled);
                             }
                         });
     }

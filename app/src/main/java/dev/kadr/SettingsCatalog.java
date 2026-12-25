@@ -192,6 +192,13 @@ final class SettingsCatalog {
                         R.string.replay_after_summary,
                         IptvPreferences.AFTER,
                         GuideTexts::minutes),
+                action(
+                        R.string.profiles,
+                        R.string.profiles_summary,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(
+                                                screen, ProfilesActivity.class))),
                 RecordingSettings.shift(),
                 RecordingSettings.page(),
                 page(

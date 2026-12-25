@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles">Profile</string>
+    <string name="profiles_summary">Kontrola rodzicielska oraz własne ulubione i historia dla każdego</string>
+    <string name="profiles_hint">Dotknij profilu, aby go użyć. Opuszczenie profilu z blokadami wymaga kodu PIN.</string>
+    <string name="profile_first">Profil standardowy</string>
+    <string name="profile_new">Nowy profil</string>
+    <string name="profile_name">Nazwa</string>
+    <string name="profile_chosen">Aktywny profil: „%1$s”</string>
+    <string name="profile_free">Bez ograniczeń</string>
+    <string name="profile_rules">Ograniczenia</string>
+    <string name="profile_age">Programy według przewodnika</string>
+    <string name="profile_age_any">Każda kategoria wiekowa</string>
+    <string name="profile_words">Zablokowane słowa w nazwach</string>
+    <string name="profile_words_suggested">Wstaw typowe słowa kanałów dla dorosłych</string>
+    <string name="profile_words_long">Ta lista jest za długa</string>
+    <string name="profile_listed">Pokazuj zablokowane z kłódką zamiast je ukrywać</string>
+    <string name="profile_settings_lock">Zablokuj ustawienia i źródła</string>
+    <string name="profile_settings">Ustawienia zablokowane</string>
+    <string name="profile_lock">Zablokuj w tym profilu</string>
+    <string name="profile_allow">Zezwól w tym profilu</string>
+    <string name="profile_locked">zablokowane</string>
+    <string name="profile_lock_hint">Aby zablokować grupy, kanały, filmy lub seriale, wybierz profil i przytrzymaj pozycję na listach TV.</string>
+    <string name="profile_relock">Zablokuj ponownie</string>
+    <string name="profile_refused">Zablokowane w tym profilu</string>
+    <string name="profile_delete_confirm">Usunąć profil wraz z ulubionymi i historią?</string>
+    <plurals name="profile_age_until">
+        <item quantity="one">Do %1$d roku</item>
+        <item quantity="few">Do %1$d lat</item>
+        <item quantity="many">Do %1$d lat</item>
+        <item quantity="other">Do %1$d roku</item>
+    </plurals>
+    <plurals name="profile_locks">
+        <item quantity="one">%1$d blokada</item>
+        <item quantity="few">%1$d blokady</item>
+        <item quantity="many">%1$d blokad</item>
+        <item quantity="other">%1$d blokady</item>
+    </plurals>
+</resources>

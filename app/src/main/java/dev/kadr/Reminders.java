@@ -81,6 +81,15 @@ final class Reminders implements Planner.Handler {
     }
 
     private void announce(Appointment reminder, long now) {
+        app.iptv.schedule(
+                schedule -> schedule.locked(reminder),
+                false,
+                locked -> {
+                    if (!locked) tell(reminder, now);
+                });
+    }
+
+    private void tell(Appointment reminder, long now) {
         String when =
                 app.getString(
                         R.string.remind_starts,

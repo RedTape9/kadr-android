@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">إيقاف البث المباشر وترجيعه</string>
+    <string name="shift_title">إيقاف البث المباشر</string>
     <string name="shift_mode">الاحتفاظ بالبث</string>
     <string name="shift_mode_summary">إذا كان المزوّد يحتفظ بالبرامج بنفسه فسيُستخدم أرشيفه.</string>
     <string name="shift_off">أبدًا</string>

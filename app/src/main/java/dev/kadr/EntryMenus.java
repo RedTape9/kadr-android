@@ -95,9 +95,17 @@ final class EntryMenus {
                 () -> lists(lists -> lists.remove(filter.list(), single)));
         menu.row(
                 true,
+                entry.locked() ? R.string.profile_allow : R.string.profile_lock,
+                () -> lock(single, !entry.locked()));
+        menu.row(
+                true,
                 entry.hidden() ? R.string.iptv_show : R.string.iptv_hide,
                 () -> change(custom -> custom.hide(entry, !entry.hidden())));
         menu.show(entry.name());
+    }
+
+    private void lock(List<IptvEntry> entries, boolean locked) {
+        iptv.parental.ask(screen, () -> iptv.parental.lock(entries, locked, changed));
     }
 
     /** Searches and recently watched channels have an order of their own. */
@@ -113,6 +121,13 @@ final class EntryMenus {
                 true,
                 R.string.favorite_remove,
                 () -> all(entries, done, (c, e) -> c.favorite(e, false)));
+        menu.row(
+                true,
+                R.string.profile_lock,
+                () -> {
+                    lock(entries, true);
+                    done.run();
+                });
         menu.row(
                 true,
                 R.string.iptv_group_add,

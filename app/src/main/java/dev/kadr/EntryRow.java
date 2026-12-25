@@ -74,7 +74,11 @@ final class EntryRow {
         logo.getLayoutParams().height = screen.dp(upright ? 72 : 44);
         logo.getLayoutParams().width = screen.dp(upright ? 50 : 60);
         logo.requestLayout();
-        logos.show(logo, entry.logo(), icon(entry));
+        // The picture could be what must not be seen.
+        boolean locked = entry.locked() && !screen.app().iptv.parental.unlocked();
+        logos.show(logo, locked ? "" : entry.logo(), locked ? R.drawable.ic_lock : icon(entry));
+        logo.setContentDescription(
+                locked ? screen.getString(R.string.profile_locked) : null);
         name.setText(entry.name());
         name.setTextColor(
                 playing ? Screen.MINT : entry.hidden() ? Screen.MUTED : Screen.WHITE);

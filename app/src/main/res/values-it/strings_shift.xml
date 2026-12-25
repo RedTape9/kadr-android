@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">Pausa e riavvolgimento della TV</string>
+    <string name="shift_title">Pausa della diretta</string>
     <string name="shift_mode">Conserva la trasmissione</string>
     <string name="shift_mode_summary">Se il fornitore conserva i programmi, viene usato il suo archivio.</string>
     <string name="shift_off">Mai</string>

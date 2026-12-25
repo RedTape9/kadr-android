@@ -356,6 +356,6 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
                         .setView(list.view)
                         .setNegativeButton(R.string.cancel, null)
                         .show();
-        list.load(IptvKind.CHANNEL, false, () -> list.current(data.filter()));
+        list.load(IptvKind.CHANNEL, false, false, () -> list.current(data.filter()));
     }
 }

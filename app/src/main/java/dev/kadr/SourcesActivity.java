@@ -401,6 +401,7 @@ public final class SourcesActivity extends Screen {
 
     protected void onStart() {
         super.onStart();
+        app().iptv.parental.guard(this);
         reload();
         handler.postDelayed(watch, REFRESH);
     }

@@ -14,14 +14,25 @@ final class RecordingStore {
     private final SQLiteDatabase db;
     private final Schedule schedule;
 
+    private final String visible;
+
+    /** Sees everything. */
     RecordingStore(SQLiteDatabase db) {
+        this(db, false);
+    }
+
+    /**
+     * @param concealing whether {@link #list} leaves out locked channels
+     */
+    RecordingStore(SQLiteDatabase db, boolean concealing) {
         this.db = db;
+        visible = concealing ? " WHERE 1" + String.format(Schedule.OPEN, "recordings") : "";
         schedule = new Schedule(db);
     }
 
     /** Newest first. */
     List<Recording> list() {
-        return find(" ORDER BY start DESC, id DESC");
+        return find(visible + " ORDER BY start DESC, id DESC");
     }
 
     List<Recording> running() {

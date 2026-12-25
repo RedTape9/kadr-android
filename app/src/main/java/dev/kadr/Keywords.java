@@ -15,9 +15,9 @@ final class Keywords {
     private final SQLiteDatabase db;
     private final IptvGuides guides;
 
-    Keywords(SQLiteDatabase db) {
+    Keywords(SQLiteDatabase db, IptvGuides guides) {
         this.db = db;
-        guides = new IptvGuides(db);
+        this.guides = guides;
     }
 
     List<Keyword> list() {

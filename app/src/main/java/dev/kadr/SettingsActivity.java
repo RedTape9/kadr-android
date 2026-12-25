@@ -85,6 +85,11 @@ public final class SettingsActivity extends Screen {
         recordings.result(request, result, data);
     }
 
+    protected void onStart() {
+        super.onStart();
+        app().iptv.parental.guard(this);
+    }
+
     protected void onDestroy() {
         backups.close();
         super.onDestroy();

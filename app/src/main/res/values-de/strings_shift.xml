@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">Live-TV anhalten und zurückspulen</string>
+    <string name="shift_title">Live-TV anhalten</string>
     <string name="shift_mode">Sendung zwischenspeichern</string>
     <string name="shift_mode_summary">Bewahrt der Anbieter Sendungen selbst auf, wird stattdessen sein Archiv genutzt.</string>
     <string name="shift_off">Nie</string>

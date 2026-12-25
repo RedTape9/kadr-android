@@ -52,6 +52,7 @@ final class LiveTv {
     private boolean missing, notified, opened, advancing, over;
     // Whether recordings need every connection, or the buffer cannot hold this channel.
     private boolean occupied, unbuffered;
+    private boolean restricted;
     private long heldAt, archiveFrom = -1;
 
     /**
@@ -146,7 +147,7 @@ final class LiveTv {
         request = next;
         variants = List.of();
         programmes = List.of();
-        missing = notified = opened = advancing = over = false;
+        missing = notified = opened = advancing = over = restricted = false;
         occupied = unbuffered = false;
         heldAt = 0;
         archiveFrom = -1;
@@ -155,8 +156,27 @@ final class LiveTv {
         switchTime = -1;
         changed.run();
         handler.removeCallbacks(resolve);
+        if (iptv.parental.refuses(next)) {
+            restrict();
+            return;
+        }
         handler.postDelayed(resolve, quickly ? SETTLE : 0);
         loadProgrammes();
+    }
+
+    /** Stops what the active profile must not see. */
+    private void restrict() {
+        restricted = true;
+        handler.removeCallbacks(resolve);
+        programmes = List.of();
+        direct();
+        if (session.current() != null) session.pause();
+        changed.run();
+    }
+
+    /** Whether the PIN is needed to go on. */
+    boolean restricted() {
+        return restricted;
     }
 
     private final Runnable resolve = this::resolve;
@@ -208,7 +228,7 @@ final class LiveTv {
 
     private void start(LiveRequest wanted, List<IptvPlayable> found) {
         // Another channel may have been chosen meanwhile.
-        if (wanted != request) return;
+        if (wanted != request || restricted) return;
         variants = found;
         fallback = new Fallback(found.size());
         missing = found.isEmpty();
@@ -597,7 +617,7 @@ final class LiveTv {
 
     /** Called regularly and after every failure. */
     void check(long now) {
-        if (!active()) return;
+        if (!active() || restricted) return;
         if (engine.playing()) reached = Math.max(0, engine.position());
         shift.check();
         if (engine.playing() && now - saved >= SAVED) save();
@@ -621,11 +641,20 @@ final class LiveTv {
         LiveRequest wanted = request;
         long now = System.currentTimeMillis();
         iptv.<List<Programme>>guides(
-                guides -> guides.programmes(wanted.entry(), now, now + DAY),
+                guides -> guides.unlimited().programmes(wanted.entry(), now, now + DAY),
                 List.of(),
                 found -> {
-                    if (wanted != request || found.equals(programmes)) return;
-                    programmes = found;
+                    if (wanted != request || restricted) return;
+                    if (!found.isEmpty()
+                            && found.get(0).start() <= now
+                            && iptv.parental.refuses(found.get(0))) {
+                        restrict();
+                        return;
+                    }
+                    List<Programme> allowed = new ArrayList<>(found);
+                    allowed.removeIf(iptv.parental::refuses);
+                    if (allowed.equals(programmes)) return;
+                    programmes = allowed;
                     changed.run();
                 });
     }

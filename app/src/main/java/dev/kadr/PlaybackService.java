@@ -298,6 +298,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         if (idle()) return;
         boolean start = !session.active();
         if (start && live.continueFromArchive()) return;
+        if (start && live.restricted()) return;
         if (start && live.occupied()) {
             live.restart();
             return;

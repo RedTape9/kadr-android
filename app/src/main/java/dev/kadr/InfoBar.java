@@ -72,7 +72,9 @@ final class InfoBar {
         shift.render(live);
         text(
                 technology,
-                live.missing() || live.occupied()
+                live.restricted()
+                        ? screen.getString(R.string.profile_refused)
+                        : live.missing() || live.occupied()
                         ? screen.getString(
                                 live.occupied() ? R.string.shift_occupied : R.string.iptv_gone)
                         : IptvTexts.technology(screen, service.engine));

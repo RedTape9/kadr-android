@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">Pauza i cofanie telewizji</string>
+    <string name="shift_title">Pauza na żywo</string>
     <string name="shift_mode">Zachowuj transmisję</string>
     <string name="shift_mode_summary">Jeśli dostawca sam przechowuje programy, używane jest jego archiwum.</string>
     <string name="shift_off">Nigdy</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">Pause and rewind live TV</string>
+    <string name="shift_title">Pause live TV</string>
     <string name="shift_mode">Keep the broadcast</string>
     <string name="shift_mode_summary">If the provider keeps programmes itself, its archive is used instead.</string>
     <string name="shift_off">Never</string>

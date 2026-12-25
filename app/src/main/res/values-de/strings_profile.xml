@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles">Profile</string>
+    <string name="profiles_summary">Kindersicherung sowie eigene Favoriten und Verläufe für alle</string>
+    <string name="profiles_hint">Tippen wechselt das Profil. Ein Profil mit Sperren lässt sich nur mit der PIN verlassen.</string>
+    <string name="profile_first">Standardprofil</string>
+    <string name="profile_new">Neues Profil</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_chosen">Aktives Profil: „%1$s“</string>
+    <string name="profile_free">Ohne Einschränkungen</string>
+    <string name="profile_rules">Einschränkungen</string>
+    <string name="profile_age">Sendungen laut Programmübersicht</string>
+    <string name="profile_age_any">Jede Altersfreigabe</string>
+    <string name="profile_words">Gesperrte Wörter in Namen</string>
+    <string name="profile_words_suggested">Übliche Wörter für Erwachsenensender eintragen</string>
+    <string name="profile_words_long">Diese Liste ist zu lang</string>
+    <string name="profile_listed">Gesperrtes mit Schloss zeigen statt ausblenden</string>
+    <string name="profile_settings_lock">Einstellungen und Quellen sperren</string>
+    <string name="profile_settings">Einstellungen gesperrt</string>
+    <string name="profile_lock">Für dieses Profil sperren</string>
+    <string name="profile_allow">Für dieses Profil erlauben</string>
+    <string name="profile_locked">gesperrt</string>
+    <string name="profile_lock_hint">Gruppen, Sender, Filme und Serien sperren: Profil wählen und in den TV-Listen einen Eintrag gedrückt halten.</string>
+    <string name="profile_relock">Jetzt wieder sperren</string>
+    <string name="profile_refused">Für dieses Profil gesperrt</string>
+    <string name="profile_delete_confirm">Profil mit Favoriten und Verlauf löschen?</string>
+    <plurals name="profile_age_until">
+        <item quantity="one">Bis %1$d Jahr</item>
+        <item quantity="other">Bis %1$d Jahre</item>
+    </plurals>
+    <plurals name="profile_locks">
+        <item quantity="one">%1$d Sperre</item>
+        <item quantity="other">%1$d Sperren</item>
+    </plurals>
+</resources>

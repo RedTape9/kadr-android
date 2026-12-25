@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">Canlı TV’yi duraklat ve geri sar</string>
+    <string name="shift_title">Canlıyı duraklat</string>
     <string name="shift_mode">Yayını sakla</string>
     <string name="shift_mode_summary">Sağlayıcı programları kendisi saklıyorsa onun arşivi kullanılır.</string>
     <string name="shift_off">Hiçbir zaman</string>

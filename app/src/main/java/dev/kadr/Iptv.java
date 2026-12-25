@@ -51,6 +51,8 @@ final class Iptv {
     // Settings belong to the main thread, updates do not.
     private volatile NameRules rules;
     private volatile Runnable guideChanged = () -> {};
+    /** What the active profile may see. */
+    final Parental parental = new Parental(this);
     private final SecretStore secrets;
     private final Http http;
     private final Executor updates;
@@ -90,6 +92,7 @@ final class Iptv {
         this.updates = updates;
         this.requests = requests;
         this.queries = queries;
+        parental.load(() -> {});
     }
 
     private SQLiteDatabase db() {
@@ -422,7 +425,8 @@ final class Iptv {
      * @param fallback result if the database cannot be read
      */
     <T> void read(Function<IptvCatalog, T> query, T fallback, Consumer<T> result) {
-        query(() -> query.apply(new IptvCatalog(db())), fallback, result);
+        query(
+                () -> query.apply(new IptvCatalog(db(), parental.concealing())), fallback, result);
     }
 
     /** Changes names, order, favourites and the like. */
@@ -556,11 +560,14 @@ final class Iptv {
 
     /** Reads or changes appointments; {@link Planner} takes care of the alarm. */
     <T> void schedule(Function<Schedule, T> query, T fallback, Consumer<T> result) {
-        query(() -> query.apply(new Schedule(db())), fallback, result);
+        query(() -> query.apply(new Schedule(db(), parental.concealing())), fallback, result);
     }
 
     <T> void recordings(Function<RecordingStore, T> query, T fallback, Consumer<T> result) {
-        query(() -> query.apply(new RecordingStore(db())), fallback, result);
+        query(
+                () -> query.apply(new RecordingStore(db(), parental.concealing())),
+                fallback,
+                result);
     }
 
     /** For the thread of a recording: blocks, and may be called from any thread. */
@@ -599,6 +606,14 @@ final class Iptv {
         return http.through(playable.options().proxy());
     }
 
+    <T> void profiles(Function<Profiles, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new Profiles(db())), fallback, result);
+    }
+
+    private IptvGuides visibleGuides() {
+        return new IptvGuides(db(), parental.concealing(), parental.age());
+    }
+
     /** Lets appointments follow their programmes after a guide has changed. */
     void adjustSchedule(long now, Runnable done) {
         query(
@@ -612,7 +627,7 @@ final class Iptv {
     }
 
     <T> void keywords(Function<Keywords, T> query, T fallback, Consumer<T> result) {
-        query(() -> query.apply(new Keywords(db())), fallback, result);
+        query(() -> query.apply(new Keywords(db(), visibleGuides())), fallback, result);
     }
 
     /** Called on the main thread after a guide was loaded. */
@@ -653,7 +668,7 @@ final class Iptv {
      * or changes the order and time shift of guides.
      */
     <T> void guides(Function<IptvGuides, T> query, T fallback, Consumer<T> result) {
-        query(() -> query.apply(new IptvGuides(db())), fallback, result);
+        query(() -> query.apply(visibleGuides()), fallback, result);
     }
 
     /**

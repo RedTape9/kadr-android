@@ -7,11 +7,15 @@ enum IptvShelf {
     /** Begun but not finished; a series also between two episodes. */
     CONTINUE(
             " JOIN (SELECT source AS s, key AS k, MAX(updated) AS moment, SUM(finished) AS ends,"
-                    + " MAX(position) AS place FROM iptv_progress WHERE kind = ? GROUP BY source,"
+                    + " MAX(position) AS place FROM iptv_progress WHERE profile = "
+                    + Profiles.ACTIVE
+                    + " AND kind = ? GROUP BY source,"
                     + " key) h ON h.s = e.source AND h.k = e.key",
             "h.moment DESC"),
     WATCHLIST(
-            " JOIN iptv_watchlist h ON h.kind = ? AND h.source = e.source AND h.key = e.key",
+            " JOIN iptv_watchlist h ON h.profile = "
+                    + Profiles.ACTIVE
+                    + " AND h.kind = ? AND h.source = e.source AND h.key = e.key",
             "h.added DESC");
 
     /** Expects the kind as its argument. */

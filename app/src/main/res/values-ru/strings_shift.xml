@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">Пауза и перемотка эфира</string>
+    <string name="shift_title">Пауза эфира</string>
     <string name="shift_mode">Сохранять эфир</string>
     <string name="shift_mode_summary">Если провайдер сам хранит передачи, используется его архив.</string>
     <string name="shift_off">Никогда</string>

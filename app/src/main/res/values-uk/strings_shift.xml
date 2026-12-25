@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shift_title">Пауза та перемотка ефіру</string>
+    <string name="shift_title">Пауза ефіру</string>
     <string name="shift_mode">Зберігати ефір</string>
     <string name="shift_mode_summary">Якщо провайдер сам зберігає передачі, використовується його архів.</string>
     <string name="shift_off">Ніколи</string>

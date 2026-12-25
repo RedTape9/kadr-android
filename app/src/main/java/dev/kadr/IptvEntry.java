@@ -6,6 +6,7 @@ package dev.kadr;
  *
  * @param group id of the group, or 0
  * @param number the user's or the provider's channel number, or 0
+ * @param locked for the active profile
  * @param catchupDays 0 if the channel offers no past programmes
  */
 record IptvEntry(
@@ -20,4 +21,5 @@ record IptvEntry(
         boolean hidden,
         int number,
         boolean radio,
-        int catchupDays) {}
+        int catchupDays,
+        boolean locked) {}

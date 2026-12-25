@@ -274,14 +274,17 @@ final class IptvImport implements CatalogSink, Closeable {
                 db,
                 () -> {
                     renamed.forEach(
-                            (from, to) ->
+                            (from, to) -> {
+                                    Profiles.rename(db, source, from, to);
                                     db.execSQL(
                                             "UPDATE OR IGNORE iptv_custom SET key = ? WHERE source"
                                                     + " = ? AND kind = 'CHANNEL' AND key = ?",
-                                            new Object[] {to, source, from}));
+                                            new Object[] {to, source, from});
+                            });
                     for (IptvKind kind : IptvKind.values())
                         IptvCustom.apply(db, kind, source, generation);
                     IptvMerge.apply(db, source, generation, merge);
+                    ProfileLocks.apply(db, source, generation);
                     IptvGuides.sync(db, source, guides);
                     db.execSQL(
                             "UPDATE iptv_sources SET generation = ?, updated = ?, skipped = ?"

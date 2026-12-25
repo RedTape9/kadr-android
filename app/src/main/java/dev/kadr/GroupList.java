@@ -41,12 +41,14 @@ final class GroupList extends BaseAdapter {
 
     /**
      * @param hidden also groups the user has hidden
+     * @param locked also groups that are locked for the active profile
      * @param done once the groups are shown
      */
-    void load(IptvKind kind, boolean hidden, Runnable done) {
+    void load(IptvKind kind, boolean hidden, boolean locked, Runnable done) {
         int wanted = ++generation;
         IptvFilter all = IptvFilter.of(kind);
-        IptvFilter groups = IptvFilter.groups(Group.Kind.valueOf(kind.name()));
+        IptvFilter groups =
+                IptvFilter.groups(Group.Kind.valueOf(kind.name())).withLocked(locked);
         List<Row> found = new ArrayList<>();
         found.add(row(R.string.iptv_all, all));
         found.add(row(R.string.favorites, all.onlyFavorites()));
@@ -135,7 +137,12 @@ final class GroupList extends BaseAdapter {
                 reused instanceof TextView known ? known : screen.heading("", 15);
         Row row = rows.get(index);
         boolean source = row.group() == null && row.filter().source() != 0;
+        boolean locked = row.group() != null && row.group().locked();
         view.setText(row.title());
+        view.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                0, 0, locked ? R.drawable.ic_lock : 0, 0);
+        view.setContentDescription(
+                locked ? row.title() + ", " + screen.getString(R.string.profile_locked) : null);
         screen.single(view);
         view.setMinHeight(screen.dp(48));
         view.setPaddingRelative(screen.dp(row.group() == null ? 16 : 24), 0, screen.dp(12), 0);

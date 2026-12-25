@@ -75,7 +75,10 @@ final class Database extends SQLiteOpenHelper {
             case 8 -> {
                 // Taken by the metadata tables, which are developed separately.
             }
-            case 9 -> RecordingSchema.create(db);
+            case 9 -> {
+                RecordingSchema.create(db);
+                ProfileSchema.create(db);
+            }
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }
     }

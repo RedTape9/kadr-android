@@ -31,7 +31,7 @@ final class LiveLayer {
     private final NumberEntry number = new NumberEntry();
     private ChannelPanel panel;
     private PictureGuide guide;
-    private LiveRequest shown, failed;
+    private LiveRequest shown, failed, refused;
     private long until, asked;
 
     LiveLayer(PlayerActivity screen, PlayerMenus menus, FrameLayout stage, View controls) {
@@ -147,6 +147,19 @@ final class LiveLayer {
             failed = shown;
             screen.toast(
                     shown.programme() == null ? R.string.iptv_gone : R.string.replay_failed);
+        }
+        if (live.restricted() && refused != shown) {
+            refused = shown;
+            LiveRequest wanted = shown;
+            screen.app()
+                    .iptv
+                    .parental
+                    .ask(
+                            screen,
+                            () -> {
+                                refused = null;
+                                if (screen.service != null) live().play(wanted);
+                            });
         }
         if (live.notice())
             screen.toast(
