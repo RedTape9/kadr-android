@@ -101,7 +101,8 @@ public abstract class Layouts {
             int end = lines.getLineEnd(i);
             assertTrue(
                     label + " breaks inside a word",
-                    end == text.length()
+                    // Buttons turn ß into SS and so become longer than their text.
+                    end >= text.length()
                             || !Character.isLetterOrDigit(text.getText().charAt(end - 1))
                             || !Character.isLetterOrDigit(text.getText().charAt(end)));
         }

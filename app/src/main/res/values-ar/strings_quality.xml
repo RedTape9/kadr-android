@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">توقف Kadr بشكل غير متوقع</string>
+    <string name="crash_hint">حُفظ تقرير على هذا الجهاز فقط. لا يحتوي على عناوين أو بيانات دخول أو أسماء ملفات ولا يُرسل من تلقاء نفسه أبدًا.</string>
+    <string name="crash_show">عرض التقرير</string>
+    <string name="crash_report">تقرير الأعطال</string>
+    <string name="crash_report_summary">يبقى على هذا الجهاز حتى تتم مشاركته</string>
+    <string name="crash_none">لا توجد أعطال مسجلة</string>
+    <string name="crash_delete">حذف التقرير</string>
+</resources>

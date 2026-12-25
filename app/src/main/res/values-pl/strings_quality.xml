@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Kadr nieoczekiwanie zakończył działanie</string>
+    <string name="crash_hint">Raport zapisano tylko na tym urządzeniu. Nie zawiera adresów, danych logowania ani nazw plików i nigdy nie jest wysyłany samoczynnie.</string>
+    <string name="crash_show">Pokaż raport</string>
+    <string name="crash_report">Raport o błędzie</string>
+    <string name="crash_report_summary">Pozostaje na tym urządzeniu do chwili udostępnienia</string>
+    <string name="crash_none">Brak zapisanych błędów</string>
+    <string name="crash_delete">Usuń raport</string>
+</resources>

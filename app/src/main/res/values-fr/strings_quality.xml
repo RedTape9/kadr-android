@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Kadr s’est arrêté de façon inattendue</string>
+    <string name="crash_hint">Un rapport a été enregistré uniquement sur cet appareil. Il ne contient ni adresses, ni identifiants, ni noms de fichiers et n’est jamais envoyé automatiquement.</string>
+    <string name="crash_show">Voir le rapport</string>
+    <string name="crash_report">Rapport d’erreur</string>
+    <string name="crash_report_summary">Reste sur cet appareil jusqu’à son partage</string>
+    <string name="crash_none">Aucune erreur enregistrée</string>
+    <string name="crash_delete">Supprimer le rapport</string>
+</resources>

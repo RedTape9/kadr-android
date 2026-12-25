@@ -23,7 +23,16 @@ final class AboutSettings {
                         screen -> screen.app().updates.available(screen),
                         screen -> WebPage.open(screen, screen.app().updates.page())),
                 toggle(R.string.update_check, R.string.update_check_summary, Updates.CHECK),
+                action(
+                        R.string.crash_report,
+                        R.string.crash_report_summary,
+                        AboutSettings::crash,
+                        screen -> screen.app().crashes.show(screen)),
                 licenses());
+    }
+
+    private static String crash(Screen screen) {
+        return screen.app().crashes.exists() ? null : screen.getString(R.string.crash_none);
     }
 
     private static SettingsEntry licenses() {

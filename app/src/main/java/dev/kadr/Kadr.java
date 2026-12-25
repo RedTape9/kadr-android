@@ -35,6 +35,7 @@ public final class Kadr extends Application {
     AppLock lock;
 
     UpdateNotice updates;
+    Crashes crashes;
 
     private final ExecutorService checks = Executors.newSingleThreadExecutor();
 
@@ -57,6 +58,9 @@ public final class Kadr extends Application {
 
     public void onCreate() {
         super.onCreate();
+        crashes = new Crashes(this);
+        crashes.watch();
+        Strictness.apply(this);
         pin = new Pin(new PinStore(this), System::currentTimeMillis);
         Language.migrate(this, settings);
         updates = new UpdateNotice(this, UpdateNotice::fetch);

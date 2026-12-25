@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Kadr неожиданно завершил работу</string>
+    <string name="crash_hint">Отчёт сохранён только на этом устройстве. В нём нет адресов, данных для входа и имён файлов, и сам он никогда не отправляется.</string>
+    <string name="crash_show">Показать отчёт</string>
+    <string name="crash_report">Отчёт о сбое</string>
+    <string name="crash_report_summary">Остаётся на устройстве, пока им не поделятся</string>
+    <string name="crash_none">Сбоев не записано</string>
+    <string name="crash_delete">Удалить отчёт</string>
+</resources>

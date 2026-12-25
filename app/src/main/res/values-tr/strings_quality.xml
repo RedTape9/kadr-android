@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Kadr beklenmedik şekilde durdu</string>
+    <string name="crash_hint">Yalnızca bu cihaza bir rapor kaydedildi. Adres, oturum bilgisi veya dosya adı içermez ve hiçbir zaman kendiliğinden gönderilmez.</string>
+    <string name="crash_show">Raporu göster</string>
+    <string name="crash_report">Hata raporu</string>
+    <string name="crash_report_summary">Paylaşılana kadar bu cihazda kalır</string>
+    <string name="crash_none">Kayıtlı hata yok</string>
+    <string name="crash_delete">Raporu sil</string>
+</resources>
