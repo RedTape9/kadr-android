@@ -4,6 +4,8 @@ import dev.kadr.iptv.IptvException.Reason;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.*;
 
 /**
@@ -37,6 +39,7 @@ public final class XtreamSource implements IptvSource {
     private static final long LIMIT = 512L << 20;
     private static final long DOCUMENT_LIMIT = 32L << 20;
     private static final int LONGEST_TEXT = 4000;
+    private static final int LONGEST_LINE = 1000;
     private final Http http;
     private final XtreamAccess access;
     private final Map<String, String> headers;
@@ -65,6 +68,16 @@ public final class XtreamSource implements IptvSource {
                 Json.number(user, "exp_date") * 1000,
                 (int) Json.number(user, "max_connections"),
                 (int) Json.number(user, "active_cons"));
+    }
+
+    @Override
+    public ZoneId zone(Task task) throws IOException {
+        String name = Json.text(Json.object(document("", task), "server_info"), "timezone");
+        try {
+            return ZoneId.of(name);
+        } catch (DateTimeException unknown) {
+            return ZoneId.systemDefault();
+        }
     }
 
     public int load(CatalogSink sink, Task task) throws IOException {
@@ -131,7 +144,8 @@ public final class XtreamSource implements IptvSource {
                         Names.limit(Json.text(entry, "rating"), 20),
                         plot(entry),
                         Math.max(0, Json.number(entry, "duration_secs")) * 1000,
-                        stream("movie/" + id + extension(entry), name)));
+                        stream("movie/" + id + extension(entry), name),
+                        time(entry, "added")));
         return true;
     }
 
@@ -147,14 +161,57 @@ public final class XtreamSource implements IptvSource {
                         logo(entry, "cover", "stream_icon"),
                         year(entry),
                         Names.limit(Json.text(entry, "rating"), 20),
-                        plot(entry)));
+                        plot(entry),
+                        time(entry, "last_modified", "added")));
         return true;
+    }
+
+    private static long time(Map<String, Object> entry, String... names) {
+        return Math.max(0, Math.min(1L << 33, Json.number(entry, names))) * 1000;
+    }
+
+    @Override
+    public Info info(Group.Kind kind, String key, Task task) throws IOException {
+        boolean series = kind == Group.Kind.SERIES;
+        String action =
+                series ? "&action=get_series_info&series_id=" : "&action=get_vod_info&vod_id=";
+        Object answer = document(action + AddressMask.encode(key), task);
+        Map<String, Object> info = Json.object(answer, "info");
+        return new Info(
+                info.isEmpty() ? null : details(info), series ? episodes(answer) : List.of());
+    }
+
+    private static Details details(Map<String, Object> info) {
+        String rating = Json.text(info, "rating");
+        long half = Json.number(info, "rating_5based") * 2;
+        String backdrop = "";
+        for (Object each : Json.entries(info.get("backdrop_path")))
+            if (backdrop.isEmpty() && each instanceof String address && web(address))
+                backdrop = address;
+        return new Details(
+                plot(info),
+                line(info, "cast", "actors"),
+                line(info, "director"),
+                line(info, "genre"),
+                line(info, "country"),
+                Names.limit(rating.isEmpty() && half > 0 ? "" + half : rating, 20),
+                year(info),
+                Math.max(0, Json.number(info, "duration_secs")) * 1000,
+                Details.trailer(Json.text(info, "youtube_trailer", "trailer")),
+                logo(info, "movie_image", "cover_big", "cover"),
+                backdrop);
+    }
+
+    private static String line(Map<String, Object> info, String... names) {
+        return Names.limit(Names.line(Json.text(info, names)), LONGEST_LINE);
     }
 
     @Override
     public List<Episode> episodes(String seriesKey, Task task) throws IOException {
-        Object answer =
-                document("&action=get_series_info&series_id=" + AddressMask.encode(seriesKey), task);
+        return info(Group.Kind.SERIES, seriesKey, task).episodes();
+    }
+
+    private static List<Episode> episodes(Object answer) {
         List<Episode> result = new ArrayList<>();
         Object seasons = answer instanceof Map<?, ?> map ? map.get("episodes") : null;
         // Seasons are an object by number or a list of lists; some servers do not group at all.
@@ -274,7 +331,11 @@ public final class XtreamSource implements IptvSource {
 
     private static String logo(Map<String, Object> entry, String... names) {
         String logo = Json.text(entry, names);
-        return logo.length() <= 2048 && logo.matches("(?i)https?://.+") ? logo : "";
+        return web(logo) ? logo : "";
+    }
+
+    private static boolean web(String address) {
+        return address.length() <= 2048 && address.matches("(?i)https?://.+");
     }
 
     private static String plot(Map<String, Object> entry) {
