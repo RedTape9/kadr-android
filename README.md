@@ -33,7 +33,7 @@ Kadr does not include any channels. Under **Live TV**, add your own M3U list (ad
 - **Servers:** SMB, SFTP, NFS, FTP and WebDAV as well as DLNA, Jellyfin, Emby and Plex. Servers in the local network are found, others are added by address. Matching subtitles next to a video are offered, and whole folders can be added to the library.
 - **Progress:** Jellyfin, Emby and Plex learn how far a video was watched, and Kadr continues where another device stopped.
 - **Downloads:** a queue with pause and resume, saved to a folder of your choice and on Wi-Fi only by default. Not available for SMB, SFTP and NFS.
-- **Other devices:** a button in the player sends the video to a Chromecast once one is found. This has not been tested with a real device yet.
+- **Other devices:** a button in the player sends the video to a Chromecast once one is found, or to a TV with DLNA. The TV fetches files and HTTP addresses as they are; formats it doesn’t know are refused. Subtitles don’t appear on other devices. This has not been tested with real devices yet.
 
 [docs/protokolle.md](docs/protokolle.md) (German) says what was tested against which servers.
 
@@ -55,7 +55,7 @@ Settings → **Privacy** locks the app with a PIN, fingerprint or face and opens
 
 The **Films and series** view groups files by what their names say. NFO files and posters beside the videos come first. Languages for sound and subtitles and the rule for showing them are set under Settings → Subtitles. Settings → History shows what was watched when; incognito mode records nothing.
 
-Three services are optional and off until a key of your own is entered under Settings → Online services: **TMDB** (posters, descriptions, ratings), **OpenSubtitles** (search and download) and **Trakt** (watched titles and progress). Kadr contains no keys, stores yours encrypted, and says what is sent before anything is sent. This product uses the TMDB API but is not endorsed or certified by TMDB.
+Three services are optional and off until a key of your own is entered under Settings → Online services: **TMDB** (posters, descriptions, ratings, on request also for films and series of TV sources), **OpenSubtitles** (search and download) and **Trakt** (watched titles and progress). Kadr contains no keys, stores yours encrypted, and says what is sent before anything is sent. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## Playback
 

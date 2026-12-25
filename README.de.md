@@ -33,7 +33,7 @@ Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md)
 - **Server:** SMB, SFTP, NFS, FTP und WebDAV sowie DLNA, Jellyfin, Emby und Plex. Server im Heimnetz werden gefunden, andere über ihre Adresse hinzugefügt. Passende Untertitel neben dem Video werden angeboten, ganze Ordner lassen sich in die Mediathek aufnehmen.
 - **Fortschritt:** Jellyfin, Emby und Plex erfahren, wie weit ein Video gesehen wurde, und Kadr setzt dort fort, wo ein anderes Gerät aufgehört hat.
 - **Downloads:** Warteschlange mit Pause und Fortsetzen, Speicherort frei wählbar, standardmäßig nur im WLAN. Für SMB, SFTP und NFS nicht verfügbar.
-- **Andere Geräte:** Eine Taste im Player schickt das Video an einen Chromecast, sobald einer gefunden wurde. Mit einem echten Gerät ist das noch nicht geprüft.
+- **Andere Geräte:** Eine Taste im Player schickt das Video an einen Chromecast, sobald einer gefunden wurde, oder an einen Fernseher mit DLNA. Der Fernseher holt Dateien und HTTP-Adressen unverändert ab; Formate, die er nicht kennt, werden abgelehnt. Untertitel erscheinen auf anderen Geräten nicht. Mit echten Geräten ist das noch nicht geprüft.
 
 Was gegen welche Server geprüft wurde, steht in [docs/protokolle.md](docs/protokolle.md).
 
@@ -55,7 +55,7 @@ Einstellungen → **Privatsphäre** sperrt die App mit PIN, Fingerabdruck oder G
 
 Die Ansicht **Filme und Serien** ordnet Dateien nach dem, was ihr Name verrät. NFO-Dateien und Poster neben den Videos haben Vorrang. Sprachen für Ton und Untertitel und die Regel für ihre Anzeige stehen unter Einstellungen → Untertitel. Einstellungen → Verlauf zeigt, was wann angesehen wurde; der Inkognito-Modus zeichnet nichts auf.
 
-Drei Dienste sind freiwillig und aus, bis unter Einstellungen → Online-Dienste ein eigener Schlüssel eingetragen ist: **TMDB** (Poster, Beschreibungen, Bewertungen), **OpenSubtitles** (Suchen und Laden) und **Trakt** (Gesehenes und Fortschritt). Kadr enthält keine Schlüssel, speichert eigene verschlüsselt und nennt vor der ersten Übertragung, was gesendet wird. Dieses Produkt nutzt die TMDB-API, wird aber von TMDB weder unterstützt noch zertifiziert.
+Drei Dienste sind freiwillig und aus, bis unter Einstellungen → Online-Dienste ein eigener Schlüssel eingetragen ist: **TMDB** (Poster, Beschreibungen, Bewertungen, auf Wunsch auch für Filme und Serien aus TV-Quellen), **OpenSubtitles** (Suchen und Laden) und **Trakt** (Gesehenes und Fortschritt). Kadr enthält keine Schlüssel, speichert eigene verschlüsselt und nennt vor der ersten Übertragung, was gesendet wird. Dieses Produkt nutzt die TMDB-API, wird aber von TMDB weder unterstützt noch zertifiziert.
 
 ## Wiedergabe
 

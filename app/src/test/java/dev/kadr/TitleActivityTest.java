@@ -179,4 +179,63 @@ public class TitleActivityTest extends Layouts {
         Intent none = shadowOf(screen).getNextStartedActivity();
         assertNull(none);
     }
+
+    private void catalogue(FakeWeb web) {
+        app.web = web;
+        app.keys = new ServiceKeys(new MemorySecrets(), Runnable::run);
+        app.keys.save(ServiceKeys.TMDB, "k".repeat(32), kept -> assertTrue(kept));
+        app.settings.set(OnlinePreferences.TMDB, true);
+    }
+
+    private void await(TitleActivity screen, int label) {
+        Views.until(
+                () -> {
+                    shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+                    return !views(screen, screen.getString(label)).isEmpty();
+                });
+    }
+
+    @Test
+    public void gapsAreFilledFromTheCatalogueOnRequestOnly() throws Exception {
+        answers.put("get_vod_info&vod_id=7", "{\"info\":{\"plot\":\"Vom Anbieter.\"}}");
+        FakeWeb web =
+                new FakeWeb()
+                        .on("/search/movie?", 200, "{\"results\":[{\"id\":19,\"title\":\"Metropolis\",\"release_date\":\"1927-01-10\"}]}")
+                        .on("/movie/19?", 200, "{\"id\":19,\"title\":\"Metropolis\",\"release_date\":\"1927-01-10\",\"overview\":\"Vom Katalog.\","
+                                + "\"genres\":[{\"name\":\"Drama\"}],\"credits\":{\"cast\":[{\"name\":\"Brigitte Helm\"}]}}");
+        TitleActivity offline = start(IptvKind.MOVIE);
+        assertTrue("Not without a key", views(offline, offline.getString(R.string.film_catalogue_ask)).isEmpty());
+        catalogue(web);
+        TitleActivity screen = start(IptvKind.MOVIE);
+        assertEquals(List.of(), web.requests);
+        click(screen, R.string.film_catalogue_ask);
+        await(screen, R.string.film_catalogue_used);
+        layout(screen, 320, 1200, "film-supplement");
+        assertFalse(views(screen, "Brigitte Helm").isEmpty());
+        assertFalse(views(screen, "1927").isEmpty());
+        assertFalse("The provider comes first", views(screen, "Vom Anbieter.").isEmpty());
+        assertTrue(views(screen, "Vom Katalog.").isEmpty());
+        int asked = web.requests.size();
+        assertFalse(views(start(IptvKind.MOVIE), "Brigitte Helm").isEmpty());
+        assertEquals("Remembered", asked, web.requests.size());
+        click(screen, R.string.film_catalogue_remove);
+        settle();
+        assertTrue(views(screen, "Brigitte Helm").isEmpty());
+    }
+
+    @Test
+    public void unknownTitlesAndFailuresAreExplained() throws Exception {
+        oneLanguageIsEnough();
+        FakeWeb web = new FakeWeb().on("/search/tv?", 200, "{\"results\":[]}");
+        catalogue(web);
+        web.offline = true;
+        TitleActivity screen = start(IptvKind.SERIES);
+        click(screen, R.string.film_catalogue_ask);
+        await(screen, R.string.film_catalogue_ask);
+        assertTrue(views(screen, screen.getString(R.string.film_catalogue_nothing)).isEmpty());
+        web.offline = false;
+        click(screen, R.string.film_catalogue_ask);
+        await(screen, R.string.film_catalogue_nothing);
+        layout(screen, 320, 1200, "film-supplement-nothing");
+    }
 }

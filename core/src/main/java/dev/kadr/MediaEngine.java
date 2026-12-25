@@ -177,4 +177,11 @@ public interface MediaEngine extends Session.Engine {
      * @param value one of {@link #renderers} or null for this device
      */
     default void renderer(Renderer value) {}
+
+    /** Volume of the other device in percent, or -1 if it can only be set there. */
+    default int remoteVolume() {
+        return -1;
+    }
+
+    default void remoteVolume(int percent) {}
 }

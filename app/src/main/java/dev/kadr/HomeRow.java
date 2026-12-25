@@ -41,14 +41,20 @@ final class HomeRow implements Application.ActivityLifecycleCallbacks, Library.L
     private boolean allowed() {
         return app.settings.get(TvPreferences.HOME)
                 && !app.settings.get(LockPreferences.APP)
-                && app.privacy.videos.ready();
+                && app.privacy.videos.ready()
+                && app.iptv.parental.profile() != null;
+    }
+
+    /** The home screen is seen without the PIN, so having entered it makes no difference. */
+    private boolean secret(String uri) {
+        return app.privacy.secret(uri) || app.iptv.parental.protects(uri);
     }
 
     void update() {
         if (app.library == null || !app.library.ready() || !Tv.is(app)) return;
         List<WatchNext.Item> items =
                 allowed()
-                        ? WatchNext.of(app.library.list("", false), app.privacy::secret, MOST)
+                        ? WatchNext.of(app.library.list("", false), this::secret, MOST)
                         : List.of();
         String untitled = app.getString(R.string.video);
         worker.execute(

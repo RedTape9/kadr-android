@@ -41,6 +41,7 @@ public final class Kadr extends Application {
     VideoEngine.Factory engines = VlcEngine::new;
     /** How many pictures this device can show at the same time. */
     ToIntFunction<Context> pictures = DeviceLimit::pictures;
+    TvFinder.Factory televisions = TvFinder::new;
     /** Shared by everything that needs protection. */
     Pin pin;
 
@@ -221,6 +222,7 @@ public final class Kadr extends Application {
     private void reconsider() {
         if (player != null && player.live != null) player.live.reconsider();
         if (front() instanceof LibraryActivity shown) shown.refresh();
+        home.update();
     }
 
     /** What the user is looking at, or null while the app is in the background. */

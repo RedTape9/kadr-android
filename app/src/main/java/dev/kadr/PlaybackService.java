@@ -275,7 +275,11 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     void prepare() {
         if (engine == null) {
-            Timeshift.Shifted shifted = Timeshift.create(app().engines, this, this);
+            Timeshift.Shifted shifted = 
+                    Timeshift.create(
+                            TvEngine.over(app().engines, app().televisions, this::title),
+                            this,
+                            this);
             engine = shifted.engine();
             preferences =
                     new PlaybackPreferences(

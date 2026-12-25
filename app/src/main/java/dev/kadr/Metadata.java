@@ -145,6 +145,22 @@ final class Metadata {
         return recognized.work(id);
     }
 
+    /** Whether anything is being looked up. */
+    boolean busy() {
+        return running;
+    }
+
+    /** Whether the catalogue was asked about such an entry, with or without success. */
+    boolean asked(String id) {
+        return recognized.link(id) != null;
+    }
+
+    /** Drops what was found for such an entry. */
+    void forget(String id) {
+        recognized.forget(id);
+        announceNow();
+    }
+
     private static List<String> place(MediaFile file) {
         return List.of(file.folder(), file.path());
     }
@@ -347,6 +363,7 @@ final class Metadata {
         if (failure instanceof ServiceException known) {
             problem = known.reason;
             if (known.reason == ServiceException.Reason.NOT_FOUND) {
+                changed();
                 next();
                 return;
             }

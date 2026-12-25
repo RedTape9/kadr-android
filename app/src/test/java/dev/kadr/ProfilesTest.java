@@ -517,6 +517,17 @@ public class ProfilesTest extends Layouts {
         return titles;
     }
 
+    /** Everybody sees it, no matter whether the PIN was entered. */
+    private void homeScreen(String... started) {
+        shadowOf(app.getSystemService(android.app.UiModeManager.class))
+                .setCurrentModeType(android.content.res.Configuration.UI_MODE_TYPE_TELEVISION);
+        for (String each : started) app.library.progress(each, 60_000, 600_000);
+        TvTest.home(app).update();
+        assertEquals(List.of("Lachen"), TvTest.Home.titles());
+        shadowOf(app.getSystemService(android.app.UiModeManager.class))
+                .setCurrentModeType(android.content.res.Configuration.UI_MODE_TYPE_NORMAL);
+    }
+
     @Test
     public void lockedRecordingsAreHiddenEverywhere() {
         oneLanguageIsEnough();
@@ -540,6 +551,7 @@ public class ProfilesTest extends Layouts {
         parental.unlock();
         assertEquals(3, library().size());
         assertEquals(3, recordings().size());
+        homeScreen(dark, late, fine);
         parental.lock();
         assertTrue("Notifications outlive the PIN", parental.protects(dark));
         app.queue = List.of(fine, dark);

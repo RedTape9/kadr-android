@@ -92,9 +92,11 @@ final class PlayerKeys {
                 else if (screen.panel.open()) screen.panel.close();
                 else new InfoMenu(screen).show();
             }
-            case SUBTITLES -> menus.subtitles.show();
-            case AUDIO -> menus.sound.show();
-            case PICTURE -> menus.picture.show();
+            case SUBTITLES ->
+                    screen.menu(
+                            MediaEngine.Capability.EXTERNAL_SUBTITLES, menus.subtitles::show);
+            case AUDIO -> screen.menu(MediaEngine.Capability.TRACKS, menus.sound::show);
+            case PICTURE -> screen.menu(MediaEngine.Capability.ASPECT, menus.picture::show);
             case MENU -> menu();
             case SMALL_WINDOW -> screen.shrink();
             default -> {

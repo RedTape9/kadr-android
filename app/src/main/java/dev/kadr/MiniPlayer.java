@@ -16,7 +16,7 @@ final class MiniPlayer {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final FrameLayout content, video;
     private final LinearLayout bar;
-    private final TextView title;
+    private final TextView title, caption;
     private final ImageButton play;
 
     MiniPlayer(Screen screen, PlaybackService service) {
@@ -32,8 +32,19 @@ final class MiniPlayer {
         bar.addView(video, screen.dp(100), screen.dp(56));
         title = screen.heading("", 15);
         screen.single(title);
-        title.setPaddingRelative(screen.dp(12), 0, screen.dp(4), 0);
-        screen.flex(bar, title);
+        LinearLayout texts = screen.box(true);
+        texts.setPaddingRelative(screen.dp(12), 0, screen.dp(4), 0);
+        texts.addView(title, MATCH_PARENT, WRAP_CONTENT);
+        // The picture is too small for readable subtitles.
+        caption = screen.text("", 13, Screen.MUTED);
+        caption.setMaxLines(2);
+        caption.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        caption.setGravity(Gravity.START);
+        caption.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        caption.setPadding(0, screen.dp(3), 0, 0);
+        caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        texts.addView(caption, MATCH_PARENT, WRAP_CONTENT);
+        screen.flex(bar, texts);
         play = screen.icon(R.drawable.ic_pause, R.string.pause, this::toggle);
         bar.addView(play);
         bar.addView(screen.icon(R.drawable.ic_close, R.string.close, this::stop));
@@ -62,7 +73,7 @@ final class MiniPlayer {
                         return;
                     }
                     render();
-                    handler.postDelayed(this, 350);
+                    handler.postDelayed(this, 200);
                 }
             };
 
@@ -70,6 +81,9 @@ final class MiniPlayer {
         String name = service.title();
         String status = PlaybackStatus.text(screen, service.session);
         title.setText(status.isEmpty() ? name : status);
+        String spoken = service.captions.text();
+        if (!spoken.contentEquals(caption.getText())) caption.setText(spoken);
+        caption.setVisibility(spoken.isEmpty() ? View.GONE : View.VISIBLE);
         bar.setContentDescription(screen.getString(R.string.mini_player_open, name));
         boolean playing = service.session.active();
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);

@@ -66,6 +66,7 @@ final class CaptionMenu extends PlayerMenu {
                         () -> control().choose(Track.NONE)));
         for (int i = 0; i < tracks.size(); i++) {
             Track track = tracks.get(i);
+            if (control().covers(track.id())) continue;
             rows.add(
                     new Row(
                             mark(
@@ -76,7 +77,7 @@ final class CaptionMenu extends PlayerMenu {
         for (CaptionDeck.Source source : control().deck.sources())
             rows.add(
                     new Row(
-                            mark(source.equals(shown), source.name()),
+                            mark(control().shows(source), source.name()),
                             () -> choose(CaptionDeck.FIRST, source)));
         return rows;
     }

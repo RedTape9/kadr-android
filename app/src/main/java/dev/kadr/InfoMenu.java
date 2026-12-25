@@ -17,6 +17,8 @@ final class InfoMenu extends PlayerMenu {
         String uri = session().current();
         details = VideoDetails.UNKNOWN;
         screen.panel.show(text(R.string.info), this::rows);
+        // A second connection could end the first one.
+        if (service().live.exclusive()) return;
         screen.work(
                 () -> HdrSupport.decoder(screen),
                 found -> {
@@ -33,12 +35,11 @@ final class InfoMenu extends PlayerMenu {
     }
 
     private void rows(PlayerPanel panel) {
-        Video video = service().current();
-        String name = video == null ? "" : video.title();
+        String name = service().title();
         MediaInfo info = engine().info();
         panel.info(null, service().secret()
                         ? screen.app().privacy.title(session().current())
-                        : Texts.title(screen, video));
+                        : name);
         if (!info.title().isEmpty() && !info.title().equals(name))
             panel.info(null, info.title());
         if (!info.nowPlaying().isEmpty()) panel.info(null, info.nowPlaying());
