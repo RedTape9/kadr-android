@@ -5,6 +5,39 @@
         <item name="android:statusBarColor">#101314</item>
         <item name="android:navigationBarColor">#101314</item>
         <item name="android:fontFamily">sans</item>
+        <!-- Dialogs inherit these, so that the focus is visible in every one of them -->
+        <item name="android:listViewStyle">@style/Kadr.List</item>
+        <item name="android:borderlessButtonStyle">@style/Kadr.Borderless</item>
+        <item name="android:buttonBarButtonStyle">@style/Kadr.DialogButton</item>
+        <item name="android:seekBarStyle">@style/Kadr.SeekBar</item>
+        <item name="android:spinnerStyle">@style/Kadr.Spinner</item>
+        <item name="android:checkboxStyle">@style/Kadr.CheckBox</item>
+        <item name="android:editTextStyle">@style/Kadr.EditText</item>
+    </style>
+    <style name="Kadr.List" parent="android:style/Widget.Material.ListView">
+        <item name="android:listSelector">@drawable/focus_row</item>
+        <item name="android:drawSelectorOnTop">true</item>
+    </style>
+    <style name="Kadr.Borderless" parent="android:style/Widget.Material.Button.Borderless">
+        <item name="android:foreground">@drawable/focus_ring</item>
+    </style>
+    <style name="Kadr.DialogButton" parent="android:style/Widget.Material.Button.Borderless.Colored">
+        <item name="android:foreground">@drawable/focus_ring</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:maxLines">3</item>
+    </style>
+    <style name="Kadr.SeekBar" parent="android:style/Widget.Material.SeekBar">
+        <item name="android:foreground">@drawable/focus_ring</item>
+    </style>
+    <style name="Kadr.Spinner" parent="android:style/Widget.Material.Spinner">
+        <item name="android:foreground">@drawable/focus_ring</item>
+    </style>
+    <style name="Kadr.CheckBox" parent="android:style/Widget.Material.CompoundButton.CheckBox">
+        <item name="android:foreground">@drawable/focus_ring</item>
+    </style>
+    <style name="Kadr.EditText" parent="android:style/Widget.Material.EditText">
+        <item name="android:foreground">@drawable/focus_ring</item>
     </style>
     <!-- Only seen while something is loading -->
     <style name="Kadr.Open">

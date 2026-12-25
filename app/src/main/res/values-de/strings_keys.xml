@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys">Tasten und Fernbedienung</string>
+    <string name="keys_help">Tastenkürzel</string>
+    <string name="keys_help_summary">Übersicht für Tastatur, Fernbedienung, Gamepad und Maus</string>
+    <string name="keys_reset">Alle Tasten zurücksetzen</string>
+    <string name="keys_reset_confirm">Jede Taste erhält wieder ihre ursprüngliche Aufgabe.</string>
+    <string name="key_press">Die gewünschte Taste drücken. Pfeile, OK, Zurück, Ziffern und Lautstärke behalten ihre Bedeutung.</string>
+    <string name="key_current">Jetzt: %1$s</string>
+    <string name="key_none">Keine Taste</string>
+    <string name="key_default">Standard</string>
+    <string name="key_moved">Diese Taste gehörte bisher zu „%1$s“.</string>
+    <string name="key_toggle">Wiedergabe oder Pause</string>
+    <string name="key_stop">Beenden</string>
+    <string name="key_rewind">Zurückspringen</string>
+    <string name="key_forward">Vorspringen</string>
+    <string name="key_slower">Langsamer</string>
+    <string name="key_faster">Schneller</string>
+    <string name="key_channel_up">Nächster Sender</string>
+    <string name="key_channel_down">Sender zurück</string>
+    <string name="key_list">Senderliste oder Warteschlange</string>
+    <string name="key_menu">Menü</string>
+    <string name="key_space">Leertaste</string>
+    <string name="key_red">Rot</string>
+    <string name="key_green">Grün</string>
+    <string name="key_yellow">Gelb</string>
+    <string name="key_blue">Blau</string>
+    <string name="keys_arrows">Pfeile: zwischen Schaltflächen bewegen. Bei ausgeblendeter Bedienung springen links und rechts; im Live-TV wechseln oben und unten den Sender.</string>
+    <string name="keys_confirm">OK, Eingabe, A: auswählen oder Bedienung einblenden. Halten für mehr.</string>
+    <string name="keys_back">Zurück, Esc, B: schließen oder zurück</string>
+    <string name="keys_digits">0–9: Sendernummer</string>
+    <string name="keys_mouse">Maus: Das Rad ändert die Lautstärke, ein Rechtsklick öffnet das Menü</string>
+    <string name="position_of">%1$s von %2$s</string>
+    <string name="state_current">ausgewählt</string>
+</resources>

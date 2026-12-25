@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys">Клавиши и пульт</string>
+    <string name="keys_help">Горячие клавиши</string>
+    <string name="keys_help_summary">Обзор для клавиатуры, пульта, геймпада и мыши</string>
+    <string name="keys_reset">Сбросить все клавиши</string>
+    <string name="keys_reset_confirm">Каждая клавиша снова получит исходную функцию.</string>
+    <string name="key_press">Нажмите нужную клавишу. Стрелки, OK, «Назад», цифры и громкость не меняются.</string>
+    <string name="key_current">Сейчас: %1$s</string>
+    <string name="key_none">Без клавиши</string>
+    <string name="key_default">По умолчанию</string>
+    <string name="key_moved">Раньше эта клавиша отвечала за «%1$s».</string>
+    <string name="key_toggle">Воспроизведение или пауза</string>
+    <string name="key_stop">Остановить</string>
+    <string name="key_rewind">Перемотка назад</string>
+    <string name="key_forward">Перемотка вперёд</string>
+    <string name="key_slower">Медленнее</string>
+    <string name="key_faster">Быстрее</string>
+    <string name="key_channel_up">Следующий канал</string>
+    <string name="key_channel_down">Канал назад</string>
+    <string name="key_list">Список каналов или очередь</string>
+    <string name="key_menu">Меню</string>
+    <string name="key_space">Пробел</string>
+    <string name="key_red">Красная</string>
+    <string name="key_green">Зелёная</string>
+    <string name="key_yellow">Жёлтая</string>
+    <string name="key_blue">Синяя</string>
+    <string name="keys_arrows">Стрелки: переход между кнопками. Когда управление скрыто, влево и вправо перематывают, а в прямом эфире вверх и вниз переключают каналы.</string>
+    <string name="keys_confirm">OK, Enter, A: выбрать или показать управление. Удерживать для других действий.</string>
+    <string name="keys_back">«Назад», Esc, B: закрыть или вернуться</string>
+    <string name="keys_digits">0–9: номер канала</string>
+    <string name="keys_mouse">Мышь: колесо меняет громкость, правая кнопка открывает меню</string>
+    <string name="position_of">%1$s из %2$s</string>
+    <string name="state_current">выбрано</string>
+</resources>

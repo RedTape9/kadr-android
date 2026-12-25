@@ -28,6 +28,7 @@ public final class SettingsActivity extends Screen {
         header.addView(icon(R.drawable.ic_back, R.string.back, this::onBackPressed));
         title = heading("", 22);
         single(title);
+        Spoken.heading(title);
         pad(title, 10, 0);
         flex(header, title);
         root.addView(header, MATCH_PARENT, WRAP_CONTENT);
@@ -40,7 +41,7 @@ public final class SettingsActivity extends Screen {
         rows = box(true);
         rows.setGravity(Gravity.TOP);
         pad(rows, 8, 8);
-        scroll = new ScrollView(this);
+        scroll = new Scroller(this);
         scroll.addView(rows);
         flex(root, scroll);
         setContentView(Navigation.frame(this, Destination.SETTINGS, root));
@@ -88,6 +89,13 @@ public final class SettingsActivity extends Screen {
         super.onDestroy();
     }
 
+    @Override
+    boolean search() {
+        if (search.getVisibility() != View.VISIBLE) return false;
+        search.requestFocus();
+        return true;
+    }
+
     void enter(SettingsEntry page) {
         path.push(page);
         change();
@@ -115,6 +123,7 @@ public final class SettingsActivity extends Screen {
         boolean home = path.size() == 1;
         String query = home ? search.getText().toString().trim() : "";
         title.setText(page.title);
+        setTitle(page.title);
         search.setVisibility(home ? View.VISIBLE : View.GONE);
         rows.removeAllViews();
         if (query.isEmpty())
@@ -169,6 +178,7 @@ public final class SettingsActivity extends Screen {
             toggle.setClickable(false);
             toggle.setFocusable(false);
             row.addView(toggle);
+            Spoken.toggle(row, toggle);
         }
         if (entry.opens()) {
             row.setBackground(tile(INK, 14));

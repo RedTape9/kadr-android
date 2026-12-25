@@ -9,6 +9,7 @@ import android.content.res.Configuration;
 import android.media.AudioManager;
 import android.os.*;
 import android.view.*;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.*;
 
 import java.util.*;
@@ -18,6 +19,11 @@ import java.util.function.*;
 public final class PlayerActivity extends Screen {
     /** Plays from the private area and leaves no trace. */
     static final String PRIVATE = "private";
+
+    private static final int HIDE = 4000;
+
+    /** Dark enough for white signs on a white picture; text gets {@link #EDGE} on top of it. */
+    static final int SHADE = 0x70000000, EDGE = 0x48000000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     final Skips skips = new Skips();
@@ -34,6 +40,7 @@ public final class PlayerActivity extends Screen {
     private PlayerMenus menus;
     PlayerPanel panel;
     private SmallWindow window;
+    private PlayerKeys keys;
     private KidsLayer kids;
     StatisticsOverlay statistics;
     SeekPreview preview;
@@ -71,11 +78,12 @@ public final class PlayerActivity extends Screen {
         surface = new FrameLayout(this);
         stage.addView(surface);
         controls = new FrameLayout(this);
-        controls.setBackgroundColor(0x55000000);
+        controls.setBackgroundColor(SHADE);
         safeArea(controls);
         stage.addView(controls);
         menus = new PlayerMenus(this);
         window = new SmallWindow(this);
+        keys = new PlayerKeys(this, menus);
         touches(new LiveGestures(this, stage));
         buildControls();
         layer = new LiveLayer(this, menus, stage, controls);
@@ -274,6 +282,7 @@ public final class PlayerActivity extends Screen {
         unlock.setVisibility(value ? View.VISIBLE : View.GONE);
         if (value) panel.close();
         controls.setVisibility(value ? View.GONE : View.VISIBLE);
+        if (!stage.isInTouchMode()) (value ? unlock : play).requestFocus();
         hideLater();
     }
 
@@ -327,6 +336,8 @@ public final class PlayerActivity extends Screen {
                         || key == KeyEvent.KEYCODE_VOLUME_DOWN
                         || key == KeyEvent.KEYCODE_VOLUME_MUTE;
         if (volume && kept(KidsPreferences.LOCK_VOLUME)) return true;
+        // Whoever is moving between the buttons still needs them.
+        if (controls != null) hideLater();
         return super.dispatchKeyEvent(event);
     }
 
@@ -345,21 +356,73 @@ public final class PlayerActivity extends Screen {
             return;
         }
         if (locked) unlock.setVisibility(unlock.isShown() ? View.GONE : View.VISIBLE);
-        else controls.setVisibility(controls.isShown() ? View.GONE : View.VISIBLE);
+        else show(!controls.isShown());
+        if (locked && unlock.isShown() && !stage.isInTouchMode()) unlock.requestFocus();
         hideLater();
+    }
+
+    private void show(boolean visible) {
+        boolean focused = controls.hasFocus();
+        controls.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (focused && !visible && !stage.isInTouchMode()) stage.requestFocus();
+    }
+
+    /** Whether the arrow keys are moving between the buttons of the player. */
+    boolean controlled() {
+        return controls.isShown() && controls.hasFocus();
+    }
+
+    /** Whether something on top of the video needs the arrow keys and the mouse. */
+    boolean occupied() {
+        return panel.open()
+                || live() != null && layer.browsing()
+                || cards.focused()
+                || ready() && service.session.failure() != null;
+    }
+
+    /** Lets the arrow keys reach the buttons of the player. */
+    void control() {
+        show(true);
+        render();
+        play.requestFocus();
+        hideLater();
+    }
+
+    void reveal() {
+        show(true);
+        hideLater();
+    }
+
+    void shrink() {
+        window.enter();
+    }
+
+    public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        return super.dispatchGenericMotionEvent(event) || keys != null && keys.mouse(event);
     }
 
     private final Runnable hide =
             () -> {
-                if (!dragging && ready() && service.engine.playing()) {
-                    controls.setVisibility(View.GONE);
+                if (!dragging && ready() && service.engine.playing() && !explored()) {
+                    show(false);
                     unlock.setVisibility(View.GONE);
                 }
             };
 
     void hideLater() {
         handler.removeCallbacks(hide);
-        handler.postDelayed(hide, 4000);
+        int wait = HIDE;
+        if (Build.VERSION.SDK_INT >= 29)
+            wait =
+                    getSystemService(AccessibilityManager.class)
+                            .getRecommendedTimeoutMillis(
+                                    HIDE, AccessibilityManager.FLAG_CONTENT_CONTROLS);
+        handler.postDelayed(hide, wait);
+    }
+
+    /** Buttons must not vanish while a screen reader is going through them. */
+    private boolean explored() {
+        return getSystemService(AccessibilityManager.class).isTouchExplorationEnabled();
     }
 
     private final Runnable clear = () -> feedback.setVisibility(View.GONE);
@@ -408,6 +471,7 @@ public final class PlayerActivity extends Screen {
     private void buildControls() {
         LinearLayout header = box(false);
         pad(header, 6, 6);
+        header.setBackgroundColor(EDGE);
         header.addView(icon(R.drawable.ic_back, R.string.back, this::leave));
         title = heading(getString(R.string.app_name), 16);
         single(title);
@@ -455,13 +519,24 @@ public final class PlayerActivity extends Screen {
 
         footer = box(true);
         pad(footer, 10, 6);
+        footer.setBackgroundColor(EDGE);
         timeline = box(false);
         timeline.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         position = text("00:00", 13, WHITE);
         duration = text("00:00", 13, WHITE);
         seek = new SeekBar(this);
         seek.setMax(10000);
-        seek.setContentDescription(getString(R.string.position));
+        Spoken.value(
+                seek,
+                getString(R.string.position),
+                () ->
+                        Spoken.position(
+                                this,
+                                Math.max(0, service.engine.position()),
+                                service.engine.duration()));
+        // The timeline says the same in words.
+        position.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        duration.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         seek.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {
                     public void onStartTrackingTouch(SeekBar s) {
@@ -489,10 +564,11 @@ public final class PlayerActivity extends Screen {
         timeline.addView(position);
         flex(timeline, seek);
         timeline.addView(duration);
-        footer.addView(timeline, MATCH_PARENT, dp(36));
+        footer.addView(timeline, MATCH_PARENT, dp(48));
         LinearLayout options = box(false);
         speed = heading(Texts.speed(this, 1), 15);
-        speed.setContentDescription(getString(R.string.speed));
+        speed.setBackground(tile(0x01000000, 20));
+        Spoken.value(speed, getString(R.string.speed), () -> speed.getText().toString());
         speed.setMinHeight(dp(48));
         speed.setOnClickListener(
                 v -> {
@@ -562,30 +638,22 @@ public final class PlayerActivity extends Screen {
             position.setText(Playback.time(time));
             duration.setText(length > 0 ? Playback.time(length) : " — ");
             seek.setEnabled(length > 0 && engine.seekable());
+            // The arrow keys go as far as the skip buttons.
+            if (length > 0)
+                seek.setKeyProgressIncrement(
+                        (int)
+                                Math.max(
+                                        1,
+                                        app().settings.get(Preferences.SKIP)
+                                                * 1000L
+                                                * seek.getMax()
+                                                / length));
             seek.setProgress(length > 0 ? (int) (time * 10000 / length) : 0);
         }
     }
 
     public boolean onKeyDown(int key, KeyEvent e) {
-        if (!locked && live() != null && layer.key(key)) return true;
-        if (!locked && ready()) {
-            if (key == KeyEvent.KEYCODE_SPACE) {
-                service.toggle();
-                return true;
-            }
-            // Left and right move between the buttons of the error message or a panel.
-            if (service.session.failure() != null || panel.open() || cards.focused())
-                return super.onKeyDown(key, e);
-            if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
-                jump(-1);
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                jump(1);
-                return true;
-            }
-        }
-        return super.onKeyDown(key, e);
+        return keys.down(key, e != null && e.getRepeatCount() > 0) || super.onKeyDown(key, e);
     }
 
     /** Does something slow in the background; the result is dropped if the player has closed. */

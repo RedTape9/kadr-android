@@ -1,0 +1,20 @@
+<!-- A light line with a dark one inside, so that it stands out on every colour -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item>
+                <shape>
+                    <stroke android:width="3dp" android:color="#F4F6F5"/>
+                    <corners android:radius="12dp"/>
+                </shape>
+            </item>
+            <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp">
+                <shape>
+                    <stroke android:width="1dp" android:color="#101314"/>
+                    <corners android:radius="9dp"/>
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

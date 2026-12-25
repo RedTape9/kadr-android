@@ -11,6 +11,7 @@ import android.graphics.drawable.*;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.*;
 import android.view.*;
 import android.widget.*;
 
@@ -35,6 +36,7 @@ abstract class Screen extends Activity {
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        FocusRing.install(this);
         getWindow()
                 .getDecorView()
                 .setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
@@ -49,6 +51,55 @@ abstract class Screen extends Activity {
     /** Builds the screen again if another language was chosen. */
     void adoptLanguage() {
         if (!language.equals(app().settings.get(Preferences.LANGUAGE))) recreate();
+    }
+
+    /** Also asked for the layouts of dialogs. */
+    @Override
+    public View onCreateView(View parent, String name, Context context, AttributeSet attributes) {
+        return name.equals("ScrollView")
+                ? new Scroller(context, attributes)
+                : super.onCreateView(parent, name, context, attributes);
+    }
+
+    /** Opens the search of this screen; false if it has none. */
+    boolean search() {
+        return false;
+    }
+
+    @Override
+    public boolean onKeyDown(int key, KeyEvent event) {
+        Command command = app().keys.command(key);
+        if (command == Command.HELP) {
+            KeyDialogs.help(this);
+            return true;
+        }
+        boolean once = event == null || event.getRepeatCount() == 0;
+        if (command == Command.MENU && once && Held.press(getWindow().getCurrentFocus()))
+            return true;
+        if (RowFocus.move(getWindow().getCurrentFocus(), key)) return true;
+        return command == Command.SEARCH && search() || super.onKeyDown(key, event);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public boolean onKeyUp(int key, KeyEvent event) {
+        if (key == KeyEvent.KEYCODE_ESCAPE) {
+            onBackPressed();
+            return true;
+        }
+        return super.onKeyUp(key, event);
+    }
+
+    @Override
+    public boolean onKeyShortcut(int key, KeyEvent event) {
+        boolean find = key == KeyEvent.KEYCODE_F && event.isCtrlPressed();
+        return find && search() || super.onKeyShortcut(key, event);
+    }
+
+    /** A right click does the same as a long press. Lists already see to that themselves. */
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent event) {
+        return Held.click(getWindow().getDecorView(), event) || super.onGenericMotionEvent(event);
     }
 
     Kadr app() {
@@ -108,14 +159,30 @@ abstract class Screen extends Activity {
         return t;
     }
 
+    /** Whether the user has asked for much larger text than usual. */
+    boolean large() {
+        return getResources().getConfiguration().fontScale >= 1.3f;
+    }
+
+    /** One line, or more of them where large letters leave no room for the words. */
     void single(TextView t) {
-        t.setSingleLine();
+        if (large()) t.setMaxLines(4);
+        else t.setSingleLine();
         // Otherwise right-to-left text is laid out far wider than the view and has to scroll.
         t.setHorizontallyScrolling(false);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         // Gravity alone would follow the direction of the text instead of the screen.
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+    }
+
+    /** Makes text smaller until its longest word fits into the width. */
+    void fit(TextView text, int width) {
+        float longest = 0;
+        for (String word : text.getText().toString().split("\\s+"))
+            longest = Math.max(longest, text.getPaint().measureText(word));
+        if (longest > width)
+            text.setTextSize(TypedValue.COMPLEX_UNIT_PX, text.getTextSize() * width / longest);
     }
 
     Drawable tile(int color, int radius) {

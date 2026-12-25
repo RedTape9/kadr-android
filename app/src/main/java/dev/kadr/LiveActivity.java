@@ -44,8 +44,8 @@ public final class LiveActivity extends Screen {
         menus = new EntryMenus(this, this::reload, this::move);
         wide = Navigation.contentWidth(this) >= WIDE;
         LinearLayout root = box(true);
-        root.addView(header = header(), MATCH_PARENT, dp(56));
-        root.addView(selection = selection(), MATCH_PARENT, dp(56));
+        root.addView(header = header(), MATCH_PARENT, WRAP_CONTENT);
+        root.addView(selection = selection(), MATCH_PARENT, WRAP_CONTENT);
         search = new EditText(this);
         search.setHint(R.string.iptv_search_hint);
         search.setSingleLine();
@@ -126,7 +126,7 @@ public final class LiveActivity extends Screen {
         for (int i = 0; i < TABS.length; i++) {
             int index = i;
             tabs[i] = heading(getString(TABS[i]), 15);
-            tabs[i].setMinHeight(dp(46));
+            tabs[i].setMinHeight(dp(48));
             tabs[i].setFocusable(true);
             tabs[i].setOnClickListener(v -> choose(index));
             flex(row, tabs[i]);
@@ -177,6 +177,7 @@ public final class LiveActivity extends Screen {
         for (int i = 0; i < tabs.length; i++) {
             tabs[i].setBackground(tile(i == tab ? PANEL : INK, 15));
             tabs[i].setTextColor(i == tab ? MINT : MUTED);
+            tabs[i].setSelected(i == tab);
         }
         shownGroup = null;
         show(IptvFilter.of(KINDS[tab]), getString(R.string.iptv_all));
@@ -230,8 +231,8 @@ public final class LiveActivity extends Screen {
                                     .getQuantityString(R.plurals.iptv_selected, count, count));
         title.setText(moving == null ? R.string.iptv_live : R.string.iptv_move_hint);
         title.setTextSize(moving == null ? 20 : 14);
-        title.setSingleLine(moving == null);
-        title.setMaxLines(moving == null ? 1 : 3);
+        title.setSingleLine(moving == null && !large());
+        title.setMaxLines(moving == null && !large() ? 1 : 4);
         choices.setVisibility(searching ? View.GONE : View.VISIBLE);
         entries.view.setVisibility(browsing || searching ? View.GONE : View.VISIBLE);
         if (results != null) results.view.setVisibility(searching ? View.VISIBLE : View.GONE);
@@ -364,6 +365,13 @@ public final class LiveActivity extends Screen {
         if (on) search.requestFocus();
         else search.setText("");
         showState();
+    }
+
+    @Override
+    boolean search() {
+        search.setVisibility(View.VISIBLE);
+        search.requestFocus();
+        return true;
     }
 
     private boolean searching() {

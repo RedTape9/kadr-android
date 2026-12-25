@@ -116,6 +116,11 @@ final class LibraryHeader {
         return tab;
     }
 
+    void openSearch() {
+        search.setVisibility(View.VISIBLE);
+        search.requestFocus();
+    }
+
     private void toggleSearch() {
         boolean show = search.getVisibility() != View.VISIBLE;
         search.setVisibility(show ? View.VISIBLE : View.GONE);

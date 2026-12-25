@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys">Клавіші та пульт</string>
+    <string name="keys_help">Гарячі клавіші</string>
+    <string name="keys_help_summary">Огляд для клавіатури, пульта, геймпада та миші</string>
+    <string name="keys_reset">Скинути всі клавіші</string>
+    <string name="keys_reset_confirm">Кожна клавіша знову отримає початкову функцію.</string>
+    <string name="key_press">Натисніть потрібну клавішу. Стрілки, OK, «Назад», цифри й гучність не змінюються.</string>
+    <string name="key_current">Зараз: %1$s</string>
+    <string name="key_none">Без клавіші</string>
+    <string name="key_default">Типово</string>
+    <string name="key_moved">Досі ця клавіша відповідала за «%1$s».</string>
+    <string name="key_toggle">Відтворення або пауза</string>
+    <string name="key_stop">Зупинити</string>
+    <string name="key_rewind">Перемотати назад</string>
+    <string name="key_forward">Перемотати вперед</string>
+    <string name="key_slower">Повільніше</string>
+    <string name="key_faster">Швидше</string>
+    <string name="key_channel_up">Наступний канал</string>
+    <string name="key_channel_down">Канал назад</string>
+    <string name="key_list">Список каналів або черга</string>
+    <string name="key_menu">Меню</string>
+    <string name="key_space">Пробіл</string>
+    <string name="key_red">Червона</string>
+    <string name="key_green">Зелена</string>
+    <string name="key_yellow">Жовта</string>
+    <string name="key_blue">Синя</string>
+    <string name="keys_arrows">Стрілки: перехід між кнопками. Коли керування приховано, ліворуч і праворуч перемотують, а в прямому ефірі вгору й вниз перемикають канали.</string>
+    <string name="keys_confirm">OK, Enter, A: вибрати або показати керування. Утримувати для інших дій.</string>
+    <string name="keys_back">«Назад», Esc, B: закрити або повернутися</string>
+    <string name="keys_digits">0–9: номер каналу</string>
+    <string name="keys_mouse">Миша: коліщатко змінює гучність, права кнопка відкриває меню</string>
+    <string name="position_of">%1$s із %2$s</string>
+    <string name="state_current">вибрано</string>
+</resources>

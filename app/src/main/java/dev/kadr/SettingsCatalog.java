@@ -17,6 +17,7 @@ final class SettingsCatalog {
                 general(),
                 playback(),
                 PlayerSettings.gestures(),
+                PlayerSettings.keys(),
                 audio(),
                 library(),
                 tv(),

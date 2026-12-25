@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys">Tasti e telecomando</string>
+    <string name="keys_help">Scorciatoie</string>
+    <string name="keys_help_summary">Panoramica per tastiera, telecomando, gamepad e mouse</string>
+    <string name="keys_reset">Ripristina tutti i tasti</string>
+    <string name="keys_reset_confirm">Ogni tasto torna alla funzione iniziale.</string>
+    <string name="key_press">Premere il tasto desiderato. Frecce, OK, Indietro, cifre e volume non cambiano.</string>
+    <string name="key_current">Ora: %1$s</string>
+    <string name="key_none">Nessun tasto</string>
+    <string name="key_default">Predefinito</string>
+    <string name="key_moved">Finora questo tasto serviva per «%1$s».</string>
+    <string name="key_toggle">Riproduci o pausa</string>
+    <string name="key_stop">Interrompi</string>
+    <string name="key_rewind">Salta indietro</string>
+    <string name="key_forward">Salta avanti</string>
+    <string name="key_slower">Più lento</string>
+    <string name="key_faster">Più veloce</string>
+    <string name="key_channel_up">Canale successivo</string>
+    <string name="key_channel_down">Canale indietro</string>
+    <string name="key_list">Elenco canali o coda</string>
+    <string name="key_menu">Menu</string>
+    <string name="key_space">Spazio</string>
+    <string name="key_red">Rosso</string>
+    <string name="key_green">Verde</string>
+    <string name="key_yellow">Giallo</string>
+    <string name="key_blue">Blu</string>
+    <string name="keys_arrows">Frecce: spostarsi tra i pulsanti. Con i comandi nascosti, sinistra e destra saltano; in diretta, su e giù cambiano canale.</string>
+    <string name="keys_confirm">OK, Invio, A: scegliere o mostrare i comandi. Tenere premuto per altro.</string>
+    <string name="keys_back">Indietro, Esc, B: chiudere o tornare</string>
+    <string name="keys_digits">0–9: numero del canale</string>
+    <string name="keys_mouse">Mouse: la rotella cambia il volume, il clic destro apre il menu</string>
+    <string name="position_of">%1$s di %2$s</string>
+    <string name="state_current">selezionato</string>
+</resources>

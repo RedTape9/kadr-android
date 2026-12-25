@@ -126,6 +126,15 @@ final class SettingsEntry {
                 List.of());
     }
 
+    /** For values that are changed in a dialog of their own. */
+    static SettingsEntry detail(
+            int title,
+            int summary,
+            Function<Screen, String> value,
+            Consumer<SettingsActivity> action) {
+        return new SettingsEntry(title, summary, value, null, action, List.of());
+    }
+
     static SettingsEntry action(int title, int summary, Consumer<SettingsActivity> action) {
         return new SettingsEntry(title, summary, null, null, action, List.of());
     }

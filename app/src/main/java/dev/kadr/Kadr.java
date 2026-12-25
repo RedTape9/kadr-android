@@ -14,6 +14,7 @@ public final class Kadr extends Application {
     Library library;
     Playlists playlists;
     Settings settings;
+    KeyBindings keys;
     Remembered remembered;
     SeriesMarks seriesMarks;
     MediaFiles files;
@@ -41,6 +42,7 @@ public final class Kadr extends Application {
 
     protected void attachBaseContext(Context base) {
         settings = new Settings(new PreferenceStore(base));
+        keys = new KeyBindings(settings, Keys.defaults());
         super.attachBaseContext(new LocalizedContext(base, () -> settings));
     }
 

@@ -85,7 +85,8 @@ final class LiveLayer {
         return screen.service.live;
     }
 
-    private void announce() {
+    /** Shows for a while what is on. */
+    void announce() {
         until = SystemClock.elapsedRealtime() + SHOWN;
     }
 
@@ -143,38 +144,23 @@ final class LiveLayer {
                 () -> screen.message(screen.getString(R.string.iptv_number_unknown, channel)));
     }
 
-    /**
-     * @return whether the key has done something
-     */
-    boolean key(int key) {
-        if (panel != null) return false;
-        if (key >= KeyEvent.KEYCODE_0 && key <= KeyEvent.KEYCODE_9)
-            return digit(key - KeyEvent.KEYCODE_0);
-        if (key >= KeyEvent.KEYCODE_NUMPAD_0 && key <= KeyEvent.KEYCODE_NUMPAD_9)
-            return digit(key - KeyEvent.KEYCODE_NUMPAD_0);
-        switch (key) {
-            case KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP:
-                return zap(1);
-            case KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_DOWN:
-                return zap(-1);
-            case KeyEvent.KEYCODE_LAST_CHANNEL:
-                return live().last();
-            case KeyEvent.KEYCODE_INFO:
-                announce();
-                return true;
-            case KeyEvent.KEYCODE_GUIDE:
-                browse();
-                panel.programmes();
-                return true;
-            default:
-                return !number.text().isEmpty() || !controls.isShown() ? arrow(key) : false;
-        }
+    boolean browsing() {
+        return panel != null;
     }
 
-    /** The arrows move the focus while there are buttons on the screen. */
+    /**
+     * @param controlled whether the arrows move between the buttons on the screen
+     * @return whether the key has done something
+     */
+    boolean key(int key, boolean controlled) {
+        if (panel != null) return false;
+        int digit = Keys.digit(key);
+        if (digit >= 0) return digit(digit);
+        return (!number.text().isEmpty() || !controlled) && arrow(key);
+    }
+
     private boolean arrow(int key) {
-        boolean confirm = key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER;
-        if (confirm && !number.text().isEmpty()) {
+        if (Keys.confirms(key) && !number.text().isEmpty()) {
             enter(number.confirm());
             return true;
         }
@@ -216,6 +202,13 @@ final class LiveLayer {
                 new FrameLayout.LayoutParams(
                         width > 0 ? width : most, MATCH_PARENT, Gravity.START));
         panel.focus();
+        Spoken.pane(panel.view, screen.getString(R.string.iptv_channels_tab));
+    }
+
+    /** The same list with what is on this channel. */
+    void programmes() {
+        browse();
+        if (panel != null) panel.programmes();
     }
 
     /** Closes the list; false if there is none. */
@@ -223,6 +216,7 @@ final class LiveLayer {
         if (panel == null) return false;
         stage.removeView(panel.view);
         panel = null;
+        if (!stage.isInTouchMode()) stage.requestFocus();
         return true;
     }
 

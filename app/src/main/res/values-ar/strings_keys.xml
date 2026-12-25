@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys">المفاتيح وجهاز التحكم</string>
+    <string name="keys_help">الاختصارات</string>
+    <string name="keys_help_summary">نظرة عامة على لوحة المفاتيح وجهاز التحكم ويد اللعب والفأرة</string>
+    <string name="keys_reset">إعادة ضبط كل المفاتيح</string>
+    <string name="keys_reset_confirm">يعود كل مفتاح إلى وظيفته الأصلية.</string>
+    <string name="key_press">اضغط المفتاح المطلوب. تحتفظ الأسهم وOK والرجوع والأرقام ومستوى الصوت بوظائفها.</string>
+    <string name="key_current">الآن: %1$s</string>
+    <string name="key_none">بلا مفتاح</string>
+    <string name="key_default">الافتراضي</string>
+    <string name="key_moved">كان هذا المفتاح مخصصًا لـ «%1$s» حتى الآن.</string>
+    <string name="key_toggle">تشغيل أو إيقاف مؤقت</string>
+    <string name="key_stop">إيقاف</string>
+    <string name="key_rewind">تخطٍّ للخلف</string>
+    <string name="key_forward">تخطٍّ للأمام</string>
+    <string name="key_slower">أبطأ</string>
+    <string name="key_faster">أسرع</string>
+    <string name="key_channel_up">القناة التالية</string>
+    <string name="key_channel_down">قناة للخلف</string>
+    <string name="key_list">قائمة القنوات أو الانتظار</string>
+    <string name="key_menu">القائمة</string>
+    <string name="key_space">المسافة</string>
+    <string name="key_red">الأحمر</string>
+    <string name="key_green">الأخضر</string>
+    <string name="key_yellow">الأصفر</string>
+    <string name="key_blue">الأزرق</string>
+    <string name="keys_arrows">الأسهم: التنقل بين الأزرار. عند إخفاء عناصر التحكم يتخطى اليسار واليمين، وفي البث المباشر يغيّر الأعلى والأسفل القناة.</string>
+    <string name="keys_confirm">OK وEnter وA: اختيار أو إظهار عناصر التحكم. الضغط المطوّل للمزيد.</string>
+    <string name="keys_back">رجوع وEsc وB: إغلاق أو رجوع</string>
+    <string name="keys_digits">0–9: رقم القناة</string>
+    <string name="keys_mouse">الفأرة: تغيّر العجلة مستوى الصوت ويفتح النقر الأيمن القائمة</string>
+    <string name="position_of">%1$s من %2$s</string>
+    <string name="state_current">محدد</string>
+</resources>

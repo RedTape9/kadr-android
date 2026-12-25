@@ -90,7 +90,7 @@ final class PrivateImport {
     private void choose(Map<String, String> picked) {
         LinearLayout box = screen.box(true);
         screen.pad(box, 12, 8);
-        ScrollView scroll = new ScrollView(screen);
+        ScrollView scroll = new Scroller(screen);
         scroll.addView(box);
         AlertDialog dialog =
                 new AlertDialog.Builder(screen)

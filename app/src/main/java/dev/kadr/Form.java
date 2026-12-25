@@ -93,7 +93,7 @@ final class Form {
      * @param submit returns whether the input was valid; otherwise it marks the field
      */
     AlertDialog show(int button, BooleanSupplier submit) {
-        ScrollView scroll = new ScrollView(screen);
+        ScrollView scroll = new Scroller(screen);
         scroll.addView(fields);
         AlertDialog dialog =
                 new AlertDialog.Builder(screen)

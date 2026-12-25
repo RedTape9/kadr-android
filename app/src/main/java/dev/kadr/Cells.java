@@ -11,7 +11,7 @@ import java.util.*;
 
 /** Builds the views of the library. */
 final class Cells {
-    private static final int GONE = 0xff697070, WARNING = 0xffffd6a5, SELECTED = 0xff2b4238;
+    static final int GONE = 0xff7d8584, WARNING = 0xffffd6a5, SELECTED = 0xff2b4238;
     private final Screen screen;
     private final LibraryAdapter.Actions actions;
 
@@ -111,6 +111,8 @@ final class Cells {
         details.addView(progress, MATCH_PARENT, screen.dp(5));
         screen.flex(row, details);
         ImageButton heart = screen.icon(R.drawable.ic_heart, R.string.favorite_add, () -> {});
+        // Lets the list find the focus again after a change.
+        heart.setId(R.id.favorite);
         row.addView(heart);
         return new Cell(
                 row,
@@ -198,6 +200,7 @@ final class Cells {
         TextView title = screen.heading("", 17);
         screen.single(title);
         title.setPaddingRelative(screen.dp(18), screen.dp(12), screen.dp(18), screen.dp(4));
+        Spoken.heading(title);
         box.addView(title, MATCH_PARENT, WRAP_CONTENT);
         RecyclerView line = new RecyclerView(screen);
         line.setLayoutManager(
@@ -218,6 +221,15 @@ final class Cells {
 
     private final class Covers extends RecyclerView.Adapter<LibraryAdapter.Holder> {
         private List<Video> videos = List.of();
+
+        Covers() {
+            // Keeps the focus where it is when the shelf is filled again.
+            setHasStableIds(true);
+        }
+
+        public long getItemId(int position) {
+            return LibraryAdapter.id(videos.get(position).uri());
+        }
 
         void show(List<Video> videos) {
             this.videos = videos;

@@ -78,6 +78,7 @@ final class ChannelPanel {
             boolean active = (i == 1) == guide;
             tabs[i].setBackground(screen.tile(active ? Screen.PANEL : 0x01000000, 15));
             tabs[i].setTextColor(active ? Screen.MINT : Screen.MUTED);
+            tabs[i].setSelected(active);
         }
         if (guide) list();
     }

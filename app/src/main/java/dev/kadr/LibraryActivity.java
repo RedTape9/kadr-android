@@ -83,7 +83,7 @@ public final class LibraryActivity extends Screen {
         hint.setLineSpacing(dp(4), 1);
         pad(hint, 18, 0);
         texts.addView(hint);
-        empty = new ScrollView(this);
+        empty = new Scroller(this);
         empty.setFillViewport(true);
         empty.addView(texts);
         body.addView(empty);
@@ -133,6 +133,12 @@ public final class LibraryActivity extends Screen {
     protected void onResume() {
         super.onResume();
         refresh();
+    }
+
+    @Override
+    boolean search() {
+        if (selection.isEmpty()) header.openSearch();
+        return selection.isEmpty();
     }
 
     protected void onDestroy() {

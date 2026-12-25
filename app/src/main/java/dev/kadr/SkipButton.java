@@ -19,6 +19,7 @@ final class SkipButton extends TextView {
         setTextSize(18);
         setTextColor(Screen.WHITE);
         setGravity(Gravity.CENTER);
+        setBackground(screen.tile(0x01000000, 20));
         setOnClickListener(
                 v -> {
                     screen.jump(direction);

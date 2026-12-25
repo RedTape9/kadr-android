@@ -86,6 +86,7 @@ final class PlaybackMenu extends PlayerMenu {
                         screen.statistics::toggle));
         rows.add(row(R.string.kids_mode, new KidsMenu(screen)::show));
         rows.add(row(R.string.gestures_menu, this::gestures));
+        rows.add(row(R.string.keys_help, () -> KeyDialogs.help(screen)));
         choose(text(R.string.playback), rows);
     }
 

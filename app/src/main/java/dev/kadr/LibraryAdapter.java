@@ -86,6 +86,10 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
                 item instanceof Video video
                         ? video.uri()
                         : item instanceof Shelf shelf ? "shelf " + shelf.title() : item.toString();
+        return id(key);
+    }
+
+    static long id(String key) {
         // Two halves, because 32 bits are too few to tell thousands of addresses apart.
         return (long) key.hashCode() << 32 | new StringBuilder(key).reverse().toString().hashCode() & 0xffffffffL;
     }

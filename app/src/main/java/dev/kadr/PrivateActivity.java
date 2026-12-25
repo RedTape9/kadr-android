@@ -36,7 +36,7 @@ public final class PrivateActivity extends Screen {
         flex(header, title);
         root.addView(header, MATCH_PARENT, WRAP_CONTENT);
         LinearLayout page = box(true);
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = new Scroller(this);
         rows = box(true);
         rows.setGravity(Gravity.TOP);
         pad(rows, 8, 0);
