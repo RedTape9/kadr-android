@@ -2,7 +2,7 @@ package dev.kadr;
 
 import java.util.*;
 
-/** Moves sound or subtitles against the picture. */
+/** Moves sound against the picture. */
 final class DelayMenu extends PlayerMenu {
     private static final int[] STEPS = {-500, -100, -50, 0, 50, 100, 500};
 
@@ -10,9 +10,9 @@ final class DelayMenu extends PlayerMenu {
         super(screen);
     }
 
-    void show(boolean subtitle) {
+    void show() {
         PlaybackPreferences preferences = service().preferences;
-        long current = subtitle ? engine().subtitleDelay() : preferences.audioDelay();
+        long current = preferences.audioDelay();
         List<Row> rows = new ArrayList<>();
         for (int step : STEPS)
             rows.add(
@@ -22,11 +22,8 @@ final class DelayMenu extends PlayerMenu {
                                     : Texts.milliseconds(screen, step),
                             () -> {
                                 long target = step == 0 ? 0 : current + step;
-                                boolean ok =
-                                        subtitle
-                                                ? preferences.chooseSubtitleDelay(target)
-                                                : preferences.chooseAudioDelay(target);
-                                if (ok) screen.message(Texts.milliseconds(screen, target));
+                                if (preferences.chooseAudioDelay(target))
+                                    screen.message(Texts.milliseconds(screen, target));
                             }));
         choose(text(R.string.delay, Texts.milliseconds(screen, current)), rows);
     }

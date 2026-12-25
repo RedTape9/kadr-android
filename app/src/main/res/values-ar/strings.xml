@@ -112,7 +112,6 @@
     <string name="equalizer">معادل الصوت</string>
     <string name="subtitles">الترجمة</string>
     <string name="subtitles_open">فتح ملف ترجمة</string>
-    <string name="subtitles_delay">مزامنة الترجمة</string>
     <string name="subtitles_added">أُضيفت الترجمة</string>
     <string name="subtitles_failed">تعذّر إرفاق الترجمة</string>
     <string name="subtitles_unreadable">تعذّر فتح الترجمة. الحد الأقصى للحجم: 8\u00A0م.ب.</string>

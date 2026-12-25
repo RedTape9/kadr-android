@@ -38,6 +38,7 @@ public final class PlayerActivity extends Screen {
     private SkipButton[] skipButtons;
     private boolean locked, bound, started, dragging, restored, pending = true;
     private PlayerMenus menus;
+    CaptionView subtitles;
     PlayerPanel panel;
     private SmallWindow window;
     private FrameRate rate;
@@ -79,6 +80,8 @@ public final class PlayerActivity extends Screen {
         stage.setBackgroundColor(0xff000000);
         surface = new FrameLayout(this);
         stage.addView(surface);
+        subtitles = new CaptionView(this);
+        stage.addView(subtitles);
         controls = new FrameLayout(this);
         controls.setBackgroundColor(SHADE);
         safeArea(controls);
@@ -130,6 +133,7 @@ public final class PlayerActivity extends Screen {
         // Starts again as soon as the lock screen is gone.
         if (app().lock.locked()) return;
         service.engine.attach(surface);
+        subtitles.follow(service.captions);
         service.engine.findRenderers(true);
         if (!pending) return;
         pending = false;
@@ -154,7 +158,7 @@ public final class PlayerActivity extends Screen {
             }
         } else if (!resume || session.current() == null) {
             service.live.stop();
-            if (app().library.get(uri) == null) app().library.add(uri, "");
+            if (app().library.get(uri) == null) app().library.visit(java.util.Map.of(uri, ""));
             session.start(queue(uri), uri);
         }
         startForegroundService(new Intent(this, PlaybackService.class));
@@ -202,6 +206,7 @@ public final class PlayerActivity extends Screen {
         started = false;
         handler.removeCallbacks(update);
         if (service != null) {
+            subtitles.follow(null);
             if (service.secret() && !isChangingConfigurations()) {
                 // Nothing private goes on out of sight.
                 service.stopPlayback();
@@ -295,6 +300,7 @@ public final class PlayerActivity extends Screen {
     /** The controls make room for a panel. */
     void panelChanged() {
         controls.setVisibility(panel.open() || locked ? View.GONE : View.VISIBLE);
+        if (!panel.open()) menus.subtitles.closed();
         render();
         hideLater();
     }
@@ -350,6 +356,10 @@ public final class PlayerActivity extends Screen {
     @SuppressWarnings({"deprecation", "MissingSuperCall"})
     public void onBackPressed() {
         if (kept(KidsPreferences.LOCK_BACK)) return;
+        if (subtitles != null && subtitles.moving()) {
+            subtitles.endMoving();
+            return;
+        }
         if (layer != null && layer.back()) return;
         if (panel != null && panel.open()) panel.close();
         else leave();
@@ -644,6 +654,10 @@ public final class PlayerActivity extends Screen {
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
         speed.setText(Texts.speed(this, engine.speed()));
+        subtitles.ratio(ratio(engine));
+        // The controls and panels must not lie above the text.
+        subtitles.free(
+                panel.open() ? panel.getChildAt(0) : controls.isShown() && !locked ? footer : null);
         cast.update();
         long length = engine.duration(), time = Math.max(0, engine.position());
         if (!dragging) {
@@ -662,6 +676,12 @@ public final class PlayerActivity extends Screen {
                                                 / length));
             seek.setProgress(length > 0 ? (int) (time * 10000 / length) : 0);
         }
+    }
+
+    private static float ratio(MediaEngine engine) {
+        for (Track track : engine.tracks(Track.Kind.VIDEO))
+            if (track.height() > 0) return (float) track.width() / track.height();
+        return 0;
     }
 
     public boolean onKeyDown(int key, KeyEvent e) {
@@ -687,9 +707,6 @@ public final class PlayerActivity extends Screen {
 
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == SubtitleMenu.FILE
-                && result == RESULT_OK
-                && data != null
-                && data.getData() != null) menus.subtitles.add(data.getData());
+        if (result == RESULT_OK) menus.subtitles.result(request, data);
     }
 }

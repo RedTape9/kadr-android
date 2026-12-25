@@ -51,11 +51,16 @@ final class FrameRate {
 
     private void ask(float frames, Surface now) {
         float usable = RefreshRate.known(frames) ? frames : 0;
+        if (Build.VERSION.SDK_INT >= 30 && (now == null || !now.isValid())) {
+            // The next surface knows nothing of the wish, even if it is the same object.
+            surface = null;
+            return;
+        }
         if (usable == asked && now == surface) return;
         asked = usable;
         surface = now;
         if (Build.VERSION.SDK_INT < 30) mode(usable);
-        else if (now != null && now.isValid()) wish(now, usable);
+        else wish(now, usable);
     }
 
     @SuppressLint("NewApi") // Checked by the caller; lint does not follow it.

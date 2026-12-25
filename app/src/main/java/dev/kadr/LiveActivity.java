@@ -417,7 +417,7 @@ public final class LiveActivity extends Screen {
 
     @Override
     public boolean onKeyDown(int key, KeyEvent event) {
-        if (app().keys.command(key) != Command.GUIDE) return super.onKeyDown(key, event);
+        if (app().bindings.command(key) != Command.GUIDE) return super.onKeyDown(key, event);
         guide();
         return true;
     }

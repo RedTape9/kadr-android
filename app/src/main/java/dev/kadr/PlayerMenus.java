@@ -7,14 +7,14 @@ final class PlayerMenus {
     final CaptureMenu capture;
     final PlaybackMenu playback;
     final SoundMenu sound;
-    final SubtitleMenu subtitles;
+    final CaptionMenu subtitles;
     final PictureMenu picture;
 
     PlayerMenus(PlayerActivity screen) {
         capture = new CaptureMenu(screen);
         playback = new PlaybackMenu(screen, capture);
         sound = new SoundMenu(screen);
-        subtitles = new SubtitleMenu(screen);
+        subtitles = new CaptionMenu(screen);
         picture = new PictureMenu(screen);
     }
 

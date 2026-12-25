@@ -34,6 +34,14 @@ interface VideoEngine extends MediaEngine {
     void resized();
 
     /**
+     * The look of text tracks inside the video, as far as the engine can do it. Takes effect when
+     * media is loaded the next time.
+     *
+     * @param encoding of tracks that do not name one, or empty
+     */
+    void captions(CaptionStyle style, String encoding);
+
+    /**
      * Reads the current frame in the given size, without subtitles.
      *
      * @param result gets null if there is no picture to read

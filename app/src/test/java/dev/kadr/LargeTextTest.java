@@ -59,6 +59,24 @@ public class LargeTextTest extends Layouts {
     }
 
     @Test
+    public void historyAndTitlesAreComplete() throws Exception {
+        app.library.add("https://a.example/1", "Dark S01E01.mkv");
+        app.library.add("https://a.example/2", "Dark S01E02.mkv");
+        layout(start(HistoryActivity.class), 360, 720, "large-history-empty");
+        app.library.progress("https://a.example/1", 65_000, 5_400_000);
+        layout(start(HistoryActivity.class), 360, 720, "large-history");
+        WorkActivity work =
+                Robolectric.buildActivity(
+                                WorkActivity.class,
+                                new Intent().putExtra("video", "https://a.example/1"))
+                        .setup()
+                        .get();
+        layout(work, 360, 1200, "large-title");
+        click(work, R.string.more);
+        dialog("title-menu");
+    }
+
+    @Test
     public void settingsAreComplete() throws Exception {
         SettingsActivity screen = start(SettingsActivity.class);
         layout(screen, 360, 1600, "large-settings");

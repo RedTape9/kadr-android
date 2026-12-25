@@ -130,6 +130,11 @@ public final class PlaybackPreferences implements Session.Rules {
         remember(choices -> choices.withScale(value));
     }
 
+    /** Whether a track was picked for the current video. */
+    public boolean chosen(Track.Kind kind) {
+        return (kind == Track.Kind.AUDIO ? own.audio() : own.subtitle()) != null;
+    }
+
     public void chooseAudioTrack(int id) {
         audio = null;
         target.audioTrack(id);
@@ -170,7 +175,9 @@ public final class PlaybackPreferences implements Session.Rules {
 
     private void remember(UnaryOperator<VideoChoices> change) {
         own = change.apply(own);
-        if (current != null && settings.get(Preferences.REMEMBER))
+        if (current != null
+                && settings.get(Preferences.REMEMBER)
+                && !settings.get(HistoryPreferences.INCOGNITO))
             remembered.put(current, change.apply(remembered.get(current)));
     }
 }

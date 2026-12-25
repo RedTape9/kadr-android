@@ -26,7 +26,7 @@ final class PlayerKeys {
             screen.tap();
             return true;
         }
-        Command command = screen.app().keys.command(key);
+        Command command = screen.app().bindings.command(key);
         LiveLayer live = screen.live();
         if (command != null) return repeated && !command.repeats() || run(command, live);
         if (live != null && live.key(key, screen.controlled())) return true;

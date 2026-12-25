@@ -42,6 +42,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     VideoEngine engine;
     Session session;
     PlaybackPreferences preferences;
+    CaptionControl captions;
     Tuning tuning;
     Episodes episodes;
     final KidsMode kids = new KidsMode();
@@ -77,8 +78,27 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     }
 
     Decoder decoder() {
-        boolean helped = automatic() && rescue.software(session.current());
+        boolean helped = automatic() && rescue.software(name());
         return helped ? Decoder.SOFTWARE : preferences.decoder();
+    }
+
+    /** A choice of the user is a fresh start for the hardware too. */
+    void choose(Decoder decoder) {
+        preferences.chooseDecoder(decoder);
+        rescue.forget(null);
+        reopen();
+    }
+
+    /** Addresses of live TV may be different every time. */
+    private String name() {
+        String uri = session.current();
+        return uri == null ? null : live.name(uri);
+    }
+
+    /** Sources of live TV may need a new address for this. */
+    private void reopen() {
+        if (live.active()) live.restart();
+        else reload();
     }
 
     private boolean automatic() {
@@ -89,14 +109,14 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     private boolean recover() {
         Failure failure = session.failure();
         boolean allowed = automatic() && hardware();
-        if (failure == null || !rescue.failed(session.current(), failure, allowed)) return false;
+        if (failure == null || !rescue.failed(name(), failure, allowed)) return false;
         restart();
         return true;
     }
 
     private void restart() {
         Toast.makeText(this, R.string.decoder_switched, Toast.LENGTH_LONG).show();
-        reload();
+        reopen();
         changed();
     }
 
@@ -112,7 +132,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                         .map(found -> found.decodedVideo() + found.displayedPictures())
                         .orElse(1);
         boolean allowed = automatic() && hardware();
-        if (rescue.blind(session.current(), visible, pictures, allowed, now)) restart();
+        if (rescue.blind(name(), visible, pictures, engine.position(), allowed, now)) restart();
     }
 
     MediaOptions opened() {
@@ -132,6 +152,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                 translate();
                 if (session == null) return;
                 session.attempts(settings.get(Preferences.RECONNECT));
+                captions.restyle(false);
                 delayFor(audioDevice());
                 boolean reload = tuning.apply() || !options().equals(opened);
                 if (reload) reload();
@@ -255,6 +276,9 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                             app().remembered,
                             new EngineTarget(engine),
                             address -> live.name(address));
+            captions =
+                    new CaptionControl(
+                            app(), engine, preferences, address -> live.name(address));
             session =
                     new Session(
                             library,
@@ -262,10 +286,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                                     engine, app().network, library, this, preferences::resumes),
                             this::requestFocus,
                             uri -> {
-                                rescue.forget(uri);
+                                rescue.forget(live.name(uri));
                                 return opened = options();
                             },
-                            preferences);
+                            captions);
             live = new LiveTv(this, app().iptv, session, shifted, handler, this::changed);
             session.attempts(settings.get(Preferences.RECONNECT));
             session.allowance(kids);
@@ -297,7 +321,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                     session.tick(SystemClock.elapsedRealtime());
                     episodes.tick(SystemClock.elapsedRealtime());
                     live.check(SystemClock.elapsedRealtime());
-                    if (engine.playing()) preferences.playing();
+                    if (engine.playing()) {
+                        preferences.playing();
+                        captions.playing();
+                    }
                     watchPicture(SystemClock.elapsedRealtime());
                     if (!state().equals(shown)) changed();
                     if (++ticks % 40 == 0 && engine.playing()) {
@@ -414,7 +441,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                     handler.post(
                             () -> {
                                 session.diagnosed(uri, cause);
-                                recover();
+                                // What has run before was lost on the way, not in the decoder.
+                                if (!session.played()) recover();
                             });
                 });
     }
@@ -540,6 +568,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         if (network != null) network.stop();
         if (route != null) route.stop();
         if (live != null) live.stop();
+        if (captions != null) captions.close();
         if (session != null) session.checkpoint();
         if (engine != null) engine.release();
         if (wake.isHeld()) wake.release();

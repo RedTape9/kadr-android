@@ -112,10 +112,7 @@ final class PlaybackMenu extends PlayerMenu {
                     new Row(
                             (decoder == service().preferences.decoder() ? "✓  " : "")
                                     + Texts.decoder(screen, decoder),
-                            () -> {
-                                service().preferences.chooseDecoder(decoder);
-                                service().reload();
-                            }));
+                            () -> service().choose(decoder)));
         choose(text(R.string.decoder), rows);
     }
 

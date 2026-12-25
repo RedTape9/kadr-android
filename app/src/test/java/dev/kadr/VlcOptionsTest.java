@@ -55,6 +55,27 @@ public class VlcOptionsTest {
     }
 
     @Test
+    public void captionStylesBecomeOptionsOnlyWhereTheyDiffer() {
+        assertEquals(List.of(), VlcOptions.captions(CaptionStyle.DEFAULT, ""));
+        CaptionStyle style =
+                new CaptionStyle("serif", 150, 0xffff00, 50, true, 0, 0xff, 0, 0, 100, 90);
+        assertEquals(
+                List.of(
+                        "--subsdec-encoding=windows-1251",
+                        "--sub-text-scale=150",
+                        "--freetype-color=16776960",
+                        "--freetype-opacity=128",
+                        "--freetype-bold",
+                        "--freetype-outline-thickness=0",
+                        "--freetype-outline-color=255",
+                        "--freetype-shadow-opacity=0",
+                        "--freetype-background-opacity=255",
+                        "--freetype-background-color=0",
+                        "--freetype-font=serif"),
+                VlcOptions.captions(style, "windows-1251"));
+    }
+
+    @Test
     public void loginsOfSharesAreOptionsAndNeverPartOfTheAddress() {
         Login login = new Login("HOME\\anna", "a b:@/");
         assertEquals(

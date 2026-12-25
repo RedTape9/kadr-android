@@ -163,6 +163,7 @@ final class LibraryHeader {
                     case LIST -> R.drawable.ic_list;
                     case GRID -> R.drawable.ic_grid;
                     case FOLDERS -> R.drawable.ic_folders;
+                    case POSTERS -> R.drawable.ic_library;
                 });
     }
 

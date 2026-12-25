@@ -99,7 +99,6 @@
     <string name="equalizer">Equalizer</string>
     <string name="subtitles">Untertitel</string>
     <string name="subtitles_open">Untertiteldatei öffnen</string>
-    <string name="subtitles_delay">Untertitel synchronisieren</string>
     <string name="subtitles_added">Untertitel hinzugefügt</string>
     <string name="subtitles_failed">Untertitel konnten nicht eingebunden werden</string>
     <string name="subtitles_unreadable">Untertitel konnten nicht geöffnet werden. Maximal 8\u00A0MB.</string>

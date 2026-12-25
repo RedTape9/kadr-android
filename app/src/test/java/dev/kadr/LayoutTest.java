@@ -111,6 +111,80 @@ public class LayoutTest extends Layouts {
     }
 
     @Test
+    public void titleScreensFitOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        app.library.add("content://test/1", "Dark S01E01.mkv");
+        app.library.add("content://test/2", "Dark S01E02.mkv");
+        app.library.add("content://test/3", "Film (1999).mkv");
+        app.library.progress("content://test/1", 65_000, 3_000_000);
+        app.settings.set(LibraryPreferences.VIEW, LibraryPreferences.View.POSTERS);
+        layout(library(), 320, 900, "library-titles");
+        for (String uri : List.of("content://test/1", "content://test/3")) {
+            Titles titles = app.metadata.titles();
+            Titles.Title title =
+                    titles.find(titles.key(app.library.get(uri)), app.library.list("", false));
+            if (uri.endsWith("3"))
+                app.metadata.choose(
+                        title,
+                        new MediaWork(
+                                new MediaWork.Ref(
+                                        MediaWork.Origin.TMDB, MediaWork.Kind.MOVIE, "1"),
+                                "Film",
+                                "",
+                                1999,
+                                "Ein Film. ".repeat(12).trim(),
+                                7.25,
+                                List.of("Drama"),
+                                List.of("A B", "C D"),
+                                "",
+                                "https://www.youtube.com/watch?v=abcdef",
+                                1,
+                                ""),
+                        -1,
+                        -1);
+            Intent intent = new Intent().putExtra("video", uri);
+            WorkActivity screen =
+                    Robolectric.buildActivity(WorkActivity.class, intent).setup().get();
+            layout(screen, 320, 700, "title-" + uri.charAt(uri.length() - 1));
+            click(screen, R.string.more);
+            layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-title-menu");
+            ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null, 0, 0);
+            layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-title-correct");
+        }
+    }
+
+    @Test
+    public void onlineServicesExplainThemselvesOnSmallPhone() throws Exception {
+        SettingsActivity screen = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        for (SettingsEntry service : OnlineSettings.page().children)
+            for (SettingsEntry entry : service.children) {
+                AlertDialog before = ShadowAlertDialog.getLatestAlertDialog();
+                entry.open(screen);
+                AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+                if (dialog != before)
+                    layout(
+                            dialog,
+                            "dialog-" + screen.getResources().getResourceEntryName(entry.title));
+            }
+    }
+
+    @Test
+    public void historyFitsOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        HistoryActivity screen =
+                Robolectric.buildActivity(HistoryActivity.class).setup().get();
+        layout(screen, 320, 568, "history-empty");
+        app.library.add("content://test/1", "Dark S01E01.mkv");
+        app.library.add("content://test/2", "Film (1999).mkv");
+        app.library.progress("content://test/1", 65_000, 3_000_000);
+        app.library.progress("content://test/2", 3_000_000, 3_000_000);
+        screen = Robolectric.buildActivity(HistoryActivity.class).setup().get();
+        layout(screen, 320, 568, "history");
+        app.settings.set(HistoryPreferences.INCOGNITO, true);
+        layout(library(), 320, 700, "library-incognito");
+    }
+
+    @Test
     public void backupDialogsFitOnSmallPhone() throws Exception {
         Kadr app = (Kadr) RuntimeEnvironment.getApplication();
         app.library.add("https://h.example/a?token=1", "A");
@@ -302,6 +376,46 @@ public class LayoutTest extends Layouts {
                 }
             }
             screen.onBackPressed();
+        }
+    }
+
+    @Test
+    public void captionMenusFitOnNarrowPhone() throws Exception {
+        Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+        FakeVideoEngine[] engine = new FakeVideoEngine[1];
+        app.engines = (context, listener) -> engine[0] = new FakeVideoEngine(listener);
+        PlaybackService service = Robolectric.setupService(PlaybackService.class);
+        shadowOf(app)
+                .setComponentNameAndServiceForBindService(
+                        new ComponentName(app, PlaybackService.class),
+                        service.onBind(new Intent()));
+        PlayerActivity player = player();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+        engine[0].advance(100);
+        CaptionDeck.Source file =
+                CaptionFiles.borrow(
+                        app,
+                        "a.srt",
+                        "",
+                        "1\n00:00:00,000 --> 00:00:50,000\nHallo <i>Welt</i>\nQuäntchen".getBytes("UTF-8"));
+        service.captions.add(service.captions.video(), file);
+        service.captions.choose(CaptionDeck.SECOND, file);
+        Views.until(() -> !service.captions.now(CaptionDeck.FIRST).isEmpty());
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+        layout(player, 600, 270, "captions");
+        click(player, R.string.subtitles);
+        layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-captions");
+        new CaptionSync(player).show();
+        ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null, 0, 0);
+        layout(player, 320, 568, "captions-sync");
+        layout(player, 600, 270, "captions-sync-landscape");
+        app.settings.set(CaptionStyle.BACKGROUND, 60);
+        app.settings.set(CaptionStyle.COLOR, 0xffff00);
+        new CaptionStyles(player, null).show();
+        for (int[] size : new int[][] {{320, 568}, {600, 270}}) {
+            layout(player, size[0], size[1], "captions-style-" + size[0]);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+            layout(player, size[0], size[1], "captions-style-" + size[0]);
         }
     }
 

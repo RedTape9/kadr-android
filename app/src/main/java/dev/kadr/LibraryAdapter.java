@@ -21,6 +21,10 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
         void hold(Catalog.Directory directory);
 
         boolean selected(String uri);
+
+        void open(Titles.Title title);
+
+        void hold(Titles.Title title);
     }
 
     /**
@@ -31,7 +35,7 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
     /** Leads back to the parent of a folder. */
     record Up(Catalog.Place parent, String name) {}
 
-    private static final int SHELF = 0, UP = 1, DIRECTORY = 2, ROW = 3, TILE = 4;
+    private static final int SHELF = 0, UP = 1, DIRECTORY = 2, ROW = 3, TILE = 4, POSTER = 5;
 
     static final class Holder extends RecyclerView.ViewHolder {
         final Cell cell;
@@ -46,7 +50,8 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
     private final RecyclerView.RecycledViewPool covers = new RecyclerView.RecycledViewPool();
     private List<Object> items = List.of();
     private boolean tiles;
-    private int columns = 1;
+    private int columns = 1, width;
+    private GridLayoutManager layout;
 
     LibraryAdapter(Screen screen, Actions actions) {
         cells = new Cells(screen, actions);
@@ -55,12 +60,14 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
 
     /** One column for everything but tiles. */
     GridLayoutManager layout(Screen screen) {
-        columns = Math.max(2, Navigation.contentWidth(screen) / 176);
-        GridLayoutManager layout = new GridLayoutManager(screen, columns);
+        width = Navigation.contentWidth(screen);
+        columns = Math.max(2, width / 176);
+        layout = new GridLayoutManager(screen, columns);
         layout.setSpanSizeLookup(
                 new GridLayoutManager.SpanSizeLookup() {
                     public int getSpanSize(int position) {
-                        return getItemViewType(position) == TILE ? 1 : columns;
+                        int type = getItemViewType(position);
+                        return type == TILE || type == POSTER ? 1 : columns;
                     }
                 });
         return layout;
@@ -69,6 +76,9 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
     void show(List<Object> items, boolean tiles) {
         this.items = items;
         this.tiles = tiles;
+        boolean posters = items.stream().anyMatch(item -> item instanceof Titles.Title);
+        columns = Math.max(2, width / (posters ? 132 : 176));
+        layout.setSpanCount(columns);
         notifyDataSetChanged();
     }
 
@@ -85,7 +95,11 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
         String key =
                 item instanceof Video video
                         ? video.uri()
-                        : item instanceof Shelf shelf ? "shelf " + shelf.title() : item.toString();
+                        : item instanceof Titles.Title title
+                                ? "title " + title.key()
+                                : item instanceof Shelf shelf
+                                        ? "shelf " + shelf.title()
+                                        : item.toString();
         return id(key);
     }
 
@@ -97,6 +111,7 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
     public int getItemViewType(int position) {
         Object item = items.get(position);
         if (item instanceof Shelf) return SHELF;
+        if (item instanceof Titles.Title) return POSTER;
         if (item instanceof Up) return UP;
         if (item instanceof Catalog.Directory) return DIRECTORY;
         return tiles ? TILE : ROW;
@@ -109,6 +124,7 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
                     case UP -> cells.up();
                     case DIRECTORY -> cells.directory();
                     case TILE -> cells.tile();
+                    case POSTER -> cells.poster();
                     default -> cells.row();
                 };
         return new Holder(cell);

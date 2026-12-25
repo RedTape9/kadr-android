@@ -300,7 +300,7 @@ public final class NetworkActivity extends Screen {
     }
 
     private void play(String address, Map<String, String> videos) {
-        app().library.add(address, videos.get(address));
+        app().library.visit(Map.of(address, videos.get(address)));
         network.remember(videos);
         app().queue = new ArrayList<>(videos.keySet());
         startActivity(new Intent(this, PlayerActivity.class).setData(Uri.parse(address)));
@@ -322,7 +322,7 @@ public final class NetworkActivity extends Screen {
         actions.put(
                 R.string.watch_from_start,
                 () -> {
-                    app().library.add(address, entry.title());
+                    app().library.visit(Map.of(address, entry.title()));
                     app().library.progress(address, 0, entry.duration());
                     play(address, videos);
                 });

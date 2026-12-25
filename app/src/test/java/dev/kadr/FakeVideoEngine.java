@@ -11,8 +11,17 @@ class FakeVideoEngine extends FakeEngine implements VideoEngine {
     Bitmap frame;
     android.view.Surface surface;
 
+    CaptionStyle captions = CaptionStyle.DEFAULT;
+    String encoding = "";
+
     FakeVideoEngine(Listener listener) {
         super(listener);
+    }
+
+    @Override
+    public void captions(CaptionStyle style, String encoding) {
+        captions = style;
+        this.encoding = encoding;
     }
 
     @Override

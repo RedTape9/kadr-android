@@ -203,6 +203,7 @@ final class LiveTv {
         }
         if (wanted.live() || wanted.fresh() || !iptv.settings.get(Preferences.RESUME)) open(0);
         else resume(wanted);
+        if (iptv.settings.get(HistoryPreferences.INCOGNITO)) return;
         iptv.lists(
                 lists -> {
                     lists.watched(wanted.entry(), System.currentTimeMillis());
@@ -279,6 +280,7 @@ final class LiveTv {
     /** Remembers how far a film or programme has been watched. */
     private void save() {
         if (!opened || !active() || channel()) return;
+        if (iptv.settings.get(HistoryPreferences.INCOGNITO)) return;
         long duration = engine.duration();
         long position = session.ended() ? duration : reached;
         if (duration <= 0) return;

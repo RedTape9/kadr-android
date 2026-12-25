@@ -88,7 +88,7 @@ abstract class Screen extends Activity {
 
     @Override
     public boolean onKeyDown(int key, KeyEvent event) {
-        Command command = app().keys.command(key);
+        Command command = app().bindings.command(key);
         if (command == Command.HELP) {
             KeyDialogs.help(this);
             return true;
@@ -129,6 +129,17 @@ abstract class Screen extends Activity {
     void play(String uri, List<String> queue) {
         app().queue = queue;
         startActivity(new Intent(this, PlayerActivity.class).setData(Uri.parse(uri)));
+    }
+
+    /** Shows a page in another app. */
+    void browse(String address) {
+        try {
+            startActivity(
+                    new Intent(Intent.ACTION_VIEW, Uri.parse(address))
+                            .addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (android.content.ActivityNotFoundException none) {
+            toast(address);
+        }
     }
 
     int dp(int value) {

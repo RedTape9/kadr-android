@@ -9,6 +9,28 @@ import java.util.HashMap;
 public class DecoderRescueTest {
     private final DecoderRescue rescue = new DecoderRescue();
 
+    private long now, position;
+
+    /** Looks as often as the player does while the sound goes on. */
+    private boolean blind(boolean visible, int pictures, boolean hardware, long until) {
+        boolean found = false;
+        while (!found && now < until) {
+            now = Math.min(until, now + 250);
+            position += 250;
+            found = rescue.blind("a", visible, pictures, position, hardware, now);
+        }
+        return found;
+    }
+
+    @Test
+    public void aStreamThatStandsStillIsNotTheDecodersFault() {
+        assertFalse(blind(true, 0, true, 3000));
+        while (now < 60_000)
+            assertFalse(rescue.blind("a", true, 0, position, true, now += 250));
+        assertFalse("Waits anew", blind(true, 0, true, now + 7500));
+        assertTrue(blind(true, 0, true, now + 1000));
+    }
+
     @Test
     public void aFailureIsAnsweredWithSoftwareOnce() {
         assertTrue(rescue.failed("a", Failure.FORMAT, true));
@@ -27,19 +49,19 @@ public class DecoderRescueTest {
 
     @Test
     public void soundWithoutPicturesIsAFailureToo() {
-        assertFalse(rescue.blind("a", true, 0, true, 1000));
-        assertFalse(rescue.blind("a", true, 0, true, 8999));
-        assertTrue(rescue.blind("a", true, 0, true, 9000));
+        assertFalse(blind(true, 0, true, 250));
+        assertFalse(blind(true, 0, true, 8249));
+        assertTrue(blind(true, 0, true, 8250));
         assertTrue(rescue.software("a"));
     }
 
     @Test
     public void pausesAndPicturesStartTheWaitAnew() {
-        rescue.blind("a", true, 0, true, 0);
-        assertFalse(rescue.blind("a", false, 0, true, 7000));
-        assertFalse(rescue.blind("a", true, 0, true, 9000));
-        assertFalse(rescue.blind("a", true, 3, true, 16_999));
-        assertFalse(rescue.blind("a", true, 0, false, 40_000));
+        blind(true, 0, true, 0);
+        assertFalse(blind(false, 0, true, 7000));
+        assertFalse(blind(true, 0, true, 9000));
+        assertFalse(blind(true, 3, true, 16_999));
+        assertFalse(blind(true, 0, false, 40_000));
         assertFalse(rescue.software("a"));
     }
 

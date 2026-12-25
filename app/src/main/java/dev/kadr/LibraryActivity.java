@@ -19,6 +19,7 @@ public final class LibraryActivity extends Screen {
     private static final String FILTER = "filter", FOLDER = "folder", PATH = "path";
     private final Set<String> selection = new LinkedHashSet<>();
     private final Runnable synced = this::synced;
+    private final Runnable recognized = this::refresh;
     private Library library;
     private Catalog catalog;
     private Filter filter = Filter.NONE;
@@ -32,7 +33,7 @@ public final class LibraryActivity extends Screen {
     private SwipeRefreshLayout pull;
     private RecyclerView list;
     private ScrollView empty;
-    private TextView title, hint;
+    private TextView title, hint, incognito;
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -44,10 +45,23 @@ public final class LibraryActivity extends Screen {
         restore(state);
         LinearLayout root = box(true);
         header = new LibraryHeader(this, root, new HeaderActions());
+        incognito = heading(getString(R.string.incognito_on), 14);
+        incognito.setTextColor(MINT);
+        incognito.setMinHeight(dp(48));
+        incognito.setFocusable(true);
+        incognito.setBackground(tile(PANEL, 0));
+        pad(incognito, 16, 6);
+        incognito.setOnClickListener(
+                v -> {
+                    app().settings.set(HistoryPreferences.INCOGNITO, false);
+                    refresh();
+                });
+        root.addView(incognito, MATCH_PARENT, WRAP_CONTENT);
         flex(root, body());
         root.addView(actions(), MATCH_PARENT, WRAP_CONTENT);
         setContentView(Navigation.frame(this, Destination.LIBRARY, root));
         app().sync.listen(synced);
+        app().metadata.listen(recognized);
         library.whenReady(this::refresh);
         app().sync.start();
         if (state == null) LastChannel.start(this);
@@ -145,6 +159,7 @@ public final class LibraryActivity extends Screen {
 
     protected void onDestroy() {
         app().sync.unlisten(synced);
+        app().metadata.unlisten(recognized);
         imports.close();
         playlists.close();
         super.onDestroy();
@@ -170,6 +185,8 @@ public final class LibraryActivity extends Screen {
 
     void refresh() {
         selection.removeIf(uri -> library.get(uri) == null);
+        incognito.setVisibility(
+                app().settings.get(HistoryPreferences.INCOGNITO) ? View.VISIBLE : View.GONE);
         String query = header.search.getText().toString().trim();
         LibraryPreferences.View mode = mode();
         List<Video> found =
@@ -182,7 +199,9 @@ public final class LibraryActivity extends Screen {
         if (mode == LibraryPreferences.View.FOLDERS && query.isEmpty()) folders(items, found);
         else visible = found;
         if (query.isEmpty() && filter.equals(Filter.NONE) && !isInside()) shelves(items);
-        items.addAll(visible);
+        if (mode == LibraryPreferences.View.POSTERS)
+            items.addAll(app().metadata.titles().group(visible));
+        else items.addAll(visible);
         rows.show(items, mode == LibraryPreferences.View.GRID);
         header.show(filter, mode, selection.size(), allStarred());
         title.setText(
@@ -284,6 +303,18 @@ public final class LibraryActivity extends Screen {
             if (!directory.place().path().isEmpty()) return;
             MediaFolder folder = app().files.folder(directory.place().folder());
             if (folder != null) dialogs.leave(folder);
+        }
+
+        public void open(Titles.Title title) {
+            if (selection.isEmpty()) WorkActivity.open(LibraryActivity.this, title);
+            else hold(title);
+        }
+
+        public void hold(Titles.Title title) {
+            List<String> uris = new ArrayList<>();
+            for (Titles.Part part : title.parts()) uris.add(part.video().uri());
+            if (!selection.removeAll(uris)) selection.addAll(uris);
+            refresh();
         }
 
         public boolean selected(String uri) {

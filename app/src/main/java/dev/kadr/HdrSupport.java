@@ -52,13 +52,37 @@ final class HdrSupport {
         Set<String> names = new HashSet<>();
         if (type.equalsIgnoreCase(MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION))
             names.add("Dolby Vision");
-        if (!type.equalsIgnoreCase(MediaFormat.MIMETYPE_VIDEO_HEVC)) return names;
-        for (CodecProfileLevel level : codec.getCapabilitiesForType(type).profileLevels) {
-            if (level.profile == CodecProfileLevel.HEVCProfileMain10HDR10) names.add("HDR10");
-            if (level.profile == CodecProfileLevel.HEVCProfileMain10HDR10Plus)
-                names.add("HDR10+");
-        }
+        for (CodecProfileLevel level : codec.getCapabilitiesForType(type).profileLevels)
+            names.add(format(type.toLowerCase(Locale.ROOT), level.profile));
+        names.remove("");
         return names;
+    }
+
+    /** HLG has no profile of its own, so nothing is known about it. */
+    private static String format(String type, int profile) {
+        return switch (type) {
+            case MediaFormat.MIMETYPE_VIDEO_HEVC ->
+                    switch (profile) {
+                        case CodecProfileLevel.HEVCProfileMain10HDR10 -> "HDR10";
+                        case CodecProfileLevel.HEVCProfileMain10HDR10Plus -> "HDR10+";
+                        default -> "";
+                    };
+            case MediaFormat.MIMETYPE_VIDEO_VP9 ->
+                    switch (profile) {
+                        case CodecProfileLevel.VP9Profile2HDR,
+                                CodecProfileLevel.VP9Profile3HDR -> "HDR10";
+                        case CodecProfileLevel.VP9Profile2HDR10Plus,
+                                CodecProfileLevel.VP9Profile3HDR10Plus -> "HDR10+";
+                        default -> "";
+                    };
+            case MediaFormat.MIMETYPE_VIDEO_AV1 ->
+                    switch (profile) {
+                        case CodecProfileLevel.AV1ProfileMain10HDR10 -> "HDR10";
+                        case CodecProfileLevel.AV1ProfileMain10HDR10Plus -> "HDR10+";
+                        default -> "";
+                    };
+            default -> "";
+        };
     }
 
     private static String text(Context context, Set<String> names) {

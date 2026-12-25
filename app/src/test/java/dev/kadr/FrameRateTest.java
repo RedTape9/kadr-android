@@ -25,6 +25,7 @@ public class FrameRateTest {
     private static final class Recorder extends Surface {
         final List<Float> rates = new ArrayList<>();
         int strategy = -1;
+        boolean valid = true;
 
         Recorder() {
             super(new SurfaceTexture(0));
@@ -32,7 +33,7 @@ public class FrameRateTest {
 
         @Override
         public boolean isValid() {
-            return true;
+            return valid;
         }
 
         @Override
@@ -65,6 +66,24 @@ public class FrameRateTest {
         rig.player.pause().stop();
         assertEquals(List.of(23.976f, 0f), surface.rates);
         rig.player.restart().start().resume();
+    }
+
+    @Test
+    public void aSurfaceThatAppearsAgainIsAskedAgain() {
+        rig.play(A);
+        Recorder surface = new Recorder();
+        surface.valid = false;
+        rig.engine.surface = surface;
+        rig.engine.frames = 24;
+        rig.pass(400);
+        assertEquals(List.of(), surface.rates);
+        surface.valid = true;
+        rig.pass(400);
+        surface.valid = false;
+        rig.pass(400);
+        surface.valid = true;
+        rig.pass(400);
+        assertEquals(List.of(24f, 24f), surface.rates);
     }
 
     @Test
@@ -111,10 +130,10 @@ public class FrameRateTest {
     @Config(sdk = 28)
     public void olderDevicesGetAModeOfTheDisplay() {
         ShadowDisplayManager.setSupportedModes(
-                Display.DEFAULT_DISPLAY, mode(1, 60), mode(2, 50), mode(3, 24));
+                Display.DEFAULT_DISPLAY, mode(0, 60), mode(2, 50), mode(3, 24));
         rig.play(A);
         Display.Mode now = rig.screen.getWindowManager().getDefaultDisplay().getMode();
-        Assume.assumeTrue(now.getPhysicalWidth() == 1920);
+        assertEquals(1920, now.getPhysicalWidth());
         rig.engine.frames = 25;
         rig.pass(400);
         assertEquals(2, rig.screen.getWindow().getAttributes().preferredDisplayModeId);

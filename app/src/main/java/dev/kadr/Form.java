@@ -85,6 +85,17 @@ final class Form {
         return note;
     }
 
+    /** Opens a page in the browser. */
+    void link(int text, String address) {
+        TextView link = screen.heading(screen.getString(text), 15);
+        link.setTextColor(Screen.MINT);
+        link.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        link.setMinHeight(screen.dp(48));
+        link.setFocusable(true);
+        link.setOnClickListener(v -> screen.browse(address));
+        fields.addView(link, MATCH_PARENT, WRAP_CONTENT);
+    }
+
     private void label(int text) {
         TextView label = screen.text(screen.getString(text), 13, Screen.MUTED);
         label.setGravity(Gravity.START);

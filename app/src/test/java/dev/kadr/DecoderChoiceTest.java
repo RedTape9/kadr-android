@@ -50,7 +50,7 @@ public class DecoderChoiceTest {
     public void soundWithoutAPictureSwitchesToo() {
         rig.play(A);
         rig.engine.pictures = 0;
-        rig.pass(3000);
+        for (int i = 0; i < 12; i++) rig.pass(250);
         assertEquals(Decoder.AUTO, used());
         for (int i = 0; i < 24; i++) rig.pass(250);
         assertEquals(Decoder.SOFTWARE, used());
@@ -81,6 +81,49 @@ public class DecoderChoiceTest {
             rig.pick((decoder == rig.service.preferences.decoder() ? "✓  " : "") + name);
             rig.pass(400);
             assertEquals(decoder, used());
+        }
+    }
+
+    @Test
+    public void choosingAgainGivesTheHardwareAnotherChance() {
+        rig.play(A);
+        rig.engine.fail(Failure.FORMAT);
+        rig.pass(400);
+        assertEquals(Decoder.SOFTWARE, used());
+        rig.service.choose(Decoder.AUTO);
+        rig.pass(400);
+        assertEquals(Decoder.AUTO, used());
+    }
+
+    @Test
+    public void aLostConnectionIsNotTheDecodersFault() throws Exception {
+        java.net.ServerSocket server =
+                new java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1"));
+        Thread answers =
+                new Thread(
+                        () -> {
+                            byte[] fine = "HTTP/1.0 200 OK\r\n\r\n".getBytes();
+                            while (!server.isClosed())
+                                try (java.net.Socket client = server.accept()) {
+                                    client.getInputStream().read(new byte[4096]);
+                                    client.getOutputStream().write(fine);
+                                } catch (java.io.IOException closed) {
+                                    // The next one, or the end.
+                                }
+                        });
+        answers.setDaemon(true);
+        answers.start();
+        try {
+            rig.play("http://127.0.0.1:" + server.getLocalPort() + "/a.mkv");
+            rig.service.session.reconnect(0, 1000);
+            int loads = rig.engine.loaded.size();
+            rig.engine.fail(Failure.NETWORK);
+            rig.await(() -> rig.service.session.failure() == Failure.FORMAT);
+            rig.pass(400);
+            assertEquals(loads, rig.engine.loaded.size());
+            assertEquals(Decoder.AUTO, used());
+        } finally {
+            server.close();
         }
     }
 }

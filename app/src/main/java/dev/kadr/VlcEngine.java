@@ -39,6 +39,7 @@ final class VlcEngine implements VideoEngine {
     private Equalizer equalizer;
     private Processing processing = Processing.NONE;
     private Aspect aspect = Aspect.FIT;
+    private List<String> captions = List.of();
     private Look look = Look.PLAIN;
     private float ratio;
     private boolean texture;
@@ -56,7 +57,10 @@ final class VlcEngine implements VideoEngine {
     }
 
     private List<String> instance(MediaOptions options) {
-        return VlcOptions.instance(options.deinterlace(), processing, audioSession);
+        List<String> result =
+                VlcOptions.instance(options.deinterlace(), processing, audioSession);
+        result.addAll(captions);
+        return result;
     }
 
     private void create(List<String> options) {
@@ -68,7 +72,7 @@ final class VlcEngine implements VideoEngine {
         renderers.use(player);
     }
 
-    /** Filters can only be chosen for a whole instance. */
+    /** Filters and the look of subtitles can only be chosen for a whole instance. */
     private void recreate(List<String> options) {
         ViewGroup target = container;
         detach();
@@ -411,6 +415,11 @@ final class VlcEngine implements VideoEngine {
     @Override
     public boolean addSubtitles(String uri) {
         return open && player.addSlave(IMedia.Slave.Type.Subtitle, Uri.parse(uri), true);
+    }
+
+    @Override
+    public void captions(CaptionStyle style, String encoding) {
+        captions = VlcOptions.captions(style, encoding);
     }
 
     @Override

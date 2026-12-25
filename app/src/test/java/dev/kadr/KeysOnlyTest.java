@@ -84,6 +84,51 @@ public class KeysOnlyTest {
     }
 
     @Test
+    public void theHistoryIsOpenedAndCleared() {
+        app.library.add(A, "Alpha");
+        app.library.add(B, "Beta");
+        app.library.progress(A, 60_000, 600_000);
+        app.library.progress(B, 60_000, 600_000);
+        HistoryActivity screen = start(HistoryActivity.class);
+        Remote remote = new Remote(screen);
+        remote.open(R.string.incognito);
+        assertTrue(app.settings.get(HistoryPreferences.INCOGNITO));
+        remote.open("Alpha");
+        assertEquals(A, shadowOf(screen).getNextStartedActivity().getDataString());
+        remote.open(screen.getString(R.string.history_remove) + ": Alpha");
+        assertEquals(1, app.history.entries().size());
+        remote.open(R.string.history_clear);
+        dialog();
+        remote.open(R.string.remove);
+        assertEquals(0, app.history.entries().size());
+    }
+
+    @Test
+    public void episodesOfASeriesAreReached() {
+        for (int i = 1; i <= 12; i++)
+            app.library.add("https://test.example/" + i + ".mkv", "Dark S01E" + (i + 10) + ".mkv");
+        WorkActivity screen =
+                Robolectric.buildActivity(
+                                WorkActivity.class,
+                                new android.content.Intent()
+                                        .putExtra("video", "https://test.example/1.mkv"))
+                        .setup()
+                        .visible()
+                        .get();
+        Remote remote = new Remote(screen);
+        Titles titles = app.metadata.titles();
+        Titles.Title title =
+                titles.find(
+                        titles.key(app.library.get("https://test.example/1.mkv")),
+                        app.library.list("", false));
+        assertEquals(12, title.parts().size());
+        remote.open(TitleTexts.episode(screen, title.parts().get(11)));
+        assertEquals(
+                "https://test.example/12.mkv",
+                shadowOf(screen).getNextStartedActivity().getDataString());
+    }
+
+    @Test
     public void settingsAreChanged() {
         SettingsActivity screen = start(SettingsActivity.class);
         Remote remote = new Remote(screen);
@@ -109,12 +154,12 @@ public class KeysOnlyTest {
         remote.assertVisible();
         remote.press(KEYCODE_TV_INPUT);
         assertFalse(ShadowAlertDialog.getLatestAlertDialog().isShowing());
-        assertEquals(Command.GUIDE, app.keys.command(KEYCODE_TV_INPUT));
+        assertEquals(Command.GUIDE, app.bindings.command(KEYCODE_TV_INPUT));
         remote.open(R.string.guide_title).press(KEYCODE_SPACE);
-        assertEquals(Command.GUIDE, app.keys.command(KEYCODE_SPACE));
+        assertEquals(Command.GUIDE, app.bindings.command(KEYCODE_SPACE));
         remote.open(R.string.guide_title).open(R.string.key_default);
-        assertEquals(Command.TOGGLE, app.keys.command(KEYCODE_SPACE));
-        assertNull(app.keys.command(KEYCODE_TV_INPUT));
+        assertEquals(Command.TOGGLE, app.bindings.command(KEYCODE_SPACE));
+        assertNull(app.bindings.command(KEYCODE_TV_INPUT));
     }
 
     @Test

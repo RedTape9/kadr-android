@@ -20,7 +20,7 @@ final class KeyDialogs {
                     R.string.keys_mouse
                 }) lines.add(screen.getString(fixed));
         for (Command command : Command.values()) {
-            List<Integer> keys = screen.app().keys.keys(command);
+            List<Integer> keys = screen.app().bindings.keys(command);
             if (keys.isEmpty()) continue;
             lines.add(
                     screen.getString(
@@ -38,7 +38,7 @@ final class KeyDialogs {
 
     /** Waits for the key that shall do this from now on. */
     static void assign(SettingsActivity screen, Command command) {
-        KeyBindings bindings = screen.app().keys;
+        KeyBindings bindings = screen.app().bindings;
         List<Integer> now = bindings.keys(command);
         String names =
                 now.isEmpty() ? screen.getString(R.string.key_none) : Keys.names(screen, now);

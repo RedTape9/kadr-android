@@ -19,8 +19,11 @@ final class SettingsCatalog {
                 PlayerSettings.gestures(),
                 PlayerSettings.keys(),
                 audio(),
+                CaptionSettings.page(),
                 library(),
+                history(),
                 tv(),
+                OnlineSettings.page(),
                 downloads(),
                 PlayerSettings.kids(),
                 PlayerSettings.privacy(),
@@ -131,6 +134,22 @@ final class SettingsCatalog {
                         SettingsCatalog::refreshLibrary));
     }
 
+    private static SettingsEntry history() {
+        return page(
+                R.string.history,
+                action(
+                        R.string.history_show,
+                        0,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(
+                                                screen, HistoryActivity.class))),
+                toggle(
+                        R.string.incognito,
+                        R.string.incognito_summary,
+                        HistoryPreferences.INCOGNITO));
+    }
+
     private static SettingsEntry backup() {
         return page(
                 R.string.backup,
@@ -234,6 +253,7 @@ final class SettingsCatalog {
         return page(
                 R.string.settings_about,
                 info(R.string.version, SettingsCatalog::version),
+                info(R.string.tmdb, screen -> screen.getString(R.string.tmdb_notice)),
                 page(
                         R.string.licenses,
                         action(

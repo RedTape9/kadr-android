@@ -103,7 +103,6 @@
     <string name="equalizer">Ecualizador</string>
     <string name="subtitles">Subtítulos</string>
     <string name="subtitles_open">Abrir archivo de subtítulos</string>
-    <string name="subtitles_delay">Sincronizar subtítulos</string>
     <string name="subtitles_added">Subtítulos añadidos</string>
     <string name="subtitles_failed">No se pudieron cargar los subtítulos</string>
     <string name="subtitles_unreadable">No se pudieron abrir los subtítulos. Tamaño máximo: 8\u00A0MB.</string>

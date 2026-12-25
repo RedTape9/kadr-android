@@ -100,7 +100,6 @@
     <string name="equalizer">Ekolayzer</string>
     <string name="subtitles">Altyazılar</string>
     <string name="subtitles_open">Altyazı dosyası aç</string>
-    <string name="subtitles_delay">Altyazı eşitleme</string>
     <string name="subtitles_added">Altyazılar eklendi</string>
     <string name="subtitles_failed">Altyazılar eklenemedi</string>
     <string name="subtitles_unreadable">Altyazılar açılamadı. En büyük boyut: 8\u00A0MB.</string>

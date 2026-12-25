@@ -59,12 +59,12 @@ final class PlayerSettings {
                                         screen,
                                         R.string.keys_reset,
                                         R.string.keys_reset_confirm,
-                                        screen.app().keys::reset)));
+                                        screen.app().bindings::reset)));
         return page(R.string.keys, entries.toArray(new SettingsEntry[0]));
     }
 
     private static String names(Screen screen, Command command) {
-        List<Integer> keys = screen.app().keys.keys(command);
+        List<Integer> keys = screen.app().bindings.keys(command);
         return keys.isEmpty() ? screen.getString(R.string.key_none) : Keys.names(screen, keys);
     }
 
