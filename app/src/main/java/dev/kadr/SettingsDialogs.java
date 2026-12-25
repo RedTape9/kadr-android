@@ -114,9 +114,13 @@ final class SettingsDialogs {
         } catch (IOException impossible) {
             throw new UncheckedIOException(impossible);
         }
+        text(screen, title, new String(out.toByteArray(), StandardCharsets.UTF_8));
+    }
+
+    static void text(SettingsActivity screen, int title, String text) {
         new AlertDialog.Builder(screen)
                 .setTitle(title)
-                .setMessage(new String(out.toByteArray(), StandardCharsets.UTF_8))
+                .setMessage(text)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }

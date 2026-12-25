@@ -24,7 +24,7 @@ final class SettingsCatalog {
                 PlayerSettings.kids(),
                 PlayerSettings.privacy(),
                 backup(),
-                about());
+                AboutSettings.page());
     }
 
     private static SettingsEntry general() {
@@ -225,28 +225,6 @@ final class SettingsCatalog {
                                                 screen, DownloadsActivity.class))));
     }
 
-    private static SettingsEntry about() {
-        return page(
-                R.string.settings_about,
-                info(R.string.version, SettingsCatalog::version),
-                page(
-                        R.string.licenses,
-                        action(
-                                R.string.license_kadr,
-                                R.string.license_kadr_name,
-                                screen ->
-                                        SettingsDialogs.document(
-                                                screen, R.string.license_kadr, R.raw.license_mit)),
-                        action(
-                                R.string.license_vlc,
-                                R.string.license_vlc_name,
-                                screen ->
-                                        SettingsDialogs.document(
-                                                screen,
-                                                R.string.license_vlc,
-                                                R.raw.license_lgpl))));
-    }
-
     private static void reset(SettingsActivity screen) {
         SettingsDialogs.confirm(
                 screen,
@@ -275,15 +253,5 @@ final class SettingsCatalog {
                     screen.app().remembered.forgetAll();
                     screen.toast(R.string.remember_clear_done);
                 });
-    }
-
-    private static String version(Screen screen) {
-        try {
-            return screen.getPackageManager()
-                    .getPackageInfo(screen.getPackageName(), 0)
-                    .versionName;
-        } catch (android.content.pm.PackageManager.NameNotFoundException impossible) {
-            throw new IllegalStateException(impossible);
-        }
     }
 }

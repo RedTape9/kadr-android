@@ -75,6 +75,8 @@ The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, We
 
 Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. External subtitles are copied to the app cache. Clearing the app data in Android deletes all Kadr settings and the library.
 
+At most once a day Kadr asks GitHub for the latest version and links to its page. No data about videos or usage is sent, but GitHub sees the IP address, as with every request. Settings → About switches this off.
+
 ## Building and testing
 
 You need JDK 17 or 21, Android SDK Platform 36, Build Tools 35.0.0 and Platform Tools. Open the root folder in Android Studio, or set `ANDROID_HOME` and run the commands below.
@@ -105,4 +107,4 @@ The device tests open synthetic clips through a private FileProvider in the debu
 
 ## Licenses
 
-The Kadr source code is distributed under the [MIT license](LICENSE). Third-party components have their own terms. The [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) engine is supplied through [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8). Before distributing a binary build, check the licenses of the specific native libraries and the requirements for providing their source code.
+The Kadr source code is distributed under the [MIT license](LICENSE). Third-party components have their own terms. The [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) engine is supplied through [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8). Before distributing a binary build, check the licenses of the specific native libraries and the requirements for providing their source code. The parts and open questions are listed in [docs/lizenzen.md](docs/lizenzen.md) (German).

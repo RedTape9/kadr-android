@@ -42,4 +42,10 @@
     <string name="license_kadr_name" translatable="false">MIT License</string>
     <string name="license_vlc" translatable="false">LibVLC for Android</string>
     <string name="license_vlc_name" translatable="false">GNU LGPL 2.1+ · https://code.videolan.org/videolan/vlc-android</string>
+    <string name="license_vlc_parts" translatable="false">x264, libdvdread, libdvdcss</string>
+    <string name="license_vlc_parts_name" translatable="false">GNU GPL 2+ · https://code.videolan.org/videolan</string>
+    <string name="license_androidx" translatable="false">AndroidX, Kotlin</string>
+    <string name="license_androidx_name" translatable="false">Apache License 2.0 · https://developer.android.com/jetpack/androidx · https://github.com/JetBrains/kotlin</string>
+    <string name="license_xz" translatable="false">XZ for Java</string>
+    <string name="license_xz_name" translatable="false">BSD Zero Clause License · https://tukaani.org/xz/java.html</string>
 </resources>

@@ -34,6 +34,8 @@ public final class Kadr extends Application {
     Privacy privacy;
     AppLock lock;
 
+    UpdateNotice updates;
+
     private final ExecutorService checks = Executors.newSingleThreadExecutor();
 
     /** The running player or null. */
@@ -57,6 +59,7 @@ public final class Kadr extends Application {
         super.onCreate();
         pin = new Pin(new PinStore(this), System::currentTimeMillis);
         Language.migrate(this, settings);
+        updates = new UpdateNotice(this, UpdateNotice::fetch);
         registerActivityLifecycleCallbacks(front);
         lock = new AppLock(this);
         registerActivityLifecycleCallbacks(lock);

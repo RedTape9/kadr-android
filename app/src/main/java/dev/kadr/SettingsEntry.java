@@ -130,6 +130,15 @@ final class SettingsEntry {
         return new SettingsEntry(title, summary, null, null, action, List.of());
     }
 
+    /** An action that also shows a value, unless it is null. */
+    static SettingsEntry action(
+            int title,
+            int summary,
+            Function<Screen, String> value,
+            Consumer<SettingsActivity> action) {
+        return new SettingsEntry(title, summary, value, null, action, List.of());
+    }
+
     /** Only shows a value. */
     static SettingsEntry info(int title, Function<Screen, String> value) {
         return new SettingsEntry(title, 0, value, null, null, List.of());

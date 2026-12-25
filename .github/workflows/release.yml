@@ -1,0 +1,105 @@
+name: Release
+
+# Publishes the version in app/build.gradle once. Needs the owner's key, see docs/release.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Is there something to publish?
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.decide.outputs.publish }}
+      version: ${{ steps.decide.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: decide
+        name: Look for the key and an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.KADR_KEYSTORE_BASE64 != '' && secrets.KADR_KEYSTORE_PASSWORD != '' && secrets.KADR_KEY_ALIAS != '' && secrets.KADR_KEY_PASSWORD != '' }}
+        run: |
+          version=$(scripts/changelog.sh --version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          publish=false
+          if [ "$HAS_KEY" != true ]; then
+            echo "::notice title=Nothing published::The signing secrets KADR_KEYSTORE_BASE64, KADR_KEYSTORE_PASSWORD, KADR_KEY_ALIAS and KADR_KEY_PASSWORD are not all set. docs/release.md explains how to add them."
+          elif answer=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" --jq .tag_name 2>&1); then
+            echo "::notice title=Nothing published::Version $version already has a release."
+          elif grep -q 'HTTP 404' <<< "$answer"; then
+            publish=true
+          else
+            echo "::error::GitHub did not say whether version $version exists."
+            exit 1
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Build, sign and publish
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Use Maven mirror
+        run: install -D .github/maven-mirror.gradle ~/.gradle/init.d/maven-mirror.gradle
+      - name: Collect the release notes
+        run: scripts/changelog.sh > "$RUNNER_TEMP/notes.md"
+      - name: Test
+        run: ./gradlew test lintDebug --console=plain
+      - name: Build and sign
+        env:
+          KEYSTORE: ${{ secrets.KADR_KEYSTORE_BASE64 }}
+          KADR_KEYSTORE_FILE: ${{ runner.temp }}/release-key
+          KADR_KEYSTORE_PASSWORD: ${{ secrets.KADR_KEYSTORE_PASSWORD }}
+          KADR_KEY_ALIAS: ${{ secrets.KADR_KEY_ALIAS }}
+          KADR_KEY_PASSWORD: ${{ secrets.KADR_KEY_PASSWORD }}
+        run: |
+          trap 'rm -f "$KADR_KEYSTORE_FILE"' EXIT
+          (umask 077 && base64 --decode <<< "$KEYSTORE" > "$KADR_KEYSTORE_FILE")
+          unset KEYSTORE
+          ./gradlew assembleRelease -PperAbi --no-daemon --console=plain
+          ./gradlew bundleRelease --no-daemon --console=plain
+      - name: Check and name the files
+        run: |
+          set -o pipefail
+          mkdir files
+          for apk in app/build/outputs/apk/release/app-*-release.apk; do
+            abi=$(basename "$apk" -release.apk)
+            cp "$apk" "files/kadr-$VERSION-${abi#app-}.apk"
+          done
+          cp app/build/outputs/bundle/release/app-release.aab "files/kadr-$VERSION.aab"
+          [ "$(ls files | wc -l)" = 6 ]
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          for apk in files/*.apk; do
+            "$signer" verify --print-certs "$apk" | tee certificate.txt
+            if grep -q 'CN=Android Debug' certificate.txt; then exit 1; fi
+          done
+          (cd files && sha256sum * > SHA256SUMS)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" files/* --target "$GITHUB_SHA" \
+            --title "Kadr $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
