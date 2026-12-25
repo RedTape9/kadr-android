@@ -32,6 +32,7 @@ final class Media3Engine implements VideoEngine {
     private final ExoPlayer player;
     private final SurfaceView video;
     private Protection protection;
+    String problem;
     private String type;
     private boolean open, playing, ducked;
     private int volume = 100;
@@ -79,8 +80,7 @@ final class Media3Engine implements VideoEngine {
 
         @Override
         public void onPlayerError(PlaybackException error) {
-            // Only the bundled and public samples of the study, so nothing private.
-            Log.w("KadrMedia3", error.getErrorCodeName(), error);
+            problem = error.getErrorCodeName() + " " + Log.getStackTraceString(error);
             close();
             listener.failed(cause(error));
         }

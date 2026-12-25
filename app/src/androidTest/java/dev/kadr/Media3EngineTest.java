@@ -100,7 +100,7 @@ public class Media3EngineTest extends MediaEngineContract {
             await(
                     "plays",
                     () -> events.failure != null || engine[0].position() > 1000);
-            assertNull(events.failure);
+            assertNull(engine[0].problem, events.failure);
         } finally {
             run(engine[0]::release);
         }

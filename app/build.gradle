@@ -24,6 +24,9 @@ android {
     // Smaller downloads. A bundle is split by the store and does not get along with this.
     splits.abi {
         enable = project.hasProperty('perAbi')
+        // Otherwise there are also files for processors that LibVLC does not support.
+        reset()
+        include 'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'
         universalApk = true
     }
     compileOptions {

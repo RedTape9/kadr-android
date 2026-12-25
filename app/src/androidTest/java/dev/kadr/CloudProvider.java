@@ -7,6 +7,7 @@ import android.os.*;
 import android.os.storage.StorageManager;
 
 import java.io.*;
+import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -20,8 +21,10 @@ public final class CloudProvider extends ContentProvider {
     /** Players have no reason to read what follows the video, but a copy would contain it. */
     static final long SIZE = 200 << 20;
 
+    private static final int BOX = 8;
+
     private final AtomicLong served = new AtomicLong();
-    private byte[] video;
+    private byte[] video, whole;
     private Handler worker;
 
     @Override
@@ -30,16 +33,28 @@ public final class CloudProvider extends ContentProvider {
     }
 
     private synchronized void prepare() throws IOException {
-        if (video != null) return;
-        try (InputStream in = getContext().getAssets().open("tracks.mkv")) {
-            ByteArrayOutputStream all = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            for (int count; (count = in.read(buffer)) >= 0; ) all.write(buffer, 0, count);
-            video = all.toByteArray();
-        }
+        if (worker != null) return;
+        whole = sample("tracks.mkv");
+        byte[] clip = sample("clip.mp4");
+        // The rest is a box that readers of MP4 have to skip.
+        video =
+                ByteBuffer.allocate(clip.length + BOX)
+                        .put(clip)
+                        .putInt((int) (SIZE - clip.length))
+                        .put(new byte[] {'f', 'r', 'e', 'e'})
+                        .array();
         HandlerThread thread = new HandlerThread("cloud");
         thread.start();
         worker = new Handler(thread.getLooper());
+    }
+
+    private byte[] sample(String name) throws IOException {
+        try (InputStream in = getContext().getAssets().open(name)) {
+            ByteArrayOutputStream all = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            for (int count; (count = in.read(buffer)) >= 0; ) all.write(buffer, 0, count);
+            return all.toByteArray();
+        }
     }
 
     @Override
@@ -48,7 +63,7 @@ public final class CloudProvider extends ContentProvider {
         try {
             prepare();
             if ("pipe".equals(uri.getLastPathSegment()))
-                return openPipeHelper(uri, "video/x-matroska", null, video, CloudProvider::send);
+                return openPipeHelper(uri, "video/x-matroska", null, whole, CloudProvider::send);
             served.set(0);
             return getContext()
                     .getSystemService(StorageManager.class)

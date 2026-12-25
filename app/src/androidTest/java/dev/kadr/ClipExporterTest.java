@@ -59,7 +59,12 @@ public class ClipExporterTest {
         // Android opens the storage for the app a little later.
         File storage = Environment.getExternalStorageDirectory();
         for (int i = 0; i < 100 && !storage.canWrite(); i++) SystemClock.sleep(100);
-        assertTrue(Environment.getExternalStorageState() + " " + storage, storage.canWrite());
+        StringBuilder mounts = new StringBuilder(storage + "\n");
+        try (BufferedReader in = new BufferedReader(new FileReader("/proc/self/mountinfo"))) {
+            for (String line; (line = in.readLine()) != null; )
+                if (line.contains("storage") || line.contains("runtime")) mounts.append(line).append('\n');
+        }
+        assertTrue(mounts.toString(), storage.canWrite());
     }
 
     @Test
