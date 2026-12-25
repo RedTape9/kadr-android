@@ -98,6 +98,8 @@ public final class PhoneServer implements Closeable {
         while (!socket.isClosed() && mistakes < MOST_MISTAKES) {
             try (Socket phone = socket.accept()) {
                 current = phone;
+                // The system may hand over one more connection although nobody listens any more.
+                if (socket.isClosed()) break;
                 if (near(phone.getInetAddress()) && !answer(phone)) mistakes++;
             } catch (IOException broken) {
                 // The next one may work.
