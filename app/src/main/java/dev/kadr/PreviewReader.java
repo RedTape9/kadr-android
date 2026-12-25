@@ -108,6 +108,12 @@ class PreviewReader {
         reader = null;
     }
 
+    /** Runs the action on the main thread after everything that was asked for before. */
+    void idle(Runnable action) {
+        if (worker == null) main.post(action);
+        else worker.post(() -> main.post(action));
+    }
+
     /** Frees decoder and file; the pictures stay until the player closes. */
     void rest() {
         if (worker == null) return;

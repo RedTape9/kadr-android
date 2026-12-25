@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.*;
 
 import java.util.*;
-import java.util.function.Consumer;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "en-w640dp-h360dp-mdpi")
@@ -23,6 +23,7 @@ public class SeekPreviewTest {
     private final PlayerRig rig = new PlayerRig();
     private final List<Long> read = Collections.synchronizedList(new ArrayList<>());
     private boolean readable = true;
+    private Reader reader;
 
     private final class Reader extends PreviewReader {
         Reader() {
@@ -47,7 +48,8 @@ public class SeekPreviewTest {
 
     private SeekBar play(String uri) {
         rig.play(uri);
-        rig.screen.preview.reader(new Reader());
+        reader = new Reader();
+        rig.screen.preview.reader(reader);
         rig.pass(400);
         return (SeekBar) rig.view(R.string.position);
     }
@@ -62,20 +64,11 @@ public class SeekPreviewTest {
         event.recycle();
     }
 
-    private void settle(int pictures) {
-        long until = System.nanoTime() + 20_000_000_000L;
-        while (read.size() < pictures) {
-            assertTrue("Too slow", System.nanoTime() < until);
-            Thread.yield();
-        }
-        for (int i = 0; i < 20; i++) {
-            shadowOf(Looper.getMainLooper()).idle();
-            try {
-                Thread.sleep(5);
-            } catch (InterruptedException stop) {
-                throw new AssertionError(stop);
-            }
-        }
+    /** Lets everything run that is waiting on the reader's thread and then on this one. */
+    private void settle() {
+        AtomicBoolean done = new AtomicBoolean();
+        reader.idle(() -> done.set(true));
+        rig.await(done::get);
     }
 
     private ImageView picture() {
@@ -93,7 +86,7 @@ public class SeekPreviewTest {
         touch(bar, MotionEvent.ACTION_DOWN, .1f);
         touch(bar, MotionEvent.ACTION_MOVE, .5f);
         touch(bar, MotionEvent.ACTION_MOVE, .75f);
-        settle(1);
+        settle();
         assertTrue(picture().isShown());
         assertNotNull(picture().getDrawable());
         assertTrue(rig.shows("Chapter 2"));
@@ -104,7 +97,7 @@ public class SeekPreviewTest {
         ScreenCheck.layout(rig.screen, 320, 568, "preview-320");
         int before = read.size();
         touch(bar, MotionEvent.ACTION_MOVE, .75f);
-        settle(before);
+        settle();
         assertEquals("taken from the cache", before, read.size());
         touch(bar, MotionEvent.ACTION_UP, .75f);
         assertFalse(rig.screen.preview.shown());
@@ -115,7 +108,7 @@ public class SeekPreviewTest {
     public void streamsShowOnlyTheTime() {
         SeekBar bar = play("rtsp://a.example/film");
         touch(bar, MotionEvent.ACTION_DOWN, .75f);
-        settle(0);
+        settle();
         assertTrue(rig.screen.preview.shown());
         assertFalse(picture().isShown());
         assertTrue(read.isEmpty());
@@ -127,11 +120,11 @@ public class SeekPreviewTest {
         readable = false;
         SeekBar bar = play("content://test/a.mkv");
         touch(bar, MotionEvent.ACTION_DOWN, .75f);
-        settle(1);
+        settle();
         assertFalse(picture().isShown());
         touch(bar, MotionEvent.ACTION_MOVE, .2f);
         touch(bar, MotionEvent.ACTION_MOVE, .75f);
-        settle(1);
+        settle();
         assertEquals(1, read.size());
         touch(bar, MotionEvent.ACTION_UP, .75f);
     }

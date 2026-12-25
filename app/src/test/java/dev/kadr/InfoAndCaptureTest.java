@@ -36,15 +36,6 @@ public class InfoAndCaptureTest {
         rig.pick(row);
     }
 
-    private void await(java.util.function.BooleanSupplier condition) {
-        long until = System.nanoTime() + 20_000_000_000L;
-        while (!condition.getAsBoolean()) {
-            assertTrue("Too slow", System.nanoTime() < until);
-            rig.pass(20);
-            Thread.yield();
-        }
-    }
-
     @Test
     public void infoNamesContainerLengthAndTracks() {
         rig.app.library.add("content://test/a.mkv", "Film.mkv");
@@ -87,7 +78,7 @@ public class InfoAndCaptureTest {
         Robolectric.buildContentProvider(Gallery.class).create("media");
         open(R.string.screenshot);
         AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
-        await(
+        rig.await(
                 () ->
                         ShadowAlertDialog.getLatestAlertDialog() != menu
                                 || ShadowToast.getTextOfLatestToast() != null);

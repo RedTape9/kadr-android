@@ -83,30 +83,13 @@ final class VlcEngine implements VideoEngine {
         picture = new PictureView(container.getContext(), video);
         container.addView(picture);
         texture = look.needsTexture();
-        if (texture) attachSubtitles();
+        // LibVLC's helper has no view for subtitles above a TextureView.
+        TextureSurface subtitles = texture ? new TextureSurface(video.getContext()) : null;
+        if (texture) player.getVLCVout().setSubtitlesView(subtitles);
         player.attachViews(video, null, !texture, texture);
+        if (texture && pictureTexture() instanceof TextureView below) subtitles.above(below);
         if (player.hasMedia()) player.setVideoTrackEnabled(true);
         applyPicture();
-    }
-
-    /** LibVLC's helper has no view for subtitles above a TextureView. */
-    private void attachSubtitles() {
-        TextureView subtitles = new TextureView(video.getContext());
-        subtitles.setOpaque(false);
-        player.getVLCVout().setSubtitlesView(subtitles);
-        video.post(
-                () -> {
-                    View below = pictureTexture();
-                    if (below == null || subtitles.getParent() != null) return;
-                    ViewGroup frame = (ViewGroup) below.getParent();
-                    frame.addView(subtitles, below.getLayoutParams());
-                    below.addOnLayoutChangeListener(
-                            (v, a, b, c, d, e, f, g, h) ->
-                                    subtitles.post(
-                                            () ->
-                                                    subtitles.setLayoutParams(
-                                                            below.getLayoutParams())));
-                });
     }
 
     private View pictureTexture() {

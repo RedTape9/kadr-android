@@ -53,14 +53,9 @@ public class KidsModeScreenTest {
         return null;
     }
 
-    /** Waits for the slow check in the background. */
-    private void await(java.util.function.BooleanSupplier condition) {
-        long until = System.nanoTime() + 20_000_000_000L;
-        while (!condition.getAsBoolean()) {
-            assertTrue("Too slow", System.nanoTime() < until);
-            rig.pass(100);
-            Thread.yield();
-        }
+    private CharSequence error() {
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        return find((ViewGroup) dialog.getWindow().getDecorView()).getError();
     }
 
     private void press(int key) {
@@ -76,7 +71,7 @@ public class KidsModeScreenTest {
         type("4712");
         assertFalse("the PINs differ", rig.service.kids.active());
         type("4711");
-        await(() -> rig.service.kids.active());
+        rig.await(() -> rig.service.kids.active());
         rig.pass(400);
         assertFalse(rig.shows("Pause"));
 
@@ -88,11 +83,11 @@ public class KidsModeScreenTest {
         rig.click(R.string.kids_mode);
         rig.click(R.string.unlock);
         type("0000");
-        rig.pass(300);
+        rig.await(() -> error() != null);
+        assertEquals("Wrong PIN", error().toString());
         assertTrue(rig.service.kids.active());
-        await(() -> rig.app.pin.waiting() == 0);
         type("4711");
-        await(() -> !rig.service.kids.active());
+        rig.await(() -> !rig.service.kids.active());
         rig.pass(400);
         assertTrue(rig.shows("Pause"));
     }

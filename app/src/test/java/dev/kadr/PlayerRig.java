@@ -15,6 +15,8 @@ import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
 
 /** A player on a fake engine. */
 final class PlayerRig {
@@ -53,6 +55,16 @@ final class PlayerRig {
         engine.advance(milliseconds);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(milliseconds));
         engine.advance(0);
+    }
+
+    /** Waits for work in the background. The video stands still, however slow the machine is. */
+    void await(BooleanSupplier condition) {
+        long until = System.nanoTime() + 120_000_000_000L;
+        while (!condition.getAsBoolean()) {
+            assertTrue("Too slow", System.nanoTime() < until);
+            shadowOf(Looper.getMainLooper()).idle();
+            LockSupport.parkNanos(2_000_000);
+        }
     }
 
     void close() {

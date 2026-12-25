@@ -38,7 +38,7 @@ public class PictureReturnsTest {
 
     @After
     public void close() {
-        test.runOnMainSync(player::finish);
+        if (player != null) test.runOnMainSync(player::finish);
         test.waitForIdleSync();
     }
 
@@ -64,6 +64,12 @@ public class PictureReturnsTest {
         for (int x = 4; x < 64; x += 8)
             for (int y = 4; y < 36; y += 8) if ((image.getPixel(x, y) & 0xf0f0f0) != 0) return true;
         return false;
+    }
+
+    @Test
+    public void afterPictureInPictureWhileTurned() {
+        look(TURNED);
+        afterPictureInPicture();
     }
 
     @Test
@@ -103,5 +109,75 @@ public class PictureReturnsTest {
         } finally {
             test.runOnMainSync(() -> player.app().settings.reset(PicturePreferences.GAMMA));
         }
+    }
+
+    private static final Look TURNED = new Look(90, true, 20, 10, -30, 0);
+
+    private void look(Look look) {
+        test.runOnMainSync(() -> player.service.engine.look(look));
+    }
+
+    /** Attaches anew, because the way of drawing only changes back then. */
+    private void attach() {
+        test.runOnMainSync(
+                () -> player.service.engine.attach((android.view.ViewGroup) player.videoArea()));
+    }
+
+    @Test
+    public void afterSwitchingQuickly() {
+        // At once, within a frame and after some frames.
+        for (int pause : new int[] {0, 0, 5, 20, 60, 200}) {
+            look(TURNED);
+            SystemClock.sleep(pause);
+            look(Look.PLAIN);
+            attach();
+            SystemClock.sleep(pause);
+        }
+        look(TURNED);
+        assertPicture("after switching to turned");
+        look(Look.PLAIN);
+        attach();
+        assertPicture("after switching back");
+    }
+
+    @Test
+    public void withSubtitlesWhileTurned() {
+        test.runOnMainSync(
+                () -> {
+                    var engine = player.service.engine;
+                    var tracks = engine.tracks(Track.Kind.SUBTITLE);
+                    assertFalse(tracks.isEmpty());
+                    engine.select(Track.Kind.SUBTITLE, tracks.get(0).id());
+                });
+        look(TURNED);
+        assertPicture("with subtitles");
+        SystemClock.sleep(1500);
+        assertPicture("still with subtitles");
+    }
+
+    @Test
+    public void whenTheScreenRotatesWhileTurned() {
+        look(TURNED);
+        for (int orientation :
+                new int[] {
+                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                }) {
+            test.runOnMainSync(() -> player.setRequestedOrientation(orientation));
+            SystemClock.sleep(300);
+        }
+        assertPicture("after rotating");
+    }
+
+    @Test
+    public void closingWhileSwitchingDoesNotCrash() {
+        test.runOnMainSync(
+                () -> {
+                    player.service.engine.look(TURNED);
+                    player.finish();
+                });
+        SystemClock.sleep(1500);
+        test.waitForIdleSync();
+        assertTrue(player.isFinishing());
     }
 }

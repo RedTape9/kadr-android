@@ -12,7 +12,6 @@ import org.robolectric.*;
 
 import java.io.*;
 import java.nio.file.Files;
-import java.time.Duration;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
@@ -32,11 +31,11 @@ abstract class PrivacyTestBase {
     }
 
     void await(BooleanSupplier condition) {
-        long until = System.nanoTime() + 30_000_000_000L;
+        long until = System.nanoTime() + 120_000_000_000L;
         while (!condition.getAsBoolean()) {
             assertTrue("Too slow", System.nanoTime() < until);
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20));
-            Thread.yield();
+            shadowOf(Looper.getMainLooper()).idle();
+            java.util.concurrent.locks.LockSupport.parkNanos(2_000_000);
         }
     }
 
