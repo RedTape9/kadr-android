@@ -148,8 +148,8 @@ public class StabilityTest {
         int rounds = argument("rounds", 0);
         assumeTrue("Only for measurements", rounds > 0);
         String[] media = {
-            relay.publish(new Repeated(sample("clip.ts"), 1), "a.ts"),
-            relay.publish(new Repeated(sample("clip.mp4"), 1), "b.mp4")
+            relay.publish(new Repeated(sample("tracks.mkv"), 1), "a.mkv"),
+            relay.publish(new Repeated(sample("tracks.mkv"), 1), "b.mkv")
         };
         Fixtures.open("clip.ts");
         VideoEngine[] engine = new VideoEngine[1];

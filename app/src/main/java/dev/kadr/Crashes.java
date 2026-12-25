@@ -5,6 +5,7 @@ import android.content.*;
 import android.os.*;
 
 import java.io.*;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -26,9 +27,12 @@ final class Crashes {
     /** From now on crashes are recorded before the system ends the app as usual. */
     void watch() {
         Thread.UncaughtExceptionHandler system = Thread.getDefaultUncaughtExceptionHandler();
+        // The app keeps this object; the handler would keep the app for good.
+        WeakReference<Crashes> self = new WeakReference<>(this);
         Thread.setDefaultUncaughtExceptionHandler(
                 (thread, crash) -> {
-                    record(crash, thread.getName());
+                    Crashes reports = self.get();
+                    if (reports != null) reports.record(crash, thread.getName());
                     if (system != null) system.uncaughtException(thread, crash);
                 });
     }
