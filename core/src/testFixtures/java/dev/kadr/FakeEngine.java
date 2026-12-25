@@ -11,6 +11,15 @@ public class FakeEngine implements MediaEngine {
     public final List<String> loaded = new ArrayList<>();
     public final List<Long> offsets = new ArrayList<>();
     public MediaOptions options;
+    /** What every media contains. */
+    public final List<Track> tracks =
+            new ArrayList<>(
+                    List.of(
+                            new Track(Track.Kind.VIDEO, 0, "Video"),
+                            new Track(Track.Kind.AUDIO, 1, "One"),
+                            new Track(Track.Kind.AUDIO, 2, "Two"),
+                            new Track(Track.Kind.SUBTITLE, 3, "Text")));
+    private final List<Track> added = new ArrayList<>();
     public long length = 60_000, time;
     public boolean ducked;
     private boolean open, running, recording;
@@ -53,6 +62,7 @@ public class FakeEngine implements MediaEngine {
         open = running = recording = false;
         subtitleDelay = audioDelay = time = 0;
         events.clear();
+        added.clear();
     }
 
     @Override
@@ -172,11 +182,10 @@ public class FakeEngine implements MediaEngine {
     @Override
     public List<Track> tracks(Track.Kind kind) {
         if (!open) return List.of();
-        return switch (kind) {
-            case VIDEO -> List.of(new Track(kind, 0, "Video"));
-            case AUDIO -> List.of(new Track(kind, 1, "One"), new Track(kind, 2, "Two"));
-            case SUBTITLE -> List.of(new Track(kind, 3, "Text"));
-        };
+        List<Track> result = new ArrayList<>(tracks);
+        result.addAll(added);
+        result.removeIf(track -> track.kind() != kind);
+        return result;
     }
 
     @Override
@@ -194,7 +203,9 @@ public class FakeEngine implements MediaEngine {
 
     @Override
     public boolean addSubtitles(String uri) {
-        return open;
+        if (!open) return false;
+        added.add(new Track(Track.Kind.SUBTITLE, 100 + added.size(), uri));
+        return select(Track.Kind.SUBTITLE, 99 + added.size());
     }
 
     @Override

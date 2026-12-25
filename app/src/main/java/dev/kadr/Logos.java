@@ -1,8 +1,10 @@
 package dev.kadr;
 
+import android.content.ContentResolver;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.LruCache;
@@ -17,9 +19,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.BooleanSupplier;
 
 /**
- * Loads channel logos from the web into views. Keeps small versions in memory and the files in
+ * Loads channel logos and posters into views, from the web or from files the user has shared. Keeps small versions in memory and the files in
  * the cache folder, both within limits. Addresses come from strangers, so size and dimensions are
  * checked before anything is decoded.
  */
@@ -42,14 +45,38 @@ final class Logos {
     private final Http http;
     private final int size;
     private final Executor loader;
+    private final BooleanSupplier online;
+    private final ContentResolver resolver;
+    private final ImageView.ScaleType scale;
     private long written;
 
     /**
      * @param loader null for threads of its own
      */
     Logos(Context context, Http http, Executor loader) {
-        folder = new File(context.getCacheDir(), "logos");
-        size = Math.round(96 * context.getResources().getDisplayMetrics().density);
+        this(context, http, loader, "logos", 96, () -> true);
+    }
+
+    /**
+     * @param size of the longer side, in dp
+     * @param online whether pictures may be downloaded; those already here are shown anyway
+     */
+    Logos(
+            Context context,
+            Http http,
+            Executor loader,
+            String name,
+            int size,
+            BooleanSupplier online) {
+        folder = new File(context.getCacheDir(), name);
+        resolver = context.getContentResolver();
+        this.online = online;
+        // Logos must be seen as a whole, posters fill their place.
+        scale =
+                name.equals("logos")
+                        ? ImageView.ScaleType.FIT_CENTER
+                        : ImageView.ScaleType.CENTER_CROP;
+        this.size = Math.round(size * context.getResources().getDisplayMetrics().density);
         this.http = http.patience(8000);
         this.loader = loader == null ? threads() : loader;
     }
@@ -75,7 +102,7 @@ final class Logos {
         Bitmap known = address.isEmpty() ? null : memory.get(address);
         if (known != null) {
             view.setImageBitmap(known);
-            view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            view.setScaleType(scale);
             return;
         }
         view.setImageResource(fallback);
@@ -85,7 +112,7 @@ final class Logos {
                 () -> {
                     Bitmap logo = load(address);
                     if (logo == null) {
-                        failed.put(address, true);
+                        if (online.getAsBoolean()) failed.put(address, true);
                         return;
                     }
                     memory.put(address, logo);
@@ -93,7 +120,7 @@ final class Logos {
                             () -> {
                                 if (!address.equals(view.getTag())) return;
                                 view.setImageBitmap(logo);
-                                view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                                view.setScaleType(scale);
                             });
                 });
     }
@@ -143,14 +170,28 @@ final class Logos {
         return new BigInteger(1, hash).toString(16);
     }
 
+    private InputStream open(String address) throws IOException {
+        if (address.startsWith("content://")) {
+            InputStream in = resolver.openInputStream(Uri.parse(address));
+            if (in == null) throw new IOException();
+            return in;
+        }
+        if (!online.getAsBoolean()) throw new IOException();
+        return http.open(address, Map.of(), MOST_BYTES, new Task());
+    }
+
     private void download(String address, File file) throws IOException {
         if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException();
         File part = File.createTempFile("part", null, folder);
         try {
-            try (InputStream in = http.open(address, Map.of(), MOST_BYTES, new Task());
+            try (InputStream in = open(address);
                     OutputStream out = new FileOutputStream(part)) {
                 byte[] buffer = new byte[1 << 14];
-                for (int count; (count = in.read(buffer)) >= 0; ) out.write(buffer, 0, count);
+                long total = 0;
+                for (int count; (count = in.read(buffer)) >= 0; ) {
+                    out.write(buffer, 0, count);
+                    if ((total += count) > MOST_BYTES * 4L) throw new IOException();
+                }
             }
             if (!part.renameTo(file)) throw new IOException();
         } finally {

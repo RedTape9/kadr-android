@@ -81,22 +81,24 @@ final class Documents {
 
     private FolderScan scan(Uri tree, String root, MediaFolder folder) {
         List<FolderScan.Item> files = new ArrayList<>();
+        List<SideFile> sides = new ArrayList<>();
         boolean complete = true;
         Set<String> visited = new HashSet<>();
         ArrayDeque<Directory> pending = new ArrayDeque<>();
         pending.add(new Directory(root, ""));
         while (!pending.isEmpty()) {
             Directory directory = pending.remove();
-            if (visited.add(directory.id())) complete &= read(tree, directory, pending, files);
+            if (visited.add(directory.id())) complete &= read(tree, directory, pending, files, sides);
         }
-        return new FolderScan(folder, files, complete);
+        return new FolderScan(folder, files, sides, complete);
     }
 
     private boolean read(
             Uri tree,
             Directory directory,
             Collection<Directory> pending,
-            List<FolderScan.Item> files) {
+            List<FolderScan.Item> files,
+            List<SideFile> sides) {
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, directory.id());
         try (Cursor c = resolver.query(children, COLUMNS, null, null, null)) {
             if (c == null) return false;
@@ -106,17 +108,18 @@ final class Documents {
                 if (Document.MIME_TYPE_DIR.equals(mime))
                     pending.add(new Directory(id, below(directory.path(), name)));
                 else if (Library.isVideo(name, mime))
-                    files.add(
-                            new FolderScan.Item(
-                                    DocumentsContract.buildDocumentUriUsingTree(tree, id)
-                                            .toString(),
-                                    name,
-                                    directory.path()));
+                    files.add(new FolderScan.Item(address(tree, id), name, directory.path()));
+                else if (SideFile.known(name))
+                    sides.add(new SideFile(address(tree, id), name, directory.path()));
             }
             return true;
         } catch (RuntimeException unreadable) {
             return false;
         }
+    }
+
+    private static String address(Uri tree, String id) {
+        return DocumentsContract.buildDocumentUriUsingTree(tree, id).toString();
     }
 
     private static String below(String path, String name) {

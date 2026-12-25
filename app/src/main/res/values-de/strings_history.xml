@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">Verlauf</string>
+    <string name="history_show">Verlauf ansehen</string>
+    <string name="history_empty">Noch nichts angesehen</string>
+    <string name="history_remove">Aus dem Verlauf entfernen</string>
+    <string name="history_clear">Verlauf löschen</string>
+    <string name="history_clear_confirm">Alle Einträge entfernen? Positionen und Videos in der Mediathek bleiben erhalten.</string>
+    <string name="history_week">Letzte 7 Tage: %1$s Std. %2$s Min.</string>
+    <string name="incognito">Inkognito-Modus</string>
+    <string name="incognito_summary">Solange er an ist, werden weder Verlauf, Positionen und Auswahl noch neu geöffnete Videos gespeichert</string>
+    <string name="incognito_on">Inkognito-Modus ist an · Zum Beenden tippen</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">Trakt-Anwendung</string>
+    <string name="trakt_client">Client-ID</string>
+    <string name="trakt_client_key">Client-Secret</string>
+    <string name="trakt_client_missing">Beide Werte sind nötig</string>
+    <string name="trakt_key_hint">Bei Trakt kostenlos eine Anwendung mit der Weiterleitungsadresse urn:ietf:wg:oauth:2.0:oob anlegen und ihre beiden Werte hier eintragen. Sie werden verschlüsselt auf diesem Gerät gespeichert. Eine leere Client-ID entfernt sie.</string>
+    <string name="trakt_sends">Nach der Anmeldung erhält trakt.tv: Titel, Jahr, Staffel und Folge erkannter Filme und Serien, ihre Katalognummern, wann sie beendet und wie weit sie angesehen wurden, auch für alles hier bereits Gesehene, und wie bei jeder Verbindung die IP-Adresse. Dateinamen und private Aufnahmen werden nicht gesendet. Im Inkognito-Modus wird nichts gesendet.</string>
+    <string name="trakt_account">Trakt-Konto</string>
+    <string name="trakt_connected">Angemeldet</string>
+    <string name="trakt_disconnected">Nicht angemeldet</string>
+    <string name="trakt_sign_out">Von Trakt abmelden? Der lokale Verlauf bleibt erhalten.</string>
+    <string name="trakt_code">%1$s öffnen, dort anmelden und den Code oben eingeben. Danach schließt sich dieses Fenster von selbst.</string>
+    <string name="trakt_open">Seite öffnen</string>
+    <string name="trakt_refused">Die Anmeldung wurde abgelehnt oder hat zu lange gedauert</string>
+    <string name="trakt_sync">Jetzt abgleichen</string>
+    <string name="trakt_sync_summary">Geschieht auch bei jedem Start und nach dem Ansehen</string>
+    <string name="trakt_never">Noch nie</string>
+</resources>

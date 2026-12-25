@@ -123,6 +123,25 @@ public class VlcEngineTest extends MediaEngineContract {
         }
     }
 
+    /** LibVLC refuses to start with an option it does not know. */
+    @Test
+    public void playsWithEveryCaptionOption() {
+        VlcEngine[] engine = new VlcEngine[1];
+        CaptionStyle style =
+                new CaptionStyle("serif", 150, 0xffff00, 50, true, 10, 0xff, 0, 0, 60, 90);
+        run(
+                () -> {
+                    engine[0] = new VlcEngine(Fixtures.context(), events);
+                    engine[0].captions(style, "windows-1251");
+                    engine[0].load(media, 0, MediaOptions.DEFAULT);
+                });
+        try {
+            await("plays", () -> engine[0].playing() && engine[0].position() > 0);
+        } finally {
+            run(engine[0]::release);
+        }
+    }
+
     @Test
     public void sendsTheHeadersOfTheSource() throws Exception {
         List<String> request = Collections.synchronizedList(new ArrayList<>());

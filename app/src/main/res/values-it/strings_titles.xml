@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_posters">Film e serie</string>
+    <plurals name="episodes">
+        <item quantity="one">%1$d episodio</item>
+        <item quantity="many">%1$d di episodi</item>
+        <item quantity="other">%1$d episodi</item>
+    </plurals>
+    <string name="season">Stagione %1$d</string>
+    <string name="season_specials">Speciali</string>
+    <string name="episode">Episodio %1$s</string>
+    <string name="title_cast">Cast: %1$s</string>
+    <string name="title_trailer">Guarda il trailer</string>
+    <string name="title_continue">Riprendi da %1$s</string>
+    <string name="title_from_tmdb">Informazioni: TMDB</string>
+    <string name="title_from_file">Informazioni inserite a mano o lette da un file accanto al video</string>
+    <string name="title_correct">Correggi titolo</string>
+    <string name="title_reset">Riconosci di nuovo</string>
+    <string name="title_name">Titolo</string>
+    <string name="title_name_missing">Inserisci un titolo</string>
+    <string name="title_year">Anno (facoltativo)</string>
+    <string name="title_type">Tipo</string>
+    <string name="title_movie">Film</string>
+    <string name="title_series">Serie</string>
+    <string name="title_season">Stagione (solo serie)</string>
+    <string name="title_episode">Episodio (solo serie)</string>
+    <string name="title_correct_hint">Il titolo viene cercato su TMDB. La scelta vale anche per altri file con lo stesso nome e viene conservata.</string>
+    <string name="title_correct_offline">TMDB non è configurato, quindi vale solo il titolo inserito qui. Locandine e descrizioni richiedono una chiave in Impostazioni → Servizi online.</string>
+    <string name="title_plain">Usa solo il nome «%1$s»</string>
+</resources>

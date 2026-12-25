@@ -86,6 +86,21 @@ final class Storage
                 });
     }
 
+    /** Delivers something else, or the replacement without a readable database. */
+    <T> void read(Function<SQLiteDatabase, T> reader, T replacement, Consumer<T> loaded) {
+        io.execute(
+                () -> {
+                    T found = replacement;
+                    try {
+                        found = reader.apply(database.getWritableDatabase());
+                    } catch (RuntimeException failure) {
+                        report("read", failure);
+                    }
+                    T result = found;
+                    main.post(() -> loaded.accept(result));
+                });
+    }
+
     private Contents read() {
         try {
             Contents contents = database.read();
@@ -98,7 +113,8 @@ final class Storage
         }
     }
 
-    private void write(Consumer<SQLiteDatabase> change) {
+    /** Changes the database in a transaction. */
+    void write(Consumer<SQLiteDatabase> change) {
         io.execute(
                 () -> {
                     if (!writable) return;

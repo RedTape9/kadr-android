@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_posters">Películas y series</string>
+    <plurals name="episodes">
+        <item quantity="one">%1$d episodio</item>
+        <item quantity="many">%1$d de episodios</item>
+        <item quantity="other">%1$d episodios</item>
+    </plurals>
+    <string name="season">Temporada %1$d</string>
+    <string name="season_specials">Especiales</string>
+    <string name="episode">Episodio %1$s</string>
+    <string name="title_cast">Reparto: %1$s</string>
+    <string name="title_trailer">Ver tráiler</string>
+    <string name="title_continue">Seguir en %1$s</string>
+    <string name="title_from_tmdb">Información: TMDB</string>
+    <string name="title_from_file">Información introducida a mano o leída de un archivo junto al vídeo</string>
+    <string name="title_correct">Corregir título</string>
+    <string name="title_reset">Reconocer de nuevo</string>
+    <string name="title_name">Título</string>
+    <string name="title_name_missing">Introduce un título</string>
+    <string name="title_year">Año (opcional)</string>
+    <string name="title_type">Tipo</string>
+    <string name="title_movie">Película</string>
+    <string name="title_series">Serie</string>
+    <string name="title_season">Temporada (solo series)</string>
+    <string name="title_episode">Episodio (solo series)</string>
+    <string name="title_correct_hint">El título se busca en TMDB. La elección también vale para otros archivos con el mismo nombre y se conserva.</string>
+    <string name="title_correct_offline">TMDB no está configurado, así que solo se usa el título introducido aquí. Los pósteres y las descripciones necesitan una clave en Ajustes → Servicios en línea.</string>
+    <string name="title_plain">Usar solo el nombre «%1$s»</string>
+</resources>

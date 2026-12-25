@@ -50,6 +50,12 @@ final class SettingsEntry {
 
     /** For switches that need more than being stored. */
     static SettingsEntry toggle(
+            int title, int summary, Predicate<Screen> read, Consumer<SettingsActivity> flip) {
+        return new SettingsEntry(title, summary, null, read, flip, List.of());
+    }
+
+    /** Lets the screen decide what a change means. */
+    static SettingsEntry toggle(
             int title,
             int summary,
             Setting<Boolean> setting,
@@ -128,6 +134,15 @@ final class SettingsEntry {
 
     static SettingsEntry action(int title, int summary, Consumer<SettingsActivity> action) {
         return new SettingsEntry(title, summary, null, null, action, List.of());
+    }
+
+    /** Shows a value that is changed in its own way. */
+    static SettingsEntry action(
+            int title,
+            int summary,
+            Function<Screen, String> value,
+            Consumer<SettingsActivity> action) {
+        return new SettingsEntry(title, summary, value, null, action, List.of());
     }
 
     /** Only shows a value. */

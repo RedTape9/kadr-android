@@ -14,6 +14,7 @@ final class FilterTexts {
                     case LIST -> R.string.view_list;
                     case GRID -> R.string.view_grid;
                     case FOLDERS -> R.string.view_folders;
+                    case POSTERS -> R.string.view_posters;
                 });
     }
 
