@@ -1,0 +1,9 @@
+<resources>
+    <string name="cast_volume">Громкость там</string>
+    <string name="cast_dlna_hint">Телевизоры с пометкой DLNA получают видео без изменений. То, что они не воспроизводят, отклоняется, а не преобразуется.</string>
+    <string name="cast_no_subtitles">На устройстве %1$s субтитры не отображаются.</string>
+    <string name="cast_unavailable">Недоступно, пока воспроизводит %1$s.</string>
+    <string name="cast_volume_there">Громкость можно изменить только на самом устройстве %1$s.</string>
+    <string name="failure_remote_format">Другое устройство не может воспроизвести это видео. Выберите «Это устройство» или другое.</string>
+    <string name="failure_remote_lost">Другое устройство остановилось или больше не отвечает.</string>
+</resources>

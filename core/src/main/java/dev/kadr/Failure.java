@@ -8,7 +8,11 @@ public enum Failure {
     FORMAT,
     /** The engine cannot speak the protocol of the address. */
     PROTOCOL,
-    AUDIO_BUSY;
+    AUDIO_BUSY,
+    /** Another device does not know the format or cannot get the video. */
+    REMOTE_FORMAT,
+    /** Another device has stopped or is silent. */
+    REMOTE_LOST;
 
     /** Reads an HTTP status after the engine gave up on the same address. */
     public static Failure fromStatus(int status) {

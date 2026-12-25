@@ -38,6 +38,7 @@ public final class Kadr extends Application {
     Downloads downloads;
     ServerFinder.Factory finders = ServerFinder::new;
     VideoEngine.Factory engines = VlcEngine::new;
+    TvFinder.Factory televisions = TvFinder::new;
     /** Shared by everything that needs protection. */
     Pin pin;
 

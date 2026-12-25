@@ -222,11 +222,20 @@ class PlayerGestures extends GestureDetector.SimpleOnGestureListener implements 
     }
 
     private float currentVolume() {
+        int remote = screen.service.engine.remoteVolume();
+        if (remote >= 0) return remote / 100f;
         int step = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
         return new Loudness(step, screen.service.engine.volume()).level(steps());
     }
 
     private void volume(float up) {
+        if (screen.service.engine.renderer() != null) {
+            int level = Math.round((initial + up * setting(Gestures.VOLUME) / 100) * 100);
+            if (screen.service.engine.remoteVolume() >= 0)
+                screen.service.engine.remoteVolume(level);
+            screen.volumeElsewhere();
+            return;
+        }
         boolean boost = setting(SoundPreferences.BOOST);
         float level = Math.max(0, initial + up * setting(Gestures.VOLUME) / 100);
         Loudness loudness = Loudness.of(level, steps(), boost);

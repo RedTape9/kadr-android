@@ -1,0 +1,9 @@
+<resources>
+    <string name="cast_volume">Volume over there</string>
+    <string name="cast_dlna_hint">TVs marked DLNA fetch the video as it is. What they can’t play is refused, not converted.</string>
+    <string name="cast_no_subtitles">Subtitles don’t appear on %1$s.</string>
+    <string name="cast_unavailable">Not available while %1$s is playing.</string>
+    <string name="cast_volume_there">The volume can only be set on %1$s itself.</string>
+    <string name="failure_remote_format">The other device can’t play this video. Choose “This device” or another one.</string>
+    <string name="failure_remote_lost">The other device has stopped or no longer answers.</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="cast_volume">مستوى الصوت هناك</string>
+    <string name="cast_dlna_hint">تجلب أجهزة التلفاز المميزة بعلامة DLNA الفيديو كما هو. ما لا تستطيع تشغيله يُرفض ولا يُحوَّل.</string>
+    <string name="cast_no_subtitles">لا تظهر الترجمة على %1$s.</string>
+    <string name="cast_unavailable">غير متاح أثناء التشغيل على %1$s.</string>
+    <string name="cast_volume_there">لا يمكن ضبط مستوى الصوت إلا على %1$s نفسه.</string>
+    <string name="failure_remote_format">لا يستطيع الجهاز الآخر تشغيل هذا الفيديو. اختر «هذا الجهاز» أو جهازًا آخر.</string>
+    <string name="failure_remote_lost">توقف الجهاز الآخر أو لم يعد يستجيب.</string>
+</resources>
