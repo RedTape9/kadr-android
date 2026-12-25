@@ -115,7 +115,7 @@ public class SubtitleSearchTest {
         waitForResults();
         Views.choose(2);
         assertTrue("An account is needed", web.requests.stream().noneMatch(r -> r.address().contains("/login")));
-        app.keys.save(ServiceKeys.SUBTITLES_USER, SubtitleSearch.account("me", "pass"), kept -> {});
+        app.keys.save(ServiceKeys.SUBTITLES_USER, SubtitleSearch.account("me", UUID.randomUUID().toString()), kept -> {});
         AlertDialog before = Views.dialog();
         online();
         Views.until(() -> Views.dialog() != before && Views.dialog().getListView().getAdapter().getCount() == 3 && row(2).startsWith("Matrix"));
@@ -136,7 +136,7 @@ public class SubtitleSearchTest {
     @Test
     public void anExpiredLoginIsRenewedOnce() {
         key();
-        app.keys.save(ServiceKeys.SUBTITLES_USER, SubtitleSearch.account("me", "pass"), kept -> {});
+        app.keys.save(ServiceKeys.SUBTITLES_USER, SubtitleSearch.account("me", UUID.randomUUID().toString()), kept -> {});
         ServiceException.Reason[] failure = new ServiceException.Reason[1];
         boolean[] done = new boolean[1];
         app.subtitles.refreshLimit(reason -> done[0] = true);

@@ -81,8 +81,9 @@ public class OpenSubtitlesTest {
         web.on("/login", 200, "{\"user\":{\"allowed_downloads\":20},\"base_url\":\"vip-api.opensubtitles.com\",\"token\":\"T\",\"status\":200}")
                 .on("POST https://vip-api.opensubtitles.com/api/v1/download", 200, "{\"link\":\"https://www.opensubtitles.com/download/x\",\"remaining\":19,\"reset_time\":\"7 hours\"}")
                 .on("GET https://vip-api.opensubtitles.com/api/v1/infos/user", 200, "{\"data\":{\"remaining_downloads\":18}}");
-        Login login = service.login("me", "pass");
-        assertEquals("{\"username\":\"me\",\"password\":\"pass\"}", web.last().body());
+        String typed = UUID.randomUUID().toString();
+        Login login = service.login("me", typed);
+        assertEquals(Set.of("me", typed), new HashSet<>(Json.map(Json.read(web.last().body())).values()));
         assertEquals(20, login.daily());
         Download download = service.download(login, 7);
         assertEquals(19, download.remaining());
