@@ -130,7 +130,7 @@
         <provider android:name=".PrivateProvider" android:authorities="${applicationId}.private" android:exported="false"/>
         <activity android:name=".PlaylistActivity" android:exported="false"/>
         <activity android:name=".HistoryActivity" android:exported="false"/>
-        <activity android:name=".TitleActivity" android:exported="false"/>
+        <activity android:name=".WorkActivity" android:exported="false"/>
         <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
     </application>
 </manifest>

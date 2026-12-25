@@ -298,7 +298,7 @@ public final class LibraryActivity extends Screen {
         }
 
         public void open(Titles.Title title) {
-            if (selection.isEmpty()) TitleActivity.open(LibraryActivity.this, title);
+            if (selection.isEmpty()) WorkActivity.open(LibraryActivity.this, title);
             else hold(title);
         }
 

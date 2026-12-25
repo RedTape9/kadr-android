@@ -10,7 +10,7 @@ import android.widget.*;
 import java.util.*;
 
 /** Shows a film, or a series with its seasons. */
-public final class TitleActivity extends Screen {
+public final class WorkActivity extends Screen {
     private static final String VIDEO = "video";
     private final Runnable changed = this::refresh;
     private LinearLayout content;
@@ -20,7 +20,7 @@ public final class TitleActivity extends Screen {
     static void open(Screen screen, Titles.Title title) {
         // The key of a title changes when it is recognized, its videos stay.
         screen.startActivity(
-                new Intent(screen, TitleActivity.class)
+                new Intent(screen, WorkActivity.class)
                         .putExtra(VIDEO, title.parts().get(0).video().uri()));
     }
 

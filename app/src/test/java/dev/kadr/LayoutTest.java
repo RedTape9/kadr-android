@@ -143,8 +143,8 @@ public class LayoutTest extends Layouts {
                         -1,
                         -1);
             Intent intent = new Intent().putExtra("video", uri);
-            TitleActivity screen =
-                    Robolectric.buildActivity(TitleActivity.class, intent).setup().get();
+            WorkActivity screen =
+                    Robolectric.buildActivity(WorkActivity.class, intent).setup().get();
             layout(screen, 320, 700, "title-" + uri.charAt(uri.length() - 1));
             click(screen, R.string.more);
             layout(ShadowAlertDialog.getLatestAlertDialog(), "dialog-title-menu");

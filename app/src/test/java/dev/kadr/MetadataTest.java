@@ -171,9 +171,9 @@ public class MetadataTest {
         root.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY));
         root.layout(0, 0, 360, 1200);
         Views.row(root, "Dark").performClick();
-        TitleActivity screen =
+        WorkActivity screen =
                 Robolectric.buildActivity(
-                                TitleActivity.class,
+                                WorkActivity.class,
                                 shadowOf(library).getNextStartedActivity())
                         .setup()
                         .get();
