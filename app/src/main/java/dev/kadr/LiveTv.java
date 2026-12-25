@@ -230,7 +230,7 @@ final class LiveTv {
 
     private int limit() {
         boolean metered =
-                context.getSystemService(ConnectivityManager.class).isActiveNetworkMetered();
+                SystemServices.lasting(context, ConnectivityManager.class).isActiveNetworkMetered();
         return iptv.settings.get(
                 metered ? IptvPreferences.LIMIT_METERED : IptvPreferences.LIMIT);
     }

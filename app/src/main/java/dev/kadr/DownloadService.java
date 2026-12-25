@@ -59,7 +59,7 @@ public final class DownloadService extends Service {
             started = true;
             downloads.watch(update);
             settings.listen(settingsChanged);
-            getSystemService(ConnectivityManager.class)
+            SystemServices.lasting(this, ConnectivityManager.class)
                     .registerDefaultNetworkCallback(network, handler);
         }
         return START_NOT_STICKY;
@@ -98,7 +98,7 @@ public final class DownloadService extends Service {
         if (started) {
             downloads.unwatch(update);
             settings.unlisten(settingsChanged);
-            getSystemService(ConnectivityManager.class).unregisterNetworkCallback(network);
+            SystemServices.lasting(this, ConnectivityManager.class).unregisterNetworkCallback(network);
         }
         connected = false;
         downloads.stop();

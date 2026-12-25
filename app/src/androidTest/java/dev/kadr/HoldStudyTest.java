@@ -78,6 +78,7 @@ public class HoldStudyTest {
                 });
         for (int i = 0; i < 6; i++) round();
         count("at_once");
+        Debug.dumpHprofData(new File(context.getCacheDir(), "early.hprof").getPath());
         SystemClock.sleep(20_000);
         count("after_20s");
         // The script collects garbage in the system's process meanwhile.

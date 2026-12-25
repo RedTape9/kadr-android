@@ -45,7 +45,7 @@ public final class UpdateJob extends JobService {
     }
 
     public boolean onStartJob(JobParameters parameters) {
-        boolean metered = getSystemService(ConnectivityManager.class).isActiveNetworkMetered();
+        boolean metered = SystemServices.lasting(this, ConnectivityManager.class).isActiveNetworkMetered();
         task =
                 ((Kadr) getApplication())
                         .iptv.updateDue(metered, () -> jobFinished(parameters, false));

@@ -12,5 +12,5 @@ adb shell am instrument -w -e hold yes -e class dev.kadr.HoldStudyTest $app.test
 wait
 adb logcat -d > out/logcat.txt
 grep KadrHold out/logcat.txt
-adb pull /data/data/$app/cache/hold.hprof out/ && gzip out/hold.hprof
+for f in hold early; do adb pull /data/data/$app/cache/$f.hprof out/ && gzip out/$f.hprof; done
 exit 0

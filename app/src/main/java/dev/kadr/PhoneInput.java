@@ -138,7 +138,7 @@ final class PhoneInput {
 
     /** The address of this device in the home network, not that of a VPN or mobile network. */
     private static InetAddress home(Context context) {
-        ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+        ConnectivityManager manager = SystemServices.lasting(context, ConnectivityManager.class);
         for (android.net.Network network : manager.getAllNetworks()) {
             NetworkCapabilities kind = manager.getNetworkCapabilities(network);
             LinkProperties link = manager.getLinkProperties(network);
