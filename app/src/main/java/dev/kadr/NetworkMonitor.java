@@ -14,7 +14,7 @@ final class NetworkMonitor extends ConnectivityManager.NetworkCallback {
 
     NetworkMonitor(Context context, Handler handler, LongConsumer listener) {
         this.listener = listener;
-        manager = context.getSystemService(ConnectivityManager.class);
+        manager = SystemServices.lasting(context, ConnectivityManager.class);
         manager.registerDefaultNetworkCallback(this, handler);
     }
 

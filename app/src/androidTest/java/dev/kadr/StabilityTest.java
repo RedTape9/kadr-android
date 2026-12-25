@@ -30,6 +30,8 @@ import java.util.function.BooleanSupplier;
 @RunWith(AndroidJUnit4.class)
 public class StabilityTest {
     private static final int GROWTH_KB = 40 << 10, SOAK_GROWTH_KB = 60 << 10;
+    /** Much less noisy than the whole, so that even a slow leak stands out. */
+    private static final int SOAK_NATIVE_GROWTH_KB = 8 << 10;
     private final Instrumentation test = InstrumentationRegistry.getInstrumentation();
     private final Context context = test.getTargetContext();
     private final Kadr app = (Kadr) context.getApplicationContext();
@@ -118,6 +120,11 @@ public class StabilityTest {
         return info.getTotalPss();
     }
 
+    /** What native code has asked for and not given back, in kilobytes. */
+    private static int allocated() {
+        return (int) (Debug.getNativeHeapAllocatedSize() >> 10);
+    }
+
     /** Where the memory is, for finding a leak. */
     private static void detail(String when) {
         Debug.MemoryInfo info = new Debug.MemoryInfo();
@@ -193,6 +200,8 @@ public class StabilityTest {
     public void longPlaybackNeedsNoMoreMemory() throws Exception {
         int minutes = argument("soakMinutes", 0);
         assumeTrue("Only on request", minutes > 0);
+        long lost = GraphicsDriver.lostPerCall();
+        report("driver_lost_per_call_bytes", lost);
         Fixtures.open("clip.ts");
         String endless = relay.publish(new Channel(sample("clip.ts")), "live.ts");
         long begin = SystemClock.elapsedRealtime(), end = begin + minutes * 60_000L;
@@ -201,6 +210,7 @@ public class StabilityTest {
             await("plays", 30_000, () -> decoded(player) > 0);
             SystemClock.sleep(Math.max(60_000, Math.min(600_000, minutes * 6_000L)));
             int before = memory(), after = before;
+            int nativeBefore = allocated(), nativeAfter = nativeBefore;
             detail("begin");
             int looks = 100;
             while (SystemClock.elapsedRealtime() < end) {
@@ -212,12 +222,24 @@ public class StabilityTest {
                         () -> player.service.engine.position() != position[0]);
                 SystemClock.sleep(30_000);
                 after = memory();
+                nativeAfter = allocated();
                 report("soak_memory_kb", after);
                 if (looks++ % 10 == 0) report("soak_look_" + looks + "_kb", after);
             }
             detail("end");
             report("soak_growth_kb", after - before);
-            assertTrue("Grew by " + (after - before) + " kB", after - before < SOAK_GROWTH_KB);
+            int growth = after - before, nativeGrowth = nativeAfter - nativeBefore;
+            report("soak_native_growth_kb", nativeGrowth);
+            String result =
+                    String.format(
+                            Locale.ROOT,
+                            "Grew by %d kB, native by %d kB; the graphics driver alone loses %d"
+                                    + " bytes per eglMakeCurrent",
+                            growth,
+                            nativeGrowth,
+                            lost);
+            assertTrue(result, growth < SOAK_GROWTH_KB);
+            assertTrue(result, nativeGrowth < SOAK_NATIVE_GROWTH_KB);
         } finally {
             test.runOnMainSync(player::finish);
         }

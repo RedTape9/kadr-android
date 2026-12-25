@@ -92,12 +92,16 @@ jobs:
       - name: Measure
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          # The graphics driver of the images up to Android 11 loses memory with every picture,
+          # which would hide a leak of the app; see docs/qualitaet.md.
+          api-level: 34
           arch: x86_64
           target: default
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: scripts/measure.sh "$SOAK"
+          script: |
+            sleep 90
+            scripts/measure.sh "$SOAK"
       - name: Show the results
         if: ${{ !cancelled() }}
         run: |
