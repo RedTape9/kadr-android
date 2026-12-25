@@ -13,6 +13,7 @@ final class Fixtures {
 
     /** Copies a bundled sample to where the app can open it. */
     static Uri open(String name) throws IOException {
+        avoidEmulatedDecoder();
         File file = new File(folder(), name);
         try (InputStream in =
                         InstrumentationRegistry.getInstrumentation()
@@ -24,6 +25,14 @@ final class Fixtures {
             for (int n; (n = in.read(data)) != -1; ) out.write(data, 0, n);
         }
         return uri(file);
+    }
+
+    /** The emulator passes video on to a decoder of the host, which now and then crashes it. */
+    private static void avoidEmulatedDecoder() {
+        if (!android.os.Build.HARDWARE.matches("ranchu|goldfish")) return;
+        Kadr app = (Kadr) context().getApplicationContext();
+        InstrumentationRegistry.getInstrumentation()
+                .runOnMainSync(() -> app.settings.set(Preferences.HARDWARE, false));
     }
 
     static Uri missing() {

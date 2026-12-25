@@ -136,6 +136,16 @@ abstract class Screen extends Activity {
         return new RippleDrawable(ColorStateList.valueOf(0x33ffffff), shape, null);
     }
 
+    /** An action with its name; at least as high as a finger needs. */
+    TextView button(String label) {
+        TextView button = heading(label, 15);
+        button.setMinHeight(dp(48));
+        button.setFocusable(true);
+        button.setBackground(tile(PANEL, 14));
+        pad(button, 14, 6);
+        return button;
+    }
+
     ImageButton icon(int res, int label, Runnable action) {
         ImageButton button = new ImageButton(this);
         button.setImageResource(res);

@@ -70,9 +70,10 @@ final class Database extends SQLiteOpenHelper {
             case 3 -> IptvSchema.create(db);
             case 4 -> MediaTables.create(db);
             case 5 -> SeriesTable.create(db);
-            // Reserved for the programme guide (6) and the network (7), which are developed at the
-            // same time. They have nothing to do in this version.
-            case 6, 7 -> {}
+            case 6 -> TvSchema.create(db);
+            // Reserved for the network, which is developed at the same time. It has nothing to do
+            // in this version.
+            case 7 -> {}
             case 8 -> MetaTables.create(db);
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }

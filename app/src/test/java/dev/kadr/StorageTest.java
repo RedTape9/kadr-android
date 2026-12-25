@@ -416,10 +416,8 @@ public class StorageTest {
                         context.getDatabasePath("kadr.db").getPath(),
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
-            for (String table : List.of("ignored", "files", "folders", "rules"))
-                raw.execSQL("DROP TABLE " + table);
-            dropFilms(raw);
-            raw.setVersion(3);
+            for (String table : tablesSinceVersionTwo(raw)) raw.execSQL("DROP TABLE " + table);
+            raw.setVersion(1);
         }
         assertEquals(3, restart().videos().size());
         assertEquals(
@@ -429,13 +427,12 @@ public class StorageTest {
     }
 
     @Test
-    public void versionFourGainsTablesForFilmsAndKeepsItsData() {
+    public void versionSevenGainsTablesForFilmsAndKeepsItsData() {
         restart();
         library.add("content://a/1", "A");
         SQLiteDatabase db = context.openOrCreateDatabase("kadr.db", 0, null);
         dropFilms(db);
-        db.execSQL("DROP TABLE series_marks");
-        db.setVersion(4);
+        db.setVersion(7);
         db.close();
         assertEquals(List.of("content://a/1"), uris(restart()));
         assertEquals(0, count("works"));
@@ -444,7 +441,7 @@ public class StorageTest {
     }
 
     @Test
-    public void versionFourGainsMarksPerSeries() {
+    public void olderVersionsGainMarksPerSeries() {
         restart();
         library.add("a", "A");
         remembered.put("a", new VideoChoices(1, null, 0, 0, null, null));
@@ -453,9 +450,10 @@ public class StorageTest {
                         context.getDatabasePath("kadr.db").getPath(),
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
-            raw.execSQL("DROP TABLE series_marks");
-            dropFilms(raw);
-            raw.setVersion(4);
+            // Later steps also change older tables, so go back to before all of them.
+            for (String table : tablesSinceVersionTwo(raw))
+                if (!table.equals("choices")) raw.execSQL("DROP TABLE " + table);
+            raw.setVersion(2);
         }
         assertEquals(List.of("a"), uris(restart()));
         assertEquals(new VideoChoices(1, null, 0, 0, null, null), remembered.get("a"));

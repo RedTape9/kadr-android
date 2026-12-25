@@ -4,7 +4,6 @@ import dev.kadr.iptv.IptvException.Reason;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
 import java.net.URLDecoder;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -36,12 +35,6 @@ final class M3uReader {
             Pattern.compile(
                     "#EXT-X-(TARGETDURATION|STREAM-INF|MEDIA-SEQUENCE|PLAYLIST-TYPE|MEDIA|KEY|MAP"
                             + "|I-FRAME-STREAM-INF|INDEPENDENT-SEGMENTS)\\b.*");
-    private static final Set<String> SCHEMES =
-            Set.of(
-                    "http", "https", "rtsp", "rtsps", "rtmp", "rtmps", "rtmpt", "rtmpe", "rtp",
-                    "udp", "mms", "mmsh", "mmst", "srt", "rist");
-    private static final Pattern ABSOLUTE = Pattern.compile("([a-zA-Z][a-zA-Z0-9+.-]*):.*");
-    private static final int LONGEST_ADDRESS = 8192;
     private static final int LONGEST_VALUE = 2048;
     private static final long PATIENCE = 1 << 20;
 
@@ -237,22 +230,8 @@ final class M3uReader {
         options.clear();
     }
 
-    /** Refuses everything that is not a network address, such as local files. */
+    /** Without information line a relative address is more likely some other text. */
     private String complete(String address) {
-        if (address.length() > LONGEST_ADDRESS) return null;
-        var scheme = ABSOLUTE.matcher(address);
-        if (scheme.matches())
-            return SCHEMES.contains(scheme.group(1).toLowerCase(Locale.ROOT))
-                            && address.startsWith("//", scheme.end(1) + 1)
-                            && address.length() > scheme.end(1) + 3
-                    ? address
-                    : null;
-        // Without information line this is more likely some other text than an address.
-        if (base.isEmpty() || attributes == null) return null;
-        try {
-            return URI.create(base).resolve(address.replace(" ", "%20")).toString();
-        } catch (IllegalArgumentException damaged) {
-            return null;
-        }
+        return ListAddress.complete(address, attributes == null ? "" : base);
     }
 }

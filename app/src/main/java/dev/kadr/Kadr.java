@@ -46,6 +46,10 @@ public final class Kadr extends Application {
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
     LiveRequest live;
+    GuideActivity.GuideView guide;
+    Planner planner;
+    Reminders reminders;
+    private final FrontScreen front = new FrontScreen();
     private final Executor scans = Workers.single();
     private final Executor details = Workers.single();
 
@@ -58,6 +62,7 @@ public final class Kadr extends Application {
         super.onCreate();
         pin = new Pin(new PinStore(this), System::currentTimeMillis);
         Language.migrate(this, settings);
+        registerActivityLifecycleCallbacks(front);
         lock = new AppLock(this);
         registerActivityLifecycleCallbacks(lock);
         registerActivityLifecycleCallbacks(new MiniPlayerHost(this));
@@ -149,6 +154,7 @@ public final class Kadr extends Application {
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor());
+        plan();
         storage.loadMedia(
                 saved -> {
                     files.load(saved.files(), saved.folders(), saved.ignored());
@@ -159,6 +165,18 @@ public final class Kadr extends Application {
                     playlists.load(contents.playlists());
                     library.load(contents.videos());
                 });
+    }
+
+    /** Also after {@link #iptv} was replaced. */
+    void plan() {
+        planner = new Planner(iptv, new Alarms(this));
+        reminders = new Reminders(this, planner);
+        iptv.onGuide(reminders::guideChanged);
+    }
+
+    /** What the user is looking at, or null while the app is in the background. */
+    Screen front() {
+        return front.current;
     }
 
     /** Removes a video together with everything that was kept about it. */

@@ -108,6 +108,30 @@ public class IptvCatalogTest {
     }
 
     @Test
+    public void upgradeToVersionSixKeepsGuideAndFilms() {
+        database.close();
+        context.deleteDatabase("kadr.db");
+        try (SQLiteDatabase old =
+                SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("kadr.db"), null)) {
+            for (int version = 1; version < 6; version++) Database.migrate(old, version);
+            old.execSQL("INSERT INTO guides (id, name, address, priority) VALUES (1, 'g', '', 0)");
+            old.execSQL("INSERT INTO guide_channels VALUES (1, 1, 0, 'a', 'A', 'a', 1)");
+            old.execSQL(
+                    "INSERT INTO programmes VALUES (1, 5, 9, 'Tatort', 'tatort', '', '', '', '', '')");
+            old.setVersion(5);
+        }
+        open();
+        assertEquals(1, rows("programmes"));
+        assertEquals(
+                "",
+                android.database.DatabaseUtils.stringForQuery(
+                        db, "SELECT rating FROM programmes", null));
+        for (String table :
+                List.of("appointments", "keywords", "iptv_progress", "iptv_watchlist", "iptv_details"))
+            assertEquals(0, rows(table));
+    }
+
+    @Test
     public void startsWithoutAnyChannel() {
         assertEquals(0, catalog.count(CHANNELS));
     }
@@ -345,5 +369,41 @@ public class IptvCatalogTest {
             while (c.moveToNext()) result.append(c.getString(3)).append('\n');
         }
         return result.toString();
+    }
+
+    private static Movie movie(String key, String rating, int year, long added) {
+        return new Movie(
+                key, "Film " + key, List.of(), "", year, rating, "", 0, new Stream("http://h/" + key),
+                added);
+    }
+
+    @Test
+    public void filmsAreSortedAndFoundAgain() {
+        IptvFilter films = IptvFilter.of(IptvKind.MOVIE);
+        try (IptvImport next = new IptvImport(db, source, NameRules.NONE)) {
+            next.movie(movie("c", "7,5", 1990, 10));
+            next.movie(movie("a", "10", 2020, 30));
+            next.movie(movie("b", "", 2005, 20));
+            next.commit(0, 1, false);
+        }
+        assertEquals(List.of("Film c", "Film a", "Film b"), names(films));
+        assertEquals(List.of("Film a", "Film b", "Film c"), names(films.sorted(IptvOrder.NEWEST)));
+        assertEquals(List.of("Film a", "Film c", "Film b"), names(films.sorted(IptvOrder.RATING)));
+        assertEquals(List.of("Film a", "Film b", "Film c"), names(films.sorted(IptvOrder.YEAR)));
+        assertEquals(List.of("Film a", "Film b", "Film c"), names(films.sorted(IptvOrder.NAME)));
+
+        List<IptvEntry> all = catalog.page(films, 0, 9);
+        IptvProgress progress = new IptvProgress(db);
+        progress.save(all.get(0), "", 50_000, 100_000, 1);
+        progress.save(all.get(1), "", 50_000, 100_000, 2);
+        progress.save(all.get(2), "", 99_000, 100_000, 3);
+        assertEquals(List.of("Film a", "Film c"), names(films.shelf(IptvShelf.CONTINUE)));
+        Watchlist watchlist = new Watchlist(db);
+        watchlist.set(all.get(2), true, 5);
+        assertTrue(watchlist.contains(all.get(2)));
+        assertEquals(List.of("Film b"), names(films.shelf(IptvShelf.WATCHLIST)));
+        assertEquals(1, catalog.count(films.shelf(IptvShelf.WATCHLIST)));
+        watchlist.set(all.get(2), false, 5);
+        assertEquals(List.of(), names(films.shelf(IptvShelf.WATCHLIST)));
     }
 }

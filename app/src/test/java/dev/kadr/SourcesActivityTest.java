@@ -230,4 +230,37 @@ public class SourcesActivityTest extends Layouts {
                         done -> fixture.iptv.<List<GuideInfo>>guides(IptvGuides::list, null, done));
         assertEquals(30, guides.get(0).shiftMinutes());
     }
+
+    @Test
+    public void portalsAndDevicesAreAdded() throws Exception {
+        SourcesActivity screen = start(new Intent());
+        click(screen, R.string.iptv_source_add);
+        choose(4);
+        layout(dialog(), "dialog-source-portal");
+        List<EditText> fields = fields();
+        fields.get(1).setText(fixture.root + "/c/");
+        fields.get(2).setText("00:1A:79");
+        press(AlertDialog.BUTTON_POSITIVE);
+        assertNotNull("Nothing is completed or guessed", fields.get(2).getError());
+        AlertDialog form = dialog();
+        assertTrue(form.isShowing());
+        form.dismiss();
+
+        fixture.page(
+                "/lineup.json",
+                "[{\"GuideNumber\":\"5\",\"GuideName\":\"KTVU\",\"URL\":\"http://h/5\"}]");
+        click(screen, R.string.iptv_source_add);
+        choose(5);
+        layout(dialog(), "dialog-source-device");
+        Spinner device =
+                (Spinner) find(dialog().getWindow().getDecorView(), Spinner.class);
+        device.setSelection(1);
+        settle();
+        fields().get(1).setText(fixture.root);
+        press(AlertDialog.BUTTON_POSITIVE);
+        settle();
+        assertEquals(IptvType.HDHOMERUN, sources().get(0).type());
+        assertEquals(
+                List.of("KTVU"), fixture.names(IptvFilter.of(IptvKind.CHANNEL)));
+    }
 }

@@ -34,6 +34,11 @@ record IptvDraft(
         return new IptvDraft(IptvType.M3U_TEXT, name, new IptvAccess(""), text);
     }
 
+    /** The access must fit the type: server, and user and password if there are any. */
+    static IptvDraft server(IptvType type, String name, IptvAccess access) {
+        return new IptvDraft(type, name, access, null);
+    }
+
     /**
      * @param access from what was typed, or from {@link XtreamAccess#parse} if the address of a
      *     list turns out to belong to such an account

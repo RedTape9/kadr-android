@@ -130,14 +130,18 @@ public final class SourcesActivity extends Screen {
                             getString(R.string.iptv_add_address),
                             getString(R.string.iptv_add_xtream),
                             getString(R.string.iptv_add_file),
-                            getString(R.string.iptv_add_text)
+                            getString(R.string.iptv_add_text),
+                            getString(R.string.source_portal),
+                            getString(R.string.source_home)
                         },
                         (dialog, i) -> {
                             switch (i) {
                                 case 0 -> forms.address("", this::add);
                                 case 1 -> forms.xtream(this::add);
                                 case 2 -> pick(LIST);
-                                default -> forms.text("", this::add);
+                                case 3 -> forms.text("", this::add);
+                                case 4 -> new ServerForms(this).portal(this::add);
+                                default -> new ServerForms(this).device(this::add);
                             }
                         })
                 .show();

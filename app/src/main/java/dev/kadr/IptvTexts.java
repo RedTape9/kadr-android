@@ -47,6 +47,11 @@ final class IptvTexts {
                     case M3U_FILE -> R.string.iptv_type_file;
                     case M3U_TEXT -> R.string.iptv_type_text;
                     case XTREAM -> R.string.iptv_type_xtream;
+                    case PORTAL -> R.string.source_portal_type;
+                    case ENIGMA2 -> R.string.source_enigma2;
+                    case TVHEADEND -> R.string.source_tvheadend;
+                    case HDHOMERUN -> R.string.source_hdhomerun;
+                    case FRITZBOX -> R.string.source_fritzbox;
                 });
     }
 

@@ -35,6 +35,7 @@ public class LiveTvTest extends Layouts {
         app = (Kadr) RuntimeEnvironment.getApplication();
         fixture = new IptvFixture(app, app.settings);
         app.iptv = fixture.iptv;
+        app.plan();
         app.logos = new Logos(app, new Http(1000, 1000), Runnable::run);
         app.engines =
                 (context, listener) -> {
@@ -262,6 +263,152 @@ public class LiveTvTest extends Layouts {
         assertEquals("", engine.options.userAgent());
     }
 
+    private Broadcast recorded(long ago, long length) {
+        long start = (System.currentTimeMillis() - ago) / 1000 * 1000;
+        Programme programme =
+                new Programme("a", start, start + length, "Film", "", "", "", "", "");
+        return new Broadcast(fixture.page(CHANNELS).get(0), programme);
+    }
+
+    private void replay(LiveRequest request) {
+        app.live = request;
+        player =
+                Robolectric.buildActivity(PlayerActivity.class, new Intent().setAction("live"))
+                        .setup()
+                        .get();
+        pass(100);
+    }
+
+    @Test
+    public void pastProgrammeHasATimelineAndIsContinued() {
+        oneLanguageIsEnough();
+        list(entry("tvg-id=\"a\" catchup=\"append\" catchup-days=\"3\""
+                + " catchup-source=\"?from={utc}\"", "Eins", "http://h/1"));
+        Broadcast film = recorded(5 * 3_600_000, 3_600_000);
+        long start = film.programme().start() / 1000;
+        replay(LiveRequest.replay(film, false));
+        assertEquals("http://h/1?from=" + start, loaded());
+        assertFalse(service.live.channel());
+        assertEquals(3_600_000, service.engine.duration());
+        assertTrue(service.engine.seekable());
+        service.session.seek(600_500);
+        pass(5000);
+        assertEquals("Opened anew at the wanted second", "http://h/1?from=" + (start + 601), loaded());
+        assertEquals(606_000, service.engine.position(), 1000);
+        pass(20_000);
+        service.live.stop();
+        shadowOf(Looper.getMainLooper()).idle();
+        replay(LiveRequest.replay(film, false));
+        String again = loaded();
+        assertTrue(again, Long.parseLong(again.substring(16)) - start > 610);
+        replay(LiveRequest.replay(film, true));
+        assertEquals("http://h/1?from=" + start, loaded());
+    }
+
+    @Test
+    public void archiveOfARunningProgrammeGrows() {
+        oneLanguageIsEnough();
+        list(entry("tvg-id=\"a\" catchup=\"append\" catchup-days=\"3\""
+                + " catchup-source=\"?from={utc}\"", "Eins", "http://h/1"));
+        Broadcast running = recorded(1_800_000, 3_600_000);
+        replay(LiveRequest.replay(running, true));
+        int opened = engine.loaded.size();
+        pass(120_000);
+        engine.end();
+        assertEquals(opened + 1, engine.loaded.size());
+        assertFalse(service.session.ended());
+        engine.end();
+        assertTrue("A broken archive is not asked forever", service.session.ended());
+    }
+
+    @Test
+    public void episodesFollowAndFilmsAreContinued() {
+        oneLanguageIsEnough();
+        list(
+                entry("", "Dark S01E01 Eins", "http://h/series/1.mp4"),
+                entry("", "Dark S01E02 Zwei", "http://h/series/2.mp4"),
+                entry("", "Film", "http://h/movie/1.mp4"));
+        IptvEntry series = fixture.page(IptvFilter.of(IptvKind.SERIES)).get(0);
+        Episode first =
+                fixture.<List<Season>>await(
+                                done -> fixture.iptv.read(c -> c.seasons(series), null, done))
+                        .get(0)
+                        .episodes()
+                        .get(0);
+        app.live = new LiveRequest(null, 0, series, first);
+        engine = null;
+        replay(app.live);
+        engine.length = 60_000;
+        assertEquals("http://h/series/1.mp4", loaded());
+        engine.advance(60_000);
+        pass(500);
+        assertEquals("http://h/series/2.mp4", loaded());
+        Map<String, IptvProgress.State> seen =
+                fixture.<Map<String, IptvProgress.State>>await(
+                        done -> fixture.iptv.progress(p -> p.of(series), null, done));
+        assertTrue(seen.get(first.key()).finished());
+
+        IptvEntry film = fixture.page(IptvFilter.of(IptvKind.MOVIE)).get(0);
+        replay(new LiveRequest(null, 0, film));
+        pass(30_000);
+        service.live.stop();
+        shadowOf(Looper.getMainLooper()).idle();
+        replay(new LiveRequest(null, 0, film));
+        assertTrue("Continues", engine.offsets.get(engine.offsets.size() - 1) >= 30_000);
+        replay(new LiveRequest(null, 0, film).fromStart());
+        assertEquals(0L, (long) engine.offsets.get(engine.offsets.size() - 1));
+    }
+
+    @Test
+    public void portalNamesAFreshAddressForEveryStart() {
+        oneLanguageIsEnough();
+        int[] links = new int[1];
+        fixture.pages.put(
+                "/portal.php",
+                query -> {
+                    if (query.contains("handshake")) return "{\"js\":{\"token\":\"T\"}}";
+                    if (query.contains("get_profile")) return "{\"js\":{\"id\":\"1\"}}";
+                    if (query.contains("get_all_channels"))
+                        return "{\"js\":{\"data\":[{\"id\":\"5\",\"name\":\"ARD\",\"cmd\":\"ffmpeg http://localhost/5\"}]}}";
+                    if (query.contains("create_link"))
+                        return "{\"js\":{\"cmd\":\"ffmpeg http://s/" + ++links[0] + "\"}}";
+                    return "{\"js\":[]}";
+                });
+        Object result =
+                fixture.add(
+                        IptvDraft.server(
+                                IptvType.PORTAL,
+                                "TV",
+                                new IptvAccess(fixture.root, "00:1A:79:12:34:56", "", Map.of())));
+        assertTrue("" + result, result instanceof IptvResult);
+        play(0);
+        assertEquals("http://s/1", loaded());
+        pass(4000);
+        engine.fail(Failure.NETWORK);
+        pass(400);
+        assertEquals("http://s/2", loaded());
+        assertEquals(
+                "Nothing of it is stored",
+                0,
+                android.database.DatabaseUtils.longForQuery(
+                        fixture.database.getReadableDatabase(),
+                        "SELECT COUNT(*) FROM iptv_streams WHERE address LIKE '%1A%79%'"
+                                + " OR address LIKE 'http%'",
+                        null));
+    }
+
+    @Test
+    public void unknownArchiveIsExplained() {
+        oneLanguageIsEnough();
+        list(entry("catchup=\"vod\" catchup-days=\"3\"", "Eins", "http://h/1"));
+        replay(LiveRequest.replay(recorded(3_600_000, 60_000), true));
+        assertTrue(service.live.missing());
+        pass(500);
+        assertEquals(
+                app.getString(R.string.replay_failed),
+                org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+    }
+
     @Test
     public void informationAndListFitOverThePicture() throws Exception {
         list(
@@ -303,6 +450,18 @@ public class LiveTvTest extends Layouts {
         click(player, R.string.iptv_programme);
         layout(player, 640, 300, "live-player-programme");
         player.onBackPressed();
+        assertFalse(player.isFinishing());
+        player.onKeyDown(KeyEvent.KEYCODE_GUIDE, null);
+        for (int i = 0; i < 4; i++) {
+            pass(100);
+            layout(player, 320, 568, "live-player-guide");
+        }
+        View picture = ((android.view.ViewGroup) root).getChildAt(0);
+        assertEquals("The picture goes on in the corner", player.dp(167), picture.getWidth());
+        assertTrue(engine.playing());
+        player.onBackPressed();
+        layout(player, 640, 300, "live-player-landscape");
+        assertEquals(640, picture.getWidth());
         assertFalse(player.isFinishing());
         player.tap();
         click(player, R.string.more);

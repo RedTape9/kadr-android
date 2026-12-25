@@ -64,6 +64,32 @@ public class XtreamSourceTest {
     }
 
     @Test
+    public void detailsAreLoadedPerFilm() throws Exception {
+        answers.put(
+                "get_vod_info&vod_id=7",
+                "{\"info\":{\"plot\":\"P\",\"cast\":\"A, B\",\"director\":\"D\",\"genre\":\"Drama\","
+                        + "\"country\":\"DE\",\"rating_5based\":4,\"releasedate\":\"1999-01-02\","
+                        + "\"duration_secs\":\"60\",\"youtube_trailer\":\"abcdefghijk\","
+                        + "\"movie_image\":\"http://p\",\"backdrop_path\":[\"x\",\"http://b\"]}}");
+        Info info = source.info(Group.Kind.MOVIE, "7", new Task());
+        assertEquals(
+                new Details(
+                        "P", "A, B", "D", "Drama", "DE", "8", 1999, 60_000,
+                        "https://www.youtube.com/watch?v=abcdefghijk", "http://p", "http://b"),
+                info.details());
+        answers.put("get_vod_info&vod_id=8", "{\"info\":[]}");
+        assertNull(source.info(Group.Kind.MOVIE, "8", new Task()).details());
+    }
+
+    @Test
+    public void knowsTheClockOfTheServer() throws Exception {
+        answers.put("", "{\"user_info\":{\"auth\":1},\"server_info\":{\"timezone\":\"Asia/Tokyo\"}}");
+        assertEquals("Asia/Tokyo", source.zone(new Task()).getId());
+        answers.put("", "{\"server_info\":{\"timezone\":\"Nowhere\"}}");
+        assertEquals(java.time.ZoneId.systemDefault(), source.zone(new Task()));
+    }
+
+    @Test
     public void namesWhyTheLoginFails() {
         assertEquals(Reason.UNAUTHORIZED, reason(() -> source("wrong").account(new Task())));
         answers.put("", "[]");

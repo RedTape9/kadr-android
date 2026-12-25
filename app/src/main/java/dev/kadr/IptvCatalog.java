@@ -25,6 +25,8 @@ final class IptvCatalog {
                 && filter.group() == 0
                 && filter.list() == 0
                 && !filter.recent()
+                && filter.shelf() == IptvShelf.NONE
+                && filter.order() == IptvOrder.PROVIDER
                 && !filter.favorites())
             return acrossSources(filter, offset, limit);
         List<String> arguments = new ArrayList<>();
@@ -33,7 +35,12 @@ final class IptvCatalog {
                         + where(filter, arguments)
                         + (filter.recent()
                                 ? " ORDER BY r.seen DESC"
-                                : filter.list() != 0 ? " ORDER BY i.position" : " ORDER BY e.sort")
+                                : filter.list() != 0
+                                        ? " ORDER BY i.position"
+                                        : " ORDER BY "
+                                                + (filter.shelf() == IptvShelf.NONE
+                                                        ? filter.order().sql
+                                                        : filter.shelf().order))
                         + ", e.id LIMIT ? OFFSET ?";
         arguments.add("" + limit);
         arguments.add("" + offset);
@@ -140,6 +147,10 @@ final class IptvCatalog {
                     " JOIN iptv_recent r ON r.kind = ? AND r.source = e.source AND r.key = e.key");
             arguments.add(filter.kind().name());
         }
+        if (filter.shelf() != IptvShelf.NONE) {
+            sql.append(filter.shelf().join);
+            arguments.add(filter.kind().name());
+        }
         sql.append(" WHERE ");
         if (filter.source() != 0) {
             sql.append(
@@ -168,7 +179,9 @@ final class IptvCatalog {
             arguments.add(filter.groupsOf().name());
         }
         if (filter.favorites()) sql.append(" AND e.favorite = 1");
-        boolean explicit = filter.list() != 0 || filter.recent();
+        sql.append(filter.shelf().condition(filter.kind()));
+        boolean explicit =
+                filter.list() != 0 || filter.recent() || filter.shelf() != IptvShelf.NONE;
         if (filter.hidden()) sql.append(" AND e.hidden < " + IptvMerge.MERGED);
         else if (!explicit) {
             sql.append(" AND e.hidden = 0");

@@ -15,11 +15,13 @@ Ein Videoplayer für Android 8.1 und neuer. Die Oberfläche gibt es auf Englisch
 
 ## Live-TV
 
-Kadr enthält keine Sender. Unter **Live-TV** lassen sich eigene M3U-Listen (Adresse, Datei, Text oder Teilen-Menü) und Xtream-Konten hinzufügen. Zugangsdaten werden mit dem Android Keystore verschlüsselt.
+Kadr enthält keine Sender. Unter **Live-TV** lassen sich eigene M3U-Listen (Adresse, Datei, Text oder Teilen-Menü) und Xtream-Konten hinzufügen, außerdem Stalker- und Ministra-Portale mit der vom Anbieter zugeteilten MAC-Adresse sowie FRITZ!Box, HDHomeRun, Enigma2 und TVHeadend. Listen dürfen auch XSPF, PLS, ASX oder [JSON](docs/listenformate.md) sein. Zugangsdaten werden mit dem Android Keystore verschlüsselt.
 
 - **Finden:** Gruppen, Suche über Sender, Sendungen, Filme und Serien, Favoriten, eigene Gruppen und zuletzt gesehene Sender. Gedrückthalten öffnet die Bearbeitung, auch für mehrere Sender auf einmal.
 - **Ansehen:** Umschalten durch Wischen zur Seite oder in der Mitte nach oben und unten, Sender- oder Pfeiltasten oder Nummerneingabe. Der Listenknopf zeigt Sender und Programm über dem Bild. Fällt ein Stream aus, versucht Kadr die nächste Variante.
-- **Programmdaten:** XMLTV als Adresse oder Datei, auch gz, xz und zip. Viele Listen bringen sie mit.
+- **Programmdaten:** XMLTV als Adresse oder Datei, auch gz, xz und zip. Viele Listen bringen sie mit. Der Kalenderknopf öffnet ein Raster aus Sendern und Zeiten, auch über dem laufenden Bild.
+- **Archiv und Erinnerungen:** Vergangene Sendungen starten aus dem Programm, wenn der Anbieter sie aufbewahrt. Kadr erinnert an kommende Sendungen, schaltet auf Wunsch um und achtet auf Stichwörter.
+- **Filme und Serien:** Beschreibung, Trailer, Fortschritt, Merkliste und automatisch die nächste Folge.
 - **Quellen:** automatische Aktualisierung, auf Wunsch nur im WLAN, dazu Qualitätsgrenze, Puffer, Proxy und udpxy.
 
 Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md).
