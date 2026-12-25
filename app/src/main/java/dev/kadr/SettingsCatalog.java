@@ -16,12 +16,15 @@ final class SettingsCatalog {
                 R.string.settings,
                 general(),
                 playback(),
+                PlayerSettings.gestures(),
                 audio(),
                 CaptionSettings.page(),
                 library(),
                 history(),
                 tv(),
                 OnlineSettings.page(),
+                PlayerSettings.kids(),
+                PlayerSettings.privacy(),
                 backup(),
                 about());
     }
@@ -50,6 +53,11 @@ final class SettingsCatalog {
                 choice(R.string.speed_default, 0, Preferences.SPEED, Texts::speed),
                 choice(R.string.scale_default, 0, Preferences.SCALE, Texts::scale),
                 choice(
+                        R.string.deinterlace,
+                        R.string.deinterlace_summary,
+                        PicturePreferences.DEINTERLACE,
+                        Texts::deinterlace),
+                choice(
                         R.string.decoder,
                         R.string.decoder_summary,
                         Arrays.asList(true, false),
@@ -66,7 +74,30 @@ final class SettingsCatalog {
                         R.string.reconnect_summary,
                         Preferences.RECONNECT,
                         Texts::attempts),
-                toggle(R.string.resume, R.string.resume_summary, Preferences.RESUME),
+                toggle(R.string.pip_auto, R.string.pip_auto_summary, Preferences.AUTO_PIP),
+                toggle(
+                        R.string.mini_player,
+                        R.string.mini_player_summary,
+                        Preferences.MINI_PLAYER),
+                choice(
+                        R.string.resume_mode,
+                        0,
+                        Arrays.asList(Resume.values()),
+                        Texts::resume,
+                        screen -> Resume.of(screen.app().settings),
+                        (screen, value) -> value.save(screen.app().settings)),
+                toggle(
+                        R.string.announce_next,
+                        R.string.announce_next_summary,
+                        EpisodePreferences.ANNOUNCE),
+                toggle(
+                        R.string.queue_folder,
+                        R.string.queue_folder_summary,
+                        EpisodePreferences.FOLDER),
+                toggle(
+                        R.string.skip_intro_auto,
+                        R.string.skip_intro_auto_summary,
+                        EpisodePreferences.SKIP_INTRO),
                 toggle(R.string.remember, R.string.remember_summary, Preferences.REMEMBER),
                 action(R.string.remember_clear, 0, SettingsCatalog::forget));
     }
@@ -77,7 +108,16 @@ final class SettingsCatalog {
                 toggle(
                         R.string.background_audio,
                         R.string.background_audio_summary,
-                        Preferences.BACKGROUND));
+                        Preferences.BACKGROUND),
+                toggle(
+                        R.string.night_mode,
+                        R.string.night_mode_summary,
+                        SoundPreferences.NIGHT),
+                toggle(R.string.mono, R.string.mono_summary, SoundPreferences.MONO),
+                toggle(
+                        R.string.passthrough,
+                        R.string.passthrough_summary,
+                        SoundPreferences.PASSTHROUGH));
     }
 
     private static SettingsEntry library() {
@@ -195,10 +235,17 @@ final class SettingsCatalog {
                 R.string.settings_reset,
                 R.string.settings_reset_confirm,
                 () -> {
-                    screen.app().settings.reset();
-                    screen.toast(R.string.settings_reset_done);
-                    Language.choose(screen, "");
+                    // Otherwise a reset would be a way around the lock.
+                    if (screen.app().settings.get(LockPreferences.APP))
+                        Unlock.ask(screen, () -> resetNow(screen));
+                    else resetNow(screen);
                 });
+    }
+
+    private static void resetNow(SettingsActivity screen) {
+        screen.app().settings.reset();
+        screen.toast(R.string.settings_reset_done);
+        Language.choose(screen, "");
     }
 
     private static void forget(SettingsActivity screen) {

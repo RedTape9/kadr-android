@@ -31,8 +31,6 @@
         <item quantity="many">%1$d спроб</item>
         <item quantity="other">%1$d спроби</item>
     </plurals>
-    <string name="resume">Продовжувати перегляд</string>
-    <string name="resume_summary">Відтворювати відео з місця зупинки</string>
     <string name="remember">Запам’ятовувати для кожного відео</string>
     <string name="remember_summary">Доріжки, субтитри, синхронізація, формат і швидкість</string>
     <string name="remember_clear">Забути збережений вибір</string>

@@ -2,6 +2,7 @@ package dev.kadr;
 
 import java.net.URI;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -51,8 +52,15 @@ public final class Library {
     private boolean ready, quiet;
     private long seen;
 
+    private Predicate<String> excluded = uri -> false;
+
     public Library(Store store) {
         this.store = store;
+    }
+
+    /** Addresses that are never taken in, whether imported, found in a folder or restored. */
+    public void exclude(Predicate<String> value) {
+        excluded = value;
     }
 
     public void listen(Listener listener) {
@@ -99,7 +107,7 @@ public final class Library {
                 () ->
                         titles.forEach(
                                 (uri, title) -> {
-                                    if (items.containsKey(uri)) return;
+                                    if (items.containsKey(uri) || excluded.test(uri)) return;
                                     guests.add(uri);
                                     items.put(
                                             uri,
@@ -131,7 +139,7 @@ public final class Library {
                     for (String uri : titles.keySet()) if (guests.remove(uri)) items.remove(uri);
                     titles.forEach(
                             (uri, title) -> {
-                                if (items.containsKey(uri)) return;
+                                if (items.containsKey(uri) || excluded.test(uri)) return;
                                 Video video =
                                         new Video(
                                                 uri,
@@ -163,6 +171,7 @@ public final class Library {
                     if (quiet || !items.containsKey(uri)) return;
                     settle(uri);
                     Entry entry = items.remove(uri);
+                    if (entry == null) return;
                     Video v = entry.video();
                     long duration = length > 0 ? length : v.duration();
                     boolean finished = duration > 0 && time >= duration * .98;
@@ -253,6 +262,7 @@ public final class Library {
                     Map<String, Video> changed = new LinkedHashMap<>();
                     List<String> added = new ArrayList<>();
                     for (Video video : videos) {
+                        if (excluded.test(video.uri())) continue;
                         Entry entry = items.get(video.uri());
                         Video result =
                                 entry == null

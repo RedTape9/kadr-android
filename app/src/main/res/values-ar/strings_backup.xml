@@ -10,8 +10,8 @@
     <string name="backup_merge">دمج</string>
     <string name="backup_replace">استبدال</string>
     <string name="backup_replace_confirm">سيُحذف المحتوى الحالي للأقسام المختارة أولًا.</string>
-    <string name="backup_secrets">هل تريد تضمين بيانات الدخول؟</string>
-    <string name="backup_secrets_hint">تحتوي بعض العناوين على بيانات دخول أو مفاتيح. لا تُحفظ إلا مشفّرة بكلمة مرور، ولا يمكن استعادتها بدونها.</string>
+    <string name="backup_access">هل تريد تضمين بيانات الدخول؟</string>
+    <string name="backup_access_hint">تحتوي بعض العناوين على بيانات دخول أو مفاتيح. لا تُحفظ إلا مشفّرة بكلمة مرور، ولا يمكن استعادتها بدونها.</string>
     <string name="backup_lock">كلمة المرور</string>
     <string name="backup_repeat">أعد كلمة المرور</string>
     <string name="backup_lock_short">الحد الأدنى للأحرف: %1$d</string>

@@ -145,24 +145,31 @@ public class HistoryActivityTest {
         assertTrue(web.requests.get(asked).address().endsWith("/oauth/revoke"));
     }
 
+    /** Without the comparison that may still follow the start of the app. */
+    private List<Web.Request> reports() {
+        synchronized (web) {
+            return web.requests.stream().filter(r -> r.method().equals("POST")).toList();
+        }
+    }
+
     @Test
     public void finishedAndPausedVideosAreReported() {
         keys(true);
         web.on("/sync/history", 201, "{}").on("/scrobble/pause", 201, "{}");
         app.library.progress(FILM, 40_000, 100_000);
         app.library.progress(FILM, 50_000, 100_000);
-        assertEquals(0, web.requests.size());
+        assertEquals(0, reports().size());
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30));
-        Views.until(() -> web.requests.size() == 1);
-        assertTrue(web.last().body(), web.last().body().contains("\"progress\":50.0"));
+        Views.until(() -> reports().size() == 1);
+        assertTrue(reports().get(reports().size() - 1).body(), reports().get(reports().size() - 1).body().contains("\"progress\":50.0"));
         app.library.progress(EPISODE, 100_000, 100_000);
-        Views.until(() -> web.requests.size() == 2);
-        assertTrue(web.last().address().endsWith("/sync/history"));
-        assertTrue(web.last().body(), web.last().body().contains("\"title\":\"Dark\",\"year\":2017"));
+        Views.until(() -> reports().size() == 2);
+        assertTrue(reports().get(reports().size() - 1).address().endsWith("/sync/history"));
+        assertTrue(reports().get(reports().size() - 1).body(), reports().get(reports().size() - 1).body().contains("\"title\":\"Dark\",\"year\":2017"));
         app.settings.set(HistoryPreferences.INCOGNITO, true);
         app.library.progress(FILM, 100_000, 100_000);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30));
-        assertEquals(2, web.requests.size());
+        assertEquals(2, reports().size());
     }
 
     @Test

@@ -34,6 +34,26 @@ public record Equalizer(float preamp, List<Float> bands) {
         return new Equalizer(preamp, changed);
     }
 
+    /** Read by {@link #parse}. */
+    public String text() {
+        StringBuilder result = new StringBuilder().append(preamp);
+        for (float band : bands) result.append(' ').append(band);
+        return result.toString();
+    }
+
+    /** Null if the text is damaged. */
+    public static Equalizer parse(String text) {
+        String[] numbers = text.split(" ");
+        if (numbers.length != BANDS + 1) return null;
+        try {
+            List<Float> bands = new ArrayList<>();
+            for (int i = 1; i <= BANDS; i++) bands.add(Float.valueOf(numbers[i]));
+            return new Equalizer(Float.parseFloat(numbers[0]), bands);
+        } catch (NumberFormatException damaged) {
+            return null;
+        }
+    }
+
     private static float limit(float value) {
         return Float.isFinite(value) ? Math.max(-LIMIT, Math.min(LIMIT, value)) : 0;
     }

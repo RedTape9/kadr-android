@@ -10,8 +10,8 @@
     <string name="backup_merge">Birleştir</string>
     <string name="backup_replace">Değiştir</string>
     <string name="backup_replace_confirm">Seçilen alanların mevcut içeriği önce silinir.</string>
-    <string name="backup_secrets">Oturum bilgileri eklensin mi?</string>
-    <string name="backup_secrets_hint">Bazı adresler oturum bilgileri veya anahtarlar içeriyor. Yalnızca bir parolayla şifrelenerek kaydedilir ve parola olmadan geri yüklenemez.</string>
+    <string name="backup_access">Oturum bilgileri eklensin mi?</string>
+    <string name="backup_access_hint">Bazı adresler oturum bilgileri veya anahtarlar içeriyor. Yalnızca bir parolayla şifrelenerek kaydedilir ve parola olmadan geri yüklenemez.</string>
     <string name="backup_lock">Parola</string>
     <string name="backup_repeat">Parolayı tekrarla</string>
     <string name="backup_lock_short">En az %1$d karakter</string>

@@ -64,11 +64,15 @@ final class CaptionMenu extends PlayerMenu {
                 new Row(
                         mark(shown == null && selected == Track.NONE, text(R.string.turn_off)),
                         () -> control().choose(Track.NONE)));
-        for (Track track : tracks)
+        for (int i = 0; i < tracks.size(); i++) {
+            Track track = tracks.get(i);
             rows.add(
                     new Row(
-                            mark(shown == null && selected == track.id(), track.name()),
+                            mark(
+                                    shown == null && selected == track.id(),
+                                    Texts.track(screen, track, i + 1)),
                             () -> control().choose(track.id())));
+        }
         for (CaptionDeck.Source source : control().deck.sources())
             rows.add(
                     new Row(

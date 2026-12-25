@@ -72,4 +72,20 @@ public class VlcOptionsTest {
                         "--freetype-font=serif"),
                 VlcOptions.captions(style, "windows-1251"));
     }
+
+    @Test
+    public void processingAddsFiltersToTheInstance() {
+        var auto = MediaOptions.Deinterlace.AUTO;
+        assertEquals(
+                VlcOptions.instance(auto), VlcOptions.instance(auto, Processing.NONE, 0));
+        List<String> options =
+                VlcOptions.instance(auto, new Processing(150, true, true), 17);
+        assertTrue(
+                options.containsAll(
+                        List.of(
+                                "--audiotrack-session-id=17",
+                                "--stereo-mode=7",
+                                "--video-filter=adjust",
+                                "--gamma=1.5")));
+    }
 }

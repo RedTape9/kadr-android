@@ -30,7 +30,7 @@ final class CaptionControl implements Session.Rules {
     /** Files with a look of their own that the engine draws. */
     private CaptionDeck.Source drawn;
     private String current;
-    private boolean decided;
+    private boolean decided, secret;
     private int waited, seen;
 
     /**
@@ -56,9 +56,15 @@ final class CaptionControl implements Session.Rules {
         return preferences.resumes();
     }
 
+    @Override
+    public boolean asks() {
+        return preferences.asks();
+    }
+
     public void opening(String uri) {
         preferences.opening(uri);
         current = names.apply(uri);
+        secret = app.privacy.secret(uri);
         decided = false;
         waited = seen = 0;
         unreadable.clear();
@@ -74,7 +80,8 @@ final class CaptionControl implements Session.Rules {
     }
 
     boolean remembers() {
-        return app.settings.get(Preferences.REMEMBER)
+        return !secret
+                && app.settings.get(Preferences.REMEMBER)
                 && !app.settings.get(HistoryPreferences.INCOGNITO);
     }
 

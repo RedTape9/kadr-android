@@ -31,8 +31,6 @@
         <item quantity="many">%1$d prób</item>
         <item quantity="other">%1$d próby</item>
     </plurals>
-    <string name="resume">Wznawianie</string>
-    <string name="resume_summary">Odtwarzaj filmy od miejsca przerwania</string>
     <string name="remember">Pamiętaj dla każdego filmu</string>
     <string name="remember_summary">Ścieżki, napisy, synchronizacja, format obrazu i prędkość</string>
     <string name="remember_clear">Zapomnij zapamiętane wybory</string>

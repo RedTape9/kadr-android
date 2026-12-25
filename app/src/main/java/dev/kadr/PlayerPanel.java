@@ -94,6 +94,11 @@ final class PlayerPanel extends FrameLayout {
         if (next != null) next.requestFocus();
     }
 
+    /** Refreshes only if the panel of this name is still open. */
+    void refresh(String name) {
+        if (name.contentEquals(title.getText())) refresh();
+    }
+
     void close() {
         if (!open()) return;
         setVisibility(GONE);
@@ -192,6 +197,24 @@ final class PlayerPanel extends FrameLayout {
         row.addView(current);
         row.setOnClickListener(v -> action.run());
         return current;
+    }
+
+    /**
+     * Shows a value that cannot be changed.
+     *
+     * @param label may be null
+     */
+    void info(String label, String value) {
+        LinearLayout row = screen.box(true);
+        screen.pad(row, 10, 6);
+        if (label != null) {
+            TextView name = screen.text(label, 12, Screen.MUTED);
+            name.setGravity(Gravity.START);
+            name.setTextAlignment(TEXT_ALIGNMENT_VIEW_START);
+            row.addView(name, MATCH_PARENT, WRAP_CONTENT);
+        }
+        row.addView(label(value), MATCH_PARENT, WRAP_CONTENT);
+        rows.addView(row, MATCH_PARENT, WRAP_CONTENT);
     }
 
     void note(String text) {

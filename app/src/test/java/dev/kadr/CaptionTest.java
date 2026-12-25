@@ -351,4 +351,19 @@ public class CaptionTest {
         screen.subtitles.sample("a");
         assertEquals("a", screen.subtitles.text());
     }
+
+    @Test
+    public void nothingAboutPrivateVideosIsRemembered() {
+        app.privacy = new Privacy(app, new MemorySecrets());
+        app.privacy.load();
+        app.privacy.videos.add(
+                PrivateVideos.Entry.hidden("1", FakeDocuments.uri(FILM), "Film", 5));
+        app.privacy.unlock();
+        play();
+        assertFalse(service.captions.remembers());
+        service.captions.choose(CaptionDeck.FIRST, null);
+        app.captions.open("other", List.of(), true);
+        app.captions.open(FakeDocuments.uri(FILM), List.of(), true);
+        assertFalse(app.captions.decided());
+    }
 }

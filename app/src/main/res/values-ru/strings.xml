@@ -105,7 +105,6 @@
     <string name="equalizer">Эквалайзер</string>
     <string name="subtitles">Субтитры</string>
     <string name="subtitles_open">Открыть файл субтитров</string>
-    <string name="subtitles_delay">Синхронизация субтитров</string>
     <string name="subtitles_added">Субтитры добавлены</string>
     <string name="subtitles_failed">Не удалось подключить субтитры</string>
     <string name="subtitles_unreadable">Не удалось открыть субтитры. Максимум 8\u00A0МБ.</string>

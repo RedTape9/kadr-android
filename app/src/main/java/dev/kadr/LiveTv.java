@@ -189,7 +189,10 @@ final class LiveTv {
 
     /** Adds what this source needs to the settings of the player. */
     MediaOptions options(MediaOptions general) {
-        return active() ? options.withHardware(general.hardware()) : general;
+        return active()
+                ? options.withHardware(general.hardware())
+                        .withDeinterlace(general.deinterlace())
+                : general;
     }
 
     /** Headers the stream asks for but the engine cannot send. */

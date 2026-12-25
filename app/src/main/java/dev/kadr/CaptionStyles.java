@@ -34,12 +34,7 @@ final class CaptionStyles extends PlayerMenu {
         boolean changed = !before.equals(CaptionStyle.of(settings()));
         before = null;
         if (!screen.subtitles.moving()) screen.subtitles.sample("");
-        if (changed && screen.ready() && service().captions.needsReload()) reload();
-    }
-
-    /** Keeps the position. */
-    private void reload() {
-        if (!session().ended()) session().select(session().current());
+        if (changed && screen.ready() && service().captions.needsReload()) service().reload();
     }
 
     static String percent(Context context, int value) {

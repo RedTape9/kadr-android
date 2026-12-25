@@ -54,6 +54,21 @@ final class SettingsEntry {
         return new SettingsEntry(title, summary, null, read, flip, List.of());
     }
 
+    /** Lets the screen decide what a change means. */
+    static SettingsEntry toggle(
+            int title,
+            int summary,
+            Setting<Boolean> setting,
+            BiConsumer<SettingsActivity, Boolean> write) {
+        return new SettingsEntry(
+                title,
+                summary,
+                null,
+                screen -> screen.app().settings.get(setting),
+                screen -> write.accept(screen, !screen.app().settings.get(setting)),
+                List.of());
+    }
+
     static <T> SettingsEntry choice(
             int title,
             int summary,

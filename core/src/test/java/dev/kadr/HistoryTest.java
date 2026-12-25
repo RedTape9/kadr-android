@@ -115,6 +115,18 @@ public class HistoryTest {
     }
 
     @Test
+    public void privateVideosNeverEnterTheHistory() {
+        library.exclude("private"::equals);
+        for (boolean quiet : new boolean[] {true, false}) {
+            library.quiet(quiet);
+            library.visit(Map.of("private", "P"));
+            library.progress("private", 5, 10);
+            assertNull(library.get("private"));
+        }
+        assertEquals(0, saved.size());
+    }
+
+    @Test
     public void guestsAreKeptWhenSomebodyWantsThem() {
         library.quiet(true);
         library.visit(Map.of("x", "X", "y", "Y", "z", "Z"));

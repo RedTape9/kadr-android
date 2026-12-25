@@ -434,11 +434,45 @@ public class StorageTest {
         library.add("content://a/1", "A");
         SQLiteDatabase db = context.openOrCreateDatabase("kadr.db", 0, null);
         dropFilms(db);
+        db.execSQL("DROP TABLE series_marks");
         db.setVersion(4);
         db.close();
         assertEquals(List.of("content://a/1"), uris(restart()));
         assertEquals(0, count("works"));
         assertEquals(0, count("links"));
         assertEquals(0, count("sides"));
+    }
+
+    @Test
+    public void versionFourGainsMarksPerSeries() {
+        restart();
+        library.add("a", "A");
+        remembered.put("a", new VideoChoices(1, null, 0, 0, null, null));
+        try (SQLiteDatabase raw =
+                SQLiteDatabase.openDatabase(
+                        context.getDatabasePath("kadr.db").getPath(),
+                        null,
+                        SQLiteDatabase.OPEN_READWRITE)) {
+            raw.execSQL("DROP TABLE series_marks");
+            dropFilms(raw);
+            raw.setVersion(4);
+        }
+        assertEquals(List.of("a"), uris(restart()));
+        assertEquals(new VideoChoices(1, null, 0, 0, null, null), remembered.get("a"));
+        SeriesMarks.Marks marks = SeriesMarks.NONE.withIntro(1000, 60_000).withCredits(30_000);
+        seriesMarks().put("folder\nshow", marks);
+        assertEquals(marks, seriesMarks().get("folder\nshow"));
+        seriesMarks().put("folder\nshow", SeriesMarks.NONE);
+        assertEquals(SeriesMarks.NONE, seriesMarks().get("folder\nshow"));
+        assertEquals(0, count("series_marks"));
+    }
+
+    private SeriesMarks seriesMarks() {
+        Storage storage = new Storage(context, Runnable::run);
+        SeriesMarks result = new SeriesMarks(storage);
+        storage.loadMarks(result::load);
+        storage.load(contents -> {});
+        shadowOf(Looper.getMainLooper()).idle();
+        return result;
     }
 }

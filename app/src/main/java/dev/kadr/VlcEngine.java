@@ -1,9 +1,11 @@
 package dev.kadr;
 
 import android.content.Context;
+import android.graphics.*;
+import android.media.AudioManager;
 import android.net.Uri;
-import android.os.ParcelFileDescriptor;
-import android.view.ViewGroup;
+import android.os.*;
+import android.view.*;
 
 import org.videolan.libvlc.LibVLC;
 import org.videolan.libvlc.Media;
@@ -13,7 +15,7 @@ import org.videolan.libvlc.util.VLCVideoLayout;
 
 import java.io.*;
 import java.util.*;
-import java.util.function.Function;
+import java.util.function.*;
 
 /** Each engine owns a LibVLC instance, so several can play at once. */
 final class VlcEngine implements VideoEngine {
@@ -22,40 +24,57 @@ final class VlcEngine implements VideoEngine {
     private final Listener listener;
     private LibVLC vlc;
     private MediaPlayer player;
-    private MediaOptions.Deinterlace deinterlace;
+    private final int audioSession;
+    private final SoundEffects effects;
+    private List<String> instance;
     private ParcelFileDescriptor file;
     private ViewGroup container;
     private VLCVideoLayout video;
+    private PictureView picture;
     private boolean open, stream, recording, ducked;
     private long offset, length;
-    private float speed = 1, zoom = 1;
-    private int volume = 100;
+    private float speed = 1;
+    private Zoom zoom = Zoom.NONE;
+    private int volume = 100, buffered;
     private Equalizer equalizer;
+    private Processing processing = Processing.NONE;
     private Aspect aspect = Aspect.FIT;
-    private List<String> captions = List.of(), used = List.of();
+    private List<String> captions = List.of();
+    private Look look = Look.PLAIN;
+    private float ratio;
+    private boolean texture;
 
     VlcEngine(Context context, Listener listener) {
         this.context = context;
         this.listener = listener;
-        create(MediaOptions.DEFAULT.deinterlace());
+        int session = context.getSystemService(AudioManager.class).generateAudioSessionId();
+        audioSession = Math.max(0, session);
+        effects = new SoundEffects(audioSession);
+        create(instance(MediaOptions.DEFAULT));
     }
 
-    private void create(MediaOptions.Deinterlace deinterlace) {
-        this.deinterlace = deinterlace;
-        used = captions;
-        List<String> options = VlcOptions.instance(deinterlace);
-        options.addAll(captions);
+    private List<String> instance(MediaOptions options) {
+        List<String> result =
+                VlcOptions.instance(options.deinterlace(), processing, audioSession);
+        result.addAll(captions);
+        return result;
+    }
+
+    private void create(List<String> options) {
+        instance = options;
         vlc = new LibVLC(context, options);
         player = new MediaPlayer(vlc);
+        // The orientation of the screen says nothing about a small or turned picture.
+        player.setUseOrientationFromBounds(true);
     }
 
-    /** Deinterlacing and the look of subtitles can only be chosen for a whole instance. */
-    private void recreate(MediaOptions.Deinterlace deinterlace) {
+    /** Filters and the look of subtitles can only be chosen for a whole instance. */
+    private void recreate(List<String> options) {
         ViewGroup target = container;
         detach();
         player.release();
         vlc.release();
-        create(deinterlace);
+        create(options);
         if (equalizer != null) player.setEqualizer(VlcMedia.equalizer(equalizer));
         if (target != null) attach(target);
     }
@@ -65,10 +84,20 @@ final class VlcEngine implements VideoEngine {
         detach();
         this.container = container;
         video = new VLCVideoLayout(container.getContext());
-        container.addView(video);
-        player.attachViews(video, null, true, false);
+        picture = new PictureView(container.getContext(), video);
+        container.addView(picture);
+        texture = look.needsTexture();
+        // LibVLC's helper has no view for subtitles above a TextureView.
+        TextureSurface subtitles = texture ? new TextureSurface(video.getContext()) : null;
+        if (texture) player.getVLCVout().setSubtitlesView(subtitles);
+        player.attachViews(video, null, !texture, texture);
+        if (texture && pictureTexture() instanceof TextureView below) subtitles.above(below);
         if (player.hasMedia()) player.setVideoTrackEnabled(true);
         applyPicture();
+    }
+
+    private View pictureTexture() {
+        return video == null ? null : video.findViewById(org.videolan.R.id.texture_video);
     }
 
     @Override
@@ -76,9 +105,15 @@ final class VlcEngine implements VideoEngine {
         if (container == null) return;
         if (player.hasMedia()) player.setVideoTrackEnabled(false);
         player.detachViews();
-        container.removeView(video);
+        container.removeView(picture);
         container = null;
+        picture = null;
         video = null;
+    }
+
+    @Override
+    public void detach(ViewGroup container) {
+        if (this.container == container) detach();
     }
 
     @Override
@@ -89,8 +124,32 @@ final class VlcEngine implements VideoEngine {
     private void applyPicture() {
         if (video == null) return;
         player.setVideoScale(VlcMedia.scale(aspect));
-        video.setScaleX(zoom);
-        video.setScaleY(zoom);
+        picture.show(look.rotation(), wantedRatio(), zoom, size());
+        if (pictureTexture() instanceof TextureView view) {
+            view.setScaleX(look.mirrored() ? -1 : 1);
+            Paint paint = null;
+            if (look.coloured()) {
+                paint = new Paint();
+                paint.setColorFilter(new ColorMatrixColorFilter(look.matrix()));
+            }
+            view.setLayerPaint(paint);
+        }
+    }
+
+    /** 0 where LibVLC does it. */
+    private float wantedRatio() {
+        return switch (aspect) {
+            case RATIO_1_1, RATIO_21_9 -> aspect.ratio();
+            case CUSTOM -> ratio;
+            default -> 0;
+        };
+    }
+
+    @Override
+    public void capture(int width, int height, Consumer<Bitmap> result) {
+        View view = texture ? pictureTexture() : null;
+        if (video != null && !texture) view = video.findViewById(org.videolan.R.id.surface_video);
+        FrameGrabber.grab(view, width, height, new Handler(Looper.getMainLooper()), result);
     }
 
     @Override
@@ -102,13 +161,13 @@ final class VlcEngine implements VideoEngine {
             fail(Failure.PROTOCOL);
             return;
         }
-        if (options.deinterlace() != deinterlace || !captions.equals(used))
-            recreate(options.deinterlace());
+        if (!instance(options).equals(instance)) recreate(instance(options));
+        player.setAudioDigitalOutputEnabled(processing.passthrough());
         try {
             Media media = media(Uri.parse(source));
             try {
                 VlcOptions.media(options).forEach(media::addOption);
-                media.setHWDecoderEnabled(VlcOptions.hardware(options), false);
+                media.setHWDecoderEnabled(VlcOptions.hardware(options) && !processing.needsSoftware(), false);
                 player.setMedia(media);
             } finally {
                 media.release();
@@ -141,6 +200,8 @@ final class VlcEngine implements VideoEngine {
                 applyVolume();
                 listener.playing();
             }
+            case MediaPlayer.Event.Buffering ->
+                    buffered = Math.max(0, Math.min(100, Math.round(event.getBuffering())));
             case MediaPlayer.Event.Paused -> listener.paused();
             case MediaPlayer.Event.EndReached -> listener.ended();
             case MediaPlayer.Event.EncounteredError ->
@@ -152,6 +213,7 @@ final class VlcEngine implements VideoEngine {
             case MediaPlayer.Event.ESSelected -> {
                 // The audio output only exists from here on.
                 if (event.getEsChangedType() == IMedia.Track.Type.Audio) applyVolume();
+                else applyPicture();
             }
             case MediaPlayer.Event.RecordChanged -> {
                 recording = event.getRecording();
@@ -178,6 +240,7 @@ final class VlcEngine implements VideoEngine {
         if (player.hasMedia()) player.stop();
         open = recording = false;
         offset = length = 0;
+        buffered = 0;
         if (file == null) return;
         try {
             file.close();
@@ -191,6 +254,7 @@ final class VlcEngine implements VideoEngine {
     public void release() {
         close();
         detach();
+        effects.release();
         player.release();
         vlc.release();
     }
@@ -232,7 +296,9 @@ final class VlcEngine implements VideoEngine {
 
     @Override
     public Set<Capability> capabilities() {
-        return EnumSet.complementOf(EnumSet.of(Capability.RENDERER));
+        Set<Capability> all = EnumSet.complementOf(EnumSet.of(Capability.RENDERER));
+        if (!effects.available()) all.remove(Capability.SOUND);
+        return all;
     }
 
     @Override
@@ -352,6 +418,26 @@ final class VlcEngine implements VideoEngine {
     }
 
     @Override
+    public Sound sound() {
+        return effects.sound();
+    }
+
+    @Override
+    public void sound(Sound value) {
+        effects.sound(value);
+    }
+
+    @Override
+    public Processing processing() {
+        return processing;
+    }
+
+    @Override
+    public void processing(Processing value) {
+        processing = value;
+    }
+
+    @Override
     public Aspect aspect() {
         return aspect;
     }
@@ -363,13 +449,42 @@ final class VlcEngine implements VideoEngine {
     }
 
     @Override
-    public float zoom() {
+    public float ratio() {
+        return ratio;
+    }
+
+    @Override
+    public void ratio(float value) {
+        ratio = value;
+        applyPicture();
+    }
+
+    @Override
+    public Look look() {
+        return look;
+    }
+
+    @Override
+    public void look(Look value) {
+        look = value;
+        // Once there is a TextureView it stays, so that sliders can pass zero without flickering.
+        if (container != null && look.needsTexture() && !texture) attach(container);
+        else applyPicture();
+    }
+
+    @Override
+    public PictureSize size() {
+        return read(VlcMedia::size, PictureSize.UNKNOWN);
+    }
+
+    @Override
+    public Zoom zoom() {
         return zoom;
     }
 
     @Override
-    public void zoom(float factor) {
-        zoom = Math.max(1, Math.min(MAX_ZOOM, factor));
+    public void zoom(Zoom value) {
+        zoom = value;
         applyPicture();
     }
 
@@ -391,6 +506,11 @@ final class VlcEngine implements VideoEngine {
     @Override
     public Optional<Statistics> statistics() {
         return read(VlcMedia::statistics, Optional.empty());
+    }
+
+    @Override
+    public int buffered() {
+        return buffered;
     }
 
     @Override

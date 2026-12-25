@@ -30,11 +30,22 @@ public record MediaOptions(
         this(hardware, userAgent, referer, networkBuffer, rtspOverTcp, deinterlace, "", 0);
     }
 
-    /** ON needs software decoding, because hardware frames never pass through the filter. */
+    /** Whether and how fields are merged. ON leaves the method to the engine. */
     public enum Deinterlace {
         AUTO,
         ON,
-        OFF
+        OFF,
+        BLEND,
+        LINEAR,
+        BOB,
+        YADIF,
+        /** One picture per field, for smooth motion. */
+        YADIF2X;
+
+        /** Hardware frames never pass through the filter. */
+        public boolean needsSoftware() {
+            return this != AUTO && this != OFF;
+        }
     }
 
     public MediaOptions {

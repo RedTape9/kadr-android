@@ -24,8 +24,12 @@ public final class Preferences {
                             Aspect.STRETCH,
                             Aspect.RATIO_16_9,
                             Aspect.RATIO_4_3,
+                            Aspect.RATIO_1_1,
+                            Aspect.RATIO_2_1,
+                            Aspect.RATIO_21_9,
                             Aspect.RATIO_235_1,
-                            Aspect.ORIGINAL),
+                            Aspect.ORIGINAL,
+                            Aspect.CUSTOM),
                     Aspect.FIT);
 
     /** How often a lost stream is opened again before giving up. */
@@ -34,6 +38,12 @@ public final class Preferences {
 
     public static final Setting<Boolean> HARDWARE = Setting.toggle("hardware", true);
     public static final Setting<Boolean> BACKGROUND = Setting.toggle("background", false);
+    /** Leaving the app shrinks the player instead of stopping it. */
+    public static final Setting<Boolean> AUTO_PIP = Setting.toggle("auto_pip", true);
+
+    /** Going back to the library shrinks the player instead of stopping it. */
+    public static final Setting<Boolean> MINI_PLAYER = Setting.toggle("mini_player", true);
+
     public static final Setting<Boolean> RESUME = Setting.toggle("resume", true);
     public static final Setting<Boolean> REMEMBER = Setting.toggle("remember", true);
     public static final Setting.Choice<Sort> SORT =

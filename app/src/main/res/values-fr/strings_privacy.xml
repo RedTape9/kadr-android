@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy">Confidentialité</string>
+    <string name="private_area">Espace privé</string>
+    <string name="private_area_summary">Vidéos absentes de la bibliothèque, de la recherche, de l’historique, des notifications et des sauvegardes</string>
+    <string name="private_empty">Rien ici pour l’instant</string>
+    <string name="private_add">Ajouter des vidéos</string>
+    <string name="private_from_library">Depuis la bibliothèque</string>
+    <string name="private_from_files">Choisir des fichiers</string>
+    <string name="private_hide">Masquer seulement</string>
+    <string name="private_hide_hint">Le fichier reste à sa place, sans protection. Seul Kadr ne l’affiche plus ; la galerie, les gestionnaires de fichiers et toute personne ayant accès au stockage le voient toujours.</string>
+    <string name="private_seal">Copier en chiffrant</string>
+    <string name="private_seal_hint">Kadr conserve une copie chiffrée que les autres applis ne peuvent pas lire. L’original n’est supprimé qu’après confirmation. Désinstaller l’appli ou effacer ses données détruit la copie définitivement.</string>
+    <string name="private_hidden">seulement masquée</string>
+    <string name="private_sealed">chiffrée</string>
+    <string name="private_working">Chiffrement et vérification : %1$s</string>
+    <string name="private_exporting">Déchiffrement : %1$s</string>
+    <plurals name="private_delete_originals">
+        <item quantity="one">%1$d copie chiffrée a été vérifiée. Supprimer l’original non protégé ?</item>
+        <item quantity="many">%1$d de copies chiffrées ont été vérifiées. Supprimer les originaux non protégés ?</item>
+        <item quantity="other">%1$d copies chiffrées ont été vérifiées. Supprimer les originaux non protégés ?</item>
+    </plurals>
+    <string name="private_keep_original">Conserver</string>
+    <string name="private_delete">Supprimer</string>
+    <string name="private_original_kept">L’original est toujours là, car Kadr ne peut pas le supprimer. Supprimez-le avec un gestionnaire de fichiers.</string>
+    <string name="private_failed">« %1$s » n’a pas été ajoutée. L’original est inchangé.</string>
+    <string name="private_no_space">Espace insuffisant pour une copie chiffrée de « %1$s »</string>
+    <string name="private_unreadable">L’espace privé ne peut pas être ouvert, car Android ne fournit plus sa clé. Rien n’a été supprimé ; redémarrer l’appareil peut aider.</string>
+    <string name="private_return">Afficher de nouveau dans la bibliothèque</string>
+    <string name="private_export">Enregistrer déchiffrée dans %1$s</string>
+    <string name="private_delete_copy">Supprimer la copie chiffrée</string>
+    <string name="private_delete_copy_confirm">« %1$s » ne pourra plus être récupérée, sauf si l’original ou une copie existe ailleurs.</string>
+    <string name="lock_app">Verrouiller l’appli</string>
+    <string name="lock_app_summary">Demande le code PIN ou l’empreinte à l’ouverture de Kadr</string>
+    <string name="lock_delay">Verrouiller après</string>
+    <string name="lock_at_once">Immédiatement</string>
+    <string name="lock_biometric">Empreinte ou visage</string>
+    <string name="lock_biometric_summary">À la place du code PIN, si configuré sur l’appareil</string>
+    <string name="lock_recents">Masquer l’aperçu dans les applis récentes</string>
+    <string name="lock_recents_summary">Avant Android 13, cela bloque aussi les captures d’écran de l’appli</string>
+    <string name="lock_use_pin">Utiliser le code PIN</string>
+    <string name="lock_locked">Kadr est verrouillé</string>
+    <string name="pin_needed">Le code PIN est encore nécessaire pour le verrouillage ou l’espace privé</string>
+</resources>
