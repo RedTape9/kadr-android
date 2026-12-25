@@ -36,7 +36,7 @@ public interface MediaEngine extends Session.Engine {
         STATISTICS,
         RECORDING,
         MEDIA_OPTIONS,
-        /** Playing on another device; reserved, there are no methods for it yet. */
+        /** Playing on another device. */
         RENDERER
     }
 
@@ -154,4 +154,24 @@ public interface MediaEngine extends Session.Engine {
     void stopRecording();
 
     boolean recording();
+
+    /** Looks for devices that can play media, for as long as somebody wants to know. */
+    default void findRenderers(boolean wanted) {}
+
+    /** Devices found so far, which may change at any time while they are looked for. */
+    default List<Renderer> renderers() {
+        return List.of();
+    }
+
+    /** The device that plays instead of this one, or null. */
+    default Renderer renderer() {
+        return null;
+    }
+
+    /**
+     * Takes effect when media is loaded the next time.
+     *
+     * @param value one of {@link #renderers} or null for this device
+     */
+    default void renderer(Renderer value) {}
 }

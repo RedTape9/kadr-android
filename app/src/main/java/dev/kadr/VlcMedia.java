@@ -11,6 +11,9 @@ final class VlcMedia {
     /** LibVLC counts bytes per microsecond. */
     private static final float BITS_PER_SECOND = 8_000_000;
 
+    /** Priorities of LibVLC: only what the user has chosen is switched on. */
+    private static final int OFFERED = 2, SHOWN = 4;
+
     private VlcMedia() {}
 
     static ScaleType scale(Aspect aspect) {
@@ -29,6 +32,18 @@ final class VlcMedia {
             case RATIO_235_1 -> ScaleType.SURFACE_235_1;
             case RATIO_239_1 -> ScaleType.SURFACE_239_1;
         };
+    }
+
+    /** All are offered, the first one is shown. */
+    static List<IMedia.Slave> subtitles(List<String> addresses) {
+        List<IMedia.Slave> result = new ArrayList<>();
+        for (String address : addresses)
+            result.add(
+                    new IMedia.Slave(
+                            IMedia.Slave.Type.Subtitle,
+                            result.isEmpty() ? SHOWN : OFFERED,
+                            address));
+        return result;
     }
 
     static MediaPlayer.Equalizer equalizer(Equalizer value) {

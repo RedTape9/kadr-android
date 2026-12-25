@@ -5,7 +5,7 @@ import android.view.ViewGroup;
 
 import java.util.function.Consumer;
 
-final class FakeVideoEngine extends FakeEngine implements VideoEngine {
+class FakeVideoEngine extends FakeEngine implements VideoEngine {
     boolean released;
     ViewGroup container;
     Bitmap frame;

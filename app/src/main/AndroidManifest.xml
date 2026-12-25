@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
@@ -126,6 +128,11 @@
             android:supportsPictureInPicture="true" android:launchMode="singleTask"/>
         <activity android:name=".SourcesActivity" android:exported="false" android:label="@string/iptv_sources"/>
         <activity android:name=".LiveActivity" android:exported="false"/>
+        <activity android:name=".NetworkActivity" android:exported="false"/>
+        <activity android:name=".DownloadsActivity" android:exported="false"/>
+        <!-- Up to Android 13; later versions limit such services and offer the job instead. -->
+        <service android:name=".DownloadService" android:exported="false" android:foregroundServiceType="dataSync"/>
+        <service android:name=".DownloadJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
         <activity android:name=".GuideActivity" android:exported="false" android:label="@string/guide_title"/>
         <activity android:name=".TitleActivity" android:exported="false"/>
         <activity android:name=".RemindersActivity" android:exported="false" android:label="@string/remind_title"/>

@@ -459,6 +459,13 @@ final class Iptv {
                 : Qualities.order(variants, each -> each.stream().label(), limit);
     }
 
+    /** Blocks. Finds the best variant of a movie by what stays the same, or null. */
+    IptvPlayable movie(long source, String key) throws Exception {
+        IptvEntry entry = new IptvCatalog(db()).find(IptvKind.MOVIE, source, key);
+        List<IptvPlayable> variants = entry == null ? List.of() : variants(entry, 0);
+        return variants.isEmpty() ? null : variants.get(0);
+    }
+
     /** The same for one episode of a series. */
     void stream(IptvEntry series, Episode episode, Consumer<List<IptvPlayable>> result) {
         query(

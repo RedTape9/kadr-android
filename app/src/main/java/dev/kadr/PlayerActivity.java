@@ -39,6 +39,7 @@ public final class PlayerActivity extends Screen {
     SeekPreview preview;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LiveLayer layer;
+    private CastButton cast;
     PlaybackService service;
 
     private final ServiceConnection connection =
@@ -119,6 +120,7 @@ public final class PlayerActivity extends Screen {
         // Starts again as soon as the lock screen is gone.
         if (app().lock.locked()) return;
         service.engine.attach(surface);
+        service.engine.findRenderers(true);
         if (!pending) return;
         pending = false;
         String uri = getIntent().getDataString();
@@ -196,6 +198,7 @@ public final class PlayerActivity extends Screen {
                 finish();
             }
             if (!service.continues() && !service.mini) service.pause();
+            service.engine.findRenderers(false);
             service.engine.detach(surface);
             boolean goesOn =
                     service.mini || service.continues() && service.session.needsAudio();
@@ -420,6 +423,7 @@ public final class PlayerActivity extends Screen {
                             if (live() != null) layer.browse();
                             else menus.playback.queue();
                         }));
+        header.addView(cast = new CastButton(this));
         header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, window::enter));
         header.addView(
                 tool(
@@ -557,6 +561,7 @@ public final class PlayerActivity extends Screen {
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
         speed.setText(Texts.speed(this, engine.speed()));
+        cast.update();
         long length = engine.duration(), time = Math.max(0, engine.position());
         if (!dragging) {
             position.setText(Playback.time(time));

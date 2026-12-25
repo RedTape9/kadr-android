@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network">Network</string>
+    <string name="network_add">Add server</string>
+    <string name="network_found">Found in the network</string>
+    <string name="network_empty">No servers yet. Kadr is looking for servers in the local network. Others can be added by address.</string>
+    <string name="network_folder_empty">No videos or folders here</string>
+    <string name="network_smb">Windows share (SMB)</string>
+    <string name="network_sftp" translatable="false">SFTP (SSH)</string>
+    <string name="network_ftp" translatable="false">FTP</string>
+    <string name="network_ftps">FTP with TLS</string>
+    <string name="network_webdav" translatable="false">WebDAV</string>
+    <string name="network_nfs" translatable="false">NFS</string>
+    <string name="network_address">Address</string>
+    <string name="network_example" translatable="false">192.168.1.10/videos</string>
+    <string name="network_example_web" translatable="false">https://cloud.example.com/dav</string>
+    <string name="network_name">Name (optional)</string>
+    <string name="network_user">User name</string>
+    <string name="network_user_missing">User name is missing</string>
+    <string name="network_lock">Password</string>
+    <string name="network_lock_kept">Unchanged</string>
+    <string name="network_note">The login is stored encrypted on this device.</string>
+    <string name="network_note_open">This protocol sends everything unencrypted. Use it only in a trusted network.</string>
+    <string name="network_connect">Connect</string>
+    <string name="network_connecting">Connecting…</string>
+    <string name="network_change">Change access</string>
+    <string name="network_remove_hint">The server is removed with its login, and its videos disappear from the library. Files on the server are not changed.</string>
+    <string name="network_to_library">Add to library</string>
+    <string name="network_added">Added to library</string>
+    <string name="network_folder_to_library">Add folder to library</string>
+    <string name="network_error_cancelled">Cancelled.</string>
+    <string name="network_error_address">This address isn’t valid. Enter the server and folder without a login.</string>
+    <string name="network_error_unreachable">The server can’t be reached. Check the address and whether it is switched on.</string>
+    <string name="network_error_timeout">The server doesn’t answer.</string>
+    <string name="network_error_untrusted">The secure connection failed. The server’s certificate isn’t trusted by this device.</string>
+    <string name="network_error_login">The server refuses access. Check user name and password.</string>
+    <string name="network_error_not_found">This folder or file no longer exists on the server.</string>
+    <string name="network_error_server">The server reports an error. Try again later.</string>
+    <string name="network_error_format">The answer isn’t what this kind of server sends. Check the kind and address.</string>
+    <string name="network_error_large">This folder is too large to show.</string>
+    <string name="network_error_unsupported">This server can’t do that.</string>
+    <string name="network_error_protected">This video is protected or consists of many pieces and can’t be downloaded.</string>
+    <string name="network_error_space">There isn’t enough free storage.</string>
+    <string name="network_error_storage">The data couldn’t be saved on this device.</string>
+    <string name="network_dlna">Media server (DLNA)</string>
+    <string name="network_jellyfin" translatable="false">Jellyfin</string>
+    <string name="network_emby" translatable="false">Emby</string>
+    <string name="network_plex" translatable="false">Plex</string>
+    <string name="network_example_dlna" translatable="false">http://192.168.1.10:8200/rootDesc.xml</string>
+    <string name="network_example_media" translatable="false">192.168.1.10:8096</string>
+    <string name="network_note_dlna">Servers in the local network are found automatically. DLNA has no login, everybody in the network can see the videos.</string>
+    <string name="network_note_access">The password is only used to sign in. Kadr keeps an access key instead, encrypted on this device.</string>
+    <string name="network_watched">Watched</string>
+    <string name="network_browser">Open browser</string>
+    <string name="network_no_browser">There is no browser on this device. The code can be entered on any other device.</string>
+    <string name="network_plex_code">Open %1$s on any device, sign in and enter this code:</string>
+    <string name="network_plex_expired">The code has expired. Start again to get a new one.</string>
+    <string name="network_plex_none">This account has no Plex server.</string>
+    <string name="download">Download</string>
+    <string name="downloads">Downloads</string>
+    <string name="download_wifi">Download on Wi-Fi only</string>
+    <string name="download_wifi_summary">More precisely: only on connections without a data limit</string>
+    <string name="download_added">Added to downloads</string>
+    <string name="download_empty">Nothing here yet. Videos on servers and films of TV sources have a download entry in their menu. Windows shares, SFTP and NFS don’t offer this yet.</string>
+    <string name="download_folder">Save to</string>
+    <string name="download_folder_none">Not chosen yet</string>
+    <string name="download_folder_root">Top folder</string>
+    <string name="download_folder_hint">Choose a folder for downloads, for example on a memory card. Kadr can only write to this folder.</string>
+    <string name="download_folder_choose">Choose folder</string>
+    <string name="download_no_chooser">This device has no app for choosing folders.</string>
+    <string name="download_amount">%1$s of %2$s</string>
+    <string name="download_running">Downloading</string>
+    <string name="download_queued">In the queue</string>
+    <string name="download_waiting">Waiting for a suitable network</string>
+    <string name="download_paused">Paused</string>
+    <string name="download_done">Saved</string>
+    <string name="download_resume">Resume</string>
+    <string name="download_forget">Remove from list, keep file</string>
+    <string name="download_delete">Delete download</string>
+    <string name="cast">Play on</string>
+    <string name="cast_here">This device</string>
+    <string name="cast_on">Playing on %1$s</string>
+    <string name="cast_hint">This device sends the video and converts formats the other one doesn’t know. That uses a lot of battery. Subtitles don’t appear there, and the volume is set on the other device.</string>
+    <string name="network_servers">Servers</string>
+</resources>

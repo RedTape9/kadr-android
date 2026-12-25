@@ -12,8 +12,8 @@ import java.util.Map;
  * predefined entities, so a file can neither include other files nor blow itself up. It forgives
  * what guides often get wrong, such as single ampersands and control characters.
  */
-final class XmlReader {
-    enum Event {
+public final class XmlReader {
+    public enum Event {
         START,
         END,
         TEXT,
@@ -32,7 +32,7 @@ final class XmlReader {
     private String name = "";
     private boolean closing;
 
-    XmlReader(InputStream in) throws IOException {
+    public XmlReader(InputStream in) throws IOException {
         this.in = reader(in);
     }
 
@@ -64,20 +64,20 @@ final class XmlReader {
     }
 
     /** Name of the element that has just started or ended. */
-    String name() {
+    public String name() {
         return name;
     }
 
     /** Attribute of the element that has just started, or empty. */
-    String attribute(String name) {
+    public String attribute(String name) {
         return attributes.getOrDefault(name, "");
     }
 
-    String text() {
+    public String text() {
         return text.toString();
     }
 
-    Event next() throws IOException {
+    public Event next() throws IOException {
         if (closing) {
             closing = false;
             return Event.END;

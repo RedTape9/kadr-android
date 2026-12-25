@@ -12,6 +12,9 @@ interface VideoEngine extends MediaEngine {
         VideoEngine create(Context context, Listener listener);
     }
 
+    /** What the next media needs besides its address; forgotten after that. */
+    default void access(Access access) {}
+
     /** Shows the picture inside the container, which stays empty otherwise. */
     void attach(ViewGroup container);
 
