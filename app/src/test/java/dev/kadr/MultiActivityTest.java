@@ -263,17 +263,19 @@ public class MultiActivityTest extends Layouts {
         MultiActivity screen = show(4);
         player().tiles().get(2).giveWay();
         pass();
-        View root = layout(screen, 720, 360, "multi-grid");
-        shadowOf(Looper.getMainLooper()).idle();
-        layout(screen, 720, 360, "multi-grid");
+        View root = fit(screen, 720, 360, "multi-grid");
         Views.row(root, screen.getString(R.string.multi_arrange)).performClick();
-        shadowOf(Looper.getMainLooper()).idle();
-        layout(screen, 720, 360, "multi-focus");
-        layout(screen, 320, 568, "multi-upright");
-        shadowOf(Looper.getMainLooper()).idle();
-        layout(screen, 320, 568, "multi-upright");
+        fit(screen, 720, 360, "multi-focus");
+        fit(screen, 320, 568, "multi-upright");
         player().clear();
         shadowOf(Looper.getMainLooper()).idle();
         layout(screen, 320, 568, "multi-empty");
+    }
+
+    /** The pictures follow the size of the screen, so it has to be known first. */
+    private View fit(MultiActivity screen, int width, int height, String name) throws Exception {
+        layout(screen, width, height, name);
+        screen.arrange();
+        return layout(screen, width, height, name);
     }
 }
