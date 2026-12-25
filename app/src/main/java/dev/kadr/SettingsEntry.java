@@ -16,6 +16,8 @@ final class SettingsEntry {
     private final Consumer<SettingsActivity> action;
     final List<SettingsEntry> children;
 
+    private Predicate<Screen> shown = screen -> true;
+
     private SettingsEntry(
             int title,
             int summary,
@@ -142,6 +144,16 @@ final class SettingsEntry {
     /** Only shows a value. */
     static SettingsEntry info(int title, Function<Screen, String> value) {
         return new SettingsEntry(title, 0, value, null, null, List.of());
+    }
+
+    /** Shows the row only where it has an effect. */
+    SettingsEntry when(Predicate<Screen> condition) {
+        shown = condition;
+        return this;
+    }
+
+    boolean shown(Screen screen) {
+        return shown.test(screen);
     }
 
     /** Null if the row has no value. */

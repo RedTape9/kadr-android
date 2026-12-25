@@ -31,5 +31,6 @@
     <string name="keys_digits">0–9: номер каналу</string>
     <string name="keys_mouse">Миша: коліщатко змінює гучність, права кнопка відкриває меню</string>
     <string name="position_of">%1$s із %2$s</string>
+    <string name="keys_all">Показати всі клавіші</string>
     <string name="state_current">вибрано</string>
 </resources>

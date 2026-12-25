@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_start">Son kanalla başlat</string>
+    <string name="tv_start_summary">Kadr açılınca hemen canlı yayın başlar</string>
+    <string name="tv_boot">Cihaz açılınca aç</string>
+    <string name="tv_boot_summary">Son kanalla devam eder. Yeni Android sürümleri buna artık izin vermiyor.</string>
+    <string name="tv_home">Ana ekranda “İzlemeye devam et”</string>
+    <string name="tv_home_summary">Başlıkları Kadr dışında gösterir. Özel videolar ve adresler orada hiç görünmez; uygulama kilidi açıksa hiçbir şey görünmez.</string>
+    <string name="voice_search">Sesli arama</string>
+    <string name="voice_none">Bu cihazda ses tanıma yok.</string>
+    <string name="phone_input">Telefonda yaz</string>
+    <string name="phone_offline">Bunun için cihazın Wi-Fi veya kabloyla ev ağında olması gerekir.</string>
+    <string name="phone_code">Adresi içeren QR kodu</string>
+    <string name="phone_hint">Aynı ağdaki bir telefonla tarayın veya orada bu adresi açın:</string>
+    <string name="phone_open">Adres bir kez ve yalnızca bu pencere açıkken çalışır. Metin ev ağında şifrelenmeden iletilir.</string>
+    <string name="phone_page_hint">Buraya yazılanlar televizyonda görünür. Boş alanlar değişmez.</string>
+    <string name="phone_page_send">Televizyona gönder</string>
+    <string name="phone_page_done">Gönderildi. Bu sayfa kapatılabilir.</string>
+</resources>

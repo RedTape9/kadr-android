@@ -23,7 +23,7 @@ public final class PlayerActivity extends Screen {
     private static final int HIDE = 4000;
 
     /** Dark enough for white signs on a white picture; text gets {@link #EDGE} on top of it. */
-    static final int SHADE = 0x70000000, EDGE = 0x48000000;
+    static final int SHADE = 0x78000000, EDGE = 0x48000000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     final Skips skips = new Skips();

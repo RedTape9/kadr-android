@@ -153,7 +153,8 @@ public final class SettingsActivity extends Screen {
 
     private String contents(SettingsEntry page) {
         StringJoiner names = new StringJoiner(" · ");
-        for (SettingsEntry child : page.children) names.add(getString(child.title));
+        for (SettingsEntry child : page.children)
+            if (child.shown(this)) names.add(getString(child.title));
         return names.toString();
     }
 
@@ -161,6 +162,7 @@ public final class SettingsActivity extends Screen {
      * @param note replaces the summary if not null
      */
     private void add(SettingsEntry entry, String note) {
+        if (!entry.shown(this)) return;
         LinearLayout row = box(false);
         pad(row, 14, 12);
         row.setMinimumHeight(dp(56));

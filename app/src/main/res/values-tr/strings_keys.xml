@@ -31,5 +31,6 @@
     <string name="keys_digits">0–9: kanal numarası</string>
     <string name="keys_mouse">Fare: tekerlek sesi değiştirir, sağ tık menüyü açar</string>
     <string name="position_of">%1$s / %2$s</string>
+    <string name="keys_all">Tüm kısayolları göster</string>
     <string name="state_current">seçili</string>
 </resources>

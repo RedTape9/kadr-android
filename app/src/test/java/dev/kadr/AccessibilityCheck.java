@@ -27,7 +27,11 @@ final class AccessibilityCheck {
         if (view.getVisibility() != View.VISIBLE || view.getAlpha() == 0) return;
         Rect area = new Rect(0, 0, view.getWidth(), view.getHeight());
         if (area.isEmpty()) return;
-        boolean row = view.getParent() instanceof AbsListView list && list.isClickable();
+        boolean row =
+                view.getParent() instanceof ListView list
+                        && list.getOnItemClickListener() != null
+                        && list.getPositionForView(view) >= 0
+                        && list.getAdapter().isEnabled(list.getPositionForView(view));
         if (view != root && (view.isClickable() && view.isFocusable() || row))
             control(view, problems);
         if (view instanceof TextView text) contrast(root, text, picture, problems);
@@ -63,8 +67,13 @@ final class AccessibilityCheck {
             View root, TextView text, Bitmap picture, List<String> problems) {
         if (text.length() == 0 || !text.isEnabled()) return;
         Rect area = new Rect(0, 0, text.getWidth(), text.getHeight());
-        ((ViewGroup) root).offsetDescendantRectToMyCoords(text, area);
-        if (!area.intersect(0, 0, picture.getWidth(), picture.getHeight())) return;
+        for (View view = text; view != root; view = (View) view.getParent()) {
+            View parent = (View) view.getParent();
+            area.offset(view.getLeft() - parent.getScrollX(), view.getTop() - parent.getScrollY());
+            // Rows of a list can be partly behind its edge.
+            if (!area.intersect(0, 0, parent.getWidth(), parent.getHeight())) return;
+        }
+        if (area.right > picture.getWidth() || area.bottom > picture.getHeight()) return;
         if (area.width() < 4 || area.height() < 4) return;
         int back = background(picture, area), front = text.getCurrentTextColor();
         float size = text.getTextSize();

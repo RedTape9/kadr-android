@@ -2,6 +2,7 @@
     <style name="Kadr" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">#101314</item>
         <item name="android:colorAccent">#ACF7C5</item>
+        <item name="android:colorBackgroundFloating">#202527</item>
         <item name="android:statusBarColor">#101314</item>
         <item name="android:navigationBarColor">#101314</item>
         <item name="android:fontFamily">sans</item>
@@ -37,6 +38,7 @@
         <item name="android:foreground">@drawable/focus_ring</item>
     </style>
     <style name="Kadr.EditText" parent="android:style/Widget.Material.EditText">
+        <item name="android:minHeight">48dp</item>
         <item name="android:foreground">@drawable/focus_ring</item>
     </style>
     <!-- Only seen while something is loading -->

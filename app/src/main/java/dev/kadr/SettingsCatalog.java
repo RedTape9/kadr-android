@@ -124,6 +124,8 @@ final class SettingsCatalog {
                 R.string.settings_library,
                 choice(R.string.view, 0, LibraryPreferences.VIEW, FilterTexts::view),
                 choice(R.string.sort_order, 0, Preferences.SORT, Texts::sort),
+                toggle(R.string.tv_home, R.string.tv_home_summary, TvPreferences.HOME)
+                        .when(Tv::is),
                 action(
                         R.string.library_refresh,
                         R.string.library_refresh_summary,
@@ -161,6 +163,9 @@ final class SettingsCatalog {
                         R.string.iptv_resume,
                         R.string.iptv_resume_summary,
                         IptvPreferences.RESUME),
+                toggle(R.string.tv_start, R.string.tv_start_summary, IptvPreferences.START),
+                toggle(R.string.tv_boot, R.string.tv_boot_summary, IptvPreferences.BOOT)
+                        .when(screen -> Tv.autostarts()),
                 choice(R.string.iptv_quality, 0, IptvPreferences.LIMIT, IptvTexts::limit),
                 choice(
                         R.string.iptv_quality_metered,

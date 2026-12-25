@@ -42,7 +42,7 @@ final class PlayerSettings {
 
     static SettingsEntry keys() {
         List<SettingsEntry> entries = new ArrayList<>();
-        entries.add(action(R.string.keys_help, R.string.keys_help_summary, KeyDialogs::help));
+        entries.add(action(R.string.keys_all, R.string.keys_help_summary, KeyDialogs::help));
         for (Command command : Command.values())
             entries.add(
                     detail(

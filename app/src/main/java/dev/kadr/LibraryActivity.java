@@ -50,6 +50,7 @@ public final class LibraryActivity extends Screen {
         app().sync.listen(synced);
         library.whenReady(this::refresh);
         app().sync.start();
+        if (state == null) LastChannel.start(this);
     }
 
     private void restore(Bundle state) {

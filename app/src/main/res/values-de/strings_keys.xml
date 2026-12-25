@@ -31,5 +31,6 @@
     <string name="keys_digits">0–9: Sendernummer</string>
     <string name="keys_mouse">Maus: Das Rad ändert die Lautstärke, ein Rechtsklick öffnet das Menü</string>
     <string name="position_of">%1$s von %2$s</string>
+    <string name="keys_all">Alle Kürzel anzeigen</string>
     <string name="state_current">ausgewählt</string>
 </resources>

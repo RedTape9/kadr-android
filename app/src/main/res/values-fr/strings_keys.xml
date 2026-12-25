@@ -31,5 +31,6 @@
     <string name="keys_digits">0–9 : numéro de chaîne</string>
     <string name="keys_mouse">Souris : la molette règle le volume, un clic droit ouvre le menu</string>
     <string name="position_of">%1$s sur %2$s</string>
+    <string name="keys_all">Afficher tous les raccourcis</string>
     <string name="state_current">sélectionné</string>
 </resources>

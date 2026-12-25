@@ -21,6 +21,10 @@ public final class OpenActivity extends Screen {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         documents = new Documents(getContentResolver());
+        if (HomeRow.WATCH.equals(getIntent().getAction())) {
+            HomeRow.open(this);
+            return;
+        }
         Shared shared = Shared.of(this, getIntent());
         if (shared.files().isEmpty() && shared.text().contains("#EXTINF")) {
             ChannelLists.open(this, shared.text());

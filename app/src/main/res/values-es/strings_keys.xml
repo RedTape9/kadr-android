@@ -31,5 +31,6 @@
     <string name="keys_digits">0–9: número de canal</string>
     <string name="keys_mouse">Ratón: la rueda cambia el volumen, el clic derecho abre el menú</string>
     <string name="position_of">%1$s de %2$s</string>
+    <string name="keys_all">Ver todos los atajos</string>
     <string name="state_current">seleccionado</string>
 </resources>

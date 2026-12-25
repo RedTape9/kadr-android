@@ -15,7 +15,7 @@ import android.util.*;
 import android.view.*;
 import android.widget.*;
 
-import java.util.List;
+import java.util.*;
 
 abstract class Screen extends Activity {
     static final int MINT = 0xffacf7c5,
@@ -24,13 +24,14 @@ abstract class Screen extends Activity {
             WHITE = 0xfff4f6f5,
             MUTED = 0xffa0abaa;
 
+    private final List<Runnable> stopping = new ArrayList<>();
     private String language;
 
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
         Settings settings = Language.settings(base);
         language = settings.get(Preferences.LANGUAGE);
-        Configuration override = Language.override(base, settings);
+        Configuration override = Tv.enlarge(base, Language.override(base, settings));
         if (override != null) applyOverrideConfiguration(override);
     }
 
@@ -40,6 +41,23 @@ abstract class Screen extends Activity {
         getWindow()
                 .getDecorView()
                 .setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
+    }
+
+    /** Does something once when this screen goes out of sight. */
+    void whenStopped(Runnable action) {
+        stopping.add(action);
+    }
+
+    protected void onStop() {
+        super.onStop();
+        List<Runnable> actions = new ArrayList<>(stopping);
+        stopping.clear();
+        actions.forEach(Runnable::run);
+    }
+
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == VoiceField.REQUEST && result == RESULT_OK) VoiceField.result(this, data);
     }
 
     protected void onStart() {
@@ -56,9 +74,11 @@ abstract class Screen extends Activity {
     /** Also asked for the layouts of dialogs. */
     @Override
     public View onCreateView(View parent, String name, Context context, AttributeSet attributes) {
-        return name.equals("ScrollView")
-                ? new Scroller(context, attributes)
-                : super.onCreateView(parent, name, context, attributes);
+        return switch (name) {
+            case "ScrollView" -> new Scroller(context, attributes);
+            case "com.android.internal.widget.DialogTitle" -> new DialogTitle(context, attributes);
+            default -> super.onCreateView(parent, name, context, attributes);
+        };
     }
 
     /** Opens the search of this screen; false if it has none. */
@@ -213,6 +233,8 @@ abstract class Screen extends Activity {
     }
 
     void safeArea(View view) {
+        boolean tv = Tv.is(this);
+        if (tv) Tv.pad(view, 0, 0, 0, 0);
         if (android.os.Build.VERSION.SDK_INT >= 35) {
             view.setOnApplyWindowInsetsListener(
                     (v, insets) -> {
@@ -220,7 +242,8 @@ abstract class Screen extends Activity {
                                 insets.getInsets(
                                         WindowInsets.Type.systemBars()
                                                 | WindowInsets.Type.displayCutout());
-                        v.setPadding(area.left, area.top, area.right, area.bottom);
+                        if (tv) Tv.pad(v, area.left, area.top, area.right, area.bottom);
+                        else v.setPadding(area.left, area.top, area.right, area.bottom);
                         return insets;
                     });
         }

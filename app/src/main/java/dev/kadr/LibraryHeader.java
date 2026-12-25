@@ -97,7 +97,7 @@ final class LibraryHeader {
                         actions.search(s.toString());
                     }
                 });
-        root.addView(search, MATCH_PARENT, WRAP_CONTENT);
+        root.addView(new VoiceField(screen, search), MATCH_PARENT, WRAP_CONTENT);
 
         tabs = screen.box(false);
         tabs.setPaddingRelative(screen.dp(18), screen.dp(8), screen.dp(4), screen.dp(8));

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_start">Запускати з останнім каналом</string>
+    <string name="tv_start_summary">Після відкриття Kadr одразу вмикається прямий ефір</string>
+    <string name="tv_boot">Відкривати під час увімкнення пристрою</string>
+    <string name="tv_boot_summary">Продовжує з останнього каналу. Новіші версії Android цього вже не дозволяють.</string>
+    <string name="tv_home">«Продовжити перегляд» на головному екрані</string>
+    <string name="tv_home_summary">Показує назви поза Kadr. Приватні відео й адреси там не з’являються, а з блокуванням застосунку не видно нічого.</string>
+    <string name="voice_search">Голосовий пошук</string>
+    <string name="voice_none">Цей пристрій не розпізнає мовлення.</string>
+    <string name="phone_input">Ввести на телефоні</string>
+    <string name="phone_offline">Для цього пристрій має бути в домашній мережі через Wi-Fi або кабель.</string>
+    <string name="phone_code">QR-код з адресою</string>
+    <string name="phone_hint">Відскануйте телефоном у тій самій мережі або відкрийте на ньому цю адресу:</string>
+    <string name="phone_open">Адреса діє один раз і лише поки відкрите це вікно. Текст передається домашньою мережею без шифрування.</string>
+    <string name="phone_page_hint">Введене тут з’явиться на телевізорі. Порожні поля не зміняться.</string>
+    <string name="phone_page_send">Надіслати на телевізор</string>
+    <string name="phone_page_done">Надіслано. Сторінку можна закрити.</string>
+</resources>

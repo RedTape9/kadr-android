@@ -64,7 +64,7 @@ public final class LiveActivity extends Screen {
                         handler.postDelayed(find, TYPING);
                     }
                 });
-        root.addView(search, MATCH_PARENT, WRAP_CONTENT);
+        root.addView(new VoiceField(this, search), MATCH_PARENT, WRAP_CONTENT);
         root.addView(choices = choices(), MATCH_PARENT, WRAP_CONTENT);
         group = heading("", 15);
         single(group);
@@ -415,6 +415,13 @@ public final class LiveActivity extends Screen {
         return true;
     }
 
+    @Override
+    public boolean onKeyDown(int key, KeyEvent event) {
+        if (app().keys.command(key) != Command.GUIDE) return super.onKeyDown(key, event);
+        guide();
+        return true;
+    }
+
     private boolean searching() {
         return search != null && search.getText().toString().trim().length() > 0;
     }
@@ -446,23 +453,8 @@ public final class LiveActivity extends Screen {
         // The system may have dropped the alarm, for example after a forced stop.
         app().planner.check(() -> {});
         handler.postDelayed(minute, MINUTE);
-        if (!resumed && app().settings.get(IptvPreferences.RESUME)) resumeLast();
+        if (!resumed && app().settings.get(IptvPreferences.RESUME)) LastChannel.open(this);
         resumed = true;
-    }
-
-    private void resumeLast() {
-        IptvFilter watched = IptvFilter.of(IptvKind.CHANNEL).watched();
-        iptv.read(
-                catalog -> {
-                    List<IptvEntry> last = catalog.page(watched, 0, 1);
-                    if (last.isEmpty()) return null;
-                    IptvFilter all = IptvFilter.of(IptvKind.CHANNEL);
-                    return new LiveRequest(all, catalog.place(all, last.get(0)), last.get(0));
-                },
-                null,
-                last -> {
-                    if (last != null && !isDestroyed()) LiveLayer.open(this, last);
-                });
     }
 
     protected void onStop() {

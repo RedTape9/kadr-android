@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_start">Empezar con el último canal</string>
+    <string name="tv_start_summary">Al abrir Kadr se ve la televisión al instante</string>
+    <string name="tv_boot">Abrir al encender el dispositivo</string>
+    <string name="tv_boot_summary">Sigue con el último canal. Las versiones nuevas de Android ya no lo permiten.</string>
+    <string name="tv_home">«Seguir viendo» en la pantalla de inicio</string>
+    <string name="tv_home_summary">Muestra títulos fuera de Kadr. Los vídeos privados y las direcciones nunca aparecen; con el bloqueo de la app activado, no aparece nada.</string>
+    <string name="voice_search">Búsqueda por voz</string>
+    <string name="voice_none">Este dispositivo no reconoce la voz.</string>
+    <string name="phone_input">Escribir en el móvil</string>
+    <string name="phone_offline">Para esto hace falta estar en la red doméstica por wifi o cable.</string>
+    <string name="phone_code">Código QR con la dirección</string>
+    <string name="phone_hint">Escanee con un móvil de la misma red o abra allí esta dirección:</string>
+    <string name="phone_open">La dirección sirve una vez y solo mientras esta ventana esté abierta. El texto viaja sin cifrar por la red doméstica.</string>
+    <string name="phone_page_hint">Lo que se escriba aquí aparece en el televisor. Los campos vacíos no cambian.</string>
+    <string name="phone_page_send">Enviar al televisor</string>
+    <string name="phone_page_done">Enviado. Ya se puede cerrar esta página.</string>
+</resources>

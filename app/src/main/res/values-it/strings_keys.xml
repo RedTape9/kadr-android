@@ -31,5 +31,6 @@
     <string name="keys_digits">0–9: numero del canale</string>
     <string name="keys_mouse">Mouse: la rotella cambia il volume, il clic destro apre il menu</string>
     <string name="position_of">%1$s di %2$s</string>
+    <string name="keys_all">Mostra tutte le scorciatoie</string>
     <string name="state_current">selezionato</string>
 </resources>

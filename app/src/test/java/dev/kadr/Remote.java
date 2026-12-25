@@ -124,7 +124,10 @@ final class Remote {
                 moved = true;
                 break;
             }
-            if (!moved) press(arrows[random.nextInt(4)]);
+            if (!moved) {
+                int arrow = arrows[random.nextInt(4)];
+                for (int i = random.nextInt(8); i >= 0 && !on(label); i--) press(arrow);
+            }
             if (on(label)) return this;
         }
         fail("Cannot be reached with the arrow keys: " + label + ", only " + new LinkedHashSet<>(way));

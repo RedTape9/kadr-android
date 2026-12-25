@@ -31,5 +31,6 @@
     <string name="keys_digits">0–9: номер канала</string>
     <string name="keys_mouse">Мышь: колесо меняет громкость, правая кнопка открывает меню</string>
     <string name="position_of">%1$s из %2$s</string>
+    <string name="keys_all">Показать все клавиши</string>
     <string name="state_current">выбрано</string>
 </resources>

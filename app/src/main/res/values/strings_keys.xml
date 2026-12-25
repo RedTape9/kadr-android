@@ -31,5 +31,6 @@
     <string name="keys_digits">0–9: channel number</string>
     <string name="keys_mouse">Mouse: the wheel changes the volume, a right click opens the menu</string>
     <string name="position_of">%1$s of %2$s</string>
+    <string name="keys_all">Show all shortcuts</string>
     <string name="state_current">selected</string>
 </resources>

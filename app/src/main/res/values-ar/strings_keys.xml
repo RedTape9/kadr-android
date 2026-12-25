@@ -31,5 +31,6 @@
     <string name="keys_digits">0–9: رقم القناة</string>
     <string name="keys_mouse">الفأرة: تغيّر العجلة مستوى الصوت ويفتح النقر الأيمن القائمة</string>
     <string name="position_of">%1$s من %2$s</string>
+    <string name="keys_all">عرض كل الاختصارات</string>
     <string name="state_current">محدد</string>
 </resources>
