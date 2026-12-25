@@ -36,4 +36,13 @@
     <string name="live_show_all">Pokaż wszystkie</string>
     <string name="live_failed">Nie wczytano źródła</string>
     <string name="state_loading">Wczytywanie</string>
+    <string name="state_failed">Nie udało się wczytać</string>
+    <string name="state_gone">Już niedostępne</string>
+    <string name="state_history_hint">Tutaj widać według dni, co obejrzano.</string>
+    <string name="state_empty_folder">Pusty folder</string>
+    <string name="state_no_servers">Nie ma jeszcze serwerów</string>
+    <string name="state_no_downloads">Nie ma jeszcze pobranych plików</string>
+    <string name="state_no_recordings">Nie ma jeszcze nagrań</string>
+    <string name="state_empty_list">Pusta lista</string>
+    <string name="state_empty_list_hint">Wybierz filmy w bibliotece i dodaj je do tej listy.</string>
 </resources>

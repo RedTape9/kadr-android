@@ -3,7 +3,6 @@ package dev.kadr;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.os.Looper;
 import android.view.*;
@@ -91,19 +90,21 @@ public class TvEngineTest extends Layouts {
         }
     }
 
-    private AlertDialog choose() {
+    private void choose(String picture) throws Exception {
         find(rig.screen.getWindow().getDecorView(), CastButton.class).performClick();
-        return ShadowAlertDialog.getLatestAlertDialog();
+        layout(rig.screen, 320, 568, picture);
     }
 
     private void handOver() {
-        choose().getListView().performItemClick(null, 1, 1);
+        find(rig.screen.getWindow().getDecorView(), CastButton.class).performClick();
+        PanelRows.pick(rig.screen, 1);
         until(() -> rig.service.engine.playing());
     }
 
     @Test
     public void televisionTakesOverAndGivesBack() throws Exception {
-        layout(choose(), "dialog-cast-dlna");
+        choose("panel-cast-dlna");
+        rig.screen.panel.close();
         handOver();
         assertArrayEquals(content, tv.fetched);
         assertTrue(tv.metadata, tv.metadata.contains("Film &amp; &lt;Co&gt;"));
@@ -113,7 +114,8 @@ public class TvEngineTest extends Layouts {
         until(() -> tv.position >= 20);
         assertTrue(rig.service.engine.position() >= 20_000);
         assertEquals(7_200_000, rig.service.engine.duration());
-        layout(choose(), "dialog-cast-dlna-volume");
+        choose("panel-cast-dlna-volume");
+        rig.screen.panel.close();
 
         rig.service.toggle();
         until(() -> tv.state.equals("PAUSED_PLAYBACK") && !rig.service.engine.playing());
@@ -123,7 +125,8 @@ public class TvEngineTest extends Layouts {
         until(() -> tv.position == 3600);
         assertTrue(rig.service.engine.position() >= 3_600_000);
 
-        choose().getListView().performItemClick(null, 0, 0);
+        choose("panel-cast-dlna-back");
+        PanelRows.pick(rig.screen, 0);
         until(() -> tv.state.equals("STOPPED"));
         assertEquals(2, rig.engine.loaded.size());
         assertTrue("Goes on here", rig.engine.offsets.get(1) >= 3_600_000);
@@ -136,9 +139,8 @@ public class TvEngineTest extends Layouts {
         until(() -> rig.service.engine.remoteVolume() == 30);
         rig.screen.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_UP));
         until(() -> tv.volume == 35);
-        AlertDialog dialog = choose();
-        layout(dialog, "dialog-cast-dlna-changed");
-        SeekBar bar = (SeekBar) find(dialog.getWindow().getDecorView(), SeekBar.class);
+        choose("panel-cast-dlna-changed");
+        SeekBar bar = (SeekBar) find(rig.screen.panel, SeekBar.class);
         assertEquals(35, bar.getProgress());
     }
 
@@ -147,7 +149,6 @@ public class TvEngineTest extends Layouts {
         handOver();
         Renderer device = rig.service.engine.renderer();
         assertEquals(new Renderer("TV <Wohnzimmer>", TvFinder.TYPE), device);
-        AlertDialog before = ShadowAlertDialog.getLatestAlertDialog();
         rig.screen.tap();
         for (int[] each :
                 new int[][] {
@@ -158,13 +159,14 @@ public class TvEngineTest extends Layouts {
             click(rig.screen, each[0]);
             assertEquals(rig.text(each[1], device.name()), ShadowToast.getTextOfLatestToast());
         }
-        assertSame("No menu", before, ShadowAlertDialog.getLatestAlertDialog());
+        assertFalse("No menu", rig.screen.panel.open());
     }
 
     @Test
     public void unknownFormatsAreRefused() {
         tv.sink = "http-get:*:video/mp4:*";
-        choose().getListView().performItemClick(null, 1, 1);
+        find(rig.screen.getWindow().getDecorView(), CastButton.class).performClick();
+        PanelRows.pick(rig.screen, 1);
         until(() -> rig.service.session.failure() != null);
         assertEquals(Failure.REMOTE_FORMAT, rig.service.session.failure());
         assertEquals("Never sent", List.of(), tv.actions);

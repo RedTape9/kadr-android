@@ -36,4 +36,13 @@
     <string name="live_show_all">عرض الكل</string>
     <string name="live_failed">لم يتم تحميل المصدر</string>
     <string name="state_loading">جارٍ التحميل</string>
+    <string name="state_failed">تعذر التحميل</string>
+    <string name="state_gone">لم يعد متاحًا</string>
+    <string name="state_history_hint">يظهر هنا ما تمت مشاهدته حسب اليوم.</string>
+    <string name="state_empty_folder">مجلد فارغ</string>
+    <string name="state_no_servers">لا توجد خوادم بعد</string>
+    <string name="state_no_downloads">لا توجد تنزيلات بعد</string>
+    <string name="state_no_recordings">لا توجد تسجيلات بعد</string>
+    <string name="state_empty_list">قائمة فارغة</string>
+    <string name="state_empty_list_hint">اختر مقاطع الفيديو في المكتبة وأضفها إلى هذه القائمة.</string>
 </resources>

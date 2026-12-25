@@ -36,4 +36,13 @@
     <string name="live_show_all">Mostra tutti</string>
     <string name="live_failed">Sorgente non caricata</string>
     <string name="state_loading">Caricamento</string>
+    <string name="state_failed">Impossibile caricare</string>
+    <string name="state_gone">Non più disponibile</string>
+    <string name="state_history_hint">Qui compare per giorno ciò che è stato guardato.</string>
+    <string name="state_empty_folder">Cartella vuota</string>
+    <string name="state_no_servers">Ancora nessun server</string>
+    <string name="state_no_downloads">Ancora nessun download</string>
+    <string name="state_no_recordings">Ancora nessuna registrazione</string>
+    <string name="state_empty_list">Elenco vuoto</string>
+    <string name="state_empty_list_hint">Scegli i video nella libreria e aggiungili a questo elenco.</string>
 </resources>

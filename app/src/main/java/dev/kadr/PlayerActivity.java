@@ -401,9 +401,8 @@ public final class PlayerActivity extends Screen {
             subtitles.endMoving();
             return;
         }
-        if (layer != null && layer.back()) return;
-        if (panel != null && panel.open()) panel.close();
-        else leave();
+        if (panel != null && panel.open()) panel.back();
+        else if (layer == null || !layer.back()) leave();
     }
 
     void tap() {

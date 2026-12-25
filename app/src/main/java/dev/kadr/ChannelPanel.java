@@ -12,14 +12,14 @@ import java.util.*;
 /** Channels of the current list and programmes of the current channel, next to the picture. */
 final class ChannelPanel {
     final LinearLayout view;
-    private final Screen screen;
+    private final PlayerActivity screen;
     private final LiveTv live;
     private final EntryList channels;
     private final ListView programmes;
     private final FrameLayout body;
     private final TextView[] tabs;
 
-    ChannelPanel(Screen screen, LiveTv live, Runnable close) {
+    ChannelPanel(PlayerActivity screen, LiveTv live, Runnable close) {
         this.screen = screen;
         this.live = live;
         view = screen.box(true);
@@ -111,12 +111,13 @@ final class ChannelPanel {
         programmes.setOnItemClickListener(
                 (parent, row, index, id) -> {
                     if (index < found.size())
-                        new android.app.AlertDialog.Builder(screen)
-                                .setTitle(found.get(index).title())
-                                .setMessage(IptvTexts.programme(screen, found.get(index)))
-                                .setPositiveButton(R.string.got_it, null)
-                                .show();
+                        details(found.get(index));
                 });
+    }
+
+    private void details(dev.kadr.iptv.Programme programme) {
+        screen.panel.show(
+                programme.title(), panel -> panel.note(IptvTexts.programme(screen, programme)));
     }
 
     void playing(LiveRequest request) {

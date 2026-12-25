@@ -36,4 +36,13 @@
     <string name="live_show_all">Tout afficher</string>
     <string name="live_failed">Source non chargée</string>
     <string name="state_loading">Chargement</string>
+    <string name="state_failed">Chargement impossible</string>
+    <string name="state_gone">Plus disponible</string>
+    <string name="state_history_hint">Ce qui a été regardé apparaît ici, jour par jour.</string>
+    <string name="state_empty_folder">Dossier vide</string>
+    <string name="state_no_servers">Pas encore de serveurs</string>
+    <string name="state_no_downloads">Pas encore de téléchargements</string>
+    <string name="state_no_recordings">Pas encore d’enregistrements</string>
+    <string name="state_empty_list">Liste vide</string>
+    <string name="state_empty_list_hint">Sélectionnez des vidéos dans la médiathèque et ajoutez-les à cette liste.</string>
 </resources>

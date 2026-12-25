@@ -106,15 +106,8 @@ public class CaptionTest {
     }
 
     private void pick(String row) {
-        var rows = Views.dialog().getListView().getAdapter();
-        List<String> all = new ArrayList<>();
-        for (int i = 0; i < rows.getCount(); i++) {
-            all.add(rows.getItem(i).toString());
-            if (!all.get(i).startsWith(row)) continue;
-            Views.choose(i);
-            return;
-        }
-        fail(row + " is not in " + all);
+        PanelRows.pick(screen, label -> label.startsWith(row));
+        Views.idle();
     }
 
     private void menu() {
@@ -409,9 +402,8 @@ public class CaptionTest {
         assertEquals("Hallo Größe", text(CaptionDeck.FIRST));
         assertEquals("The engine shows none of them", Track.NONE, engine.selected(Track.Kind.SUBTITLE));
         menu();
-        var rows = Views.dialog().getListView().getAdapter();
-        long german = 0;
-        for (int i = 0; i < rows.getCount(); i++) if (rows.getItem(i).toString().contains("Deutsch")) german++;
+        long german =
+                PanelRows.of(screen).stream().filter(row -> row.contains("Deutsch")).count();
         assertEquals("Offered once", 1, german);
         stop();
         play();

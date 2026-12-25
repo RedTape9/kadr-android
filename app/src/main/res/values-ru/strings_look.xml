@@ -36,4 +36,13 @@
     <string name="live_show_all">Показать все</string>
     <string name="live_failed">Источник не загружен</string>
     <string name="state_loading">Загрузка</string>
+    <string name="state_failed">Не удалось загрузить</string>
+    <string name="state_gone">Больше не доступно</string>
+    <string name="state_history_hint">Здесь по дням показано, что просмотрено.</string>
+    <string name="state_empty_folder">Пустая папка</string>
+    <string name="state_no_servers">Пока нет серверов</string>
+    <string name="state_no_downloads">Пока нет загрузок</string>
+    <string name="state_no_recordings">Пока нет записей</string>
+    <string name="state_empty_list">Пустой список</string>
+    <string name="state_empty_list_hint">Выберите видео в медиатеке и добавьте их в этот список.</string>
 </resources>

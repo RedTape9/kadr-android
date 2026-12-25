@@ -140,7 +140,8 @@ public class LiveActivityTest extends Layouts {
         ArrayList<View> found = new ArrayList<>();
         root.findViewsWithText(
                 found, screen.getString(R.string.iptv_start_hint), View.FIND_VIEWS_WITH_TEXT);
-        found.get(0).performClick();
+        assertTrue(found.get(0).isShown());
+        click(screen, R.string.iptv_source_add);
         Intent next = shadowOf(screen).getNextStartedActivity();
         assertEquals("dev.kadr.SourcesActivity", next.getComponent().getClassName());
     }
@@ -153,8 +154,15 @@ public class LiveActivityTest extends Layouts {
         assertEquals(150, list(root, false).getCount());
         bounds(root, "Sender 1");
         bounds(root, "Tatort");
-        click(screen, R.string.iptv_movies_tab);
-        show(screen, 320, 568, "live-movies");
+        assertFalse(
+                "Films have an area of their own",
+                Views.shows(root, screen.getString(R.string.iptv_movies_tab)));
+        screen =
+                Robolectric.buildActivity(LiveActivity.class, LiveActivity.films(screen))
+                        .setup()
+                        .get();
+        settle();
+        root = show(screen, 320, 568, "live-movies");
         assertEquals(1, list(root, false).getCount());
         click(screen, R.string.iptv_series_tab);
         press(list(root, false), 0, false);

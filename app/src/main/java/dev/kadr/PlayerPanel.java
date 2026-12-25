@@ -6,11 +6,12 @@ import android.annotation.SuppressLint;
 import android.view.*;
 import android.widget.*;
 
+import java.util.*;
 import java.util.function.*;
 
 /**
- * Settings on top of the running video: at the bottom of an upright screen, at the side of a wide
- * one. Touches beside it still reach the video.
+ * Menus and settings on top of the running video: at the bottom of an upright screen, at the side
+ * of a wide one. Touches beside it still reach the video. Pages opened from a page lead back to it.
  */
 @SuppressLint("ViewConstructor")
 final class PlayerPanel extends FrameLayout {
@@ -19,18 +20,48 @@ final class PlayerPanel extends FrameLayout {
     private final LinearLayout card, rows;
     private final ScrollView scroll;
     private final TextView title;
-    private Consumer<PlayerPanel> content;
+    private final ImageButton back;
+    private final Deque<Page> below = new ArrayDeque<>();
+    private Page page;
+    private View body;
+
+    /** Marks the chosen row of a menu in front of its name. */
+    static final String CHOSEN = "✓  ";
+
+    /** One row of a menu; the name also says what is chosen, see {@link #CHOSEN}. */
+    record Choice(String label, Runnable action) {}
+
+    /**
+     * @param menu goes away as soon as something was chosen
+     * @param body fills the panel instead of rows, or null
+     */
+    private static final class Page {
+        final String name;
+        final boolean menu;
+        final View body;
+        final Consumer<PlayerPanel> content;
+        int focused;
+
+        Page(String name, boolean menu, View body, Consumer<PlayerPanel> content) {
+            this.name = name;
+            this.menu = menu;
+            this.body = body;
+            this.content = content;
+        }
+    }
 
     PlayerPanel(PlayerActivity screen) {
         super(screen);
         this.screen = screen;
         card = screen.box(true);
-        card.setBackground(screen.tile(COLOR, 18));
+        card.setBackground(screen.tile(COLOR, 16));
         // Touches between the rows must not reach the video.
         card.setClickable(true);
         card.setFocusable(false);
         LinearLayout header = screen.box(false);
-        header.setPaddingRelative(screen.dp(16), screen.dp(4), screen.dp(4), 0);
+        header.setPaddingRelative(screen.dp(4), screen.dp(4), screen.dp(4), 0);
+        back = screen.icon(R.drawable.ic_back, R.string.back, this::back);
+        header.addView(back);
         title = screen.heading("", 17);
         screen.single(title);
         title.setSingleLine(false);
@@ -61,7 +92,11 @@ final class PlayerPanel extends FrameLayout {
         } else {
             place.width = MATCH_PARENT;
             card.measure(widthSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-            place.height = Math.min(card.getMeasuredHeight(), height * 11 / 20);
+            int most = height * 11 / 20;
+            place.height =
+                    page != null && page.body != null
+                            ? most
+                            : Math.min(card.getMeasuredHeight(), most);
             place.gravity = Gravity.BOTTOM;
         }
         super.onMeasure(widthSpec, heightSpec);
@@ -75,24 +110,96 @@ final class PlayerPanel extends FrameLayout {
      * @param content adds the rows; called again by {@link #refresh}
      */
     void show(String name, Consumer<PlayerPanel> content) {
-        this.content = content;
-        title.setText(name);
-        Spoken.pane(this, name);
+        open(new Page(name, false, null, content));
+    }
+
+    /** Fills the panel with a view that scrolls by itself. */
+    void show(String name, View body) {
+        open(new Page(name, false, body, panel -> {}));
+    }
+
+    /** Rows of which one is to be chosen. */
+    void choose(String name, List<Choice> choices) {
+        open(new Page(name, true, null, panel -> choices.forEach(this::choice)));
+    }
+
+    private void open(Page next) {
+        if (page != null && !page.name.equals(next.name)) {
+            page.focused = focused();
+            below.push(page);
+            // A page that is opened again from further up does not lead to itself.
+            while (below.stream().anyMatch(known -> known.name.equals(next.name))) below.pop();
+        }
+        show(next);
+    }
+
+    private void show(Page next) {
+        boolean fresh = page == null;
+        page = next;
+        title.setText(next.name);
+        Spoken.pane(this, next.name);
+        back.setVisibility(below.isEmpty() ? GONE : VISIBLE);
+        title.setPaddingRelative(screen.dp(below.isEmpty() ? 14 : 4), 0, 0, 0);
+        if (body != null) card.removeView(body);
+        body = next.body;
+        scroll.setVisibility(body == null ? VISIBLE : GONE);
+        if (body != null)
+            card.addView(body, new LinearLayout.LayoutParams(MATCH_PARENT, 0, 1));
         rows.removeAllViews();
-        content.accept(this);
+        next.content.accept(this);
         scroll.scrollTo(0, 0);
         setVisibility(VISIBLE);
-        screen.panelChanged();
+        if (fresh) screen.panelChanged();
+        else screen.hideLater();
         if (isInTouchMode()) return;
-        boolean found = rows.getChildCount() > 0 && rows.getChildAt(0).requestFocus();
-        if (!found) requestFocus();
+        View row = rows.getChildAt(next.focused);
+        if (row != null && row.requestFocus()) return;
+        if (body == null || !body.requestFocus()) requestFocus();
+    }
+
+    private int focused() {
+        return Math.max(0, rows.indexOfChild(rows.getFocusedChild()));
+    }
+
+    /** Leads to the page this one was opened from, or closes the panel. */
+    void back() {
+        if (below.isEmpty()) close();
+        else show(below.pop());
+    }
+
+    /** A row that closes the page once it was chosen. */
+    void choice(Choice choice) {
+        boolean chosen = choice.label().startsWith(CHOSEN);
+        String label = chosen ? choice.label().substring(CHOSEN.length()) : choice.label();
+        LinearLayout row = row(label, null);
+        // What the row stands for, whatever it looks like.
+        row.setTag(choice);
+        if (chosen) {
+            ImageView mark = new ImageView(screen);
+            mark.setImageResource(R.drawable.ic_check);
+            mark.setColorFilter(screen.palette.accent());
+            row.addView(mark, screen.dp(24), screen.dp(24));
+            page.focused = rows.getChildCount() - 1;
+        }
+        Spoken.current(row, chosen);
+        row.setOnClickListener(v -> pick(choice));
+    }
+
+    private void pick(Choice choice) {
+        if (!screen.ready()) return;
+        Page asked = page;
+        choice.action().run();
+        if (page != asked) return;
+        // Settings that asked for the choice show it, menus have done their work.
+        while (!below.isEmpty() && below.peek().menu) below.pop();
+        back();
     }
 
     void refresh() {
         if (!open()) return;
         int focused = rows.indexOfChild(rows.getFocusedChild());
         rows.removeAllViews();
-        content.accept(this);
+        page.content.accept(this);
         View next = rows.getChildAt(focused);
         if (next != null) next.requestFocus();
     }
@@ -102,11 +209,17 @@ final class PlayerPanel extends FrameLayout {
         if (name.contentEquals(title.getText())) refresh();
     }
 
+    /** Gives a page with a view of its own another name. */
+    void rename(String name) {
+        title.setText(name);
+    }
+
     void close() {
         if (!open()) return;
         setVisibility(GONE);
         rows.removeAllViews();
-        content = null;
+        below.clear();
+        page = null;
         screen.panelChanged();
     }
 

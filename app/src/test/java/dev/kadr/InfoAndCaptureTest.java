@@ -121,11 +121,8 @@ public class InfoAndCaptureTest {
         assertTrue(rows().contains("Save section"));
     }
 
-    private static String rows() {
-        var list = ShadowAlertDialog.getLatestAlertDialog().getListView().getAdapter();
-        StringBuilder all = new StringBuilder();
-        for (int i = 0; i < list.getCount(); i++) all.append(list.getItem(i)).append('\n');
-        return all.toString();
+    private String rows() {
+        return String.join("\n", PanelRows.of(rig.screen));
     }
 
     /** Stands in for Android's MediaStore. */

@@ -36,4 +36,13 @@
     <string name="live_show_all">Tümünü göster</string>
     <string name="live_failed">Kaynak yüklenmedi</string>
     <string name="state_loading">Yükleniyor</string>
+    <string name="state_failed">Yüklenemedi</string>
+    <string name="state_gone">Artık yok</string>
+    <string name="state_history_hint">İzlenenler burada güne göre listelenir.</string>
+    <string name="state_empty_folder">Boş klasör</string>
+    <string name="state_no_servers">Henüz sunucu yok</string>
+    <string name="state_no_downloads">Henüz indirme yok</string>
+    <string name="state_no_recordings">Henüz kayıt yok</string>
+    <string name="state_empty_list">Boş liste</string>
+    <string name="state_empty_list_hint">Kitaplıktan video seçip bu listeye ekle.</string>
 </resources>

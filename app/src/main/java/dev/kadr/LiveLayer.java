@@ -370,9 +370,10 @@ final class LiveLayer {
         for (int i = 0; i < labels.length; i++) {
             String quality = variants.get(i).stream().label();
             labels[i] =
-                    (i == live().variant() ? "✓  " : "")
-                            + screen.getString(R.string.iptv_variant, i + 1)
-                            + (quality.isEmpty() ? "" : "  ·  " + quality);
+                    PlayerMenu.mark(
+                            i == live().variant(),
+                            screen.getString(R.string.iptv_variant, i + 1)
+                                    + (quality.isEmpty() ? "" : "  ·  " + quality));
         }
         menus.choose(
                 screen.getString(R.string.iptv_variants), labels, index -> live().choose(index));
@@ -385,6 +386,7 @@ final class LiveLayer {
         menus.choose(
                 screen.getString(R.string.iptv_buffer),
                 labels,
+                options.indexOf(screen.app().settings.get(IptvPreferences.BUFFER)),
                 index -> {
                     screen.app().settings.set(IptvPreferences.BUFFER, options.get(index));
                     live().restart();
@@ -408,10 +410,6 @@ final class LiveLayer {
         List<Programme> programmes = live().programmes();
         if (!programmes.isEmpty()) lines.add(IptvTexts.programme(screen, programmes.get(0)));
         if (lines.isEmpty()) lines.add(screen.getString(R.string.iptv_updating));
-        new android.app.AlertDialog.Builder(screen)
-                .setTitle(live().request().title())
-                .setMessage(String.join("\n\n", lines))
-                .setPositiveButton(R.string.got_it, null)
-                .show();
+        screen.panel.show(live().request().title(), panel -> lines.forEach(panel::note));
     }
 }

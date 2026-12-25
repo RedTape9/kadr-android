@@ -36,4 +36,13 @@
     <string name="live_show_all">Ver todo</string>
     <string name="live_failed">Fuente no cargada</string>
     <string name="state_loading">Cargando</string>
+    <string name="state_failed">No se pudo cargar</string>
+    <string name="state_gone">Ya no está disponible</string>
+    <string name="state_history_hint">Aquí aparece por días lo que se ha visto.</string>
+    <string name="state_empty_folder">Carpeta vacía</string>
+    <string name="state_no_servers">Aún no hay servidores</string>
+    <string name="state_no_downloads">Aún no hay descargas</string>
+    <string name="state_no_recordings">Aún no hay grabaciones</string>
+    <string name="state_empty_list">Lista vacía</string>
+    <string name="state_empty_list_hint">Elige vídeos en la biblioteca y añádelos a esta lista.</string>
 </resources>

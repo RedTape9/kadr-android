@@ -36,4 +36,13 @@
     <string name="live_show_all">Show all</string>
     <string name="live_failed">Source not loaded</string>
     <string name="state_loading">Loading</string>
+    <string name="state_failed">Could not be loaded</string>
+    <string name="state_gone">No longer available</string>
+    <string name="state_history_hint">What was watched is listed here by day.</string>
+    <string name="state_empty_folder">Empty folder</string>
+    <string name="state_no_servers">No servers yet</string>
+    <string name="state_no_downloads">No downloads yet</string>
+    <string name="state_no_recordings">No recordings yet</string>
+    <string name="state_empty_list">Empty list</string>
+    <string name="state_empty_list_hint">Choose videos in the library and add them to this list.</string>
 </resources>

@@ -143,13 +143,11 @@ public class PlaylistActivityTest {
 
     @Test
     public void runningQueueIsRearranged() {
-        open("X");
-        Playback playback = new Playback(List.of("content://v/A", "content://v/B"), "content://v/A");
-        String[] selected = new String[1];
-        View root =
-                QueueDialog.show(screen, playback, uri -> selected[0] = uri)
-                        .getWindow()
-                        .getDecorView();
+        PlayerRig rig = new PlayerRig().play("content://v/A", "content://v/A", "content://v/B");
+        Playback playback = rig.service.session.policy();
+        rig.click(R.string.queue);
+        idle();
+        View root = rig.screen.panel;
         assertEquals(1, all(root, "Remove").size());
         all(root, "Change position").get(0).performClick();
         choose(3);
@@ -158,6 +156,8 @@ public class PlaylistActivityTest {
         row(root, "Remove").performClick();
         assertEquals(List.of("content://v/A"), playback.queue());
         row(root, "A").performClick();
-        assertEquals("content://v/A", selected[0]);
+        assertEquals("content://v/A", rig.service.session.current());
+        assertFalse("Chosen, so the panel is gone", rig.screen.panel.open());
+        rig.close();
     }
 }
