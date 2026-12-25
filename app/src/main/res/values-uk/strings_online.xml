@@ -17,4 +17,27 @@
     <string name="tmdb_key">Ключ TMDB</string>
     <string name="tmdb_sends">На themoviedb.org передаються: назви, роки, сезони та серії з імен файлів, мова застосунку, ключ і, як за будь-якого з’єднання, IP-адреса. Імена файлів, теки та історія перегляду залишаються на пристрої. Імена записів камери не надсилаються.</string>
     <string name="tmdb_key_hint">Ключ (ключ API або токен читання) надає безкоштовний обліковий запис TMDB. Він зберігається на пристрої зашифрованим. Порожнє поле видаляє його.</string>
+    <string name="online_user">Ім’я користувача</string>
+    <string name="online_pass">Пароль</string>
+    <string name="opensubtitles">OpenSubtitles</string>
+    <string name="opensubtitles_key">Ключ OpenSubtitles</string>
+    <string name="opensubtitles_sends">Під час пошуку на opensubtitles.com передаються: ідентифікатор, обчислений за розміром і невеликими частинами файлу, назва, рік, сезон і серія, потрібні мови, ключ і, як за будь-якого з’єднання, IP-адреса. Для завантаження використовується й обліковий запис. Сам файл, його ім’я та тека не передаються.</string>
+    <string name="opensubtitles_key_hint">З будь-яким обліковим записом OpenSubtitles.com можна безкоштовно створити ключ застосунку («API consumers»). Він зберігається на пристрої зашифрованим. Порожнє поле видаляє його.</string>
+    <string name="opensubtitles_setup">OpenSubtitles не налаштовано. Для пошуку потрібен власний безкоштовний ключ: Налаштування → Онлайн-сервіси → OpenSubtitles.</string>
+    <string name="opensubtitles_account">Обліковий запис OpenSubtitles</string>
+    <string name="opensubtitles_account_hint">Потрібен для завантаження, але не для пошуку. Зберігається на пристрої зашифрованим і передається лише на opensubtitles.com. Порожні поля видаляють його.</string>
+    <string name="opensubtitles_account_needed">Для завантаження потрібен власний безкоштовний обліковий запис: Налаштування → Онлайн-сервіси → OpenSubtitles.</string>
+    <string name="opensubtitles_limit">Завантаження сьогодні</string>
+    <string name="opensubtitles_limit_summary">Торкніться, щоб запитати в сервісу</string>
+    <string name="opensubtitles_limit_unknown">Поки невідомо</string>
+    <string name="opensubtitles_left">Залишилося сьогодні: %1$d</string>
+    <string name="opensubtitles_left_of">Залишилося сьогодні: %1$d з %2$d</string>
+    <string name="subtitles_online">Шукати субтитри в інтернеті</string>
+    <string name="subtitles_searching">Пошук…</string>
+    <string name="subtitles_loading">Завантаження…</string>
+    <string name="subtitles_exact">підходить до файлу</string>
+    <string name="subtitles_forced">лише іноземні фрагменти</string>
+    <string name="subtitles_hearing">для людей із вадами слуху</string>
+    <string name="subtitles_machine">машинний переклад</string>
+    <string name="subtitles_frames">для %1$s кадр/с</string>
 </resources>

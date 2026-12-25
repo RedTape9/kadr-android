@@ -39,6 +39,7 @@ final class CaptionMenu extends PlayerMenu {
     void show() {
         List<Row> rows = new ArrayList<>();
         rows.add(row(R.string.subtitles_open, this::open));
+        rows.add(row(R.string.subtitles_online, () -> new SubtitleResults(screen, this).start()));
         CaptionDeck.Source second = control().deck.source(CaptionDeck.SECOND);
         if (second != null || !control().deck.sources().isEmpty())
             rows.add(

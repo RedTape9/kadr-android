@@ -17,4 +17,27 @@
     <string name="tmdb_key">TMDB anahtarı</string>
     <string name="tmdb_sends">themoviedb.org adresine gönderilenler: dosya adlarından okunan başlıklar, yıllar, sezonlar ve bölümler, uygulamanın dili, anahtar ve her bağlantıda olduğu gibi IP adresi. Dosya adları, klasörler ve izlenenler cihazda kalır. Kamera kayıtlarının adları gönderilmez.</string>
     <string name="tmdb_key_hint">Ücretsiz bir TMDB hesabı anahtarı sağlar (API anahtarı veya okuma belirteci). Bu cihazda şifreli saklanır. Boş alan anahtarı siler.</string>
+    <string name="online_user">Kullanıcı adı</string>
+    <string name="online_pass">Parola</string>
+    <string name="opensubtitles">OpenSubtitles</string>
+    <string name="opensubtitles_key">OpenSubtitles anahtarı</string>
+    <string name="opensubtitles_sends">Arama, opensubtitles.com adresine şunları gönderir: dosyanın boyutundan ve küçük bölümlerinden hesaplanan bir kimlik, başlık, yıl, sezon ve bölüm, istenen diller, anahtar ve her bağlantıda olduğu gibi IP adresi. İndirmeler ayrıca hesabı kullanır. Dosyanın kendisi, adı ve klasörü gönderilmez.</string>
+    <string name="opensubtitles_key_hint">Her OpenSubtitles.com hesabı ücretsiz bir uygulama anahtarı oluşturabilir (“API consumers”). Bu cihazda şifreli saklanır. Boş alan anahtarı siler.</string>
+    <string name="opensubtitles_setup">OpenSubtitles ayarlanmadı. Arama için Ayarlar → Çevrimiçi hizmetler → OpenSubtitles altında ücretsiz bir anahtar gerekir.</string>
+    <string name="opensubtitles_account">OpenSubtitles hesabı</string>
+    <string name="opensubtitles_account_hint">İndirmek için gerekir, aramak için değil. Bu cihazda şifreli saklanır ve yalnızca opensubtitles.com adresine gönderilir. Boş alanlar hesabı siler.</string>
+    <string name="opensubtitles_account_needed">İndirmek için Ayarlar → Çevrimiçi hizmetler → OpenSubtitles altında ücretsiz bir hesap gerekir.</string>
+    <string name="opensubtitles_limit">Bugünkü indirmeler</string>
+    <string name="opensubtitles_limit_summary">Hizmete sormak için dokunun</string>
+    <string name="opensubtitles_limit_unknown">Henüz bilinmiyor</string>
+    <string name="opensubtitles_left">Bugün kalan: %1$d</string>
+    <string name="opensubtitles_left_of">Bugün kalan: %1$d / %2$d</string>
+    <string name="subtitles_online">Çevrimiçi altyazı ara</string>
+    <string name="subtitles_searching">Aranıyor…</string>
+    <string name="subtitles_loading">İndiriliyor…</string>
+    <string name="subtitles_exact">bu dosyaya uygun</string>
+    <string name="subtitles_forced">yalnızca yabancı bölümler</string>
+    <string name="subtitles_hearing">işitme engelliler için</string>
+    <string name="subtitles_machine">makine çevirisi</string>
+    <string name="subtitles_frames">%1$s fps için</string>
 </resources>

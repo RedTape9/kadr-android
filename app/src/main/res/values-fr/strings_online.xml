@@ -17,4 +17,27 @@
     <string name="tmdb_key">Clé TMDB</string>
     <string name="tmdb_sends">Envoyé à themoviedb.org : titres, années, saisons et épisodes lus dans les noms de fichiers, la langue de l’app, la clé et, comme pour toute connexion, l’adresse IP. Les noms de fichiers, les dossiers et ce qui a été vu restent sur l’appareil. Les noms d’enregistrements de caméra ne sont pas envoyés.</string>
     <string name="tmdb_key_hint">Un compte TMDB gratuit fournit la clé (clé d’API ou jeton d’accès en lecture). Elle est stockée chiffrée sur cet appareil. Un champ vide la supprime.</string>
+    <string name="online_user">Nom d’utilisateur</string>
+    <string name="online_pass">Mot de passe</string>
+    <string name="opensubtitles">OpenSubtitles</string>
+    <string name="opensubtitles_key">Clé OpenSubtitles</string>
+    <string name="opensubtitles_sends">Une recherche envoie à opensubtitles.com : un identifiant calculé à partir de la taille et de petites parties du fichier, le titre, l’année, la saison et l’épisode, les langues voulues, la clé et, comme pour toute connexion, l’adresse IP. Les téléchargements utilisent aussi le compte. Le fichier, son nom et son dossier ne sont pas envoyés.</string>
+    <string name="opensubtitles_key_hint">Chaque compte OpenSubtitles.com permet de créer gratuitement une clé d’application (« API consumers »). Elle est stockée chiffrée sur cet appareil. Un champ vide la supprime.</string>
+    <string name="opensubtitles_setup">OpenSubtitles n’est pas configuré. La recherche nécessite une clé personnelle gratuite sous Paramètres → Services en ligne → OpenSubtitles.</string>
+    <string name="opensubtitles_account">Compte OpenSubtitles</string>
+    <string name="opensubtitles_account_hint">Nécessaire pour télécharger, pas pour rechercher. Stocké chiffré sur cet appareil et envoyé uniquement à opensubtitles.com. Des champs vides le suppriment.</string>
+    <string name="opensubtitles_account_needed">Le téléchargement nécessite un compte personnel gratuit, sous Paramètres → Services en ligne → OpenSubtitles.</string>
+    <string name="opensubtitles_limit">Téléchargements du jour</string>
+    <string name="opensubtitles_limit_summary">Toucher pour interroger le service</string>
+    <string name="opensubtitles_limit_unknown">Pas encore connu</string>
+    <string name="opensubtitles_left">Reste aujourd’hui : %1$d</string>
+    <string name="opensubtitles_left_of">Reste aujourd’hui : %1$d sur %2$d</string>
+    <string name="subtitles_online">Rechercher des sous-titres en ligne</string>
+    <string name="subtitles_searching">Recherche…</string>
+    <string name="subtitles_loading">Téléchargement…</string>
+    <string name="subtitles_exact">correspond au fichier</string>
+    <string name="subtitles_forced">passages étrangers seulement</string>
+    <string name="subtitles_hearing">pour malentendants</string>
+    <string name="subtitles_machine">traduction automatique</string>
+    <string name="subtitles_frames">pour %1$s i/s</string>
 </resources>

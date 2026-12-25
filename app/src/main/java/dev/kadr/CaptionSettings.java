@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 
 import java.util.*;
+import java.util.function.Consumer;
 
 /** Languages of sound and subtitles. */
 final class CaptionSettings {
@@ -81,10 +82,21 @@ final class CaptionSettings {
                 screen -> pick(screen, title, setting));
     }
 
-    /** The order of ticking is the order of preference. */
     private static void pick(SettingsActivity screen, int title, Setting<String> setting) {
-        List<String> chosen =
-                new ArrayList<>(TrackRule.languages(screen.app().settings.get(setting)));
+        pick(
+                screen,
+                title,
+                TrackRule.languages(screen.app().settings.get(setting)),
+                chosen -> {
+                    screen.app().settings.set(setting, String.join(",", chosen));
+                    screen.refresh();
+                });
+    }
+
+    /** The order of ticking is the order of preference. */
+    static void pick(
+            Screen screen, int title, List<String> current, Consumer<List<String>> done) {
+        List<String> chosen = new ArrayList<>(current);
         List<String> options = new ArrayList<>(chosen);
         List<String> others = new ArrayList<>(COMMON);
         others.removeAll(chosen);
@@ -103,12 +115,7 @@ final class CaptionSettings {
                             if (on) chosen.add(options.get(index));
                         })
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(
-                        R.string.done,
-                        (dialog, button) -> {
-                            screen.app().settings.set(setting, String.join(",", chosen));
-                            screen.refresh();
-                        })
+                .setPositiveButton(R.string.done, (dialog, button) -> done.accept(chosen))
                 .show();
     }
 }

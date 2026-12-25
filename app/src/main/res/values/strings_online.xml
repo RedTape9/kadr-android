@@ -17,4 +17,27 @@
     <string name="tmdb_key">TMDB key</string>
     <string name="tmdb_sends">Sent to themoviedb.org: titles, years, seasons and episodes read from the file names, the language of the app, the key and, as with every connection, the IP address. File names, folders and what was watched stay on the device. Names of camera recordings are not sent.</string>
     <string name="tmdb_key_hint">A free account at TMDB provides the key (API key or read access token). It is stored encrypted on this device. An empty field removes it.</string>
+    <string name="online_user">User name</string>
+    <string name="online_pass">Password</string>
+    <string name="opensubtitles">OpenSubtitles</string>
+    <string name="opensubtitles_key">OpenSubtitles key</string>
+    <string name="opensubtitles_sends">A search sends to opensubtitles.com: an identifier computed from the size and small parts of the file, title, year, season and episode, the wanted languages, the key and, as with every connection, the IP address. Downloads also use the account. The file itself, its name and its folder are not sent.</string>
+    <string name="opensubtitles_key_hint">Every account at OpenSubtitles.com can create a free key for an application (“API consumers”). It is stored encrypted on this device. An empty field removes it.</string>
+    <string name="opensubtitles_setup">OpenSubtitles is not set up. Searching needs a free key of your own, entered under Settings → Online services → OpenSubtitles.</string>
+    <string name="opensubtitles_account">OpenSubtitles account</string>
+    <string name="opensubtitles_account_hint">Needed for downloads, not for searching. Stored encrypted on this device and only sent to opensubtitles.com. Empty fields remove it.</string>
+    <string name="opensubtitles_account_needed">Downloading needs a free account of your own, entered under Settings → Online services → OpenSubtitles.</string>
+    <string name="opensubtitles_limit">Downloads left today</string>
+    <string name="opensubtitles_limit_summary">Tap to ask the service</string>
+    <string name="opensubtitles_limit_unknown">Not known yet</string>
+    <string name="opensubtitles_left">Left today: %1$d</string>
+    <string name="opensubtitles_left_of">Left today: %1$d of %2$d</string>
+    <string name="subtitles_online">Search subtitles online</string>
+    <string name="subtitles_searching">Searching…</string>
+    <string name="subtitles_loading">Downloading…</string>
+    <string name="subtitles_exact">fits this file</string>
+    <string name="subtitles_forced">foreign passages only</string>
+    <string name="subtitles_hearing">for the hard of hearing</string>
+    <string name="subtitles_machine">machine translation</string>
+    <string name="subtitles_frames">made for %1$s fps</string>
 </resources>

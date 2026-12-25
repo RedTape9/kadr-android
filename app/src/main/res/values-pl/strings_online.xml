@@ -17,4 +17,27 @@
     <string name="tmdb_key">Klucz TMDB</string>
     <string name="tmdb_sends">Do themoviedb.org trafiają: tytuły, lata, sezony i odcinki odczytane z nazw plików, język aplikacji, klucz oraz, jak przy każdym połączeniu, adres IP. Nazwy plików, foldery i historia oglądania zostają na urządzeniu. Nazwy nagrań z kamery nie są wysyłane.</string>
     <string name="tmdb_key_hint">Bezpłatne konto TMDB daje klucz (klucz API lub token odczytu). Jest przechowywany zaszyfrowany na tym urządzeniu. Puste pole go usuwa.</string>
+    <string name="online_user">Nazwa użytkownika</string>
+    <string name="online_pass">Hasło</string>
+    <string name="opensubtitles">OpenSubtitles</string>
+    <string name="opensubtitles_key">Klucz OpenSubtitles</string>
+    <string name="opensubtitles_sends">Wyszukiwanie wysyła do opensubtitles.com: identyfikator obliczony z rozmiaru i małych części pliku, tytuł, rok, sezon i odcinek, wybrane języki, klucz oraz, jak przy każdym połączeniu, adres IP. Pobieranie używa także konta. Sam plik, jego nazwa i folder nie są wysyłane.</string>
+    <string name="opensubtitles_key_hint">Każde konto OpenSubtitles.com pozwala bezpłatnie utworzyć klucz aplikacji („API consumers”). Jest przechowywany zaszyfrowany na tym urządzeniu. Puste pole go usuwa.</string>
+    <string name="opensubtitles_setup">OpenSubtitles nie jest skonfigurowane. Wyszukiwanie wymaga własnego bezpłatnego klucza w Ustawienia → Usługi online → OpenSubtitles.</string>
+    <string name="opensubtitles_account">Konto OpenSubtitles</string>
+    <string name="opensubtitles_account_hint">Potrzebne do pobierania, nie do wyszukiwania. Przechowywane zaszyfrowane na tym urządzeniu i wysyłane tylko do opensubtitles.com. Puste pola je usuwają.</string>
+    <string name="opensubtitles_account_needed">Pobieranie wymaga własnego bezpłatnego konta w Ustawienia → Usługi online → OpenSubtitles.</string>
+    <string name="opensubtitles_limit">Pobrania dzisiaj</string>
+    <string name="opensubtitles_limit_summary">Dotknij, aby zapytać usługę</string>
+    <string name="opensubtitles_limit_unknown">Jeszcze nieznane</string>
+    <string name="opensubtitles_left">Pozostało dziś: %1$d</string>
+    <string name="opensubtitles_left_of">Pozostało dziś: %1$d z %2$d</string>
+    <string name="subtitles_online">Szukaj napisów online</string>
+    <string name="subtitles_searching">Wyszukiwanie…</string>
+    <string name="subtitles_loading">Pobieranie…</string>
+    <string name="subtitles_exact">pasuje do pliku</string>
+    <string name="subtitles_forced">tylko obce fragmenty</string>
+    <string name="subtitles_hearing">dla niesłyszących</string>
+    <string name="subtitles_machine">tłumaczenie maszynowe</string>
+    <string name="subtitles_frames">dla %1$s kl./s</string>
 </resources>

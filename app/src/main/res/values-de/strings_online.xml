@@ -17,4 +17,27 @@
     <string name="tmdb_key">TMDB-Schlüssel</string>
     <string name="tmdb_sends">An themoviedb.org gehen: aus den Dateinamen gelesene Titel, Jahre, Staffeln und Folgen, die Sprache der App, der Schlüssel und wie bei jeder Verbindung die IP-Adresse. Dateinamen, Ordner und Gesehenes bleiben auf dem Gerät. Namen von Kameraaufnahmen werden nicht gesendet.</string>
     <string name="tmdb_key_hint">Ein kostenloses Konto bei TMDB liefert den Schlüssel (API-Schlüssel oder Lesezugriffstoken). Er wird verschlüsselt auf diesem Gerät gespeichert. Ein leeres Feld entfernt ihn.</string>
+    <string name="online_user">Benutzername</string>
+    <string name="online_pass">Passwort</string>
+    <string name="opensubtitles">OpenSubtitles</string>
+    <string name="opensubtitles_key">OpenSubtitles-Schlüssel</string>
+    <string name="opensubtitles_sends">Eine Suche sendet an opensubtitles.com: eine Kennung, berechnet aus Größe und kleinen Teilen der Datei, Titel, Jahr, Staffel und Folge, die gewünschten Sprachen, den Schlüssel und wie bei jeder Verbindung die IP-Adresse. Downloads verwenden zusätzlich das Konto. Die Datei selbst, ihr Name und ihr Ordner werden nicht gesendet.</string>
+    <string name="opensubtitles_key_hint">Mit jedem Konto bei OpenSubtitles.com lässt sich kostenlos ein Schlüssel für eine Anwendung erstellen („API consumers“). Er wird verschlüsselt auf diesem Gerät gespeichert. Ein leeres Feld entfernt ihn.</string>
+    <string name="opensubtitles_setup">OpenSubtitles ist nicht eingerichtet. Die Suche braucht einen eigenen kostenlosen Schlüssel unter Einstellungen → Online-Dienste → OpenSubtitles.</string>
+    <string name="opensubtitles_account">OpenSubtitles-Konto</string>
+    <string name="opensubtitles_account_hint">Nur zum Herunterladen nötig, nicht zum Suchen. Wird verschlüsselt auf diesem Gerät gespeichert und nur an opensubtitles.com gesendet. Leere Felder entfernen es.</string>
+    <string name="opensubtitles_account_needed">Zum Herunterladen ist ein eigenes kostenloses Konto nötig, einzutragen unter Einstellungen → Online-Dienste → OpenSubtitles.</string>
+    <string name="opensubtitles_limit">Downloads heute</string>
+    <string name="opensubtitles_limit_summary">Antippen, um beim Dienst nachzufragen</string>
+    <string name="opensubtitles_limit_unknown">Noch nicht bekannt</string>
+    <string name="opensubtitles_left">Heute noch: %1$d</string>
+    <string name="opensubtitles_left_of">Heute noch: %1$d von %2$d</string>
+    <string name="subtitles_online">Untertitel online suchen</string>
+    <string name="subtitles_searching">Suche läuft …</string>
+    <string name="subtitles_loading">Wird geladen …</string>
+    <string name="subtitles_exact">passt zur Datei</string>
+    <string name="subtitles_forced">nur fremde Passagen</string>
+    <string name="subtitles_hearing">für Hörgeschädigte</string>
+    <string name="subtitles_machine">maschinell übersetzt</string>
+    <string name="subtitles_frames">für %1$s Bilder/s</string>
 </resources>

@@ -17,4 +17,27 @@
     <string name="tmdb_key">Clave de TMDB</string>
     <string name="tmdb_sends">Se envía a themoviedb.org: títulos, años, temporadas y episodios leídos de los nombres de archivo, el idioma de la app, la clave y, como en toda conexión, la dirección IP. Los nombres de archivo, las carpetas y lo visto se quedan en el dispositivo. Los nombres de grabaciones de cámara no se envían.</string>
     <string name="tmdb_key_hint">Una cuenta gratuita de TMDB proporciona la clave (clave de API o token de lectura). Se guarda cifrada en este dispositivo. Un campo vacío la elimina.</string>
+    <string name="online_user">Nombre de usuario</string>
+    <string name="online_pass">Contraseña</string>
+    <string name="opensubtitles">OpenSubtitles</string>
+    <string name="opensubtitles_key">Clave de OpenSubtitles</string>
+    <string name="opensubtitles_sends">Una búsqueda envía a opensubtitles.com: un identificador calculado a partir del tamaño y pequeñas partes del archivo, título, año, temporada y episodio, los idiomas deseados, la clave y, como en toda conexión, la dirección IP. Las descargas usan además la cuenta. No se envían el archivo, su nombre ni su carpeta.</string>
+    <string name="opensubtitles_key_hint">Con cualquier cuenta de OpenSubtitles.com se puede crear gratis una clave para una aplicación («API consumers»). Se guarda cifrada en este dispositivo. Un campo vacío la elimina.</string>
+    <string name="opensubtitles_setup">OpenSubtitles no está configurado. La búsqueda necesita una clave propia gratuita en Ajustes → Servicios en línea → OpenSubtitles.</string>
+    <string name="opensubtitles_account">Cuenta de OpenSubtitles</string>
+    <string name="opensubtitles_account_hint">Necesaria para descargar, no para buscar. Se guarda cifrada en este dispositivo y solo se envía a opensubtitles.com. Los campos vacíos la eliminan.</string>
+    <string name="opensubtitles_account_needed">Para descargar hace falta una cuenta propia gratuita, en Ajustes → Servicios en línea → OpenSubtitles.</string>
+    <string name="opensubtitles_limit">Descargas de hoy</string>
+    <string name="opensubtitles_limit_summary">Toca para consultar al servicio</string>
+    <string name="opensubtitles_limit_unknown">Aún desconocido</string>
+    <string name="opensubtitles_left">Quedan hoy: %1$d</string>
+    <string name="opensubtitles_left_of">Quedan hoy: %1$d de %2$d</string>
+    <string name="subtitles_online">Buscar subtítulos en línea</string>
+    <string name="subtitles_searching">Buscando…</string>
+    <string name="subtitles_loading">Descargando…</string>
+    <string name="subtitles_exact">coincide con el archivo</string>
+    <string name="subtitles_forced">solo pasajes extranjeros</string>
+    <string name="subtitles_hearing">para personas sordas</string>
+    <string name="subtitles_machine">traducción automática</string>
+    <string name="subtitles_frames">para %1$s fps</string>
 </resources>

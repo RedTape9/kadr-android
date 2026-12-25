@@ -24,6 +24,7 @@ public final class Kadr extends Application {
     ServiceKeys keys;
     Metadata metadata;
     CaptionDeck captions;
+    SubtitleSearch subtitles;
     Web web = new HttpWeb();
     VideoEngine.Factory engines = VlcEngine::new;
     // Keep arbitrarily large queues out of Binder transactions.
@@ -53,6 +54,7 @@ public final class Kadr extends Application {
                 new Tmdb(request -> web.send(request), () -> keys.get(ServiceKeys.TMDB));
         metadata = new Metadata(this, recognized, companions, source, Workers.single());
         posters = new Posters(this);
+        subtitles = new SubtitleSearch(this, Workers.single());
         captions = new CaptionDeck(store);
         // Before the videos, so that everything is known once the library is ready.
         storage.read(
