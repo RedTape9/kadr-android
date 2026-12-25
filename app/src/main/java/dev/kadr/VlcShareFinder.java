@@ -41,9 +41,9 @@ final class VlcShareFinder {
 
     void stop() {
         if (list != null) list.setEventListener(null, null);
-        // Also releases it.
         discoverer.stop();
         if (list != null) list.release();
+        discoverer.release();
         vlc.release();
     }
 }
