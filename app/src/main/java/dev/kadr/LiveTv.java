@@ -31,6 +31,7 @@ final class LiveTv {
     private final MediaEngine engine;
     private final Timeshift timeshift;
     private final Runnable changed;
+    private KidsMode allowance;
     private final Handler handler;
     private final WifiManager.MulticastLock multicast;
     private LiveRequest request, previous;
@@ -317,7 +318,10 @@ final class LiveTv {
 
     /** Adds what this source needs to the settings of the player. */
     MediaOptions options(MediaOptions general) {
-        return active() ? options.withHardware(general.hardware()) : general;
+        return active()
+                ? options.withHardware(general.hardware())
+                        .withDeinterlace(general.deinterlace())
+                : general;
     }
 
     /** Headers the stream asks for but the engine cannot send. */
@@ -442,7 +446,13 @@ final class LiveTv {
         over = true;
         save();
         advancing = request.episode() != null && iptv.settings.get(IptvPreferences.NEXT);
+        if (advancing && allowance != null && !allowance.next()) advancing = false;
         if (advancing) episode(1);
+    }
+
+    /** Limits how many episodes follow each other. */
+    void allowance(KidsMode kids) {
+        allowance = kids;
     }
 
     /** Whether something else is about to play. */

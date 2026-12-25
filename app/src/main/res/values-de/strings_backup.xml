@@ -9,8 +9,8 @@
     <string name="backup_merge">Zusammenführen</string>
     <string name="backup_replace">Ersetzen</string>
     <string name="backup_replace_confirm">Der bisherige Inhalt der gewählten Bereiche wird vorher gelöscht.</string>
-    <string name="backup_secrets">Zugangsdaten mitsichern?</string>
-    <string name="backup_secrets_hint">Einige Einträge enthalten Zugangsdaten oder private Adressen. Sie werden nur mit einem Passwort verschlüsselt gesichert und lassen sich ohne dieses nicht wiederherstellen.</string>
+    <string name="backup_access">Zugangsdaten mitsichern?</string>
+    <string name="backup_access_hint">Einige Einträge enthalten Zugangsdaten oder private Adressen. Sie werden nur mit einem Passwort verschlüsselt gesichert und lassen sich ohne dieses nicht wiederherstellen.</string>
     <string name="backup_lock">Passwort</string>
     <string name="backup_repeat">Passwort wiederholen</string>
     <string name="backup_lock_short">Mindestens %1$d Zeichen</string>

@@ -10,8 +10,8 @@
     <string name="backup_merge">Об’єднати</string>
     <string name="backup_replace">Замінити</string>
     <string name="backup_replace_confirm">Поточний вміст вибраних розділів спершу буде видалено.</string>
-    <string name="backup_secrets">Включити дані для входу?</string>
-    <string name="backup_secrets_hint">Деякі адреси містять дані для входу або ключі. Вони зберігаються лише зашифрованими паролем і без нього не відновлюються.</string>
+    <string name="backup_access">Включити дані для входу?</string>
+    <string name="backup_access_hint">Деякі адреси містять дані для входу або ключі. Вони зберігаються лише зашифрованими паролем і без нього не відновлюються.</string>
     <string name="backup_lock">Пароль</string>
     <string name="backup_repeat">Повторіть пароль</string>
     <string name="backup_lock_short">Мінімальна довжина: %1$d</string>

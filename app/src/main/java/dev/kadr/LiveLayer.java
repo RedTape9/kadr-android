@@ -87,6 +87,8 @@ final class LiveLayer {
     void start() {
         String key = screen.getIntent().getStringExtra(KEY);
         if (key != null) {
+            // A notification must not lead out of the mode for children.
+            if (screen.service.kids.active()) return;
             find(screen.getIntent().getLongExtra(SOURCE, 0), key);
             return;
         }

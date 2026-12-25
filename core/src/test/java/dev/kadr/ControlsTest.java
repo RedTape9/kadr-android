@@ -41,4 +41,21 @@ public class ControlsTest {
         assertEquals(0, Controls.level(.5f, -.7f), .001);
         assertEquals(.6, Controls.level(.4f, .2f), .001);
     }
+
+    @Test
+    public void swipesFromTheEdgesBelongToTheSystem() {
+        assertTrue(Controls.inside(100, 100, 1000, 500, 24, 24, 24, 24));
+        assertTrue(Controls.inside(24, 24, 1000, 500, 24, 24, 24, 24));
+        assertFalse(Controls.inside(23, 100, 1000, 500, 24, 24, 24, 24));
+        assertFalse(Controls.inside(977, 100, 1000, 500, 24, 24, 24, 24));
+        assertFalse(Controls.inside(500, 10, 1000, 500, 24, 24, 24, 24));
+        assertFalse(Controls.inside(500, 477, 1000, 500, 24, 24, 24, 24));
+    }
+
+    @Test
+    public void sidesOfTheScreen() {
+        assertEquals(-1, Controls.side(340, 1000));
+        assertEquals(0, Controls.side(500, 1000));
+        assertEquals(1, Controls.side(660, 1000));
+    }
 }

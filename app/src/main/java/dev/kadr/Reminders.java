@@ -52,13 +52,22 @@ final class Reminders implements Planner.Handler {
         boolean change = reminder.options().equals(SWITCH);
         boolean starts = now >= reminder.start() - 1000;
         Screen front = app.front();
-        if (change && starts && front != null) {
+        if (change && starts && front != null && interruptible(front)) {
             front.startActivity(LiveLayer.intent(front, reminder.source(), reminder.key()));
             return 0;
         }
         // The announcement from before the start may still be there.
         if (!starts || !announced(reminder)) announce(reminder, now);
         return change && !starts ? reminder.start() : 0;
+    }
+
+    /** Not out of the mode for children, the private area or a locked app. */
+    private boolean interruptible(Screen front) {
+        boolean kids = app.player != null && app.player.kids.active();
+        return !kids
+                && !app.lock.locked()
+                && !(front instanceof LockActivity)
+                && !(front instanceof PrivateActivity);
     }
 
     private boolean announced(Appointment reminder) {

@@ -26,8 +26,6 @@
         <item quantity="one">%1$d attempt</item>
         <item quantity="other">%1$d attempts</item>
     </plurals>
-    <string name="resume">Resume playback</string>
-    <string name="resume_summary">Continue videos where they were left</string>
     <string name="remember">Remember per video</string>
     <string name="remember_summary">Tracks, subtitles, sync, scale and speed</string>
     <string name="remember_clear">Forget remembered choices</string>

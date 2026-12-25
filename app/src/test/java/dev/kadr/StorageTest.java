@@ -418,4 +418,38 @@ public class StorageTest {
                 files.folders());
         assertEquals(Set.of(inside), files.in("content://docs/tree/primary%3AFilme"));
     }
+
+    @Test
+    public void olderVersionsGainMarksPerSeries() {
+        restart();
+        library.add("a", "A");
+        remembered.put("a", new VideoChoices(1, null, 0, 0, null, null));
+        try (SQLiteDatabase raw =
+                SQLiteDatabase.openDatabase(
+                        context.getDatabasePath("kadr.db").getPath(),
+                        null,
+                        SQLiteDatabase.OPEN_READWRITE)) {
+            // Later steps also change older tables, so go back to before all of them.
+            for (String table : tablesSinceVersionTwo(raw))
+                if (!table.equals("choices")) raw.execSQL("DROP TABLE " + table);
+            raw.setVersion(2);
+        }
+        assertEquals(List.of("a"), uris(restart()));
+        assertEquals(new VideoChoices(1, null, 0, 0, null, null), remembered.get("a"));
+        SeriesMarks.Marks marks = SeriesMarks.NONE.withIntro(1000, 60_000).withCredits(30_000);
+        seriesMarks().put("folder\nshow", marks);
+        assertEquals(marks, seriesMarks().get("folder\nshow"));
+        seriesMarks().put("folder\nshow", SeriesMarks.NONE);
+        assertEquals(SeriesMarks.NONE, seriesMarks().get("folder\nshow"));
+        assertEquals(0, count("series_marks"));
+    }
+
+    private SeriesMarks seriesMarks() {
+        Storage storage = new Storage(context, Runnable::run);
+        SeriesMarks result = new SeriesMarks(storage);
+        storage.loadMarks(result::load);
+        storage.load(contents -> {});
+        shadowOf(Looper.getMainLooper()).idle();
+        return result;
+    }
 }

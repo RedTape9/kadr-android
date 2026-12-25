@@ -32,10 +32,26 @@ public final class Session {
         boolean request();
     }
 
+    /** Someone who limits how much is watched. */
+    public interface Allowance {
+        void tick(boolean playing, long now);
+
+        /** Asked before the queue moves on; returns whether it may. */
+        boolean next();
+
+        /** While this holds nothing plays. */
+        boolean expired();
+    }
+
     /** Lets preferences take part in opening a video. */
     public interface Rules {
         /** Whether a video opened anew continues where it was left. */
         boolean resumes();
+
+        /** Whether to ask before continuing. */
+        default boolean asks() {
+            return false;
+        }
 
         /** Called right before the engine loads the video, also when it reconnects. */
         void opening(String uri);
@@ -50,6 +66,19 @@ public final class Session {
                 public void opening(String uri) {}
             };
 
+    private static final Allowance UNLIMITED =
+            new Allowance() {
+                public void tick(boolean playing, long now) {}
+
+                public boolean next() {
+                    return true;
+                }
+
+                public boolean expired() {
+                    return false;
+                }
+            };
+
     private final Library library;
     private final Engine engine;
     private final Audio audio;
@@ -60,7 +89,9 @@ public final class Session {
     private Reconnect reconnect = new Reconnect();
     private Playback policy;
     private boolean ended, active, open, connected, played;
-    private long resume, length, network;
+    private long resume, length, network, question;
+    private boolean last;
+    private Allowance allowance = UNLIMITED;
     private Failure failure;
 
     public Session(Library library, Engine engine) {
@@ -85,6 +116,10 @@ public final class Session {
         this.rules = rules;
     }
 
+    public void allowance(Allowance value) {
+        allowance = value;
+    }
+
     /** Applies from the next lost connection on. */
     public void reconnect(int attempts, long firstDelay) {
         reconnect = new Reconnect(attempts, firstDelay);
@@ -100,7 +135,7 @@ public final class Session {
         Playback previous = policy;
         policy = new Playback(items, uri);
         if (previous != null) policy.keepTimer(previous);
-        load(uri, rules.resumes());
+        load(uri, rules.resumes(), rules.asks());
     }
 
     public Playback policy() {
@@ -146,17 +181,43 @@ public final class Session {
         return reconnect;
     }
 
+    /**
+     * The position a video was left at, while it waits for {@link #answer} whether to go on
+     * there; otherwise 0.
+     */
+    public long question() {
+        return question;
+    }
+
+    public void answer(boolean goOn) {
+        if (question == 0) return;
+        question = 0;
+        if (!goOn) resume = 0;
+        open();
+    }
+
+    /** Whether the queue ends with the current video. */
+    public void stopAfterThis(boolean value) {
+        last = value;
+    }
+
     private void load(String uri, boolean keep) {
+        load(uri, keep, false);
+    }
+
+    private void load(String uri, boolean keep, boolean ask) {
         ended = uri == null;
         active = false;
         close();
-        length = resume = 0;
+        length = resume = question = 0;
+        last = false;
         failure = null;
         focus.clear();
         if (ended) return;
         Video entry = library.get(uri);
         if (keep && entry != null && !live()) resume = entry.position();
-        open();
+        if (ask && resume > 0) question = resume;
+        else open();
     }
 
     /** Opens the current media at the last known position. */
@@ -198,7 +259,7 @@ public final class Session {
     public void select(String uri) {
         checkpoint();
         boolean reload = uri.equals(current());
-        load(policy.select(uri), reload || rules.resumes());
+        load(policy.select(uri), reload || rules.resumes(), !reload && rules.asks());
     }
 
     public void step(int direction, boolean automatic) {
@@ -207,7 +268,12 @@ public final class Session {
             long end = Math.max(length, engine.duration());
             library.progress(current(), end, end);
         }
-        load(policy.advance(direction, automatic), rules.resumes());
+        boolean stop =
+                automatic && last && policy.repeat != Playback.Repeat.ONE || !allowance.next();
+        load(
+                stop ? null : policy.advance(direction, automatic),
+                rules.resumes(),
+                !automatic && rules.asks());
     }
 
     public void seek(long time) {
@@ -227,7 +293,9 @@ public final class Session {
     }
 
     public void toggle() {
-        if (ended) load(current(), true);
+        if (allowance.expired() && !active) return;
+        if (question > 0) answer(true);
+        else if (ended) load(current(), true);
         else if (active) pause();
         else if (!open) open();
         else if (requestAudio()) play();
@@ -313,6 +381,8 @@ public final class Session {
 
     public void tick(long now) {
         if (policy == null || ended) return;
+        allowance.tick(engine.playing(), now);
+        if (active && allowance.expired()) pause();
         if (policy.sleepDue(now)) {
             pause();
             return;
