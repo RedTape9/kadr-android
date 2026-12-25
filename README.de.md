@@ -41,6 +41,12 @@ Was gegen welche Server geprüft wurde, steht in [docs/protokolle.md](docs/proto
 
 Einstellungen → **Privatsphäre** sperrt die App mit PIN, Fingerabdruck oder Gesicht und öffnet den privaten Bereich. Dessen Videos erscheinen weder in Mediathek und Suche noch in Verlauf, Benachrichtigung oder Sicherung. **Nur ausgeblendete** Dateien bleiben an ihrem Ort und für andere Apps sichtbar. **Verschlüsselte** Kopien (AES-256-GCM, Schlüssel im Android Keystore) kann nur Kadr lesen; das Original wird erst nach geprüfter Kopie und Rückfrage gelöscht. Eine Deinstallation vernichtet verschlüsselte Kopien.
 
+## Filme, Serien und Verlauf
+
+Die Ansicht **Filme und Serien** ordnet Dateien nach dem, was ihr Name verrät. NFO-Dateien und Poster neben den Videos haben Vorrang. Sprachen für Ton und Untertitel und die Regel für ihre Anzeige stehen unter Einstellungen → Untertitel. Einstellungen → Verlauf zeigt, was wann angesehen wurde; der Inkognito-Modus zeichnet nichts auf.
+
+Drei Dienste sind freiwillig und aus, bis unter Einstellungen → Online-Dienste ein eigener Schlüssel eingetragen ist: **TMDB** (Poster, Beschreibungen, Bewertungen), **OpenSubtitles** (Suchen und Laden) und **Trakt** (Gesehenes und Fortschritt). Kadr enthält keine Schlüssel, speichert eigene verschlüsselt und nennt vor der ersten Übertragung, was gesendet wird. Dieses Produkt nutzt die TMDB-API, wird aber von TMDB weder unterstützt noch zertifiziert.
+
 ## Wiedergabe
 
 | Aktion | Wo zu finden |
@@ -52,7 +58,7 @@ Einstellungen → **Privatsphäre** sperrt die App mit PIN, Fingerabdruck oder G
 | Zoom, schneller abspielen | Zwei Finger; gedrückt halten |
 | Geschwindigkeit von 0,25× bis 4× | Geschwindigkeitstaste unten |
 | Tonspuren, 10-Band-Equalizer mit eigenen Profilen, Verstärkung bis 200 %, Nachtmodus, Balance, Mono, Durchleiten, Tonversatz (auch je Bluetooth-Gerät) | Schallwellensymbol |
-| Eingebettete und externe Untertitel, Zeitversatz | CC-Taste. Externe Dateien bis 8 MiB, zum Beispiel SRT, ASS, SSA und VTT |
+| Untertitel im Video oder aus Dateien, zweite Untertitelspur, Abgleich auf 10 ms, Bildrate, Aussehen, Online-Suche | CC-Taste. Dateien bis 8 MiB, zum Beispiel SRT, ASS, SSA und VTT; gleichnamige Dateien neben dem Video werden von selbst gefunden |
 | Skalierung, eigene Seitenverhältnisse, Balken abschneiden, Farben, Drehen, Spiegeln, Deinterlacing, Berührungssperre | Untere Leiste |
 | Bild-in-Bild | Fenstersymbol oben oder beim Verlassen der App, sofern das Gerät die Funktion unterstützt |
 | Lesezeichen, Kapitel, Vor- und Abspann, Mischen, Wiederholung, Sleeptimer, Hintergrundton, Medieninfo, Statistik, Screenshot und Kindersperre | Menü „Mehr“ |
@@ -73,7 +79,7 @@ Einstellungen → Sicherung speichert Einstellungen, Verlauf, Favoriten, Lesezei
 
 Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste und Cloud-Synchronisierung werden nicht unterstützt.
 
-Videos werden über den Systemdialog von Android geöffnet, ohne Leseberechtigung für den gesamten Speicher. Aus einer anderen App geöffnete Dateien müssen eventuell erneut ausgewählt werden. Verlauf, vollständige URLs, Lesezeichen und Playlists werden lokal gespeichert. Keine geheimen Links verwenden. Für eine vertrauliche Verbindung HTTPS wählen. Externe Untertitel werden in den App-Cache kopiert. Das Löschen der App-Daten in Android entfernt alle Einstellungen und die Mediathek von Kadr.
+Videos werden über den Systemdialog von Android geöffnet, ohne Leseberechtigung für den gesamten Speicher. Aus einer anderen App geöffnete Dateien müssen eventuell erneut ausgewählt werden. Verlauf, vollständige URLs, Lesezeichen und Playlists werden lokal gespeichert. Keine geheimen Links verwenden. Für eine vertrauliche Verbindung HTTPS wählen. Geöffnete oder geladene Untertitel werden in den App-Speicher kopiert und zusammen mit ihrem Video entfernt. Das Löschen der App-Daten in Android entfernt alle Einstellungen und die Mediathek von Kadr.
 
 ## Build und Tests
 

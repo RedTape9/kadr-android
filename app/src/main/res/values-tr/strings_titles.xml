@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_posters">Filmler ve diziler</string>
+    <plurals name="episodes">
+        <item quantity="one">%1$d bölüm</item>
+        <item quantity="other">%1$d bölüm</item>
+    </plurals>
+    <string name="season">Sezon %1$d</string>
+    <string name="season_specials">Özel bölümler</string>
+    <string name="episode">Bölüm %1$s</string>
+    <string name="title_cast">Oyuncular: %1$s</string>
+    <string name="title_trailer">Fragmanı izle</string>
+    <string name="title_continue">%1$s konumundan sürdür</string>
+    <string name="title_from_tmdb">Bilgiler: TMDB</string>
+    <string name="title_from_file">Bilgiler elle girildi veya videonun yanındaki dosyadan okundu</string>
+    <string name="title_correct">Başlığı düzelt</string>
+    <string name="title_reset">Yeniden tanı</string>
+    <string name="title_name">Başlık</string>
+    <string name="title_name_missing">Bir başlık girin</string>
+    <string name="title_year">Yıl (isteğe bağlı)</string>
+    <string name="title_type">Tür</string>
+    <string name="title_movie">Film</string>
+    <string name="title_series">Dizi</string>
+    <string name="title_season">Sezon (yalnızca diziler)</string>
+    <string name="title_episode">Bölüm (yalnızca diziler)</string>
+    <string name="title_correct_hint">Başlık TMDB üzerinde aranır. Seçim aynı adlı diğer dosyalar için de geçerlidir ve korunur.</string>
+    <string name="title_correct_offline">TMDB ayarlanmadı, bu yüzden yalnızca burada girilen başlık kullanılır. Afişler ve açıklamalar için Ayarlar → Çevrimiçi hizmetler altında bir anahtar gerekir.</string>
+    <string name="title_plain">Yalnızca “%1$s” adını kullan</string>
+</resources>

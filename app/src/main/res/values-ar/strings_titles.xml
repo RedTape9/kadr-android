@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_posters">أفلام ومسلسلات</string>
+    <plurals name="episodes">
+        <item quantity="zero">%1$d حلقة</item>
+        <item quantity="one">%1$d حلقة</item>
+        <item quantity="two">%1$d حلقتان</item>
+        <item quantity="few">%1$d حلقات</item>
+        <item quantity="many">%1$d حلقة</item>
+        <item quantity="other">%1$d حلقة</item>
+    </plurals>
+    <string name="season">الموسم %1$d</string>
+    <string name="season_specials">حلقات خاصة</string>
+    <string name="episode">الحلقة %1$s</string>
+    <string name="title_cast">بطولة: %1$s</string>
+    <string name="title_trailer">مشاهدة الإعلان</string>
+    <string name="title_continue">متابعة من %1$s</string>
+    <string name="title_from_tmdb">المعلومات: TMDB</string>
+    <string name="title_from_file">معلومات أُدخلت يدويًا أو من ملف بجانب الفيديو</string>
+    <string name="title_correct">تصحيح العنوان</string>
+    <string name="title_reset">التعرف من جديد</string>
+    <string name="title_name">العنوان</string>
+    <string name="title_name_missing">أدخل عنوانًا</string>
+    <string name="title_year">السنة (اختياري)</string>
+    <string name="title_type">النوع</string>
+    <string name="title_movie">فيلم</string>
+    <string name="title_series">مسلسل</string>
+    <string name="title_season">الموسم (للمسلسلات فقط)</string>
+    <string name="title_episode">الحلقة (للمسلسلات فقط)</string>
+    <string name="title_correct_hint">يُبحث عن العنوان في TMDB. يسري الاختيار أيضًا على الملفات الأخرى بالاسم نفسه ويُحفظ.</string>
+    <string name="title_correct_offline">لم يتم إعداد TMDB، لذلك يُستخدم العنوان المُدخل هنا فقط. تحتاج الملصقات والأوصاف إلى مفتاح ضمن الإعدادات ← الخدمات عبر الإنترنت.</string>
+    <string name="title_plain">استخدام الاسم «%1$s» فقط</string>
+</resources>

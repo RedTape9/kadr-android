@@ -10,8 +10,17 @@ class FakeVideoEngine extends FakeEngine implements VideoEngine {
     ViewGroup container;
     Bitmap frame;
 
+    CaptionStyle captions = CaptionStyle.DEFAULT;
+    String encoding = "";
+
     FakeVideoEngine(Listener listener) {
         super(listener);
+    }
+
+    @Override
+    public void captions(CaptionStyle style, String encoding) {
+        captions = style;
+        this.encoding = encoding;
     }
 
     @Override

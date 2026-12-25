@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_posters">Фільми та серіали</string>
+    <plurals name="episodes">
+        <item quantity="one">%1$d серія</item>
+        <item quantity="few">%1$d серії</item>
+        <item quantity="many">%1$d серій</item>
+        <item quantity="other">%1$d серії</item>
+    </plurals>
+    <string name="season">Сезон %1$d</string>
+    <string name="season_specials">Спецвипуски</string>
+    <string name="episode">Серія %1$s</string>
+    <string name="title_cast">У ролях: %1$s</string>
+    <string name="title_trailer">Дивитися трейлер</string>
+    <string name="title_continue">Продовжити з %1$s</string>
+    <string name="title_from_tmdb">Відомості: TMDB</string>
+    <string name="title_from_file">Відомості введено вручну або взято з файлу поруч із відео</string>
+    <string name="title_correct">Виправити назву</string>
+    <string name="title_reset">Розпізнати знову</string>
+    <string name="title_name">Назва</string>
+    <string name="title_name_missing">Введіть назву</string>
+    <string name="title_year">Рік (необов’язково)</string>
+    <string name="title_type">Тип</string>
+    <string name="title_movie">Фільм</string>
+    <string name="title_series">Серіал</string>
+    <string name="title_season">Сезон (лише для серіалів)</string>
+    <string name="title_episode">Серія (лише для серіалів)</string>
+    <string name="title_correct_hint">Назва шукається в TMDB. Вибір діє й для інших файлів із такою ж назвою та зберігається.</string>
+    <string name="title_correct_offline">TMDB не налаштовано, тому використовується лише введена тут назва. Для постерів та описів потрібен ключ у розділі Налаштування → Онлайн-сервіси.</string>
+    <string name="title_plain">Використати лише назву «%1$s»</string>
+</resources>

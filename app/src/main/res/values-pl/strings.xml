@@ -106,7 +106,6 @@
     <string name="equalizer">Korektor</string>
     <string name="subtitles">Napisy</string>
     <string name="subtitles_open">Otwórz plik napisów</string>
-    <string name="subtitles_delay">Synchronizacja napisów</string>
     <string name="subtitles_added">Dodano napisy</string>
     <string name="subtitles_failed">Nie udało się dołączyć napisów</string>
     <string name="subtitles_unreadable">Nie udało się otworzyć napisów. Maksymalny rozmiar: 8\u00A0MB.</string>

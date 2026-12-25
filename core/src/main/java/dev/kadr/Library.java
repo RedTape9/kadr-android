@@ -28,6 +28,9 @@ public final class Library {
         void finished(String uri);
 
         void removed(String uri);
+
+        /** The video was watched up to a time. Both times are 0 for a stream without an end. */
+        default void progressed(String uri, long time, long length, boolean finished) {}
     }
 
     private record Entry(Video video, String key) {
@@ -44,7 +47,9 @@ public final class Library {
     private final Map<String, Entry> items = new LinkedHashMap<>();
     private final List<Runnable> waiting = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
-    private boolean ready;
+    /** Opened without being recorded: played like others, but neither listed nor saved. */
+    private final Set<String> guests = new HashSet<>();
+    private boolean ready, quiet;
     private long seen;
 
     private Predicate<String> excluded = uri -> false;
@@ -87,10 +92,51 @@ public final class Library {
         addAll(Collections.singletonMap(uri, title));
     }
 
+    /** While quiet, nothing about what is watched is recorded. */
+    public void quiet(boolean value) {
+        quiet = value;
+    }
+
+    /** Makes videos known that are only opened, not added on purpose. */
+    public void visit(Map<String, String> titles) {
+        if (!quiet) {
+            addAll(titles);
+            return;
+        }
+        whenReady(
+                () ->
+                        titles.forEach(
+                                (uri, title) -> {
+                                    if (items.containsKey(uri) || excluded.test(uri)) return;
+                                    guests.add(uri);
+                                    items.put(
+                                            uri,
+                                            new Entry(
+                                                    new Video(
+                                                            uri,
+                                                            title,
+                                                            0,
+                                                            0,
+                                                            false,
+                                                            Collections.emptyList(),
+                                                            0)));
+                                }));
+    }
+
+    /** Somebody wants to keep a guest after all. */
+    private void settle(String uri) {
+        if (!guests.contains(uri)) return;
+        String title = items.get(uri).video().title();
+        items.remove(uri);
+        guests.remove(uri);
+        add(uri, title);
+    }
+
     public void addAll(Map<String, String> titles) {
         whenReady(
                 () -> {
                     List<Video> added = new ArrayList<>();
+                    for (String uri : titles.keySet()) if (guests.remove(uri)) items.remove(uri);
                     titles.forEach(
                             (uri, title) -> {
                                 if (items.containsKey(uri) || excluded.test(uri)) return;
@@ -122,6 +168,8 @@ public final class Library {
     public void progress(String uri, long time, long length) {
         whenReady(
                 () -> {
+                    if (quiet || !items.containsKey(uri)) return;
+                    settle(uri);
                     Entry entry = items.remove(uri);
                     if (entry == null) return;
                     Video v = entry.video();
@@ -132,6 +180,22 @@ public final class Library {
                     items.put(uri, entry.with(changed));
                     store.upsert(Collections.singletonList(changed));
                     if (finished) listeners.forEach(listener -> listener.finished(uri));
+                    listeners.forEach(
+                            listener -> listener.progressed(uri, time, duration, finished));
+                });
+    }
+
+    /** Takes over a position from elsewhere, which is not the same as watching. */
+    public void resume(String uri, long time) {
+        whenReady(
+                () -> {
+                    Entry entry = items.get(uri);
+                    if (entry == null || guests.contains(uri)) return;
+                    Video v = entry.video();
+                    Video changed = v.withProgress(Math.max(0, time), v.duration(), v.seen());
+                    if (changed.equals(v)) return;
+                    items.put(uri, entry.with(changed));
+                    store.upsert(Collections.singletonList(changed));
                 });
     }
 
@@ -141,6 +205,7 @@ public final class Library {
                 () -> {
                     Entry entry = items.get(uri);
                     if (entry == null || entry.video().duration() > 0 || length <= 0) return;
+                    if (guests.contains(uri)) return;
                     Video v = entry.video();
                     Video changed = v.withProgress(v.position(), length, v.seen());
                     items.put(uri, entry.with(changed));
@@ -151,6 +216,7 @@ public final class Library {
     public void star(String uri) {
         whenReady(
                 () -> {
+                    settle(uri);
                     Entry entry = items.get(uri);
                     if (entry == null) return;
                     Video changed = entry.video().withFavorite(!entry.video().favorite());
@@ -162,6 +228,7 @@ public final class Library {
     public void mark(String uri, long time) {
         whenReady(
                 () -> {
+                    settle(uri);
                     Entry entry = items.get(uri);
                     if (entry == null) return;
                     TreeSet<Long> marks = new TreeSet<>(entry.video().marks());
@@ -175,7 +242,7 @@ public final class Library {
     public void remove(String uri) {
         whenReady(
                 () -> {
-                    if (items.remove(uri) == null) return;
+                    if (items.remove(uri) == null || guests.remove(uri)) return;
                     store.delete(uri);
                     listeners.forEach(listener -> listener.removed(uri));
                 });
@@ -232,6 +299,7 @@ public final class Library {
         String q = query.trim().toLowerCase(Locale.ROOT);
         List<Video> result =
                 items.values().stream()
+                        .filter(e -> !guests.contains(e.video().uri()))
                         .filter(e -> (!favorites || e.video().favorite()) && e.key().contains(q))
                         .map(Entry::video)
                         .collect(Collectors.toList());

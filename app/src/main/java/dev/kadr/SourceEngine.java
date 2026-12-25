@@ -47,7 +47,7 @@ final class SourceEngine implements Session.Engine {
             return;
         }
         // Without an entry its position could not be kept.
-        if (library.get(uri) == null) library.add(uri, network.title(uri));
+        if (library.get(uri) == null) library.visit(java.util.Map.of(uri, network.title(uri)));
         if (engine.playing()) engine.pause();
         pending = true;
         search =

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_posters">Films and series</string>
+    <plurals name="episodes">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+    <string name="season">Season %1$d</string>
+    <string name="season_specials">Specials</string>
+    <string name="episode">Episode %1$s</string>
+    <string name="title_cast">Cast: %1$s</string>
+    <string name="title_trailer">Watch trailer</string>
+    <string name="title_continue">Continue at %1$s</string>
+    <string name="title_from_tmdb">Information: TMDB</string>
+    <string name="title_from_file">Information entered by hand or read from a file beside the video</string>
+    <string name="title_correct">Correct title</string>
+    <string name="title_reset">Recognize again</string>
+    <string name="title_name">Title</string>
+    <string name="title_name_missing">Enter a title</string>
+    <string name="title_year">Year (optional)</string>
+    <string name="title_type">Type</string>
+    <string name="title_movie">Film</string>
+    <string name="title_series">Series</string>
+    <string name="title_season">Season (series only)</string>
+    <string name="title_episode">Episode (series only)</string>
+    <string name="title_correct_hint">The title is searched for on TMDB. The choice also applies to other files with the same name and is kept.</string>
+    <string name="title_correct_offline">TMDB is not set up, so only the title entered here is used. Posters and descriptions need a key under Settings → Online services.</string>
+    <string name="title_plain">Only use the name “%1$s”</string>
+</resources>

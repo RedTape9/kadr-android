@@ -14,6 +14,16 @@ public final class SearchText {
         return true;
     }
 
+    /** Letters and digits only, so that different spellings of a title become equal. */
+    public static String key(String text) {
+        return simplify(text)
+                .replace("ß", "ss")
+                .replace("&", " and ")
+                .replaceAll("['’`´]", "")
+                .replaceAll("[^\\p{L}\\p{N}]+", " ")
+                .trim();
+    }
+
     private static String simplify(String text) {
         return Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "")

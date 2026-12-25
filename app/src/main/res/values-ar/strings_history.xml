@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">السجل</string>
+    <string name="history_show">عرض السجل</string>
+    <string name="history_empty">لم تتم مشاهدة أي شيء بعد</string>
+    <string name="history_remove">إزالة من السجل</string>
+    <string name="history_clear">مسح السجل</string>
+    <string name="history_clear_confirm">هل تريد إزالة كل الإدخالات؟ تبقى المواضع ومقاطع الفيديو في المكتبة.</string>
+    <string name="history_week">آخر 7 أيام: %1$s س %2$s د</string>
+    <string name="incognito">وضع التصفح المتخفي</string>
+    <string name="incognito_summary">أثناء تشغيله لا يُحفظ السجل ولا المواضع ولا الاختيارات ولا المقاطع المفتوحة حديثًا</string>
+    <string name="incognito_on">وضع التخفي مفعّل · انقر للإنهاء</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">تطبيق Trakt</string>
+    <string name="trakt_client">معرّف العميل</string>
+    <string name="trakt_client_key">سر العميل</string>
+    <string name="trakt_client_missing">القيمتان مطلوبتان</string>
+    <string name="trakt_key_hint">أنشئ تطبيقًا مجانيًا في Trakt بعنوان إعادة التوجيه urn:ietf:wg:oauth:2.0:oob وأدخل قيمتيه هنا. تُحفظان مشفرتين على هذا الجهاز. يؤدي ترك المعرّف فارغًا إلى حذفهما.</string>
+    <string name="trakt_sends">بعد تسجيل الدخول يتلقى trakt.tv: عنوان وسنة وموسم وحلقة الأفلام والمسلسلات المعروفة، وأرقامها في الفهارس، ووقت إنهائها ومدى مشاهدتها، بما في ذلك كل ما شوهد هنا سابقًا، وعنوان IP كما في كل اتصال. لا تُرسل أسماء الملفات ولا التسجيلات الخاصة. لا يُرسل شيء في وضع التخفي.</string>
+    <string name="trakt_account">حساب Trakt</string>
+    <string name="trakt_connected">تم تسجيل الدخول</string>
+    <string name="trakt_disconnected">لم يتم تسجيل الدخول</string>
+    <string name="trakt_sign_out">هل تريد تسجيل الخروج من Trakt؟ يبقى السجل المحلي.</string>
+    <string name="trakt_code">افتح %1$s وسجّل الدخول هناك واكتب الرمز أعلاه. تُغلق هذه النافذة بعد ذلك تلقائيًا.</string>
+    <string name="trakt_open">فتح الصفحة</string>
+    <string name="trakt_refused">رُفض تسجيل الدخول أو استغرق وقتًا طويلًا</string>
+    <string name="trakt_sync">المزامنة الآن</string>
+    <string name="trakt_sync_summary">تتم أيضًا عند كل بدء وبعد المشاهدة</string>
+    <string name="trakt_never">ليس بعد</string>
+</resources>

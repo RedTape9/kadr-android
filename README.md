@@ -41,6 +41,12 @@ Kadr does not include any channels. Under **Live TV**, add your own M3U list (ad
 
 Settings → **Privacy** locks the app with a PIN, fingerprint or face and opens the private area. Its videos appear neither in the library nor in search, history, notifications or backups. **Only hidden** files stay where they are, visible to other apps. **Encrypted** copies (AES-256-GCM, key in the Android Keystore) can only be read by Kadr; the original goes only after the copy was checked and you agree. Uninstalling the app destroys encrypted copies.
 
+## Films, series and history
+
+The **Films and series** view groups files by what their names say. NFO files and posters beside the videos come first. Languages for sound and subtitles and the rule for showing them are set under Settings → Subtitles. Settings → History shows what was watched when; incognito mode records nothing.
+
+Three services are optional and off until a key of your own is entered under Settings → Online services: **TMDB** (posters, descriptions, ratings), **OpenSubtitles** (search and download) and **Trakt** (watched titles and progress). Kadr contains no keys, stores yours encrypted, and says what is sent before anything is sent. This product uses the TMDB API but is not endorsed or certified by TMDB.
+
 ## Playback
 
 | Action | Where to find it |
@@ -52,7 +58,7 @@ Settings → **Privacy** locks the app with a PIN, fingerprint or face and opens
 | Zoom, faster playback | Two fingers; press and hold |
 | Speed from 0.25× to 4× | Speed button at the bottom |
 | Audio tracks, 10-band equalizer with your own profiles, volume up to 200%, night mode, balance, mono, passthrough, audio delay (also per Bluetooth device) | Sound wave icon |
-| Embedded and external subtitles, time offset | CC button. External files up to 8 MiB, such as SRT, ASS, SSA and VTT |
+| Subtitles inside the video or from files, a second subtitle, timing to 10 ms, frame rate, appearance, online search | CC button. Files up to 8 MiB, such as SRT, ASS, SSA and VTT; files named like the video are found by themselves |
 | Scale, custom aspect ratios, black bar cropping, colors, turning, mirroring, deinterlacing, touch lock | Bottom bar |
 | Picture-in-picture | Window icon at the top or when leaving the app, if the device supports it |
 | Bookmarks, chapters, intro and credits, shuffle, repeat, sleep timer, background audio, media info, statistics, screenshot and kids mode | “More” menu |
@@ -73,7 +79,7 @@ Settings → Backup saves settings, history, favorites, bookmarks, folders, play
 
 The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services and cloud sync are not supported.
 
-Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. External subtitles are copied to the app cache. Clearing the app data in Android deletes all Kadr settings and the library.
+Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. Subtitles that are opened or downloaded are copied into the app storage and removed together with their video. Clearing the app data in Android deletes all Kadr settings and the library.
 
 ## Building and testing
 

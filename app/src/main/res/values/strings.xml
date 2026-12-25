@@ -102,7 +102,6 @@
     <string name="equalizer">Equalizer</string>
     <string name="subtitles">Subtitles</string>
     <string name="subtitles_open">Open subtitle file</string>
-    <string name="subtitles_delay">Subtitle sync</string>
     <string name="subtitles_added">Subtitles added</string>
     <string name="subtitles_failed">Couldn’t attach the subtitles</string>
     <string name="subtitles_unreadable">Couldn’t open the subtitles. Maximum size: 8\u00A0MB.</string>
