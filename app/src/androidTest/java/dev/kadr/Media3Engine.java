@@ -184,7 +184,8 @@ final class Media3Engine implements VideoEngine {
         }
     }
 
-    private void close() {
+    @Override
+    public void close() {
         open = playing = false;
         player.stop();
         player.clearMediaItems();
