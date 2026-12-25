@@ -9,7 +9,7 @@
 | Prüfung | Ergebnis |
 | --- | --- |
 | Offizieller Widevine-Teststream von Google (`Media3EngineTest.officialWidevineSamplePlays`) | spielt im Emulator mit Android 15 und Google-Diensten; wird bei Android 8.1 übersprungen, weil dieser Emulator kein Widevine hat |
-| ClearKey mit Schlüssel aus der Liste (`clearKeyFromTheListOpensTheStream`) | CLEARKEY_RESULT |
+| ClearKey mit Schlüssel aus der Liste (`clearKeyFromTheListOpensTheStream`) | spielt im Emulator mit Android 8.1 und 15 |
 | `inputstream.adaptive.license_type` und `license_key` aus `#KODIPROP` | werden von `Protection` gelesen: Widevine mit Adresse und Kopfzeilen, ClearKey mit Schlüsselpaaren oder Adresse |
 | Wiedergabe, Spulen, Tempo, Lautstärke, Spurwahl, Statistik, mehrere Engines | Vertrag erfüllt |
 | Ton- und Untertitelversatz, Equalizer, Ton- und Bildbearbeitung, Aufnahme, Kapitel | kann der Prototyp nicht; die Tests werden übersprungen |
