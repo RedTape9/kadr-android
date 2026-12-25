@@ -23,8 +23,8 @@ public final class LockActivity extends Screen {
         Button unlock = new Button(this, null, android.R.attr.borderlessButtonStyle);
         unlock.setText(R.string.unlock);
         unlock.setAllCaps(false);
-        unlock.setTextColor(INK);
-        unlock.setBackground(tile(MINT, 18));
+        unlock.setTextColor(palette.onAccent());
+        unlock.setBackground(tile(palette.accent(), 12));
         unlock.setMinHeight(dp(54));
         pad(unlock, 28, 0);
         unlock.setOnClickListener(v -> ask());

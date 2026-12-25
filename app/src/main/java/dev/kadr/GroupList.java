@@ -120,6 +120,24 @@ final class GroupList extends BaseAdapter {
         return null;
     }
 
+    /** Names a row in a way that outlives updates and new screens; null if there is none. */
+    String key(IptvFilter filter) {
+        Row row = find(filter);
+        return row == null ? null : key(row);
+    }
+
+    private static String key(Row row) {
+        return row.group() != null
+                ? "group " + row.filter().source() + " " + row.group().source() + " " + row.group().key()
+                : row.filter().toString();
+    }
+
+    /** Null if there is no such row, or no longer. */
+    Row row(String key) {
+        for (Row row : rows) if (key(row).equals(key)) return row;
+        return null;
+    }
+
     public int getCount() {
         return rows.size();
     }
@@ -147,11 +165,15 @@ final class GroupList extends BaseAdapter {
         view.setMinHeight(screen.dp(48));
         view.setPaddingRelative(screen.dp(row.group() == null ? 16 : 24), 0, screen.dp(12), 0);
         Spoken.current(view, row.filter().equals(current));
+        view.setBackground(
+                row.filter().equals(current)
+                        ? screen.tile(screen.palette.surface(), 12)
+                        : null);
         boolean hidden = row.group() != null && row.group().hidden();
         view.setTextColor(
                 row.filter().equals(current)
-                        ? Screen.MINT
-                        : hidden || source ? Screen.MUTED : Screen.WHITE);
+                        ? screen.palette.accent()
+                        : hidden || source ? screen.palette.muted() : screen.palette.text());
         return view;
     }
 }

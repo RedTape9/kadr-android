@@ -1,6 +1,5 @@
 package dev.kadr;
 
-import android.app.AlertDialog;
 import android.os.SystemClock;
 
 import java.util.*;
@@ -19,8 +18,7 @@ final class PlaybackMenu extends PlayerMenu {
     }
 
     void queue() {
-        QueueDialog.show(screen, policy(), session()::select)
-                .setOnDismissListener(dialog -> screen.hideLater());
+        new QueuePanel(screen, policy(), session()::select).show();
     }
 
     void speed() {
@@ -28,6 +26,7 @@ final class PlaybackMenu extends PlayerMenu {
         choose(
                 text(R.string.speed),
                 rates.stream().map(rate -> Texts.speed(screen, rate)).toArray(String[]::new),
+                rates.indexOf(engine().speed()),
                 i -> {
                     service().preferences.chooseSpeed(rates.get(i));
                     service().changed();
@@ -68,6 +67,7 @@ final class PlaybackMenu extends PlayerMenu {
                                 choose(
                                         text(R.string.repeat),
                                         repeats(),
+                                        p.repeat.ordinal(),
                                         i -> p.repeat = Playback.Repeat.values()[i])));
         if (!tv()) rows.add(
                 row(
@@ -128,22 +128,21 @@ final class PlaybackMenu extends PlayerMenu {
         for (Decoder decoder : Decoder.values())
             rows.add(
                     new Row(
-                            (decoder == service().preferences.decoder() ? "✓  " : "")
-                                    + Texts.decoder(screen, decoder),
+                            mark(
+                                    decoder == service().preferences.decoder(),
+                                    Texts.decoder(screen, decoder)),
                             () -> service().choose(decoder)));
         choose(text(R.string.decoder), rows);
     }
 
     private void gestures() {
         String skip = Texts.shortSeconds(screen, settings().get(Preferences.SKIP));
-        new AlertDialog.Builder(screen)
-                .setTitle(R.string.gestures)
-                .setMessage(
-                        text(R.string.gestures_help, skip)
-                                + "\n\n"
-                                + text(R.string.gestures_help_more))
-                .setPositiveButton(R.string.got_it, null)
-                .show();
+        screen.panel.show(
+                text(R.string.gestures),
+                panel -> {
+                    panel.note(text(R.string.gestures_help, skip));
+                    panel.note(text(R.string.gestures_help_more));
+                });
     }
 
     private static int loopLabel(Playback p) {

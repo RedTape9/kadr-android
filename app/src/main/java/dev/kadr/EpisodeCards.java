@@ -16,10 +16,10 @@ final class EpisodeCards {
     EpisodeCards(PlayerActivity screen, FrameLayout stage) {
         this.screen = screen;
         skip = button(R.string.skip_intro, () -> episodes().skip());
-        skip.setBackground(screen.tile(COLOR, 15));
+        skip.setBackground(screen.tile(COLOR, 12));
         screen.pad(skip, 16, 0);
         next = card(screen.large());
-        countdown = screen.text("", 15, Screen.WHITE);
+        countdown = screen.text("", 15, screen.palette.text());
         countdown.setMaxWidth(screen.dp(240));
         LinearLayout.LayoutParams shrinking =
                 new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, 1);
@@ -27,7 +27,7 @@ final class EpisodeCards {
         next.addView(button(R.string.next_now, () -> episodes().proceed()));
         next.addView(button(R.string.cancel, () -> episodes().cancel()));
         resume = card(true);
-        question = screen.text("", 16, Screen.WHITE);
+        question = screen.text("", 16, screen.palette.text());
         question.setPadding(0, screen.dp(16), 0, screen.dp(4));
         resume.addView(question);
         LinearLayout answers = screen.box(screen.large());
@@ -50,7 +50,7 @@ final class EpisodeCards {
 
     private LinearLayout card(boolean vertical) {
         LinearLayout card = screen.box(vertical);
-        card.setBackground(screen.tile(COLOR, 15));
+        card.setBackground(screen.tile(COLOR, 12));
         screen.pad(card, 14, 0);
         card.setClickable(true);
         card.setFocusable(false);
@@ -69,7 +69,7 @@ final class EpisodeCards {
         Button button = new Button(screen, null, android.R.attr.borderlessButtonStyle);
         button.setText(label);
         button.setAllCaps(false);
-        button.setTextColor(Screen.MINT);
+        button.setTextColor(screen.palette.accent());
         button.setMinHeight(screen.dp(48));
         button.setMinWidth(screen.dp(48));
         button.setMinimumWidth(screen.dp(48));

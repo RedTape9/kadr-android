@@ -37,6 +37,10 @@ Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md)
 
 Was gegen welche Server geprüft wurde, steht in [docs/protokolle.md](docs/protokolle.md).
 
+## Erscheinungsbild
+
+Hell, Dunkel, Schwarz für AMOLED-Bildschirme oder wie das System, dazu fünf Akzentfarben (Einstellungen → Erscheinungsbild). Der Player bleibt über dem Video dunkel; seine Menüs erscheinen hochkant unten und im Querformat an der Seite, sodass das Video sichtbar bleibt. Auf Tablets und aufgeklappten Falthandys stehen Liste und Inhalt nebeneinander. Der Bereich „Filme und Serien“ fasst erkannte Dateien der Mediathek und die Kataloge der TV-Quellen zusammen.
+
 ## Fernseher, Tastatur und Barrierefreiheit
 
 Dieselbe APK läuft auf Android TV, TV-Boxen und Fire TV. Dort bleibt der Bildrand frei, die Schrift ist größer, und das Steuerkreuz genügt für alles; das gewählte Element hat einen hellen Rahmen. An einem echten Fernseher ist das noch nicht erprobt.

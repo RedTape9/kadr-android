@@ -3,7 +3,7 @@
     <string name="network">Network</string>
     <string name="network_add">Add server</string>
     <string name="network_found">Found in the network</string>
-    <string name="network_empty">No servers yet. Kadr is looking for servers in the local network. Others can be added by address.</string>
+    <string name="network_empty">Kadr is looking for servers in the local network. Others can be added by address.</string>
     <string name="network_folder_empty">No videos or folders here</string>
     <string name="network_smb">Windows share (SMB)</string>
     <string name="network_sftp" translatable="false">SFTP (SSH)</string>
@@ -61,7 +61,7 @@
     <string name="download_wifi">Download on Wi-Fi only</string>
     <string name="download_wifi_summary">More precisely: only on connections without a data limit</string>
     <string name="download_added">Added to downloads</string>
-    <string name="download_empty">Nothing here yet. Videos on servers and films of TV sources have a download entry in their menu. Windows shares, SFTP and NFS don’t offer this yet.</string>
+    <string name="download_empty">Videos on servers and films of TV sources have a download entry in their menu. Windows shares, SFTP and NFS don’t offer this yet.</string>
     <string name="download_folder">Save to</string>
     <string name="download_folder_none">Not chosen yet</string>
     <string name="download_folder_root">Top folder</string>

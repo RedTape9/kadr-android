@@ -36,7 +36,7 @@ final class Rows {
      */
     TextView note(int text, Runnable action) {
         TextView note =
-                screen.text(screen.getString(text), 14, action == null ? Screen.MUTED : Screen.MINT);
+                screen.text(screen.getString(text), 14, action == null ? screen.palette.muted() : screen.palette.accent());
         note.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         note.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         note.setLineSpacing(screen.dp(3), 1);
@@ -72,7 +72,7 @@ final class Rows {
         TextView name = screen.heading(title, 16);
         screen.single(name);
         texts.addView(name, MATCH_PARENT, WRAP_CONTENT);
-        TextView facts = screen.text(more, 13, Screen.MUTED);
+        TextView facts = screen.text(more, 13, screen.palette.muted());
         facts.setGravity(Gravity.START);
         facts.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         facts.setPadding(0, screen.dp(4), 0, 0);
@@ -80,7 +80,7 @@ final class Rows {
         if (open != null) {
             texts.setMinimumHeight(screen.dp(48));
             texts.setFocusable(true);
-            texts.setBackground(screen.tile(Screen.INK, 10));
+            texts.setBackground(screen.tile(screen.palette.background(), 10));
             texts.setOnClickListener(v -> open.run());
         }
         screen.flex(row, texts);

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance, films and series, and what is shown instead of content -->
+<resources>
+    <string name="look">Wygląd</string>
+    <string name="look_scheme">Schemat kolorów</string>
+    <string name="look_scheme_summary">Odtwarzacz nad filmem pozostaje ciemny</string>
+    <string name="look_system">Jak w systemie</string>
+    <string name="look_light">Jasny</string>
+    <string name="look_dark">Ciemny</string>
+    <string name="look_black">Czarny (AMOLED)</string>
+    <string name="look_accent">Kolor akcentu</string>
+    <string name="look_accent_summary">Dla głównych przycisków i wyboru</string>
+    <string name="look_mint">Miętowy</string>
+    <string name="look_sky">Błękitny</string>
+    <string name="look_lilac">Liliowy</string>
+    <string name="look_sand">Piaskowy</string>
+    <string name="look_silver">Srebrny</string>
+    <string name="films">Filmy i seriale</string>
+    <string name="films_all">Wszystkie</string>
+    <string name="films_all_of">%1$s, pokaż wszystkie</string>
+    <string name="films_search">Szukaj filmów i seriali</string>
+    <string name="films_groups">Listy i grupy</string>
+    <string name="films_library">Filmy z biblioteki</string>
+    <string name="films_library_series">Seriale z biblioteki</string>
+    <string name="films_empty">Nie ma jeszcze filmów ani seriali</string>
+    <string name="films_empty_hint">Tutaj pojawią się rozpoznane pliki z biblioteki i katalogi źródeł TV.</string>
+    <string name="films_empty_sources">Źródła TV nie oferują filmów ani seriali, a w bibliotece żadnych nie rozpoznano.</string>
+    <string name="films_to_library">Otwórz bibliotekę</string>
+    <string name="films_none_found">Brak pasujących tytułów</string>
+    <string name="films_failed">Nie wczytano katalogu</string>
+    <string name="live_empty">Nie ma jeszcze źródła TV</string>
+    <string name="live_no_favorites">Nie ma jeszcze ulubionych</string>
+    <string name="live_nothing">Nic tu nie ma</string>
+    <string name="live_nothing_hint">Ta grupa nie ma teraz żadnych pozycji.</string>
+    <string name="live_update_hint">Źródła TV nie oferują nic w tym dziale. Aktualizacja może pomóc.</string>
+    <string name="live_show_all">Pokaż wszystkie</string>
+    <string name="live_failed">Nie wczytano źródła</string>
+    <string name="state_loading">Wczytywanie</string>
+    <string name="state_failed">Nie udało się wczytać</string>
+    <string name="state_gone">Już niedostępne</string>
+    <string name="state_history_hint">Tutaj widać według dni, co obejrzano.</string>
+    <string name="state_empty_folder">Pusty folder</string>
+    <string name="state_no_servers">Nie ma jeszcze serwerów</string>
+    <string name="state_no_downloads">Nie ma jeszcze pobranych plików</string>
+    <string name="state_no_recordings">Nie ma jeszcze nagrań</string>
+    <string name="state_empty_list">Pusta lista</string>
+    <string name="state_empty_list_hint">Wybierz filmy w bibliotece i dodaj je do tej listy.</string>
+</resources>

@@ -51,10 +51,10 @@ final class ProgrammeDetails {
             screen.app().logos.show(picture, programme.logo(), R.drawable.ic_tv);
             content.addView(picture, MATCH_PARENT, screen.dp(130));
         }
-        line(screen, content, broadcast.channel().name(), 14, Screen.MINT);
-        line(screen, content, GuideTexts.facts(screen, programme), 14, Screen.MUTED);
-        line(screen, content, programme.subtitle(), 16, Screen.WHITE);
-        line(screen, content, programme.description(), 15, Screen.WHITE);
+        line(screen, content, broadcast.channel().name(), 14, screen.palette.accent());
+        line(screen, content, GuideTexts.facts(screen, programme), 14, screen.palette.muted());
+        line(screen, content, programme.subtitle(), 16, screen.palette.text());
+        line(screen, content, programme.description(), 15, screen.palette.text());
         ScrollView scroll = new Scroller(screen);
         scroll.addView(content);
         AlertDialog dialog =

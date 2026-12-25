@@ -3,7 +3,7 @@
     <string name="network">Мережа</string>
     <string name="network_add">Додати сервер</string>
     <string name="network_found">Знайдено в мережі</string>
-    <string name="network_empty">Серверів ще немає. Kadr шукає їх у локальній мережі. Інші можна додати за адресою.</string>
+    <string name="network_empty">Kadr шукає їх у локальній мережі. Інші можна додати за адресою.</string>
     <string name="network_folder_empty">Тут немає відео чи тек</string>
     <string name="network_smb">Спільна тека Windows (SMB)</string>
     <string name="network_ftps">FTP з TLS</string>
@@ -50,7 +50,7 @@
     <string name="download_wifi">Завантажувати лише через Wi-Fi</string>
     <string name="download_wifi_summary">Точніше: лише через з’єднання без обмеження трафіку</string>
     <string name="download_added">Додано до завантажень</string>
-    <string name="download_empty">Поки що порожньо. Відео із серверів і фільми з ТВ-джерел можна завантажити через їхнє меню. Для спільних тек Windows, SFTP і NFS це поки що неможливо.</string>
+    <string name="download_empty">Відео із серверів і фільми з ТВ-джерел можна завантажити через їхнє меню. Для спільних тек Windows, SFTP і NFS це поки що неможливо.</string>
     <string name="download_folder">Місце збереження</string>
     <string name="download_folder_none">Ще не вибрано</string>
     <string name="download_folder_root">Коренева тека</string>

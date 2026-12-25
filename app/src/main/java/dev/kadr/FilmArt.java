@@ -9,29 +9,36 @@ final class FilmArt extends View {
     private final Path peaks = new Path(), play = new Path(), sparkle = new Path();
     private static final float[][] STARS = {{100, -42, 10}, {-104, 33, 7}, {83, 75, 5}};
 
+    private final Palette colors;
+
     FilmArt(Context context) {
         super(context);
+        colors = Palette.of(context);
+    }
+
+    private int shade(float share) {
+        return Palette.mix(colors.accent(), colors.background(), share);
     }
 
     protected void onDraw(Canvas c) {
         float s = Math.min(getWidth() / 260f, getHeight() / 184f);
         c.translate(getWidth() / 2f, getHeight() / 2f);
         c.scale(s, s);
-        p.setColor(0xff192522);
+        p.setColor(shade(.08f));
         c.drawCircle(0, 0, 89, p);
         c.rotate(-12);
-        p.setColor(0xff446558);
+        p.setColor(shade(.35f));
         c.drawRoundRect(-91, -56, 78, 46, 15, 15, p);
         c.rotate(18);
-        p.setColor(0xffacf7c5);
+        p.setColor(colors.accent());
         c.drawRoundRect(-81, -51, 88, 55, 14, 14, p);
-        p.setColor(0xff28413a);
+        p.setColor(shade(.2f));
         c.drawRoundRect(-74, -37, 81, 41, 9, 9, p);
         for (int i = -65; i < 80; i += 18) {
             c.drawRoundRect(i, -46, i + 9, -41, 2, 2, p);
             c.drawRoundRect(i, 45, i + 9, 50, 2, 2, p);
         }
-        p.setColor(0xff5d8f78);
+        p.setColor(shade(.52f));
         peaks.reset();
         peaks.moveTo(-74, 23);
         peaks.lineTo(-42, -9);
@@ -45,11 +52,11 @@ final class FilmArt extends View {
         peaks.close();
         c.drawPath(peaks, p);
         c.rotate(-6);
-        p.setColor(0xffffd6a5);
+        p.setColor(colors.warning());
         c.drawCircle(-51, -26, 7, p);
-        p.setColor(0xff101314);
+        p.setColor(colors.background());
         c.drawCircle(3, 2, 26, p);
-        p.setColor(0xffacf7c5);
+        p.setColor(colors.accent());
         play.reset();
         play.moveTo(-3, -9);
         play.lineTo(14, 2);

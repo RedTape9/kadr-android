@@ -133,7 +133,7 @@
     <string name="iptv_recent">Son izlenenler</string>
     <string name="iptv_group_current">Grup: %1$s</string>
     <string name="iptv_search_hint">Kanal, program, film veya dizi</string>
-    <string name="iptv_start_hint">Kendi TV listeni veya sağlayıcının hesabını ekle.\nBaşlamak için buraya dokun.</string>
+    <string name="iptv_start_hint">Kendi TV listeni veya sağlayıcının hesabını ekle.</string>
     <string name="iptv_favorites_hint">Favorilere eklemek için bir kanala basılı tut.</string>
     <string name="iptv_nothing">Burada bir şey yok.</string>
     <string name="iptv_select">Birden çok seç</string>

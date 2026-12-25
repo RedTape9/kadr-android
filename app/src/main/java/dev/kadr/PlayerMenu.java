@@ -49,22 +49,29 @@ abstract class PlayerMenu {
     }
 
     final void choose(String title, List<Row> rows) {
-        choose(
-                title,
-                rows.stream().map(Row::label).toArray(String[]::new),
-                i -> rows.get(i).action().run());
+        List<PlayerPanel.Choice> choices = new ArrayList<>();
+        for (Row row : rows) choices.add(new PlayerPanel.Choice(row.label(), row.action()));
+        screen.panel.choose(title, choices);
     }
 
     final void choose(String title, String[] rows, IntConsumer select) {
-        new AlertDialog.Builder(screen)
-                .setTitle(title)
-                .setItems(
-                        rows,
-                        (dialog, i) -> {
-                            if (screen.ready()) select.accept(i);
-                        })
-                .setOnDismissListener(dialog -> screen.hideLater())
-                .show();
+        choose(title, rows, -1, select);
+    }
+
+    /**
+     * @param chosen index of the current value, or -1
+     */
+    final void choose(String title, String[] rows, int chosen, IntConsumer select) {
+        List<Row> all = new ArrayList<>();
+        for (int i = 0; i < rows.length; i++) {
+            int index = i;
+            all.add(new Row(mark(i == chosen, rows[i]), () -> select.accept(index)));
+        }
+        choose(title, all);
+    }
+
+    static String mark(boolean chosen, String label) {
+        return (chosen ? PlayerPanel.CHOSEN : "") + label;
     }
 
     final void confirm(String title, String message, Runnable action, Runnable refuse) {

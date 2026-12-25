@@ -141,6 +141,8 @@ public class SoundMenuTest {
         open(R.string.sound);
         assertTrue(rig.screen.panel.open());
         rig.screen.onBackPressed();
+        assertEquals("The menu it came from", rig.text(R.string.audio), rig.title());
+        rig.screen.onBackPressed();
         assertFalse(rig.screen.panel.open());
         assertFalse(rig.screen.isFinishing());
     }

@@ -8,6 +8,7 @@ Jede Version hat in allen drei Dateien einen Abschnitt, der genau wie `versionNa
 
 - Live-TV: M3U-Listen, Xtream, Stalker-Portale, FRITZ!Box, HDHomeRun, Enigma2 und TVHeadend mit Programmübersicht, Archiv und Erinnerungen
 - Filme und Serien aus IPTV-Quellen
+- Hell, Dunkel und Schwarz mit wählbarer Akzentfarbe, zwei Spalten auf großen Bildschirmen, Player-Menüs neben dem Video
 - Netzwerk: SMB, SFTP, NFS, FTP, WebDAV, DLNA, Jellyfin, Emby und Plex, Downloads und Chromecast
 - Mediathek mit Ordnern, Filtern, Playlists, Import und Export
 - Player: Gesten, Equalizer, Bildeinstellungen, Bild-in-Bild, Kapitel, Clips und Kindersperre

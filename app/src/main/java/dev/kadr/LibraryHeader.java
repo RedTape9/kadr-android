@@ -54,6 +54,9 @@ final class LibraryHeader {
         normal.addView(logo, screen.dp(35), screen.dp(35));
         TextView word = screen.heading(screen.getString(R.string.app_name), 24);
         screen.single(word);
+        // The sign says the same where very large letters leave no room.
+        if (screen.large()) word.setVisibility(View.INVISIBLE);
+        logo.setContentDescription(screen.large() ? word.getText() : null);
         word.setPaddingRelative(screen.dp(8), 0, 0, 0);
         screen.flex(normal, word);
         normal.addView(screen.icon(R.drawable.ic_queue, R.string.playlists, actions::playlists));
@@ -85,6 +88,7 @@ final class LibraryHeader {
         search = new EditText(screen);
         search.setHint(R.string.video_title_hint);
         search.setSingleLine();
+        search.setId(R.id.library_search);
         search.setVisibility(View.GONE);
         screen.pad(search, 20, 12);
         search.addTextChangedListener(
@@ -114,6 +118,17 @@ final class LibraryHeader {
         tab.setOnClickListener(v -> actions.favorites(favorites));
         screen.flex(tabs, tab);
         return tab;
+    }
+
+    /** Null while the search is closed. */
+    String query() {
+        return search.getVisibility() == View.VISIBLE ? search.getText().toString() : null;
+    }
+
+    void restore(String query) {
+        if (query == null) return;
+        search.setVisibility(View.VISIBLE);
+        search.setText(query);
     }
 
     void openSearch() {
@@ -148,14 +163,14 @@ final class LibraryHeader {
         restart.setVisibility(selected == 1 ? View.VISIBLE : View.GONE);
         heart().setContentDescription(
                 screen.getString(starred ? R.string.favorite_remove : R.string.favorite_add));
-        heart().setColorFilter(starred ? Screen.MINT : Screen.WHITE);
+        heart().setColorFilter(starred ? screen.palette.accent() : screen.palette.text());
         for (TextView tab : new TextView[] {all, stars}) {
             boolean active = (tab == stars) == filter.favorites();
-            tab.setBackground(screen.tile(active ? Screen.PANEL : Screen.INK, 15));
-            tab.setTextColor(active ? Screen.MINT : Screen.MUTED);
+            tab.setBackground(screen.tile(active ? screen.palette.surface() : screen.palette.background(), 12));
+            tab.setTextColor(active ? screen.palette.accent() : screen.palette.muted());
             tab.setSelected(active);
         }
-        this.filter.setColorFilter(filter.active() ? Screen.MINT : Screen.WHITE);
+        this.filter.setColorFilter(filter.active() ? screen.palette.accent() : screen.palette.text());
         this.filter.setContentDescription(
                 screen.getString(filter.active() ? R.string.filter_active : R.string.filter));
         view.setImageResource(

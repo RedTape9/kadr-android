@@ -44,6 +44,12 @@ public final class MultiActivity extends Screen {
                 }
             };
 
+    /** The video decides how bright it is. */
+    @Override
+    Theming wanted() {
+        return super.wanted().dark();
+    }
+
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         wanted.addAll(app().multi);
@@ -55,7 +61,7 @@ public final class MultiActivity extends Screen {
                     if (r - l != or - ol || b - t != ob - ot) handler.post(this::arrange);
                 });
         root.addView(stage);
-        hint = text("", 15, WHITE);
+        hint = text("", 15, palette.text());
         hint.setGravity(Gravity.CENTER);
         pad(hint, 30, 0);
         root.addView(hint, MATCH_PARENT, MATCH_PARENT);
@@ -164,7 +170,7 @@ public final class MultiActivity extends Screen {
                 name,
                 new FrameLayout.LayoutParams(
                         WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM | Gravity.START));
-        TextView status = text("", 13, WHITE);
+        TextView status = text("", 13, palette.text());
         pad(status, 8, 0);
         view.addView(status, MATCH_PARENT, MATCH_PARENT);
         view.setTag(status);
@@ -259,7 +265,7 @@ public final class MultiActivity extends Screen {
     private void show(MultiTile tile, View view) {
         boolean heard = tile == player.selected();
         GradientDrawable border = new GradientDrawable();
-        int color = view.isFocused() ? WHITE : heard ? MINT : 0xff000000;
+        int color = view.isFocused() ? palette.text() : heard ? palette.accent() : 0xff000000;
         border.setStroke(dp(heard || view.isFocused() ? 3 : 1), color);
         view.setForeground(border);
         view.setSelected(heard);

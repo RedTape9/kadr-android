@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance, films and series, and what is shown instead of content -->
+<resources>
+    <string name="look">Görünüm</string>
+    <string name="look_scheme">Renk şeması</string>
+    <string name="look_scheme_summary">Oynatıcı videonun üzerinde koyu kalır</string>
+    <string name="look_system">Sistemle aynı</string>
+    <string name="look_light">Açık</string>
+    <string name="look_dark">Koyu</string>
+    <string name="look_black">Siyah (AMOLED)</string>
+    <string name="look_accent">Vurgu rengi</string>
+    <string name="look_accent_summary">Ana düğmeler ve seçilenler için</string>
+    <string name="look_mint">Nane</string>
+    <string name="look_sky">Gök mavisi</string>
+    <string name="look_lilac">Leylak</string>
+    <string name="look_sand">Kum</string>
+    <string name="look_silver">Gümüş</string>
+    <string name="films">Filmler ve diziler</string>
+    <string name="films_all">Tümü</string>
+    <string name="films_all_of">%1$s, tümünü göster</string>
+    <string name="films_search">Film ve dizi ara</string>
+    <string name="films_groups">Listeler ve gruplar</string>
+    <string name="films_library">Kitaplıktaki filmler</string>
+    <string name="films_library_series">Kitaplıktaki diziler</string>
+    <string name="films_empty">Henüz film veya dizi yok</string>
+    <string name="films_empty_hint">Kitaplıkta tanınan dosyalar ve TV kaynaklarının katalogları burada görünür.</string>
+    <string name="films_empty_sources">TV kaynakları film veya dizi sunmuyor, kitaplıkta da tanınan yok.</string>
+    <string name="films_to_library">Kitaplığı aç</string>
+    <string name="films_none_found">Eşleşen başlık yok</string>
+    <string name="films_failed">Katalog yüklenmedi</string>
+    <string name="live_empty">Henüz TV kaynağı yok</string>
+    <string name="live_no_favorites">Henüz favori yok</string>
+    <string name="live_nothing">Burada bir şey yok</string>
+    <string name="live_nothing_hint">Bu grupta şu anda giriş yok.</string>
+    <string name="live_update_hint">TV kaynakları bu bölüm için bir şey sunmuyor. Güncellemek işe yarayabilir.</string>
+    <string name="live_show_all">Tümünü göster</string>
+    <string name="live_failed">Kaynak yüklenmedi</string>
+    <string name="state_loading">Yükleniyor</string>
+    <string name="state_failed">Yüklenemedi</string>
+    <string name="state_gone">Artık yok</string>
+    <string name="state_history_hint">İzlenenler burada güne göre listelenir.</string>
+    <string name="state_empty_folder">Boş klasör</string>
+    <string name="state_no_servers">Henüz sunucu yok</string>
+    <string name="state_no_downloads">Henüz indirme yok</string>
+    <string name="state_no_recordings">Henüz kayıt yok</string>
+    <string name="state_empty_list">Boş liste</string>
+    <string name="state_empty_list_hint">Kitaplıktan video seçip bu listeye ekle.</string>
+</resources>

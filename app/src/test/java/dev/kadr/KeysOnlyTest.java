@@ -205,6 +205,9 @@ public class KeysOnlyTest {
             remote.open(R.string.picture_mirror);
             assertTrue(rig.engine.look().mirrored());
             remote.press(KEYCODE_BACK);
+            assertEquals("Back to the menu", rig.text(R.string.scale), rig.title());
+            remote.assertVisible();
+            remote.press(KEYCODE_BACK);
             assertFalse(rig.screen.panel.open());
             remote.press(KEYCODE_MEDIA_PLAY);
             assertTrue(rig.engine.playing());

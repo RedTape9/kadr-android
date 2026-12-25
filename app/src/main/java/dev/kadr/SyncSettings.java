@@ -183,7 +183,7 @@ final class SyncSettings {
                                 return form.invalid(second, R.string.backup_lock_differs);
                             Button begin = dialog[0].getButton(AlertDialog.BUTTON_POSITIVE);
                             begin.setEnabled(false);
-                            note.setTextColor(Screen.MUTED);
+                            note.setTextColor(screen.palette.muted());
                             note.setText(R.string.sync_running);
                             screen.app()
                                     .devices
@@ -198,7 +198,7 @@ final class SyncSettings {
                                                             return;
                                                         }
                                                         begin.setEnabled(true);
-                                                        note.setTextColor(0xffffb4a9);
+                                                        note.setTextColor(screen.palette.error());
                                                         note.setText(problem);
                                                     }));
                             return false;

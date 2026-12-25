@@ -3,7 +3,6 @@ package dev.kadr;
 import static android.view.ViewGroup.LayoutParams.*;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
 import android.view.View;
 import android.widget.*;
 
@@ -31,72 +30,49 @@ final class CastButton extends ImageButton {
                 engine.capabilities().contains(MediaEngine.Capability.RENDERER)
                         && !engine.renderers().isEmpty();
         setVisibility(possible ? View.VISIBLE : View.GONE);
-        setColorFilter(engine.renderer() == null ? Screen.WHITE : Screen.MINT);
+        setColorFilter(engine.renderer() == null ? player.palette.text() : player.palette.accent());
     }
 
     private void choose() {
         if (!player.ready()) return;
-        VideoEngine engine = player.service.engine;
-        List<Renderer> devices = new ArrayList<>(engine.renderers());
-        String[] names = new String[devices.size() + 1];
-        names[0] = player.getString(R.string.cast_here);
-        boolean televisions = false, others = false;
-        for (int i = 0; i < devices.size(); i++) {
-            boolean dlna = devices.get(i).type().equals(TvFinder.TYPE);
-            televisions |= dlna;
-            others |= !dlna;
-            names[i + 1] = devices.get(i).name() + (dlna ? " (DLNA)" : "");
-        }
-        AlertDialog dialog =
-                new AlertDialog.Builder(player)
-                        .setTitle(R.string.cast)
-                        .setSingleChoiceItems(
-                                names,
-                                devices.indexOf(engine.renderer()) + 1,
-                                (choice, i) -> {
-                                    choice.dismiss();
-                                    use(i == 0 ? null : devices.get(i - 1));
-                                })
-                        .create();
-        if (engine.remoteVolume() >= 0) dialog.getListView().addFooterView(volume(engine), null, false);
-        List<String> advice = new ArrayList<>();
-        String usual = player.getString(R.string.cast_hint);
-        if (others) advice.add(televisions ? "Chromecast: " + usual : usual);
-        if (televisions) advice.add(player.getString(R.string.cast_dlna_hint));
-        TextView hint = player.text(String.join("\n\n", advice), 13, Screen.MUTED);
-        hint.setGravity(android.view.Gravity.START);
-        hint.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        player.pad(hint, 24, 12);
-        dialog.getListView().addFooterView(hint, null, false);
-        dialog.show();
+        player.panel.show(player.getString(R.string.cast), this::rows);
     }
 
-    private View volume(VideoEngine engine) {
-        LinearLayout row = player.box(true);
-        player.pad(row, 24, 10);
-        TextView level = player.text("", 14, Screen.WHITE);
-        SeekBar bar = new SeekBar(player);
-        bar.setMinimumHeight(player.dp(48));
-        bar.setProgress(engine.remoteVolume());
-        bar.setKeyProgressIncrement(5);
-        bar.setContentDescription(player.getString(R.string.cast_volume));
-        level.setText(percent(engine.remoteVolume()));
-        bar.setOnSeekBarChangeListener(
-                new SeekBar.OnSeekBarChangeListener() {
-                    public void onStartTrackingTouch(SeekBar s) {}
+    private void rows(PlayerPanel panel) {
+        VideoEngine engine = player.service.engine;
+        panel.choice(device(null, player.getString(R.string.cast_here)));
+        boolean televisions = false, others = false;
+        for (Renderer device : new ArrayList<>(engine.renderers())) {
+            boolean dlna = device.type().equals(TvFinder.TYPE);
+            televisions |= dlna;
+            others |= !dlna;
+            panel.choice(device(device, device.name() + (dlna ? " (DLNA)" : "")));
+        }
+        if (engine.remoteVolume() >= 0) volume(panel, engine);
+        String usual = player.getString(R.string.cast_hint);
+        if (others) panel.note(televisions ? "Chromecast: " + usual : usual);
+        if (televisions) panel.note(player.getString(R.string.cast_dlna_hint));
+    }
 
-                    public void onProgressChanged(SeekBar s, int value, boolean user) {
-                        level.setText(percent(value));
-                        if (user && !s.isPressed()) engine.remoteVolume(value);
-                    }
+    private PlayerPanel.Choice device(Renderer device, String name) {
+        boolean chosen = Objects.equals(device, player.service.engine.renderer());
+        return new PlayerPanel.Choice(
+                (chosen ? PlayerPanel.CHOSEN : "") + name, () -> use(device));
+    }
 
-                    public void onStopTrackingTouch(SeekBar s) {
-                        engine.remoteVolume(s.getProgress());
-                    }
-                });
-        row.addView(level, MATCH_PARENT, WRAP_CONTENT);
-        row.addView(bar, MATCH_PARENT, WRAP_CONTENT);
-        return row;
+    /** The other device only hears about the volume once the finger has left. */
+    private void volume(PlayerPanel panel, VideoEngine engine) {
+        int[] wanted = {engine.remoteVolume()};
+        panel.slider(
+                        player.getString(R.string.cast_volume),
+                        0,
+                        100,
+                        1,
+                        wanted[0],
+                        level -> Texts.percent(player, level / 100f),
+                        level -> wanted[0] = level,
+                        () -> engine.remoteVolume(wanted[0]))
+                .setKeyProgressIncrement(5);
     }
 
     private String percent(int level) {

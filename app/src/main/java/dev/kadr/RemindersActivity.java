@@ -143,7 +143,7 @@ public final class RemindersActivity extends Screen {
     }
 
     private void note(String text, Runnable action) {
-        TextView note = text(text, 14, action == null ? MUTED : MINT);
+        TextView note = text(text, 14, action == null ? palette.muted() : palette.accent());
         note.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         note.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         note.setLineSpacing(dp(3), 1);
@@ -164,14 +164,14 @@ public final class RemindersActivity extends Screen {
         TextView name = heading(title, 16);
         single(name);
         texts.addView(name, MATCH_PARENT, WRAP_CONTENT);
-        TextView facts = text(more, 13, MUTED);
+        TextView facts = text(more, 13, palette.muted());
         facts.setGravity(Gravity.START);
         facts.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         facts.setPadding(0, dp(4), 0, 0);
         texts.addView(facts, MATCH_PARENT, WRAP_CONTENT);
         if (open != null) {
             texts.setFocusable(true);
-            texts.setBackground(tile(INK, 10));
+            texts.setBackground(tile(palette.background(), 10));
             texts.setOnClickListener(v -> open.run());
         }
         flex(row, texts);

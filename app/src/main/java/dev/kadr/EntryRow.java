@@ -24,26 +24,29 @@ final class EntryRow {
         view.setMinimumHeight(screen.dp(64));
         view.setTag(this);
         logo = new ImageView(screen);
-        logo.setBackground(screen.tile(Screen.PANEL, 9));
+        logo.setBackground(screen.tile(screen.palette.surface(), 9));
         screen.pad(logo, 4, 4);
         view.addView(logo, screen.dp(60), screen.dp(44));
         LinearLayout texts = screen.box(true);
         screen.pad(texts, 12, 0);
         LinearLayout title = screen.box(false);
-        number = screen.text("", 13, Screen.MUTED);
+        number = screen.text("", 13, screen.palette.muted());
         number.setPaddingRelative(0, 0, screen.dp(7), 0);
         title.addView(number);
         name = screen.heading("", 16);
         screen.single(name);
         screen.flex(title, name);
         texts.addView(title, MATCH_PARENT, WRAP_CONTENT);
-        programme = screen.text("", 13, Screen.MUTED);
+        programme = screen.text("", 13, screen.palette.muted());
         screen.single(programme);
         programme.setPadding(0, screen.dp(4), 0, 0);
         texts.addView(programme, MATCH_PARENT, WRAP_CONTENT);
         progress =
                 new ProgressBar(screen, null, android.R.attr.progressBarStyleHorizontal);
-        texts.addView(progress, MATCH_PARENT, screen.dp(6));
+        LinearLayout.LayoutParams line =
+                new LinearLayout.LayoutParams(MATCH_PARENT, screen.dp(4));
+        line.topMargin = screen.dp(6);
+        texts.addView(progress, line);
         screen.flex(view, texts);
         mark = new ImageView(screen);
         view.addView(mark, screen.dp(24), screen.dp(24));
@@ -81,15 +84,15 @@ final class EntryRow {
                 locked ? screen.getString(R.string.profile_locked) : null);
         name.setText(entry.name());
         name.setTextColor(
-                playing ? Screen.MINT : entry.hidden() ? Screen.MUTED : Screen.WHITE);
+                playing ? screen.palette.accent() : entry.hidden() ? screen.palette.muted() : screen.palette.text());
         text(number, entry.number() > 0 ? "" + entry.number() : "");
         text(this.programme, programme == null ? "" : programme.title());
         progress.setVisibility(programme == null ? View.GONE : View.VISIBLE);
         if (programme != null) progress.setProgress(share(programme));
-        view.setBackground(selected ? screen.tile(Screen.PANEL, 0) : null);
+        view.setBackground(selected ? screen.tile(screen.palette.surface(), 0) : null);
         boolean marked = selecting ? selected : entry.favorite();
         mark.setImageResource(selecting ? R.drawable.ic_check : R.drawable.ic_heart);
-        mark.setColorFilter(Screen.MINT);
+        mark.setColorFilter(screen.palette.accent());
         mark.setVisibility(marked ? View.VISIBLE : View.INVISIBLE);
         mark.setContentDescription(
                 marked && !selecting ? screen.getString(R.string.favorites) : null);

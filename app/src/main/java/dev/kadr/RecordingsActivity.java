@@ -22,6 +22,7 @@ public final class RecordingsActivity extends Screen {
     private final Map<Long, Rows.Row> running = new HashMap<>();
     private Recordings recordings;
     private Rows rows;
+    private StateView state;
     private int generation;
 
     static PendingIntent tap(Context context) {
@@ -33,8 +34,8 @@ public final class RecordingsActivity extends Screen {
                 PendingIntent.FLAG_IMMUTABLE);
     }
 
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
         recordings = app().recordings;
         LinearLayout root = box(true);
         safeArea(root);
@@ -47,7 +48,12 @@ public final class RecordingsActivity extends Screen {
         flex(header, title);
         root.addView(header, MATCH_PARENT, dp(56));
         rows = new Rows(this);
-        flex(root, rows.view);
+        FrameLayout body = new FrameLayout(this);
+        body.addView(rows.view, MATCH_PARENT, MATCH_PARENT);
+        state = new StateView(this);
+        body.addView(state, MATCH_PARENT, MATCH_PARENT);
+        state.loading();
+        flex(root, body);
         setContentView(root);
     }
 
@@ -118,6 +124,16 @@ public final class RecordingsActivity extends Screen {
     private void show(List<Appointment> planned, Overview all) {
         rows.clear();
         running.clear();
+        if (planned.isEmpty() && all.recordings().isEmpty() && all.rules().isEmpty()) {
+            state.show(
+                    R.drawable.ic_record,
+                    R.string.state_no_recordings,
+                    R.string.record_none,
+                    R.string.record_manual,
+                    this::manual);
+            return;
+        }
+        state.hide();
         long now = System.currentTimeMillis();
         List<Recording> finished = new ArrayList<>();
         List<Recording> active = new ArrayList<>();
@@ -153,7 +169,7 @@ public final class RecordingsActivity extends Screen {
                                     R.string.record_cancel,
                                     () -> recordings.cancel(each, this::reload)));
         }
-        rows.button(R.string.record_manual, () -> new ManualRecording(this, this::reload).ask());
+        rows.button(R.string.record_manual, this::manual);
         if (!all.rules().isEmpty()) rows.heading(R.string.record_series_title);
         for (Recording.Rule each : all.rules()) {
             Rows.Row row =
@@ -180,6 +196,10 @@ public final class RecordingsActivity extends Screen {
                             each.parts().isEmpty() ? null : () -> play(each));
             row.view().addView(icon(R.drawable.ic_more, R.string.more, () -> menu(each)));
         }
+    }
+
+    private void manual() {
+        new ManualRecording(this, this::reload).ask();
     }
 
     private static String name(Recording recording) {

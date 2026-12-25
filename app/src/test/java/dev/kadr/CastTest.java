@@ -3,7 +3,6 @@ package dev.kadr;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
-import android.app.AlertDialog;
 import android.content.*;
 import android.net.Uri;
 import android.os.Looper;
@@ -12,7 +11,6 @@ import android.view.View;
 import org.junit.*;
 import org.robolectric.*;
 import org.robolectric.android.controller.*;
-import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.time.Duration;
 import java.util.*;
@@ -64,9 +62,9 @@ public class CastTest extends Layouts {
         return find(player.get().getWindow().getDecorView(), CastButton.class);
     }
 
-    private AlertDialog choose() {
+    private void choose(int row) {
         button().performClick();
-        return ShadowAlertDialog.getLatestAlertDialog();
+        PanelRows.pick(player.get(), row);
     }
 
     @Test
@@ -76,9 +74,10 @@ public class CastTest extends Layouts {
         engine.renderers.add(TV);
         pass(20_000);
         assertEquals(View.VISIBLE, button().getVisibility());
-        AlertDialog dialog = choose();
-        layout(dialog, "dialog-cast");
-        dialog.getListView().performItemClick(null, 1, 1);
+        button().performClick();
+        layout(player.get(), 320, 568, "panel-cast");
+        player.get().panel.close();
+        choose(1);
         pass(400);
         assertEquals(TV, engine.renderer());
         assertEquals(List.of(FILM, FILM), engine.loaded);
@@ -89,7 +88,7 @@ public class CastTest extends Layouts {
         assertTrue("The phone is not needed for watching", service.get().session.active());
         player.start().resume();
         pass(400);
-        choose().getListView().performItemClick(null, 0, 0);
+        choose(0);
         pass(400);
         assertNull(engine.renderer());
         assertEquals(3, engine.loaded.size());

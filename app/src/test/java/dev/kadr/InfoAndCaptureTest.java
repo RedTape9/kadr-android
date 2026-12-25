@@ -115,17 +115,15 @@ public class InfoAndCaptureTest {
         rig.play("content://test/a.mkv");
         rig.click(R.string.more);
         assertFalse(rows().contains("Save section"));
+        rig.screen.panel.close();
         rig.service.session.policy().loopPoint(1000);
         rig.service.session.policy().loopPoint(5000);
         rig.click(R.string.more);
         assertTrue(rows().contains("Save section"));
     }
 
-    private static String rows() {
-        var list = ShadowAlertDialog.getLatestAlertDialog().getListView().getAdapter();
-        StringBuilder all = new StringBuilder();
-        for (int i = 0; i < list.getCount(); i++) all.append(list.getItem(i)).append('\n');
-        return all.toString();
+    private String rows() {
+        return String.join("\n", PanelRows.of(rig.screen));
     }
 
     /** Stands in for Android's MediaStore. */
