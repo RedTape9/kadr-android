@@ -22,7 +22,7 @@ public final class Kadr extends Application {
     Thumbnails thumbnails;
     Iptv iptv;
     Logos logos;
-    Posters posters;
+    WorkPosters workPosters;
     ServiceKeys keys;
     Metadata metadata;
     CaptionDeck captions;
@@ -78,7 +78,7 @@ public final class Kadr extends Application {
         WorkSource source =
                 new Tmdb(request -> web.send(request), () -> keys.get(ServiceKeys.TMDB));
         metadata = new Metadata(this, recognized, companions, source, Workers.single());
-        posters = new Posters(this);
+        workPosters = new WorkPosters(this);
         subtitles = new SubtitleSearch(this, Workers.single());
         captions = new CaptionDeck(store);
         history = new History(store, System::currentTimeMillis, this::title);

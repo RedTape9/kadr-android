@@ -187,7 +187,7 @@ final class Cells {
         return new Cell(
                 tile,
                 (Titles.Title title) -> {
-                    screen.app().posters.show(image, title);
+                    screen.app().workPosters.show(image, title);
                     boolean missing =
                             title.parts().stream().allMatch(part -> file(part.video()).missing());
                     image.setAlpha(missing ? .4f : 1);

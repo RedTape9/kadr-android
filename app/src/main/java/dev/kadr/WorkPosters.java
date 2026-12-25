@@ -5,11 +5,11 @@ import android.widget.ImageView;
 import dev.kadr.iptv.Http;
 
 /** Shows posters of films and series, or a picture of the video if there is none. */
-final class Posters {
+final class WorkPosters {
     private final Kadr app;
     private final Logos pictures;
 
-    Posters(Kadr app) {
+    WorkPosters(Kadr app) {
         this.app = app;
         pictures = new Logos(app, new Http(), null, "posters", 170, () -> app.metadata.online());
     }

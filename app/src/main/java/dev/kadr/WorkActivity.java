@@ -96,7 +96,7 @@ public final class WorkActivity extends Screen {
         ImageView poster = new ImageView(this);
         poster.setBackground(tile(PANEL, 11));
         poster.setClipToOutline(true);
-        app().posters.show(poster, title);
+        app().workPosters.show(poster, title);
         head.addView(poster, dp(116), dp(172));
         LinearLayout texts = box(true);
         texts.setGravity(Gravity.TOP);
