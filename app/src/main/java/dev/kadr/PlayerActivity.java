@@ -325,9 +325,19 @@ public final class PlayerActivity extends Screen {
     /** The controls make room for a panel. */
     void panelChanged() {
         controls.setVisibility(panel.open() || locked ? View.GONE : View.VISIBLE);
-        if (!panel.open()) menus.subtitles.closed();
+        if (!panel.open()) pageLeft();
         render();
         hideLater();
+    }
+
+    /** Moves the picture to the middle of what a panel at the bottom leaves free. */
+    void lift(int covered) {
+        surface.setTranslationY(-covered / 2f);
+    }
+
+    /** Whoever changed something there may have waited for the end. */
+    void pageLeft() {
+        menus.subtitles.closed();
     }
 
     /** Back to the library, which goes on showing the video if that is wanted. */

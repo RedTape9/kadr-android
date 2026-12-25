@@ -85,7 +85,8 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
         this.items = items;
         this.tiles = tiles;
         boolean posters = items.stream().anyMatch(item -> item instanceof Titles.Title);
-        columns = Math.max(2, width / (posters ? 132 : 176));
+        columns = Math.max(2, width / (posters ? 116 : 176));
+        cells.posters(width / columns - 12);
         layout.setSpanCount(columns);
         notifyDataSetChanged();
     }

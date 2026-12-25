@@ -99,6 +99,9 @@ public final class FilmsActivity extends Screen {
         row.addView(back);
         title = heading(getString(R.string.films), 24);
         single(title);
+        // Some languages need two lines.
+        title.setSingleLine(false);
+        title.setMaxLines(large() ? 4 : 2);
         Spoken.heading(title);
         pad(title, 12, 8);
         flex(row, title);

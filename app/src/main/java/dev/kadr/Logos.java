@@ -107,7 +107,8 @@ final class Logos {
             return;
         }
         view.setImageResource(fallback);
-        view.setColorFilter(Palette.of(view.getContext()).muted());
+        if (view.getContext() instanceof Screen screen)
+            view.setColorFilter(screen.palette.muted());
         view.setScaleType(ImageView.ScaleType.CENTER);
         if (address.isEmpty() || failed.containsKey(address)) return;
         loader.execute(

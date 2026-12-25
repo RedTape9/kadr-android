@@ -47,7 +47,8 @@ final class Thumbnails {
         }
         view.setScaleType(ImageView.ScaleType.CENTER);
         view.setImageResource(R.drawable.ic_play);
-        view.setColorFilter(Palette.of(view.getContext()).quiet());
+        if (view.getContext() instanceof Screen screen)
+            view.setColorFilter(screen.palette.quiet());
         if (!uri.startsWith("content://") || failed.contains(uri)) return;
         worker.execute(
                 () -> {

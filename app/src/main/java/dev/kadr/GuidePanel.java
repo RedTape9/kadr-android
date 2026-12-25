@@ -38,7 +38,8 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
     private final Screen screen;
     private final Owner owner;
     private final GuideData data;
-    private final TextView info, empty;
+    private final TextView info;
+    private final StateView empty;
     private FrameLayout body;
     private TextView group;
     private GuideGrid grid;
@@ -64,8 +65,7 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
         body = new FrameLayout(screen);
         body.setBackgroundColor(screen.palette.background());
         screen.flex(view, body);
-        empty = screen.text(screen.getString(R.string.iptv_nothing), 15, screen.palette.muted());
-        empty.setVisibility(View.GONE);
+        empty = new StateView(screen);
         body.addView(empty, MATCH_PARENT, MATCH_PARENT);
     }
 
@@ -234,7 +234,10 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
             start = null;
         }
         grid.update();
-        empty.setVisibility(data.nothing() ? View.VISIBLE : View.GONE);
+        if (!data.nothing()) empty.hide();
+        else
+            empty.show(
+                    R.drawable.ic_guide, R.string.live_nothing, R.string.live_nothing_hint);
         if (day != null) day.notifyDataSetChanged();
     }
 

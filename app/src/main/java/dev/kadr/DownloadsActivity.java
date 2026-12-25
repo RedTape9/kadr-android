@@ -20,7 +20,7 @@ public final class DownloadsActivity extends Screen {
     private final Runnable update = this::load;
     private Downloads downloads;
     private NetworkRows rows;
-    private TextView empty, folder;
+    private TextView folder;
     private boolean asked;
 
     /**
@@ -67,10 +67,14 @@ public final class DownloadsActivity extends Screen {
                     return true;
                 });
         body.addView(list);
-        empty = text(getString(R.string.download_empty), 15, palette.muted());
-        empty.setLineSpacing(dp(4), 1);
-        pad(empty, 28, 20);
-        body.addView(empty, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER));
+        StateView empty = new StateView(this);
+        empty.show(
+                R.drawable.ic_download,
+                R.string.state_no_downloads,
+                R.string.download_empty,
+                R.string.network,
+                () -> Navigation.open(this, Destination.NETWORK));
+        body.addView(empty, MATCH_PARENT, MATCH_PARENT);
         list.setEmptyView(empty);
         flex(root, body);
         setContentView(root);

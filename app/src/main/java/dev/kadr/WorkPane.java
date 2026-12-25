@@ -13,6 +13,7 @@ final class WorkPane {
     private final Screen screen;
     private final LinearLayout content;
     private Titles.Title title;
+    private boolean offering;
 
     /**
      * @param room for the pane in dp
@@ -30,6 +31,11 @@ final class WorkPane {
     /** Null while nothing is shown. */
     String name() {
         return title == null ? null : TitleTexts.name(screen, title);
+    }
+
+    /** For screens without a header that has it. */
+    void offerMenu() {
+        offering = true;
     }
 
     void menu() {
@@ -114,7 +120,18 @@ final class WorkPane {
         play.setOnClickListener(v -> play(next));
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
         size.topMargin = screen.dp(10);
-        texts.addView(play, size);
+        LinearLayout row = null;
+        if (offering) {
+            LinearLayout actions = screen.box(false);
+            screen.flex(actions, play);
+            ImageButton more = screen.icon(R.drawable.ic_more, R.string.more, this::menu);
+            more.setBackground(screen.tile(screen.palette.surface(), 12));
+            LinearLayout.LayoutParams place =
+                    new LinearLayout.LayoutParams(screen.dp(48), screen.dp(48));
+            place.setMarginStart(screen.dp(8));
+            actions.addView(more, place);
+            row = actions;
+        } else texts.addView(play, size);
         if (title.series()) {
             String place =
                     TitleTexts.season(screen, next.season())
@@ -124,6 +141,8 @@ final class WorkPane {
         }
         screen.flex(head, texts);
         content.addView(head, MATCH_PARENT, WRAP_CONTENT);
+        // Beside a poster there is hardly room for two buttons.
+        if (row != null) content.addView(row, size);
     }
 
     private void line(LinearLayout to, TextView line) {

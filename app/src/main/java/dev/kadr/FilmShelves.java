@@ -46,8 +46,8 @@ final class FilmShelves extends RecyclerView.Adapter<FilmShelves.Holder> {
         Holder(LinearLayout box) {
             super(box);
             title = screen.heading("", 18);
-            title.setMinHeight(screen.dp(48));
             screen.single(title);
+            title.setMinHeight(screen.dp(48));
             title.setPaddingRelative(screen.dp(12), screen.dp(8), screen.dp(12), screen.dp(4));
             title.setFocusable(true);
             title.setBackground(screen.tile(screen.palette.background(), 12));

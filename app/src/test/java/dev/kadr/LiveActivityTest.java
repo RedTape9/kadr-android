@@ -164,7 +164,8 @@ public class LiveActivityTest extends Layouts {
         settle();
         root = show(screen, 320, 568, "live-movies");
         assertEquals(1, list(root, false).getCount());
-        click(screen, R.string.iptv_series_tab);
+        Views.row(root, screen.getString(R.string.iptv_series_tab)).performClick();
+        settle();
         press(list(root, false), 0, false);
         show(screen, 320, 568, "live-series");
         press(list(root, false), 0, false);

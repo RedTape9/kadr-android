@@ -119,10 +119,12 @@ public final class LiveActivity extends Screen {
     private LinearLayout header() {
         LinearLayout row = box(false);
         pad(row, 6, 4);
-        row.addView(icon(R.drawable.ic_back, R.string.back, this::finish));
-        title = heading(getString(name()), 20);
+        // Live TV is one of the main areas, the lists of films belong to another one.
+        if (films) row.addView(icon(R.drawable.ic_back, R.string.back, this::finish));
+        title = heading(getString(name()), 24);
         single(title);
-        pad(title, 6, 0);
+        pad(title, films ? 6 : 12, 0);
+        title.setMinHeight(dp(56));
         flex(row, title);
         row.addView(guide = icon(R.drawable.ic_guide, R.string.guide_title, this::guide));
         row.addView(icon(R.drawable.ic_search, R.string.search, this::toggleSearch));
@@ -322,9 +324,11 @@ public final class LiveActivity extends Screen {
                             getResources()
                                     .getQuantityString(R.plurals.iptv_selected, count, count));
         title.setText(moving == null ? name() : R.string.iptv_move_hint);
-        title.setTextSize(moving == null ? 20 : 14);
-        title.setSingleLine(moving == null && !large());
-        title.setMaxLines(moving == null && !large() ? 1 : 4);
+        title.setTextSize(moving != null ? 14 : films ? 17 : 24);
+        // The name of the films needs two lines in some languages.
+        boolean one = moving == null && !large() && !films;
+        title.setSingleLine(one);
+        title.setMaxLines(one ? 1 : 4);
         // Leaves room for the longer text.
         guide.setVisibility(moving == null ? View.VISIBLE : View.GONE);
         choices.setVisibility(searching ? View.GONE : View.VISIBLE);

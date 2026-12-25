@@ -102,6 +102,12 @@ final class PlayerPanel extends FrameLayout {
         super.onMeasure(widthSpec, heightSpec);
     }
 
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        screen.lift(card.getWidth() == getWidth() ? card.getHeight() : 0);
+    }
+
     boolean open() {
         return getVisibility() == VISIBLE;
     }
@@ -163,8 +169,13 @@ final class PlayerPanel extends FrameLayout {
 
     /** Leads to the page this one was opened from, or closes the panel. */
     void back() {
-        if (below.isEmpty()) close();
-        else show(below.pop());
+        if (below.isEmpty()) {
+            close();
+            return;
+        }
+        boolean left = !page.menu;
+        show(below.pop());
+        if (left) screen.pageLeft();
     }
 
     /** A row that closes the page once it was chosen. */
@@ -217,6 +228,7 @@ final class PlayerPanel extends FrameLayout {
     void close() {
         if (!open()) return;
         setVisibility(GONE);
+        screen.lift(0);
         rows.removeAllViews();
         below.clear();
         page = null;

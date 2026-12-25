@@ -21,7 +21,7 @@ public final class TitleActivity extends Screen {
     private Task loading;
     private ListView list;
     private LinearLayout content;
-    private TextView status;
+    private StateView status;
     private final Runnable supplemented = this::supplemented;
     private Title title;
     private Supplement supplement;
@@ -65,16 +65,18 @@ public final class TitleActivity extends Screen {
                     if (episode != null) menu(episode);
                     return episode != null;
                 });
-        flex(root, list);
+        FrameLayout body = new FrameLayout(this);
+        body.addView(list, MATCH_PARENT, MATCH_PARENT);
+        status = new StateView(this);
+        body.addView(status, MATCH_PARENT, MATCH_PARENT);
+        flex(root, body);
         setContentView(root);
-        status = text(getString(R.string.iptv_updating), 15, palette.muted());
-        pad(status, 0, 30);
-        content.addView(status, MATCH_PARENT, WRAP_CONTENT);
         app().metadata.listen(supplemented);
         find();
     }
 
     private void find() {
+        status.loading();
         IptvKind kind = IptvKind.valueOf(getIntent().getStringExtra(KIND));
         long source = getIntent().getLongExtra(SOURCE, 0);
         String key = getIntent().getStringExtra(KEY);
@@ -83,7 +85,14 @@ public final class TitleActivity extends Screen {
                 null,
                 entry -> {
                     if (isDestroyed()) return;
-                    if (entry == null) status.setText(R.string.iptv_gone);
+                    if (entry == null) 
+                        status.failed(
+                                R.string.state_gone,
+                                getString(R.string.iptv_gone),
+                                R.string.iptv_sources,
+                                () ->
+                                        startActivity(
+                                                new Intent(this, SourcesActivity.class)));
                     else load(entry);
                 });
     }
@@ -102,8 +111,11 @@ public final class TitleActivity extends Screen {
 
                             public void failed(IptvException failure) {
                                 if (!isDestroyed())
-                                    status.setText(
-                                            IptvTexts.failure(TitleActivity.this, failure));
+                                    status.failed(
+                                            R.string.state_failed,
+                                            IptvTexts.failure(TitleActivity.this, failure),
+                                            R.string.retry,
+                                            () -> find());
                             }
                         });
     }
@@ -162,6 +174,7 @@ public final class TitleActivity extends Screen {
     private void show() {
         View focus = content.findFocus();
         int index = focus == null ? -1 : content.indexOfChild(focus);
+        status.hide();
         content.removeAllViews();
         content.addView(top(), MATCH_PARENT, WRAP_CONTENT);
         if (series()) seriesActions();

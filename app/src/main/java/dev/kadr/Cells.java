@@ -13,6 +13,7 @@ import java.util.*;
 final class Cells {
     private final Screen screen;
     private final LibraryAdapter.Actions actions;
+    private int posterWidth = 112;
 
     Cells(Screen screen, LibraryAdapter.Actions actions) {
         this.screen = screen;
@@ -186,14 +187,21 @@ final class Cells {
                 });
     }
 
+    /** Says how wide posters will be, in dp, because they keep their proportions. */
+    void posters(int width) {
+        posterWidth = width;
+    }
+
     /** A film or a whole series. */
     Cell poster() {
         LinearLayout tile = wide(screen.box(true));
         screen.pad(tile, 6, 6);
         ImageView image = picture();
-        tile.addView(image, MATCH_PARENT, screen.dp(170));
+        tile.addView(image, MATCH_PARENT, screen.dp(posterWidth * 3 / 2));
         TextView name = screen.heading("", 14);
         screen.single(name);
+        name.setSingleLine(false);
+        name.setMaxLines(screen.large() ? 4 : 2);
         name.setPadding(0, screen.dp(8), 0, 0);
         tile.addView(name, MATCH_PARENT, WRAP_CONTENT);
         TextView note = screen.text("", 12, screen.palette.muted());

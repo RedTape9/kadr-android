@@ -54,6 +54,9 @@ final class LibraryHeader {
         normal.addView(logo, screen.dp(35), screen.dp(35));
         TextView word = screen.heading(screen.getString(R.string.app_name), 24);
         screen.single(word);
+        // The sign says the same where very large letters leave no room.
+        if (screen.large()) word.setVisibility(View.INVISIBLE);
+        logo.setContentDescription(screen.large() ? word.getText() : null);
         word.setPaddingRelative(screen.dp(8), 0, 0, 0);
         screen.flex(normal, word);
         normal.addView(screen.icon(R.drawable.ic_queue, R.string.playlists, actions::playlists));
@@ -85,6 +88,7 @@ final class LibraryHeader {
         search = new EditText(screen);
         search.setHint(R.string.video_title_hint);
         search.setSingleLine();
+        search.setId(R.id.library_search);
         search.setVisibility(View.GONE);
         screen.pad(search, 20, 12);
         search.addTextChangedListener(

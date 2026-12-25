@@ -30,18 +30,18 @@ public final class NetworkActivity extends Screen {
     private int request;
     private List<Server> servers = List.of();
     private Set<Source.Capability> capabilities = Set.of();
-    private TextView title, message;
-    private Button retry;
-    private ProgressBar waiting;
+    private TextView title;
+    private StateView state;
+    private boolean waiting;
     private ImageButton back, more;
     private ListView list;
     private View add;
 
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
         network = app().network;
         finder = app().finders.create(this, this::found);
-        forms = new NetworkForms(this, saved -> enter(saved));
+        forms = new NetworkForms(this, added -> enter(added));
         rows = new NetworkRows(this);
         LinearLayout root = box(true);
         LinearLayout header = box(false);
@@ -71,28 +71,12 @@ public final class NetworkActivity extends Screen {
                     return menu != null;
                 });
         body.addView(list);
-        body.addView(notice(), new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER));
+        state = new StateView(this);
+        body.addView(state, MATCH_PARENT, MATCH_PARENT);
         flex(root, body);
         root.addView(add = addButton(), MATCH_PARENT, WRAP_CONTENT);
         setContentView(Navigation.frame(this, Destination.NETWORK, root));
-        if (state != null) restore(state);
-    }
-
-    private View notice() {
-        LinearLayout notice = box(true);
-        pad(notice, 28, 20);
-        waiting = new ProgressBar(this);
-        notice.addView(waiting, dp(48), dp(48));
-        message = text("", 15, palette.muted());
-        message.setLineSpacing(dp(4), 1);
-        pad(message, 0, 12);
-        notice.addView(message, MATCH_PARENT, WRAP_CONTENT);
-        retry = new Button(this);
-        retry.setText(R.string.retry);
-        retry.setMinHeight(dp(48));
-        retry.setOnClickListener(v -> load());
-        notice.addView(retry, WRAP_CONTENT, WRAP_CONTENT);
-        return notice;
+        if (saved != null) restore(saved);
     }
 
     private View addButton() {
@@ -158,9 +142,11 @@ public final class NetworkActivity extends Screen {
         running.cancel();
         int current = ++request;
         rows.show(server, List.of());
-        notice(true, "", false);
+        waiting = true;
+        state.loading();
         boolean home = path.isEmpty();
         title.setText(home ? getString(R.string.network) : path.element().title());
+        title.setTextSize(home ? 24 : 22);
         back.setVisibility(home ? View.GONE : View.VISIBLE);
         add.setVisibility(home ? View.VISIBLE : View.GONE);
         more.setVisibility(View.GONE);
@@ -200,25 +186,24 @@ public final class NetworkActivity extends Screen {
 
         public void done(T value) {
             if (number != request || isDestroyed()) return;
-            notice(false, "", false);
+            waiting = false;
+            state.hide();
             show(value);
         }
 
         public void failed(SourceException failure) {
             if (number != request || isDestroyed()) return;
-            notice(false, getString(NetworkTexts.failure(failure)), true);
+            waiting = false;
+            state.failed(
+                    R.string.state_failed,
+                    getString(NetworkTexts.failure(failure)),
+                    R.string.retry,
+                    () -> load());
         }
     }
 
-    private void notice(boolean busy, String text, boolean again) {
-        waiting.setVisibility(busy ? View.VISIBLE : View.GONE);
-        message.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
-        message.setText(text);
-        retry.setVisibility(again ? View.VISIBLE : View.GONE);
-    }
-
     private void found() {
-        if (path.isEmpty() && waiting.getVisibility() == View.GONE) showServers();
+        if (path.isEmpty() && !waiting) showServers();
     }
 
     private void showServers() {
@@ -243,7 +228,10 @@ public final class NetworkActivity extends Screen {
                             () -> forms.add(each),
                             null));
         rows.show(server, shown);
-        notice(false, shown.isEmpty() ? getString(R.string.network_empty) : "", false);
+        if (!shown.isEmpty()) state.hide();
+        else
+            state.show(
+                    R.drawable.ic_server, R.string.state_no_servers, R.string.network_empty);
     }
 
     private boolean saved(Found found) {
@@ -278,7 +266,13 @@ public final class NetworkActivity extends Screen {
         more.setVisibility(shown.isEmpty() ? View.GONE : View.VISIBLE);
         rows.show(server, shown);
         list.setSelection(0);
-        if (shown.isEmpty()) notice(false, getString(R.string.network_folder_empty), false);
+        if (shown.isEmpty())
+            state.show(
+                    R.drawable.ic_folder,
+                    R.string.state_empty_folder,
+                    getString(R.string.network_folder_empty),
+                    R.string.back,
+                    this::onBackPressed);
     }
 
     private NetworkRow video(Entry entry, Map<String, String> videos) {

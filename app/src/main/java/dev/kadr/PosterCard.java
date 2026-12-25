@@ -53,6 +53,11 @@ final class PosterCard {
         if (wide) view.addView(progress, line);
         name = screen.heading("", 14);
         screen.single(name);
+        if (!wide) {
+            // Posters are narrow, and names are what people look for.
+            name.setSingleLine(false);
+            name.setMaxLines(screen.large() ? 4 : 2);
+        }
         name.setPadding(0, screen.dp(8), 0, 0);
         view.addView(name, MATCH_PARENT, WRAP_CONTENT);
         note = screen.text("", 12, screen.palette.muted());

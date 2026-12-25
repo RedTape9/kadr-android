@@ -14,7 +14,8 @@ public final class HistoryActivity extends Screen {
     private static final long WEEK = 7 * 24 * 3_600_000L;
     private final List<Object> rows = new ArrayList<>();
     private final Rows adapter = new Rows();
-    private TextView summary, empty;
+    private TextView summary;
+    private StateView empty;
     private ImageButton clear;
     private Switch incognito;
 
@@ -45,10 +46,9 @@ public final class HistoryActivity extends Screen {
         list.setFocusable(false);
         list.setAdapter(adapter);
         body.addView(list, MATCH_PARENT, MATCH_PARENT);
-        empty = text(getString(R.string.history_empty), 15, palette.muted());
-        pad(empty, 24, 24);
-        body.addView(
-                empty, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER));
+        empty = new StateView(this);
+        body.addView(empty, MATCH_PARENT, MATCH_PARENT);
+        empty.loading();
         flex(root, body);
         safeArea(root);
         setContentView(root);
@@ -112,7 +112,14 @@ public final class HistoryActivity extends Screen {
                         Texts.number(this, minutes % 60)));
         summary.setVisibility(rows.isEmpty() ? View.GONE : View.VISIBLE);
         clear.setVisibility(rows.isEmpty() ? View.INVISIBLE : View.VISIBLE);
-        empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+        if (!rows.isEmpty()) empty.hide();
+        else
+            empty.show(
+                    R.drawable.ic_restart,
+                    R.string.history_empty,
+                    R.string.state_history_hint,
+                    R.string.films_to_library,
+                    () -> Navigation.open(this, Destination.LIBRARY));
         adapter.notifyDataSetChanged();
     }
 

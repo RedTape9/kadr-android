@@ -115,6 +115,7 @@ public class InfoAndCaptureTest {
         rig.play("content://test/a.mkv");
         rig.click(R.string.more);
         assertFalse(rows().contains("Save section"));
+        rig.screen.panel.close();
         rig.service.session.policy().loopPoint(1000);
         rig.service.session.policy().loopPoint(5000);
         rig.click(R.string.more);

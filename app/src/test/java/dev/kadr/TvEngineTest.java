@@ -149,7 +149,7 @@ public class TvEngineTest extends Layouts {
         handOver();
         Renderer device = rig.service.engine.renderer();
         assertEquals(new Renderer("TV <Wohnzimmer>", TvFinder.TYPE), device);
-        rig.screen.tap();
+        rig.screen.reveal();
         for (int[] each :
                 new int[][] {
                     {R.string.subtitles, R.string.cast_no_subtitles},

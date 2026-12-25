@@ -66,7 +66,8 @@ public class SubtitleSearchTest {
 
     private void online() {
         Views.row(screen.getWindow().getDecorView(), screen.getString(R.string.subtitles)).performClick();
-        Views.choose(1);
+        PanelRows.pick(screen, 1);
+        Views.idle();
     }
 
     private void key() {
@@ -74,11 +75,11 @@ public class SubtitleSearchTest {
     }
 
     private String row(int index) {
-        return Views.dialog().getListView().getAdapter().getItem(index).toString();
+        return PanelRows.of(screen).get(index);
     }
 
     private void waitForResults() {
-        Views.until(() -> !web.requests.isEmpty() && Views.dialog().getListView() != null && Views.dialog().getListView().getAdapter().getCount() == 3);
+        Views.until(() -> !web.requests.isEmpty() && screen.panel.open() && PanelRows.of(screen).size() == 3);
     }
 
     @Test
@@ -113,13 +114,14 @@ public class SubtitleSearchTest {
         app.settings.set(OnlinePreferences.SUBTITLES, true);
         online();
         waitForResults();
-        Views.choose(2);
+        PanelRows.pick(screen, 2);
+        Views.idle();
         assertTrue("An account is needed", web.requests.stream().noneMatch(r -> r.address().contains("/login")));
         app.keys.save(ServiceKeys.SUBTITLES_USER, SubtitleSearch.account("me", UUID.randomUUID().toString()), kept -> {});
-        AlertDialog before = Views.dialog();
         online();
-        Views.until(() -> Views.dialog() != before && Views.dialog().getListView().getAdapter().getCount() == 3 && row(2).startsWith("Matrix"));
-        Views.choose(2);
+        Views.until(() -> screen.panel.open() && PanelRows.of(screen).size() == 3 && row(2).startsWith("Matrix"));
+        PanelRows.pick(screen, 2);
+        Views.idle();
         Views.until(() -> !service.captions.now(CaptionDeck.FIRST).isEmpty());
         assertEquals("Wach auf, Neo", service.captions.now(CaptionDeck.FIRST).get(0).text());
         assertEquals(screen.getString(R.string.opensubtitles_left_of, 19, 20), app.subtitles.limit(screen));

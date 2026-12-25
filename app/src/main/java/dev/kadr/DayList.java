@@ -19,7 +19,8 @@ final class DayList extends BaseAdapter {
     final LinearLayout view;
     private final Screen screen;
     private final GuideGrid.Marks marks;
-    private final TextView channel, date, empty;
+    private final TextView channel, date;
+    private final StateView empty;
     private final ListView list;
     private final long from, until;
     private IptvEntry entry;
@@ -56,7 +57,7 @@ final class DayList extends BaseAdapter {
                 (parent, row, index, id) ->
                         listener.open(new Broadcast(entry, programmes.get(index))));
         body.addView(list);
-        empty = screen.text(screen.getString(R.string.iptv_no_programme), 15, screen.palette.muted());
+        empty = new StateView(screen);
         body.addView(empty, MATCH_PARENT, MATCH_PARENT);
         screen.flex(view, body);
     }
@@ -93,7 +94,8 @@ final class DayList extends BaseAdapter {
                         found -> {
                             if (wanted != entry || start != day) return;
                             programmes = found;
-                            empty.setVisibility(found.isEmpty() ? View.VISIBLE : View.GONE);
+                            if (!found.isEmpty()) empty.hide();
+                            else empty.show(R.drawable.ic_guide, 0, R.string.iptv_no_programme);
                             notifyDataSetChanged();
                             list.setSelection(current(now));
                         });

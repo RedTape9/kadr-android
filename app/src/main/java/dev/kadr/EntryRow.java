@@ -43,7 +43,10 @@ final class EntryRow {
         texts.addView(programme, MATCH_PARENT, WRAP_CONTENT);
         progress =
                 new ProgressBar(screen, null, android.R.attr.progressBarStyleHorizontal);
-        texts.addView(progress, MATCH_PARENT, screen.dp(6));
+        LinearLayout.LayoutParams line =
+                new LinearLayout.LayoutParams(MATCH_PARENT, screen.dp(4));
+        line.topMargin = screen.dp(6);
+        texts.addView(progress, line);
         screen.flex(view, texts);
         mark = new ImageView(screen);
         view.addView(mark, screen.dp(24), screen.dp(24));

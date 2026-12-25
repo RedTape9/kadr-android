@@ -123,6 +123,13 @@ final class PlayerRig {
         PanelRows.pick(screen, label -> label.startsWith(row));
     }
 
+    /** Of the open panel. */
+    String title() {
+        assertTrue(screen.panel.open());
+        ViewGroup header = (ViewGroup) ((ViewGroup) screen.panel.getChildAt(0)).getChildAt(0);
+        return Views.find(header, android.widget.TextView.class).getText().toString();
+    }
+
     void pick(int row, Object... values) {
         pick(text(row, values));
     }

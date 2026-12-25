@@ -36,7 +36,8 @@ public final class LibraryActivity extends Screen {
     private SwipeRefreshLayout pull;
     private RecyclerView list;
     private ScrollView empty;
-    private TextView title, hint, incognito;
+    private StateView state;
+    private TextView incognito;
     /** What is chosen on wide screens, or null on others. */
     private WorkPane details;
     private View beside;
@@ -88,27 +89,25 @@ public final class LibraryActivity extends Screen {
         details = new WorkPane(this, width);
         LinearLayout pane = box(true);
         pane.setPadding(0, dp(12), 0, 0);
-        ImageButton more = icon(R.drawable.ic_more, R.string.more, () -> details.menu());
+        details.offerMenu();
         flex(pane, details.view);
-        FrameLayout stage = new FrameLayout(this);
-        stage.addView(pane, MATCH_PARENT, MATCH_PARENT);
-        FrameLayout.LayoutParams corner =
-                new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.END);
-        corner.setMargins(dp(26), dp(20), dp(26), 0);
-        more.setBackground(tile(palette.background(), 12));
-        stage.addView(more, corner);
-        beside = stage;
+        beside = pane;
         LinearLayout both = box(false);
         both.addView(root, new LinearLayout.LayoutParams(0, MATCH_PARENT, 1));
-        both.addView(stage, dp(width), MATCH_PARENT);
+        both.addView(pane, dp(width), MATCH_PARENT);
         return both;
     }
 
     /** Without a choice it is what was seen last, or else the first one. */
     private void showDetails() {
         if (details == null) return;
-        if (shown == null || library.get(shown) == null) {
-            List<Video> started = catalog.started(1);
+        boolean narrowed = !filter.equals(Filter.NONE) || header.query() != null;
+        boolean known =
+                shown != null
+                        && library.get(shown) != null
+                        && (!narrowed || visible.contains(library.get(shown)));
+        if (!known) {
+            List<Video> started = narrowed ? List.of() : catalog.started(1);
             List<Video> any = started.isEmpty() ? visible : started;
             shown = any.isEmpty() ? null : any.get(0).uri();
         }
@@ -154,12 +153,13 @@ public final class LibraryActivity extends Screen {
         list.setItemAnimator(null);
         list.setAdapter(rows);
         body.addView(list, MATCH_PARENT, MATCH_PARENT);
+        TextView title, hint;
         LinearLayout texts = box(true);
         texts.addView(new FilmArt(this), MATCH_PARENT, dp(182));
-        title = heading("", 24);
+        title = heading(getString(R.string.library_title), 24);
         pad(title, 10, 14);
         texts.addView(title);
-        hint = text("", 15, palette.muted());
+        hint = text(getString(R.string.library_hint), 15, palette.muted());
         hint.setLineSpacing(dp(4), 1);
         pad(hint, 18, 0);
         texts.addView(hint);
@@ -167,6 +167,8 @@ public final class LibraryActivity extends Screen {
         empty.setFillViewport(true);
         empty.addView(texts);
         body.addView(empty);
+        state = new StateView(this);
+        body.addView(state, MATCH_PARENT, MATCH_PARENT);
         pull = new SwipeRefreshLayout(this);
         pull.setColorSchemeColors(palette.background());
         pull.setProgressBackgroundColorSchemeColor(palette.accent());
@@ -269,27 +271,33 @@ public final class LibraryActivity extends Screen {
         rows.show(items, mode == LibraryPreferences.View.GRID);
         header.show(filter, mode, selection.size(), allStarred());
         showDetails();
-        title.setText(
-                !query.isEmpty()
-                        ? R.string.search_empty
-                        : filter.active()
-                                ? R.string.filter_empty
-                                : filter.favorites()
-                                        ? R.string.favorites_empty
-                                        : R.string.library_title);
-        hint.setText(
-                !query.isEmpty()
-                        ? R.string.search_hint
-                        : filter.active()
-                                ? R.string.filter_empty_hint
-                                : filter.favorites()
-                                        ? R.string.favorites_hint
-                                        : R.string.library_hint);
         list.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
+        boolean untouched = query.isEmpty() && filter.equals(Filter.NONE);
         empty.setVisibility(
-                !items.isEmpty()
-                        ? View.GONE
-                        : library.ready() ? View.VISIBLE : View.INVISIBLE);
+                items.isEmpty() && untouched && library.ready() ? View.VISIBLE : View.GONE);
+        if (!library.ready()) state.loading();
+        else if (!items.isEmpty() || untouched) state.hide();
+        else if (!query.isEmpty())
+            state.show(
+                    R.drawable.ic_search,
+                    R.string.search_empty,
+                    R.string.search_hint,
+                    R.string.live_show_all,
+                    this::showAll);
+        else if (filter.active())
+            state.show(
+                    R.drawable.ic_filter,
+                    R.string.filter_empty,
+                    R.string.filter_empty_hint,
+                    R.string.filter_reset,
+                    this::showAll);
+        else
+            state.show(
+                    R.drawable.ic_heart,
+                    R.string.favorites_empty,
+                    R.string.favorites_hint,
+                    R.string.live_show_all,
+                    this::showAll);
     }
 
     private boolean isInside() {

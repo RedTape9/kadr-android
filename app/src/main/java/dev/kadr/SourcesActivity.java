@@ -51,9 +51,9 @@ public final class SourcesActivity extends Screen {
         list.setDivider(null);
         list.setOnItemClickListener((parent, v, index, id) -> menu(sources.get(index)));
         body.addView(list);
-        TextView empty = text(getString(R.string.iptv_sources_empty), 15, palette.muted());
-        empty.setLineSpacing(dp(4), 1);
-        pad(empty, 26, 0);
+        // The button below says how to start.
+        StateView empty = new StateView(this);
+        empty.show(R.drawable.ic_tv, R.string.live_empty, R.string.iptv_sources_empty);
         body.addView(empty, MATCH_PARENT, MATCH_PARENT);
         list.setEmptyView(empty);
 

@@ -16,6 +16,8 @@ import java.util.*;
  */
 public final class SettingsActivity extends Screen {
     private static final String PATH = "path";
+    /** How many settings of an area are named below it. */
+    private static final int EXAMPLES = 3;
     private final Deque<SettingsEntry> path = new ArrayDeque<>();
     private TextView title;
     private EditText search;
@@ -77,7 +79,7 @@ public final class SettingsActivity extends Screen {
     private View withAreas(View page) {
         LinearLayout side = box(true);
         side.setGravity(Gravity.TOP);
-        TextView name = heading(getString(R.string.settings), 22);
+        TextView name = heading(getString(R.string.settings), 24);
         single(name);
         pad(name, 22, 0);
         name.setMinHeight(dp(68));
@@ -173,10 +175,19 @@ public final class SettingsActivity extends Screen {
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         if (path.size() <= home() && search.length() > 0) search.setText("");
+        else if (areas != null && !rows.isInTouchMode() && rows.hasFocus() && path.size() == home())
+            // Back to the area this page belongs to.
+            current().requestFocus();
         else if (path.size() > home()) {
             path.pop();
             change();
         } else super.onBackPressed();
+    }
+
+    private View current() {
+        for (int i = 0; i < areas.getChildCount(); i++)
+            if (areas.getChildAt(i).isSelected()) return areas.getChildAt(i);
+        return areas;
     }
 
     /** How many pages there are at the start: beside the areas one of them is always open. */
@@ -199,10 +210,11 @@ public final class SettingsActivity extends Screen {
         String query = home || areas != null ? search.getText().toString().trim() : "";
         title.setText(query.isEmpty() || areas == null ? page.title : R.string.search);
         setTitle(page.title);
+        back.setVisibility(path.size() > home() ? View.VISIBLE : View.GONE);
+        title.setPaddingRelative(dp(path.size() > home() ? 10 : 14), 0, dp(10), 0);
+        title.setTextSize(home ? 24 : 22);
         if (areas == null) search.setVisibility(home ? View.VISIBLE : View.GONE);
         else {
-            back.setVisibility(path.size() > home() ? View.VISIBLE : View.GONE);
-            title.setPaddingRelative(dp(path.size() > home() ? 10 : 16), 0, dp(10), 0);
             Iterator<SettingsEntry> pages = path.descendingIterator();
             pages.next();
             showAreas(query.isEmpty() ? pages.next() : null);
@@ -212,8 +224,13 @@ public final class SettingsActivity extends Screen {
             for (SettingsEntry entry : page.children) add(entry, home ? contents(entry) : null);
         else find(path.getLast(), query, null);
         if (rows.getChildCount() == 0) {
-            TextView nothing = text(getString(R.string.settings_nothing), 15, palette.muted());
-            pad(nothing, 18, 32);
+            StateView nothing = new StateView(this);
+            nothing.show(
+                    R.drawable.ic_search,
+                    R.string.settings_nothing,
+                    getString(R.string.search_hint),
+                    R.string.live_show_all,
+                    () -> search.setText(""));
             rows.addView(nothing, MATCH_PARENT, WRAP_CONTENT);
         }
         View next = rows.getChildAt(Math.min(focused, rows.getChildCount() - 1));
@@ -235,9 +252,10 @@ public final class SettingsActivity extends Screen {
 
     private String contents(SettingsEntry page) {
         StringJoiner names = new StringJoiner(" · ");
+        int more = 0;
         for (SettingsEntry child : page.children)
-            if (child.shown(this)) names.add(getString(child.title));
-        return names.toString();
+            if (child.shown(this) && more++ < EXAMPLES) names.add(getString(child.title));
+        return more > EXAMPLES ? names + " …" : names.toString();
     }
 
     /**
