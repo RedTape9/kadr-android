@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config;
 
 import java.io.*;
 import java.nio.charset.*;
+import java.nio.file.Files;
 import java.time.Duration;
 import java.util.*;
 
@@ -26,6 +27,7 @@ import java.util.*;
 public class CaptionTest {
     private static final String FILM = "Filme/Film.mkv", GERMAN = "Filme/Film.de.srt", ENGLISH = "Filme/Film.en.srt";
     private final Kadr app = (Kadr) RuntimeEnvironment.getApplication();
+    private FakeDocuments documents;
     private FakeVideoEngine engine;
     private List<Track> sounds = List.of(track(Track.Kind.AUDIO, 1, "eng"));
     private List<Track> inside = List.of();
@@ -52,7 +54,7 @@ public class CaptionTest {
                     engine.tracks.addAll(inside);
                     return engine;
                 };
-        FakeDocuments.install(FILM, GERMAN, ENGLISH);
+        documents = FakeDocuments.install(FILM, GERMAN, ENGLISH);
         content(GERMAN, "Größe");
         content(ENGLISH, "Size");
         app.sync.add(FakeDocuments.TREE, added -> {});
@@ -365,5 +367,79 @@ public class CaptionTest {
         app.captions.open("other", List.of(), true);
         app.captions.open(FakeDocuments.uri(FILM), List.of(), true);
         assertFalse(app.captions.decided());
+    }
+
+    /** A real file: German text and English signs in SubStation Alpha. */
+    private void container() throws IOException {
+        File file = new File(app.getCacheDir(), "film.mkv");
+        try (InputStream in = FakeEngine.class.getResourceAsStream("/text.mkv")) {
+            Files.write(file.toPath(), in.readAllBytes());
+        }
+        documents.contents.put(FILM, file);
+        inside = List.of(track(Track.Kind.SUBTITLE, 4, "ger"), track(Track.Kind.SUBTITLE, 5, "eng"));
+    }
+
+    private List<String> names() {
+        return service.captions.deck.sources().stream().map(CaptionDeck.Source::name).toList();
+    }
+
+    private CaptionDeck.Source inside(int index) {
+        return service.captions.deck.sources().stream()
+                .filter(source -> InsideTracks.index(source) == index)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    public void twoTextTracksInsideTheVideoRunAtOnceInTheOwnLook() throws Exception {
+        container();
+        app.settings.set(CaptionPreferences.ORIGINAL, false);
+        play();
+        Views.until(() -> service.captions.deck.sources().size() == 4);
+        engine.time = 1500;
+        Views.until(
+                () -> {
+                    service.captions.playing();
+                    return text(CaptionDeck.FIRST).startsWith("Hallo") || text(CaptionDeck.FIRST).startsWith("Gr");
+                });
+        service.captions.choose(CaptionDeck.FIRST, inside(0));
+        service.captions.choose(CaptionDeck.SECOND, inside(1));
+        Views.until(() -> text(CaptionDeck.SECOND).equals("Hello Größe"));
+        assertEquals("Hallo Größe", text(CaptionDeck.FIRST));
+        assertEquals("The engine shows none of them", Track.NONE, engine.selected(Track.Kind.SUBTITLE));
+        menu();
+        var rows = Views.dialog().getListView().getAdapter();
+        long german = 0;
+        for (int i = 0; i < rows.getCount(); i++) if (rows.getItem(i).toString().contains("Deutsch")) german++;
+        assertEquals("Offered once", 1, german);
+        stop();
+        play();
+        Views.until(() -> text(CaptionDeck.SECOND).isEmpty() == false || service.captions.deck.source(CaptionDeck.SECOND) != null);
+        assertEquals(1, InsideTracks.index(service.captions.deck.source(CaptionDeck.SECOND)));
+    }
+
+    @Test
+    public void originalStyleInsideTheVideoStaysWithTheEngine() throws Exception {
+        container();
+        play();
+        Views.until(() -> names().size() == 4);
+        service.captions.choose(CaptionDeck.FIRST, inside(1));
+        assertEquals(5, engine.selected(Track.Kind.SUBTITLE));
+        assertTrue(service.captions.shows(inside(1)));
+        app.settings.set(CaptionPreferences.ORIGINAL, false);
+        engine.time = 1500;
+        Views.until(() -> text(CaptionDeck.FIRST).equals("Hello Größe"));
+        assertEquals(Track.NONE, engine.selected(Track.Kind.SUBTITLE));
+    }
+
+    @Test
+    public void tracksThatDoNotMatchAreLeftToTheEngine() throws Exception {
+        container();
+        inside = List.of(track(Track.Kind.SUBTITLE, 4, "fre"), track(Track.Kind.SUBTITLE, 5, "eng"));
+        play();
+        for (int i = 0; i < 25; i++) pass(250);
+        assertEquals(2, names().size());
+        assertFalse(service.captions.covers(4));
     }
 }

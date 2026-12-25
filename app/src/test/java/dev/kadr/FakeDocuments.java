@@ -17,6 +17,8 @@ public class FakeDocuments extends ContentProvider {
     static final Uri TREE = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "Filme");
     final Set<String> files = new TreeSet<>();
     final Set<String> broken = new HashSet<>();
+    /** Content by document, for the few tests that need one. */
+    final Map<String, java.io.File> contents = new HashMap<>();
 
     static FakeDocuments install(String... files) {
         FakeDocuments provider = Robolectric.setupContentProvider(FakeDocuments.class, AUTHORITY);
@@ -65,6 +67,15 @@ public class FakeDocuments extends ContentProvider {
                                         ? "application/octet-stream"
                                         : Document.MIME_TYPE_DIR;
                     });
+    }
+
+    @Override
+    public android.os.ParcelFileDescriptor openFile(Uri uri, String mode)
+            throws java.io.FileNotFoundException {
+        java.io.File file = contents.get(DocumentsContract.getDocumentId(uri));
+        if (file == null) throw new java.io.FileNotFoundException();
+        return android.os.ParcelFileDescriptor.open(
+                file, android.os.ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override
