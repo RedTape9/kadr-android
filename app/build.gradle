@@ -23,6 +23,7 @@ android {
     }
     testOptions.unitTests.includeAndroidResources = true
     testOptions.unitTests.all {
+        maxHeapSize = '1g'
         systemProperties System.properties.findAll { key, val ->
             key.startsWith('https.proxy') || key == 'javax.net.ssl.trustStore'
         }

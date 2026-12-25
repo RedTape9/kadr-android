@@ -30,8 +30,6 @@
         <item quantity="many">%1$d попыток</item>
         <item quantity="other">%1$d попытки</item>
     </plurals>
-    <string name="resume">Продолжать просмотр</string>
-    <string name="resume_summary">Воспроизводить видео с места остановки</string>
     <string name="remember">Запоминать для каждого видео</string>
     <string name="remember_summary">Дорожки, субтитры, синхронизация, масштаб и скорость</string>
     <string name="remember_clear">Забыть сохранённый выбор</string>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy">Privacidad</string>
+    <string name="private_area">Zona privada</string>
+    <string name="private_area_summary">Vídeos que no aparecen en la biblioteca, la búsqueda, el historial, las notificaciones ni las copias</string>
+    <string name="private_empty">Aún no hay nada</string>
+    <string name="private_add">Añadir vídeos</string>
+    <string name="private_from_library">Desde la biblioteca</string>
+    <string name="private_from_files">Elegir archivos</string>
+    <string name="private_hide">Solo ocultar</string>
+    <string name="private_hide_hint">El archivo se queda en su sitio, sin protección. Solo Kadr deja de mostrarlo; la galería, los gestores de archivos y quien acceda al almacenamiento lo siguen viendo.</string>
+    <string name="private_seal">Copiar cifrado</string>
+    <string name="private_seal_hint">Kadr guarda una copia cifrada que otras aplicaciones no pueden leer. El original solo se borra tras confirmarlo. Al desinstalar la aplicación o borrar sus datos, la copia se pierde para siempre.</string>
+    <string name="private_hidden">solo oculto</string>
+    <string name="private_sealed">cifrado</string>
+    <string name="private_working">Cifrando y comprobando: %1$s</string>
+    <string name="private_exporting">Descifrando: %1$s</string>
+    <plurals name="private_delete_originals">
+        <item quantity="one">Se ha comprobado %1$d copia cifrada. ¿Eliminar el original sin proteger?</item>
+        <item quantity="many">Se han comprobado %1$d de copias cifradas. ¿Eliminar los originales sin proteger?</item>
+        <item quantity="other">Se han comprobado %1$d copias cifradas. ¿Eliminar los originales sin proteger?</item>
+    </plurals>
+    <string name="private_keep_original">Conservar</string>
+    <string name="private_delete">Eliminar</string>
+    <string name="private_original_kept">El original sigue ahí, porque Kadr no puede eliminarlo. Elimínelo con un gestor de archivos.</string>
+    <string name="private_failed">«%1$s» no se ha añadido. El original no ha cambiado.</string>
+    <string name="private_no_space">No hay espacio suficiente para una copia cifrada de «%1$s»</string>
+    <string name="private_unreadable">La zona privada no se puede abrir porque Android ya no proporciona la clave. No se ha borrado nada; reiniciar el dispositivo puede ayudar.</string>
+    <string name="private_return">Mostrar de nuevo en la biblioteca</string>
+    <string name="private_export">Guardar descifrado en %1$s</string>
+    <string name="private_delete_copy">Eliminar copia cifrada</string>
+    <string name="private_delete_copy_confirm">«%1$s» no podrá recuperarse después, salvo que exista el original u otra copia en otro lugar.</string>
+    <string name="lock_app">Bloquear la aplicación</string>
+    <string name="lock_app_summary">Pide el PIN o la huella al abrir Kadr</string>
+    <string name="lock_delay">Bloquear después de</string>
+    <string name="lock_at_once">De inmediato</string>
+    <string name="lock_biometric">Huella o rostro</string>
+    <string name="lock_biometric_summary">En lugar del PIN, si está configurado en el dispositivo</string>
+    <string name="lock_recents">Ocultar la vista previa en aplicaciones recientes</string>
+    <string name="lock_recents_summary">Antes de Android 13 también bloquea las capturas de la aplicación</string>
+    <string name="lock_use_pin">Usar PIN</string>
+    <string name="lock_locked">Kadr está bloqueado</string>
+    <string name="pin_needed">El PIN aún es necesario para el bloqueo o la zona privada</string>
+</resources>
