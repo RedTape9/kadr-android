@@ -162,8 +162,8 @@ public class StabilityTest {
         int rounds = argument("rounds", 0);
         assumeTrue("Only for measurements", rounds > 0);
         String[] media = {
-            relay.publish(new Repeated(sample("tracks.mkv"), 1), "a.mkv"),
-            relay.publish(new Repeated(sample("tracks.mkv"), 1), "b.mkv")
+            relay.publish(new Whole(sample("tracks.mkv")), "a.mkv"),
+            relay.publish(new Whole(sample("tracks.mkv")), "b.mkv")
         };
         Fixtures.open("clip.ts");
         VideoEngine[] engine = new VideoEngine[1];
@@ -194,8 +194,7 @@ public class StabilityTest {
         int minutes = argument("soakMinutes", 0);
         assumeTrue("Only on request", minutes > 0);
         Fixtures.open("clip.ts");
-        String endless =
-                relay.publish(new Repeated(sample("clip.ts"), Long.MAX_VALUE), "live.ts");
+        String endless = relay.publish(new Channel(sample("clip.ts")), "live.ts");
         long begin = SystemClock.elapsedRealtime(), end = begin + minutes * 60_000L;
         PlayerActivity player = open(Uri.parse(endless));
         try {
@@ -230,36 +229,22 @@ public class StabilityTest {
         }
     }
 
-    /** A file, or a stream of unknown length that repeats it. */
-    private record Repeated(byte[] data, long times) implements Content {
+    private record Whole(byte[] data) implements Content {
         public Part open(long from, Task task) {
-            if (times == 1) {
-                int start = (int) Math.min(from, data.length);
-                return new Part(
-                        new ByteArrayInputStream(data, start, data.length - start),
-                        start,
-                        data.length,
-                        "",
-                        "");
-            }
-            InputStream endless =
-                    new InputStream() {
-                        private int at;
+            int start = (int) Math.min(from, data.length);
+            return new Part(
+                    new ByteArrayInputStream(data, start, data.length - start),
+                    start,
+                    data.length,
+                    "",
+                    "");
+        }
+    }
 
-                        public int read() {
-                            int value = data[at] & 0xff;
-                            at = (at + 1) % data.length;
-                            return value;
-                        }
-
-                        public int read(byte[] to, int offset, int size) {
-                            int count = Math.min(size, data.length - at);
-                            System.arraycopy(data, at, to, offset, count);
-                            at = (at + count) % data.length;
-                            return count;
-                        }
-                    };
-            return new Part(endless, 0, -1, "video/mp2t", "");
+    /** The sample lasts ten seconds. */
+    private record Channel(byte[] data) implements Content {
+        public Part open(long from, Task task) {
+            return new Part(new EndlessChannel(data, 10 * 90_000), 0, -1, "video/mp2t", "");
         }
     }
 

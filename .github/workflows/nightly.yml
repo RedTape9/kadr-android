@@ -1,6 +1,6 @@
 name: Nightly
 
-# Slow checks that would hold up pull requests: the oldest and a new Android, and measurements.
+# Slow checks that would hold up pull requests: the oldest and a new Android, and measurements
 on:
   push:
     branches: [feat/release]
