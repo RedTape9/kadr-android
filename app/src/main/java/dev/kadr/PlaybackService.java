@@ -98,7 +98,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     /** Opens the current video again at its position, because the engine needs a fresh start. */
     void reload() {
-        if (session.current() != null && !session.ended()) session.select(session.current());
+        session.reload();
     }
 
     /** The connected Bluetooth device or null. */
@@ -206,7 +206,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     void prepare() {
         if (engine == null) {
-            engine = app().engines.create(this, this);
+            Timeshift.Shifted shifted = Timeshift.create(app().engines, this, this);
+            engine = shifted.engine();
             preferences =
                     new PlaybackPreferences(
                             settings,
@@ -216,13 +217,15 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
             session =
                     new Session(
                             library,
-                            engine,
+                            new SourceEngine(
+                                    engine, app().network, library, this, preferences::resumes),
                             this::requestFocus,
                             uri -> opened = options(),
                             preferences);
-            live = new LiveTv(this, app().iptv, session, handler, this::changed);
+            live = new LiveTv(this, app().iptv, session, shifted, handler, this::changed);
             session.attempts(settings.get(Preferences.RECONNECT));
             session.allowance(kids);
+            live.allowance(kids);
             episodes =
                     new Episodes(
                             settings,
@@ -265,14 +268,15 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         return session == null ? null : library.get(session.current());
     }
 
-    /** Whether playback goes on when the screen is left; nobody watches a radio channel. */
     /** Whether the current video belongs to the private area. */
     boolean secret() {
         return session != null && app().privacy.secret(session.current());
     }
 
+    /** Whether playback goes on when the screen is left, as on a TV or with a radio channel. */
     boolean continues() {
-        return !secret() && background() || live != null && live.radio();
+        return !secret() && (background() || engine != null && engine.renderer() != null)
+                || live != null && live.radio();
     }
 
     private boolean idle() {
@@ -344,7 +348,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         session.completed(SystemClock.elapsedRealtime());
         live.check(SystemClock.elapsedRealtime());
         changed();
-        if (session.ended() && continues()) stopPlayback();
+        if (session.ended() && continues() && !live.advancing()) stopPlayback();
     }
 
     public void failed(Failure cause) {

@@ -32,10 +32,12 @@ public final class LiveActivity extends Screen {
     private LinearLayout header, selection, choices;
     private FrameLayout body;
     private TextView title, group, empty;
+    private View guide;
     private EditText search;
     private IptvFilter filter = IptvFilter.of(IptvKind.CHANNEL);
     private List<IptvEntry> moving;
     private IptvEntry shownGroup;
+    private String groupName;
     private boolean wide, hidden, browsing, resumed;
 
     protected void onCreate(Bundle state) {
@@ -92,6 +94,7 @@ public final class LiveActivity extends Screen {
         single(title);
         pad(title, 6, 0);
         flex(row, title);
+        row.addView(guide = icon(R.drawable.ic_guide, R.string.guide_title, this::guide));
         row.addView(icon(R.drawable.ic_search, R.string.search, this::toggleSearch));
         row.addView(icon(R.drawable.ic_more, R.string.more, this::menu));
         return row;
@@ -185,7 +188,31 @@ public final class LiveActivity extends Screen {
     }
 
     private void loadGroups() {
-        groups.load(filter.kind(), hidden, () -> groups.current(filter.withHidden(false)));
+        groups.load(filter.kind(), hidden, () -> groups.current(filter.withHidden(false).sorted(IptvOrder.PROVIDER)));
+    }
+
+    private IptvOrder order(IptvKind kind) {
+        return kind == IptvKind.CHANNEL
+                ? IptvOrder.PROVIDER
+                : app().settings.get(IptvPreferences.ORDER);
+    }
+
+    private void sort() {
+        IptvOrder[] orders = IptvOrder.values();
+        String[] labels = new String[orders.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = IptvOrder.name(this, orders[i]);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.film_order)
+                .setSingleChoiceItems(
+                        labels,
+                        app().settings.get(IptvPreferences.ORDER).ordinal(),
+                        (dialog, index) -> {
+                            dialog.dismiss();
+                            app().settings.set(IptvPreferences.ORDER, orders[index]);
+                            filter = filter.sorted(order(filter.kind()));
+                            entries.show(filter, 0);
+                        })
+                .show();
     }
 
     private void show(GroupList.Row row) {
@@ -195,7 +222,8 @@ public final class LiveActivity extends Screen {
 
     private void show(IptvFilter wanted, String name) {
         moving = null;
-        filter = wanted.withHidden(hidden);
+        filter = wanted.withHidden(hidden).sorted(order(wanted.kind()));
+        groupName = name;
         group.setText(getString(R.string.iptv_group_current, name));
         groups.current(wanted);
         browse(false);
@@ -233,6 +261,8 @@ public final class LiveActivity extends Screen {
         title.setTextSize(moving == null ? 20 : 14);
         title.setSingleLine(moving == null && !large());
         title.setMaxLines(moving == null && !large() ? 1 : 4);
+        // Leaves room for the longer text.
+        guide.setVisibility(moving == null ? View.VISIBLE : View.GONE);
         choices.setVisibility(searching ? View.GONE : View.VISIBLE);
         entries.view.setVisibility(browsing || searching ? View.GONE : View.VISIBLE);
         if (results != null) results.view.setVisibility(searching ? View.VISIBLE : View.GONE);
@@ -263,12 +293,9 @@ public final class LiveActivity extends Screen {
     }
 
     private void open(IptvFilter from, int index, IptvEntry entry) {
-        if (entry.kind() == IptvKind.SERIES) new SeriesDialog(this, entry).show();
-        else {
-            // Films are not a list to zap through.
-            IptvFilter list = entry.kind() == IptvKind.CHANNEL ? from : null;
-            LiveLayer.open(this, new LiveRequest(list, index, entry));
-        }
+        if (entry.kind() == IptvKind.CHANNEL)
+            LiveLayer.open(this, new LiveRequest(from, index, entry));
+        else startActivity(TitleActivity.intent(this, entry));
     }
 
     void openFound(IptvEntry entry) {
@@ -329,6 +356,8 @@ public final class LiveActivity extends Screen {
             getString(R.string.iptv_sources),
             getString(hidden ? R.string.iptv_hidden_off : R.string.iptv_hidden_on),
             getString(R.string.iptv_recent_clear),
+            getString(R.string.film_order),
+            getString(R.string.remind_title),
             getString(R.string.settings)
         };
         new android.app.AlertDialog.Builder(this)
@@ -352,11 +381,23 @@ public final class LiveActivity extends Screen {
                                                 },
                                                 false,
                                                 done -> reload());
+                                case 3 -> sort();
+                                case 4 ->
+                                        startActivity(new Intent(this, RemindersActivity.class));
                                 default ->
                                         startActivity(new Intent(this, SettingsActivity.class));
                             }
                         })
                 .show();
+    }
+
+    /** Shows the same channels as this list, if it is one of channels. */
+    private void guide() {
+        boolean channels = filter.kind() == IptvKind.CHANNEL;
+        GuideActivity.open(
+                this,
+                channels ? filter : IptvFilter.of(IptvKind.CHANNEL),
+                channels ? groupName : getString(R.string.iptv_all));
     }
 
     private void toggleSearch() {
@@ -402,6 +443,8 @@ public final class LiveActivity extends Screen {
     protected void onStart() {
         super.onStart();
         reload();
+        // The system may have dropped the alarm, for example after a forced stop.
+        app().planner.check(() -> {});
         handler.postDelayed(minute, MINUTE);
         if (!resumed && app().settings.get(IptvPreferences.RESUME)) resumeLast();
         resumed = true;

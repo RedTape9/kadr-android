@@ -84,6 +84,12 @@ public final class Http {
                     connection.disconnect();
                     continue;
                 }
+                String answer = status == 401 ? digest(connection, url, sent) : null;
+                if (answer != null) {
+                    sent.put("Authorization", answer);
+                    connection.disconnect();
+                    continue;
+                }
                 if (status == 401 || status == 403)
                     throw new IptvException(Reason.UNAUTHORIZED, status);
                 if (status / 100 != 2) throw new IptvException(Reason.SERVER_ERROR, status);
@@ -109,15 +115,42 @@ public final class Http {
         connection.setInstanceFollowRedirects(false);
         connection.setUseCaches(false);
         headers.forEach(connection::setRequestProperty);
-        String user = url.getUserInfo();
-        if (user != null && !headers.containsKey("Authorization"))
-            connection.setRequestProperty("Authorization", "Basic " + base64(user));
+        if (url.getUserInfo() != null && !headers.containsKey("Authorization"))
+            connection.setRequestProperty(
+                    "Authorization",
+                    "Basic " + Base64.getEncoder().encodeToString(login(url).getBytes("UTF-8")));
         return connection;
     }
 
-    private static String base64(String user) throws IOException {
-        return Base64.getEncoder()
-                .encodeToString(URLDecoder.decode(user.replace("+", "%2B"), "UTF-8").getBytes("UTF-8"));
+    /** User name and password with a colon between them. */
+    private static String login(URL url) throws IOException {
+        return URLDecoder.decode(url.getUserInfo().replace("+", "%2B"), "UTF-8");
+    }
+
+    /** Null if the server does not ask for this kind of login, or has already refused it. */
+    private static String digest(
+            HttpURLConnection connection, URL url, Map<String, String> sent) throws IOException {
+        if (url.getUserInfo() == null || sent.containsKey("Authorization")) return null;
+        String login = login(url);
+        int colon = login.indexOf(':');
+        List<String> challenges = new ArrayList<>();
+        connection
+                .getHeaderFields()
+                .forEach(
+                        (name, values) -> {
+                            if ("WWW-Authenticate".equalsIgnoreCase(name)) challenges.addAll(values);
+                        });
+        for (String challenge : challenges) {
+            String answer =
+                    DigestLogin.answer(
+                            challenge,
+                            colon < 0 ? login : login.substring(0, colon),
+                            colon < 0 ? "" : login.substring(colon + 1),
+                            "GET",
+                            url.getFile().isEmpty() ? "/" : url.getFile());
+            if (answer != null) return answer;
+        }
+        return null;
     }
 
     private static Map<String, String> headers(Map<String, String> own) {

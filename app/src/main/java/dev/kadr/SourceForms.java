@@ -29,7 +29,7 @@ final class SourceForms {
     }
 
     /** Shows the note only while the address is not encrypted. */
-    private static void warn(EditText address, TextView note) {
+    static void warn(EditText address, TextView note) {
         note.setTextColor(Screen.MINT);
         Runnable update =
                 () ->
@@ -76,7 +76,7 @@ final class SourceForms {
         return value.isEmpty() ? Map.of() : Map.of("User-Agent", value);
     }
 
-    private static String name(EditText field, String address) {
+    static String name(EditText field, String address) {
         String name = Form.text(field);
         if (!name.isEmpty()) return name;
         String host = android.net.Uri.parse(address).getHost();
@@ -172,7 +172,9 @@ final class SourceForms {
     void edit(IptvSourceInfo source, IptvAccess access, Consumer<Changes> save) {
         Form form = new Form(screen, source.name());
         EditText name = form.field(R.string.iptv_name, source.name(), Form.NAME);
-        boolean account = source.type() == IptvType.XTREAM;
+        boolean account = source.type().server();
+        boolean login = source.type().login();
+        boolean portal = source.type() == IptvType.PORTAL;
         boolean server = account || source.type() == IptvType.M3U_ADDRESS;
         IptvAccess old = access == null ? new IptvAccess("") : access;
         EditText address = null, user = null, password = null, agent = null, headers = null;
@@ -184,10 +186,9 @@ final class SourceForms {
             if (IptvTexts.unencrypted(old.address())) note.setTextColor(Screen.MINT);
             else warn(address, note);
         }
-        if (account) {
-            user = secret(form, R.string.iptv_user, Form.PLAIN);
-            password = secret(form, R.string.iptv_lock, Form.SECRET);
-        }
+        if (login || portal)
+            user = secret(form, portal ? R.string.source_mac : R.string.iptv_user, Form.PLAIN);
+        if (login) password = secret(form, R.string.iptv_lock, Form.SECRET);
         if (server) {
             Map<String, String> others = new LinkedHashMap<>(old.headers());
             String known = others.remove("User-Agent");
@@ -215,6 +216,9 @@ final class SourceForms {
                     } catch (IptvException invalid) {
                         return form.invalid(fields[0], R.string.iptv_error_address);
                     }
+                    String who = login || portal ? keep(fields[1], old.user()) : "";
+                    if (portal) who = ServerForms.mac(place, who);
+                    if (who == null) return form.invalid(fields[1], R.string.source_mac_invalid);
                     Map<String, String> sent = headers(Form.text(fields[4]));
                     if (sent == null) return form.invalid(fields[4], R.string.iptv_headers_invalid);
                     if (sent.isEmpty()) sent = new LinkedHashMap<>(old.headers());
@@ -223,8 +227,8 @@ final class SourceForms {
                     IptvAccess changed =
                             new IptvAccess(
                                     place,
-                                    account ? keep(fields[1], old.user()) : "",
-                                    account ? keep(fields[2], old.password()) : "",
+                                    who,
+                                    login ? keep(fields[2], old.password()) : "",
                                     sent);
                     save.accept(new Changes(title, changed.equals(old) ? null : changed));
                     return true;

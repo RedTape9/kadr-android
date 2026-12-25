@@ -84,7 +84,7 @@ final class PlayerKeys {
             }
             case GUIDE -> {
                 if (live == null) return false;
-                if (!live.back()) live.programmes();
+                if (!live.back()) live.guide();
             }
             case INFO -> {
                 if (channel()) live.announce();

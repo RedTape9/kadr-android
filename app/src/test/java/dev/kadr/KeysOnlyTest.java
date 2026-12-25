@@ -104,15 +104,15 @@ public class KeysOnlyTest {
     public void keysGetOtherWork() {
         SettingsActivity screen = start(SettingsActivity.class);
         Remote remote = new Remote(screen);
-        remote.open(R.string.keys).open(R.string.iptv_programme);
+        remote.open(R.string.keys).open(R.string.guide_title);
         dialog();
         remote.assertVisible();
         remote.press(KEYCODE_TV_INPUT);
         assertFalse(ShadowAlertDialog.getLatestAlertDialog().isShowing());
         assertEquals(Command.GUIDE, app.keys.command(KEYCODE_TV_INPUT));
-        remote.open(R.string.iptv_programme).press(KEYCODE_SPACE);
+        remote.open(R.string.guide_title).press(KEYCODE_SPACE);
         assertEquals(Command.GUIDE, app.keys.command(KEYCODE_SPACE));
-        remote.open(R.string.iptv_programme).open(R.string.key_default);
+        remote.open(R.string.guide_title).open(R.string.key_default);
         assertEquals(Command.TOGGLE, app.keys.command(KEYCODE_SPACE));
         assertNull(app.keys.command(KEYCODE_TV_INPUT));
     }

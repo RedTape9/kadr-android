@@ -21,6 +21,7 @@ final class SettingsCatalog {
                 audio(),
                 library(),
                 tv(),
+                downloads(),
                 PlayerSettings.kids(),
                 PlayerSettings.privacy(),
                 backup(),
@@ -171,6 +172,27 @@ final class SettingsCatalog {
                         R.string.iptv_buffer_summary,
                         IptvPreferences.BUFFER,
                         IptvTexts::buffer),
+                toggle(R.string.film_next, R.string.film_next_summary, IptvPreferences.NEXT),
+                choice(R.string.film_order, 0, IptvPreferences.ORDER, IptvOrder::name),
+                action(
+                        R.string.remind_title,
+                        0,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(
+                                                screen, RemindersActivity.class))),
+                choice(R.string.remind_lead, 0, IptvPreferences.LEAD, GuideTexts::minutes),
+                toggle(R.string.remind_switch, 0, IptvPreferences.SWITCH),
+                range(
+                        R.string.replay_before,
+                        R.string.replay_before_summary,
+                        IptvPreferences.BEFORE,
+                        GuideTexts::minutes),
+                range(
+                        R.string.replay_after,
+                        R.string.replay_after_summary,
+                        IptvPreferences.AFTER,
+                        GuideTexts::minutes),
                 page(
                         R.string.iptv_names,
                         toggle(
@@ -186,6 +208,22 @@ final class SettingsCatalog {
                                 R.string.iptv_names_words,
                                 R.string.iptv_names_words_summary,
                                 IptvPreferences.WORDS)));
+    }
+
+    private static SettingsEntry downloads() {
+        return page(
+                R.string.downloads,
+                toggle(
+                        R.string.download_wifi,
+                        R.string.download_wifi_summary,
+                        Downloads.WIFI_ONLY),
+                action(
+                        R.string.download_folder,
+                        0,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(
+                                                screen, DownloadsActivity.class))));
     }
 
     private static SettingsEntry about() {

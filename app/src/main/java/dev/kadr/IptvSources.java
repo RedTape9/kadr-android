@@ -14,11 +14,22 @@ final class IptvSources {
     private final SecretStore secrets;
     private final Http http;
     private final Function<String, Content> files;
+    private final Map<Long, Portal> portals;
+
+    /** A session at a portal; it only fits the access it was opened with. */
+    record Portal(IptvAccess access, StalkerSession session) {}
 
     /**
      * @param files opens content:// addresses
+     * @param portals open sessions by source
      */
-    IptvSources(SQLiteDatabase db, SecretStore secrets, Http http, Function<String, Content> files) {
+    IptvSources(
+            SQLiteDatabase db,
+            SecretStore secrets,
+            Http http,
+            Function<String, Content> files,
+            Map<Long, Portal> portals) {
+        this.portals = portals;
         this.db = db;
         this.secrets = secrets;
         this.http = http;
@@ -179,9 +190,7 @@ final class IptvSources {
         Http http = http(source.options());
         return switch (source.type()) {
             case M3U_ADDRESS ->
-                    new M3uSource(
-                            http.content(access.address(), access.headers(), M3uSource.LIMIT),
-                            access.address());
+                    new M3uSource(http, access.address(), access.headers());
             case M3U_FILE -> new M3uSource(files.apply(access.address()), "");
             case M3U_TEXT ->
                     new M3uSource(
@@ -195,7 +204,35 @@ final class IptvSources {
                             new XtreamAccess(access.address(), access.user(), access.password()),
                             access.headers(),
                             source.format());
+            case PORTAL -> new StalkerSource(portal(id, access, http));
+            case ENIGMA2 ->
+                    new Enigma2Source(
+                            http,
+                            access.address(),
+                            access.user(),
+                            access.password(),
+                            access.headers());
+            case TVHEADEND ->
+                    new TvheadendSource(
+                            http,
+                            access.address(),
+                            access.user(),
+                            access.password(),
+                            access.headers());
+            case HDHOMERUN ->
+                    new M3uSource(http, access.address() + "/lineup.json", access.headers());
+            case FRITZBOX -> new FritzBoxSource(http, access.address(), access.headers());
         };
+    }
+
+    private StalkerSession portal(long id, IptvAccess access, Http http) throws IptvException {
+        Portal known = portals.get(id);
+        if (known == null || !known.access().equals(access)) {
+            StalkerAccess login = StalkerAccess.of(access.address(), access.user());
+            known = new Portal(access, new StalkerSession(http, login, access.headers()));
+            portals.put(id, known);
+        }
+        return known.session();
     }
 
     private Http http(IptvOptions options) throws IptvException {
@@ -229,7 +266,7 @@ final class IptvSources {
     /**
      * @param language preferred one for titles and descriptions
      */
-    XmltvGuide openGuide(long id, String language) throws IptvException {
+    Guide openGuide(long id, String language) throws IptvException {
         IptvAccess access;
         Http http = this.http;
         try (Cursor c =
@@ -243,7 +280,10 @@ final class IptvSources {
                 if (saved == null) throw new IptvException(IptvException.Reason.UNAUTHORIZED);
                 access = IptvAccess.read(saved);
             } else {
-                Stream address = open(c.getLong(0), null).resolve(new Stream(c.getString(1)));
+                IptvSource source = open(c.getLong(0), null);
+                Guide own = source.guide(c.getString(1));
+                if (own != null) return own;
+                Stream address = source.resolve(new Stream(c.getString(1)));
                 access =
                         new IptvAccess(address.address(), "", "", access(c.getLong(0)).headers());
             }

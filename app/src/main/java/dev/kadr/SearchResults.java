@@ -31,9 +31,17 @@ final class SearchResults extends BaseAdapter {
         view.setAdapter(this);
         view.setOnItemClickListener(
                 (parent, row, index, id) -> {
-                    if (rows.get(index).entry() != null)
-                        screen.openFound(rows.get(index).entry());
+                    Row found = rows.get(index);
+                    if (found.programme() != null) details(found);
+                    else if (found.entry() != null) screen.openFound(found.entry());
                 });
+    }
+
+    private void details(Row found) {
+        ProgrammeDetails.show(
+                new ScreenHost(screen, () -> {}),
+                new Broadcast(found.entry(), found.programme()),
+                ScreenHost.live(found.entry()));
     }
 
     void find(String text) {

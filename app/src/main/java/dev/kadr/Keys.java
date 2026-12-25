@@ -169,7 +169,7 @@ final class Keys {
             case CHANNEL_DOWN -> R.string.key_channel_down;
             case LAST_CHANNEL -> R.string.iptv_last_channel;
             case LIST -> R.string.key_list;
-            case GUIDE -> R.string.iptv_programme;
+            case GUIDE -> R.string.guide_title;
             case INFO -> R.string.info;
             case SUBTITLES -> R.string.subtitles;
             case AUDIO -> R.string.audio;

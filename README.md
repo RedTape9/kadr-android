@@ -15,14 +15,27 @@ A video player for Android 8.1 and later. The interface is available in English,
 
 ## Live TV
 
-Kadr does not include any channels. Under **Live TV**, add your own M3U list (address, file, text or via the share menu) or an Xtream account. Logins are encrypted with the Android Keystore.
+Kadr does not include any channels. Under **Live TV**, add your own M3U list (address, file, text or via the share menu) or an Xtream account, a Stalker or Ministra portal with the MAC address your provider assigned, or a FRITZ!Box, HDHomeRun, Enigma2 or TVHeadend device. Lists can also be XSPF, PLS, ASX or [JSON](docs/listenformate.md) (German). Logins are encrypted with the Android Keystore.
 
 - **Finding:** groups, search across channels, programmes, films and series, favorites, own groups and recently watched channels. Touch and hold a channel to change it, or to select several.
 - **Watching:** swipe sideways or, in the middle, up and down, use the channel or arrow keys, or type a number. The list button shows channels and programme over the picture. If a stream fails, Kadr tries the next variant.
-- **Programme guide:** XMLTV as an address or file, also gz, xz and zip. Many lists bring their own.
+- **Programme guide:** XMLTV as an address or file, also gz, xz and zip. Many lists bring their own. The calendar button opens a grid of channels and times, also over the running picture.
+- **Archive and reminders:** past programmes start from the guide if the provider keeps them. Kadr reminds you of coming programmes, can switch to them, and watches the guide for keywords.
+- **Films and series:** details, trailer, progress, watchlist and the next episode automatically.
 - **Sources:** update automatically, optionally only on Wi-Fi, with a quality limit, buffer, proxy and udpxy.
 
 [docs/protokolle.md](docs/protokolle.md) (German) lists the supported protocols.
+
+## Network and downloads
+
+**Network** in the navigation opens servers, shares and downloads. Logins are encrypted with the Android Keystore.
+
+- **Servers:** SMB, SFTP, NFS, FTP and WebDAV as well as DLNA, Jellyfin, Emby and Plex. Servers in the local network are found, others are added by address. Matching subtitles next to a video are offered, and whole folders can be added to the library.
+- **Progress:** Jellyfin, Emby and Plex learn how far a video was watched, and Kadr continues where another device stopped.
+- **Downloads:** a queue with pause and resume, saved to a folder of your choice and on Wi-Fi only by default. Not available for SMB, SFTP and NFS.
+- **Other devices:** a button in the player sends the video to a Chromecast once one is found. This has not been tested with a real device yet.
+
+[docs/protokolle.md](docs/protokolle.md) (German) says what was tested against which servers.
 
 ## Privacy
 
@@ -58,7 +71,7 @@ Settings → Backup saves settings, history, favorites, bookmarks, folders, play
 
 ### Compatibility and data
 
-The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services, Chromecast and cloud sync are not supported.
+The player uses LibVLC 3.7.8. The library recognizes MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV and other formats. The file extension determines whether a file is included when a folder is imported. Whether it plays depends on its codecs, profile, performance requirements, integrity and access to the file. Try the software decoder for difficult files. DRM-protected services and cloud sync are not supported.
 
 Videos are opened through the Android system picker, without permission to read the entire storage. Files opened from another app may have to be selected again. History, full URLs, bookmarks and playlists are stored locally. Do not use secret links. Choose HTTPS for a confidential connection. External subtitles are copied to the app cache. Clearing the app data in Android deletes all Kadr settings and the library.
 

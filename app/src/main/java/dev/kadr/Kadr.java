@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.*;
 
 import dev.kadr.iptv.Http;
+import dev.kadr.sources.Web;
 
 import java.util.*;
 import java.util.concurrent.*;
@@ -23,6 +24,10 @@ public final class Kadr extends Application {
     Thumbnails thumbnails;
     Iptv iptv;
     Logos logos;
+    Network network;
+    ProgressReports reports;
+    Downloads downloads;
+    ServerFinder.Factory finders = ServerFinder::new;
     VideoEngine.Factory engines = VlcEngine::new;
     /** Shared by everything that needs protection. */
     Pin pin;
@@ -37,6 +42,10 @@ public final class Kadr extends Application {
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
     LiveRequest live;
+    GuideActivity.GuideView guide;
+    Planner planner;
+    Reminders reminders;
+    private final FrontScreen front = new FrontScreen();
     private final Executor scans = Workers.single();
     private final Executor details = Workers.single();
 
@@ -50,6 +59,7 @@ public final class Kadr extends Application {
         super.onCreate();
         pin = new Pin(new PinStore(this), System::currentTimeMillis);
         Language.migrate(this, settings);
+        registerActivityLifecycleCallbacks(front);
         lock = new AppLock(this);
         registerActivityLifecycleCallbacks(lock);
         registerActivityLifecycleCallbacks(new MiniPlayerHost(this));
@@ -68,7 +78,16 @@ public final class Kadr extends Application {
 
     void open(Executor io) {
         Storage storage = new Storage(this, io);
-        library = new Library(storage);
+        network =
+                new Network(
+                        storage.database(),
+                        new KeystoreSecrets(this),
+                        new Web(),
+                        new VlcShares(this),
+                        Executors.newFixedThreadPool(4),
+                        Executors.newSingleThreadExecutor());
+        reports = new ProgressReports(storage, network::report);
+        library = new Library(reports);
         privacy = new Privacy(this, new KeystoreSecrets(this));
         library.exclude(uri -> privacy.secret(uri));
         // First, so that nothing private is taken in.
@@ -95,6 +114,15 @@ public final class Kadr extends Application {
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor());
+        downloads =
+                new Downloads(
+                        storage.database(),
+                        new Origins(network, iptv),
+                        library,
+                        new DownloadFolder(this, settings),
+                        Executors.newSingleThreadExecutor(),
+                        Executors.newSingleThreadExecutor());
+        plan();
         storage.loadMedia(
                 saved -> {
                     files.load(saved.files(), saved.folders(), saved.ignored());
@@ -103,8 +131,21 @@ public final class Kadr extends Application {
         storage.load(
                 contents -> {
                     playlists.load(contents.playlists());
+                    reports.known(contents.videos());
                     library.load(contents.videos());
                 });
+    }
+
+    /** Also after {@link #iptv} was replaced. */
+    void plan() {
+        planner = new Planner(iptv, new Alarms(this));
+        reminders = new Reminders(this, planner);
+        iptv.onGuide(reminders::guideChanged);
+    }
+
+    /** What the user is looking at, or null while the app is in the background. */
+    Screen front() {
+        return front.current;
     }
 
     /** Removes a video together with everything that was kept about it. */

@@ -17,6 +17,7 @@ import java.util.*;
  */
 final class LiveLayer {
     private static final String ACTION = "live";
+    private static final String SOURCE = "source", KEY = "channel";
     private static final long SHOWN = 5000;
     private final PlayerActivity screen;
     private final PlayerMenus menus;
@@ -29,7 +30,8 @@ final class LiveLayer {
     private final TextView song;
     private final NumberEntry number = new NumberEntry();
     private ChannelPanel panel;
-    private LiveRequest shown;
+    private PictureGuide guide;
+    private LiveRequest shown, failed;
     private long until, asked;
 
     LiveLayer(PlayerActivity screen, PlayerMenus menus, FrameLayout stage, View controls) {
@@ -73,12 +75,46 @@ final class LiveLayer {
         from.startActivity(new Intent(from, PlayerActivity.class).setAction(ACTION));
     }
 
-    /** Plays what was passed to {@link #open}. */
+    /** Opens the player with a channel, also from outside of the app. */
+    static Intent intent(android.content.Context context, long source, String key) {
+        return new Intent(context, PlayerActivity.class)
+                .setAction(ACTION)
+                .putExtra(SOURCE, source)
+                .putExtra(KEY, key);
+    }
+
+    /** Plays what was passed to {@link #open} or {@link #intent}. */
     void start() {
+        String key = screen.getIntent().getStringExtra(KEY);
+        if (key != null) {
+            // A notification must not lead out of the mode for children.
+            if (screen.service.kids.active()) return;
+            find(screen.getIntent().getLongExtra(SOURCE, 0), key);
+            return;
+        }
         LiveRequest request = screen.app().live;
         if (request != null) live().play(request);
         // The system has ended the app meanwhile.
         else if (!live().active()) screen.finish();
+    }
+
+    private void find(long source, String key) {
+        IptvFilter list = IptvFilter.of(IptvKind.CHANNEL).in(source);
+        screen.app()
+                .iptv
+                .read(
+                        catalog -> {
+                            IptvEntry channel = catalog.find(IptvKind.CHANNEL, source, key);
+                            return channel == null
+                                    ? null
+                                    : new LiveRequest(list, catalog.place(list, channel), channel);
+                        },
+                        null,
+                        request -> {
+                            if (screen.service == null) return;
+                            if (request != null) live().play(request);
+                            else if (!live().active()) screen.finish();
+                        });
     }
 
     private LiveTv live() {
@@ -98,7 +134,8 @@ final class LiveLayer {
         long now = SystemClock.elapsedRealtime();
         if (!on) {
             for (View view : new View[] {radio, info.view, digits}) view.setVisibility(View.GONE);
-            back();
+            close();
+            leaveGuide();
             return;
         }
         LiveTv live = live();
@@ -106,6 +143,11 @@ final class LiveLayer {
             shown = live.request();
             announce();
             if (panel != null) panel.playing(shown);
+        }
+        if (live.missing() && !live.channel() && failed != shown) {
+            failed = shown;
+            screen.toast(
+                    shown.programme() == null ? R.string.iptv_gone : R.string.replay_failed);
         }
         if (live.notice())
             screen.toast(
@@ -117,10 +159,10 @@ final class LiveLayer {
         digits.setVisibility(number.text().isEmpty() ? View.GONE : View.VISIBLE);
         boolean controlled = controls.getVisibility() == View.VISIBLE;
         boolean visible = live.channel() && !screen.locked() && (controlled || now < until);
-        info.view.setVisibility(visible && panel == null ? View.VISIBLE : View.GONE);
+        info.view.setVisibility(visible && panel == null && guide == null ? View.VISIBLE : View.GONE);
         info.view.setTranslationY(controlled ? -footer : 0);
         if (visible) info.show(live, screen.service);
-        radio.setVisibility(live.radio() && panel == null ? View.VISIBLE : View.GONE);
+        radio.setVisibility(live.radio() && panel == null && guide == null ? View.VISIBLE : View.GONE);
         if (live.radio()) {
             IptvEntry entry = live.request().entry();
             if (!entry.logo().equals(station.getTag()))
@@ -145,7 +187,7 @@ final class LiveLayer {
     }
 
     boolean browsing() {
-        return panel != null;
+        return panel != null || guide != null;
     }
 
     /**
@@ -153,7 +195,7 @@ final class LiveLayer {
      * @return whether the key has done something
      */
     boolean key(int key, boolean controlled) {
-        if (panel != null) return false;
+        if (browsing()) return false;
         int digit = Keys.digit(key);
         if (digit >= 0) return digit(digit);
         return (!number.text().isEmpty() || !controlled) && arrow(key);
@@ -192,9 +234,9 @@ final class LiveLayer {
 
     /** Shows the channels over the running picture. */
     void browse() {
-        if (panel != null || live().request() == null) return;
+        if (panel != null || guide != null || live().request() == null) return;
         controls.setVisibility(View.GONE);
-        panel = new ChannelPanel(screen, live(), this::back);
+        panel = new ChannelPanel(screen, live(), this::close);
         int most = screen.dp(400);
         int width = Math.min(most, Math.round(stage.getWidth() * .88f));
         stage.addView(
@@ -205,14 +247,28 @@ final class LiveLayer {
         Spoken.pane(panel.view, screen.getString(R.string.iptv_channels_tab));
     }
 
-    /** The same list with what is on this channel. */
-    void programmes() {
-        browse();
-        if (panel != null) panel.programmes();
+    /** Shows the programme guide with the picture in its corner. */
+    void guide() {
+        if (guide != null || !live().active()) return;
+        close();
+        controls.setVisibility(View.GONE);
+        guide = new PictureGuide(screen, stage, live(), this::leaveGuide);
     }
 
-    /** Closes the list; false if there is none. */
+    /** Closes the list or guide; false if there is none. */
     boolean back() {
+        if (guide == null) return close();
+        guide.back();
+        return true;
+    }
+
+    private void leaveGuide() {
+        if (guide != null) guide.close();
+        guide = null;
+        if (!stage.isInTouchMode()) stage.requestFocus();
+    }
+
+    private boolean close() {
         if (panel == null) return false;
         stage.removeView(panel.view);
         panel = null;
@@ -235,8 +291,17 @@ final class LiveLayer {
                     () -> {
                         if (!live.last()) screen.toast(R.string.iptv_last_none);
                     });
+        List<Programme> programmes = live.programmes();
+        if (live.channel() && !programmes.isEmpty()) {
+            Broadcast running = new Broadcast(live.request().entry(), programmes.get(0));
+            if (running.replayable(System.currentTimeMillis()))
+                row.accept(
+                        screen.getString(R.string.replay_start),
+                        () -> live.play(LiveRequest.replay(running, true)));
+        }
         if (live.variants().size() > 1)
             row.accept(screen.getString(R.string.iptv_variants), this::variants);
+        row.accept(screen.getString(R.string.guide_title), this::guide);
         row.accept(screen.getString(R.string.iptv_buffer), this::buffer);
         row.accept(screen.getString(R.string.sleep_timer), menus::timer);
         if (!live.radio())

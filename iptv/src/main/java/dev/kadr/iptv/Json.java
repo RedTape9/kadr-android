@@ -10,7 +10,7 @@ import java.util.*;
  * Reads JSON of servers that do not agree on types: all values become text, so 1, "1" and 1.0 do
  * not have to be told apart. Objects become maps, arrays lists, and null is left out.
  */
-final class Json {
+public final class Json {
     private static final int DEEPEST = 32;
     private static final int MOST_VALUES = 200_000;
     private static final int LONGEST = 1 << 16;
@@ -29,7 +29,7 @@ final class Json {
     }
 
     /** Reads a document that fits into memory: a map, list or text, or null. */
-    static Object read(InputStream in) throws IOException {
+    public static Object read(InputStream in) throws IOException {
         return new Json(in).value(0);
     }
 
@@ -61,33 +61,81 @@ final class Json {
         return skipped;
     }
 
+    interface Fields {
+        /**
+         * @param name of the field, or empty within a list
+         * @param value a map, list or text
+         */
+        void accept(String name, Object value) throws IOException;
+    }
+
+    /**
+     * Streams what is nested in objects, for example the list "data" within "js".
+     *
+     * @param path names of the objects that lead to the wanted list or object
+     * @param beside receives the fields next to the path
+     * @return whether the path exists
+     */
+    static boolean nested(InputStream in, List<String> path, Fields entries, Fields beside)
+            throws IOException {
+        return new Json(in).descend(path, entries, beside);
+    }
+
+    private boolean descend(List<String> path, Fields entries, Fields beside) throws IOException {
+        space();
+        int open = next;
+        if (open != '{' && (open != '[' || !path.isEmpty())) {
+            Object other = value(1);
+            if (other != null) beside.accept("", other);
+            return false;
+        }
+        boolean found = path.isEmpty();
+        advance();
+        while (more(open == '{' ? '}' : ']')) {
+            String name = open == '{' ? key() : "";
+            values = 0;
+            if (!path.isEmpty() && name.equals(path.get(0))) {
+                found |= descend(path.subList(1, path.size()), entries, beside);
+                continue;
+            }
+            Object value = value(1);
+            if (value != null) (path.isEmpty() ? entries : beside).accept(name, value);
+        }
+        return found;
+    }
+
+    /** The object itself, or an empty one if it is something else. */
+    static Map<String, Object> object(Object value) {
+        return value instanceof Map<?, ?> map ? cast(map) : Map.of();
+    }
+
     @SuppressWarnings("unchecked")
     private static Map<String, Object> cast(Map<?, ?> map) {
         return (Map<String, Object>) map;
     }
 
     /** The object of that name, or an empty one. */
-    static Map<String, Object> object(Object parent, String name) {
+    public static Map<String, Object> object(Object parent, String name) {
         return parent instanceof Map<?, ?> map && map.get(name) instanceof Map<?, ?> child
                 ? cast(child)
                 : Map.of();
     }
 
     /** Entries of a list, or values of an object. */
-    static Collection<?> entries(Object value) {
+    public static Collection<?> entries(Object value) {
         if (value instanceof List<?> list) return list;
         return value instanceof Map<?, ?> map ? map.values() : List.of();
     }
 
     /** The first of these values that is a text and not empty, or an empty one. */
-    static String text(Map<String, Object> object, String... names) {
+    public static String text(Map<String, Object> object, String... names) {
         for (String name : names)
             if (object.get(name) instanceof String text && !text.trim().isEmpty()) return text.trim();
         return "";
     }
 
     /** Also accepts fractions; 0 if it is no number. */
-    static long number(Map<String, Object> object, String... names) {
+    public static long number(Map<String, Object> object, String... names) {
         String text = text(object, names);
         try {
             return Long.parseLong(text);
