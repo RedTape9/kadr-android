@@ -2,6 +2,8 @@ package dev.kadr;
 
 import android.app.Application;
 import android.content.Context;
+import android.content.res.AssetManager;
+import android.content.res.Resources;
 import android.os.*;
 
 import dev.kadr.iptv.Http;
@@ -12,6 +14,7 @@ import java.util.concurrent.*;
 import java.util.function.*;
 
 public final class Kadr extends Application {
+    private LocalizedContext localized;
     Library library;
     Playlists playlists;
     Settings settings;
@@ -53,7 +56,19 @@ public final class Kadr extends Application {
 
     protected void attachBaseContext(Context base) {
         settings = new Settings(new PreferenceStore(base));
-        super.attachBaseContext(new LocalizedContext(base, () -> settings));
+        // Android insists on its own context as the base when it delivers a broadcast.
+        super.attachBaseContext(base);
+        localized = new LocalizedContext(base, () -> settings);
+    }
+
+    @Override
+    public Resources getResources() {
+        return localized == null ? super.getResources() : localized.getResources();
+    }
+
+    @Override
+    public AssetManager getAssets() {
+        return getResources().getAssets();
     }
 
     public void onCreate() {
