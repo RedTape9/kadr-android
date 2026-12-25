@@ -161,18 +161,21 @@ final class RecordingStore {
 
     void addRule(Broadcast example, boolean anyChannel, boolean repeats, int before, int after) {
         String title = example.programme().title();
+        String options = new RecordingPlan(before, after, 0, "", "").write();
+        Object[] name = {
+            example.channel().source(),
+            anyChannel ? "" : example.channel().key(),
+            Names.search(title)
+        };
+        // Keeps the id of a known one, which planned recordings refer to.
         db.execSQL(
-                "INSERT OR REPLACE INTO recording_rules (source, key, channel, title, search,"
-                        + " repeats, options) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                new Object[] {
-                    example.channel().source(),
-                    anyChannel ? "" : example.channel().key(),
-                    example.channel().name(),
-                    title,
-                    Names.search(title),
-                    repeats ? 1 : 0,
-                    new RecordingPlan(before, after, 0, "", "").write()
-                });
+                "INSERT OR IGNORE INTO recording_rules (source, key, search, channel, title,"
+                        + " repeats, options) VALUES (?, ?, ?, ?, ?, 0, '')",
+                new Object[] {name[0], name[1], name[2], example.channel().name(), title});
+        db.execSQL(
+                "UPDATE recording_rules SET repeats = ?, options = ? WHERE source = ? AND key = ?"
+                        + " AND search = ?",
+                new Object[] {repeats ? 1 : 0, options, name[0], name[1], name[2]});
     }
 
     /** Also cancels what has been planned for the series. */

@@ -573,7 +573,13 @@ final class Iptv {
         if (variants.isEmpty()) throw new IptvException(Reason.EMPTY);
         IptvPlayable chosen = variants.get(attempt % variants.size());
         if (!chosen.temporary()) return chosen;
-        return chosen.at(sources().open(chosen.source(), null).open(chosen.stream(), task));
+        try {
+            return chosen.at(sources().open(chosen.source(), null).open(chosen.stream(), task));
+        } catch (IptvException known) {
+            throw known;
+        } catch (IOException lost) {
+            throw new IptvException(Reason.UNREACHABLE);
+        }
     }
 
     /** The access to servers a source is set up with. */

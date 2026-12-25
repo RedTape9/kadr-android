@@ -67,7 +67,7 @@ public final class RecordingService extends Service {
         if (intent != null && STOP.equals(intent.getAction()))
             for (Job job : jobs.values()) job.task().cancel();
         loading++;
-        app().iptv.recordings(
+        app().iptv.<List<Recording>>recordings(
                 RecordingStore::running,
                 List.of(),
                 running -> {
