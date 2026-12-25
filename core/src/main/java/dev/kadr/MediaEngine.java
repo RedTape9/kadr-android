@@ -58,6 +58,9 @@ public interface MediaEngine extends Session.Engine {
 
     Set<Capability> capabilities();
 
+    /** Closes the media and its connection. There is no event. */
+    void close();
+
     boolean seekable();
 
     float speed();

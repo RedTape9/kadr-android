@@ -32,6 +32,7 @@ public final class PlayerActivity extends Screen {
     private SkipButton[] skipButtons;
     private boolean locked, bound, started, dragging, restored, pending = true;
     private PlayerMenus menus;
+    CaptionView subtitles;
     PlayerPanel panel;
     private SmallWindow window;
     private KidsLayer kids;
@@ -71,6 +72,8 @@ public final class PlayerActivity extends Screen {
         stage.setBackgroundColor(0xff000000);
         surface = new FrameLayout(this);
         stage.addView(surface);
+        subtitles = new CaptionView(this);
+        stage.addView(subtitles);
         controls = new FrameLayout(this);
         controls.setBackgroundColor(0x55000000);
         safeArea(controls);
@@ -119,11 +122,30 @@ public final class PlayerActivity extends Screen {
     private void startSession() {
         // Starts again as soon as the lock screen is gone.
         if (app().lock.locked()) return;
+        String on = service.session.current();
+        if (!pending && app().iptv.parental.hides(on)) {
+            app().iptv.parental.open(this, on, this::goOn, this::finish);
+            return;
+        }
         service.engine.attach(surface);
+        subtitles.follow(service.captions);
         service.engine.findRenderers(true);
         if (!pending) return;
         pending = false;
+        service.endMulti();
         String uri = getIntent().getDataString();
+        app().iptv.parental.open(this, uri, () -> startSession(uri), this::finish);
+    }
+
+    /** The PIN was entered for what the service has stopped meanwhile. */
+    private void goOn() {
+        if (service == null) return;
+        startForegroundService(new Intent(this, PlaybackService.class));
+        startSession();
+    }
+
+    private void startSession(String uri) {
+        if (service == null) return;
         Session session = service.session;
         boolean resume = restored || resuming();
         if (LiveLayer.wanted(getIntent())) {
@@ -144,7 +166,7 @@ public final class PlayerActivity extends Screen {
             }
         } else if (!resume || session.current() == null) {
             service.live.stop();
-            if (app().library.get(uri) == null) app().library.add(uri, "");
+            if (app().library.get(uri) == null) app().library.visit(java.util.Map.of(uri, ""));
             session.start(queue(uri), uri);
         }
         startForegroundService(new Intent(this, PlaybackService.class));
@@ -154,7 +176,8 @@ public final class PlayerActivity extends Screen {
 
     /** Playlists keep their order; everything else is joined by the rest of its folder. */
     private List<String> queue(String uri) {
-        List<String> given = app().queue;
+        List<String> given = new ArrayList<>(app().queue);
+        given.removeIf(app().iptv.parental::hides);
         if (!app().settings.get(EpisodePreferences.FOLDER)) return given;
         for (String name : app().playlists.names())
             if (app().playlists.items(name).equals(given)) return given;
@@ -192,6 +215,7 @@ public final class PlayerActivity extends Screen {
         started = false;
         handler.removeCallbacks(update);
         if (service != null) {
+            subtitles.follow(null);
             if (service.secret() && !isChangingConfigurations()) {
                 // Nothing private goes on out of sight.
                 service.stopPlayback();
@@ -283,6 +307,7 @@ public final class PlayerActivity extends Screen {
     /** The controls make room for a panel. */
     void panelChanged() {
         controls.setVisibility(panel.open() || locked ? View.GONE : View.VISIBLE);
+        if (!panel.open()) menus.subtitles.closed();
         render();
         hideLater();
     }
@@ -336,6 +361,10 @@ public final class PlayerActivity extends Screen {
     @SuppressWarnings({"deprecation", "MissingSuperCall"})
     public void onBackPressed() {
         if (kept(KidsPreferences.LOCK_BACK)) return;
+        if (subtitles != null && subtitles.moving()) {
+            subtitles.endMoving();
+            return;
+        }
         if (layer != null && layer.back()) return;
         if (panel != null && panel.open()) panel.close();
         else leave();
@@ -561,6 +590,10 @@ public final class PlayerActivity extends Screen {
         play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
         speed.setText(Texts.speed(this, engine.speed()));
+        subtitles.ratio(ratio(engine));
+        // The controls and panels must not lie above the text.
+        subtitles.free(
+                panel.open() ? panel.getChildAt(0) : controls.isShown() && !locked ? footer : null);
         cast.update();
         long length = engine.duration(), time = Math.max(0, engine.position());
         if (!dragging) {
@@ -569,6 +602,12 @@ public final class PlayerActivity extends Screen {
             seek.setEnabled(length > 0 && engine.seekable());
             seek.setProgress(length > 0 ? (int) (time * 10000 / length) : 0);
         }
+    }
+
+    private static float ratio(MediaEngine engine) {
+        for (Track track : engine.tracks(Track.Kind.VIDEO))
+            if (track.height() > 0) return (float) track.width() / track.height();
+        return 0;
     }
 
     public boolean onKeyDown(int key, KeyEvent e) {
@@ -612,9 +651,6 @@ public final class PlayerActivity extends Screen {
 
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == SubtitleMenu.FILE
-                && result == RESULT_OK
-                && data != null
-                && data.getData() != null) menus.subtitles.add(data.getData());
+        if (result == RESULT_OK) menus.subtitles.result(request, data);
     }
 }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">Cronologia</string>
+    <string name="history_show">Mostra cronologia</string>
+    <string name="history_empty">Ancora nessuna visione</string>
+    <string name="history_remove">Rimuovi dalla cronologia</string>
+    <string name="history_clear">Cancella cronologia</string>
+    <string name="history_clear_confirm">Rimuovere tutte le voci? Posizioni e video nella libreria restano.</string>
+    <string name="history_week">Ultimi 7 giorni: %1$s h %2$s min</string>
+    <string name="incognito">Modalità in incognito</string>
+    <string name="incognito_summary">Finché è attiva non vengono salvati cronologia, posizioni, scelte né video appena aperti</string>
+    <string name="incognito_on">Modalità in incognito attiva · Tocca per uscire</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">Applicazione Trakt</string>
+    <string name="trakt_client">ID client</string>
+    <string name="trakt_client_key">Segreto client</string>
+    <string name="trakt_client_missing">Servono entrambi i valori</string>
+    <string name="trakt_key_hint">Crea gratis un’applicazione su Trakt con l’indirizzo di reindirizzamento urn:ietf:wg:oauth:2.0:oob e inserisci qui i suoi due valori. Vengono conservati cifrati su questo dispositivo. Un ID vuoto li rimuove.</string>
+    <string name="trakt_sends">Dopo l’accesso trakt.tv riceve: titolo, anno, stagione ed episodio di film e serie riconosciuti, i loro numeri di catalogo, quando sono stati finiti e fin dove sono stati visti, anche per tutto ciò che è già stato visto qui, e, come in ogni connessione, l’indirizzo IP. Nomi dei file e riprese private non vengono inviati. In incognito non viene inviato nulla.</string>
+    <string name="trakt_account">Account Trakt</string>
+    <string name="trakt_connected">Accesso effettuato</string>
+    <string name="trakt_disconnected">Accesso non effettuato</string>
+    <string name="trakt_sign_out">Uscire da Trakt? La cronologia locale resta.</string>
+    <string name="trakt_code">Apri %1$s, accedi e inserisci il codice qui sopra. Poi questa finestra si chiude da sola.</string>
+    <string name="trakt_open">Apri pagina</string>
+    <string name="trakt_refused">L’accesso è stato rifiutato o ha richiesto troppo tempo</string>
+    <string name="trakt_sync">Sincronizza ora</string>
+    <string name="trakt_sync_summary">Avviene anche a ogni avvio e dopo la visione</string>
+    <string name="trakt_never">Non ancora</string>
+</resources>

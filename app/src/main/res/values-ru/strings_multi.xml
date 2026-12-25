@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="multi_title">Несколько каналов</string>
+    <string name="multi_watch">Смотреть одновременно</string>
+    <string name="multi_more">Смотреть рядом другие каналы</string>
+    <string name="multi_add">Добавить канал</string>
+    <string name="multi_replace">Другой канал</string>
+    <string name="multi_arrange">Сменить расположение</string>
+    <string name="multi_alone">Смотреть отдельно</string>
+    <string name="multi_swap">Поменять местами</string>
+    <string name="multi_swap_hint">Теперь нажмите на картинку для обмена</string>
+    <string name="multi_remove">Убрать</string>
+    <string name="multi_empty">Добавьте каналы, чтобы смотреть их одновременно.</string>
+    <string name="multi_there">Этот канал уже есть</string>
+    <string name="multi_failed">Недоступен. Нажмите, чтобы повторить.</string>
+    <string name="multi_occupied">Источник не допускает больше подключений</string>
+    <string name="multi_heard">со звуком</string>
+    <string name="multi_tired">Устройство едва справляется. С меньшим числом каналов будет плавнее.</string>
+    <string name="multi_sets">Сохранённые наборы</string>
+    <string name="multi_save">Сохранить эти каналы</string>
+    <string name="multi_sets_hint">Удерживайте набор, чтобы удалить его.</string>
+    <string name="multi_saved">Наборы обновлены</string>
+    <string name="multi_delete_confirm">Удалить этот набор?</string>
+    <plurals name="multi_most">
+        <item quantity="one">Это устройство может показать %1$d канал</item>
+        <item quantity="few">Это устройство может показать сразу %1$d канала</item>
+        <item quantity="many">Это устройство может показать сразу %1$d каналов</item>
+        <item quantity="other">Это устройство может показать сразу %1$d канала</item>
+    </plurals>
+</resources>

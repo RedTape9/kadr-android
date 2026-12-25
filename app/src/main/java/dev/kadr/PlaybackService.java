@@ -42,11 +42,13 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     VideoEngine engine;
     Session session;
     PlaybackPreferences preferences;
+    CaptionControl captions;
     Tuning tuning;
     Episodes episodes;
     final KidsMode kids = new KidsMode();
     private AudioRoute route;
     LiveTv live;
+    private MultiPlayer multi;
     MediaOptions options = MediaOptions.DEFAULT;
     /** What the current video was opened with. */
     private MediaOptions opened;
@@ -96,6 +98,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                 translate();
                 if (session == null) return;
                 session.attempts(settings.get(Preferences.RECONNECT));
+                captions.restyle(false);
                 delayFor(audioDevice());
                 boolean reload = tuning.apply() || !options().equals(opened);
                 if (reload) reload();
@@ -166,7 +169,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         media.setCallback(
                 new MediaSession.Callback() {
                     public void onPlay() {
-                        if (session != null && !session.active()) toggle();
+                        if (multi != null ? multi.paused() : session != null && !session.active())
+                            toggle();
                     }
 
                     public void onPause() {
@@ -219,6 +223,9 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                             app().remembered,
                             new EngineTarget(engine),
                             address -> live.name(address));
+            captions =
+                    new CaptionControl(
+                            app(), engine, preferences, address -> live.name(address));
             session =
                     new Session(
                             library,
@@ -226,7 +233,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                                     engine, app().network, library, this, preferences::resumes),
                             this::requestFocus,
                             uri -> opened = options(),
-                            preferences);
+                            captions);
             live = new LiveTv(this, app().iptv, session, shifted, handler, this::changed);
             session.attempts(settings.get(Preferences.RECONNECT));
             session.allowance(kids);
@@ -252,13 +259,46 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         }
     }
 
+    /** Several channels at once instead of what is playing. */
+    MultiPlayer multi() {
+        prepare();
+        if (multi == null) {
+            mini = false;
+            live.stop();
+            session.leave();
+            engine.close();
+            // There is nothing left that it could control.
+            foreground = false;
+            stopForeground(STOP_FOREGROUND_REMOVE);
+            multi = new MultiPlayer(this, app().engines, this::requestFocus, handler);
+        }
+        return multi;
+    }
+
+    void endMulti() {
+        if (multi == null) return;
+        multi.close();
+        multi = null;
+        getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
+    }
+
+    /** A recording needs the connection of whatever is on. */
+    void yieldTo(Recording recording) {
+        if (multi != null) multi.yieldTo(recording);
+        else if (live != null) live.yieldTo(recording);
+    }
+
     private final Runnable tick =
             new Runnable() {
                 public void run() {
                     session.tick(SystemClock.elapsedRealtime());
                     episodes.tick(SystemClock.elapsedRealtime());
                     live.check(SystemClock.elapsedRealtime());
-                    if (engine.playing()) preferences.playing();
+                    if (app().iptv.parental.hides(session.current())) stopPlayback();
+                    if (engine.playing()) {
+                        preferences.playing();
+                        captions.playing();
+                    }
                     if (!state().equals(shown)) changed();
                     if (++ticks % 40 == 0 && engine.playing()) {
                         session.checkpoint();
@@ -295,6 +335,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     }
 
     void toggle() {
+        if (multi != null) {
+            multi.toggle();
+            return;
+        }
         if (idle()) return;
         boolean start = !session.active();
         if (start && live.continueFromArchive()) return;
@@ -310,7 +354,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     }
 
     void pause() {
-        if (session != null) session.pause();
+        if (multi != null) multi.pause();
+        else if (session != null) session.pause();
     }
 
     void step(int direction) {
@@ -327,14 +372,19 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     private void focusChanged(int change) {
         if (session == null) return;
-        session.focus(
+        AudioFocus.Change happened =
                 switch (change) {
                     case AudioManager.AUDIOFOCUS_LOSS -> AudioFocus.Change.LOST;
                     case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> AudioFocus.Change.LOST_BRIEFLY;
                     case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK ->
                             AudioFocus.Change.LOST_CAN_DUCK;
                     default -> AudioFocus.Change.GAINED;
-                });
+                };
+        if (multi != null) {
+            multi.focus(happened);
+            return;
+        }
+        session.focus(happened);
         changed();
     }
 
@@ -396,7 +446,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         if (session.active()) {
             if (!wake.isHeld()) wake.acquire(60 * 60 * 1000L);
         } else if (wake.isHeld()) wake.release();
-        if (!session.needsAudio())
+        if (!session.needsAudio() && multi == null)
             getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         updateState();
         if (foreground) startForeground(ID, notification());
@@ -507,7 +557,9 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         checks.shutdownNow();
         if (network != null) network.stop();
         if (route != null) route.stop();
+        endMulti();
         if (live != null) live.stop();
+        if (captions != null) captions.close();
         if (session != null) session.checkpoint();
         if (engine != null) engine.release();
         if (wake.isHeld()) wake.release();

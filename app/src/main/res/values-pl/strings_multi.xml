@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="multi_title">Kilka kanałów</string>
+    <string name="multi_watch">Oglądaj jednocześnie</string>
+    <string name="multi_more">Oglądaj obok więcej kanałów</string>
+    <string name="multi_add">Dodaj kanał</string>
+    <string name="multi_replace">Inny kanał</string>
+    <string name="multi_arrange">Zmień układ</string>
+    <string name="multi_alone">Oglądaj osobno</string>
+    <string name="multi_swap">Zamień miejscami</string>
+    <string name="multi_swap_hint">Teraz dotknij obrazu do zamiany</string>
+    <string name="multi_remove">Usuń</string>
+    <string name="multi_empty">Dodaj kanały, aby oglądać je jednocześnie.</string>
+    <string name="multi_there">Ten kanał już tu jest</string>
+    <string name="multi_failed">Niedostępny. Dotknij, aby ponowić.</string>
+    <string name="multi_occupied">Źródło nie pozwala na kolejne połączenie</string>
+    <string name="multi_heard">z dźwiękiem</string>
+    <string name="multi_tired">Urządzenie ledwo nadąża. Mniej kanałów może działać płynniej.</string>
+    <string name="multi_sets">Zapisane zestawy</string>
+    <string name="multi_save">Zapisz te kanały</string>
+    <string name="multi_sets_hint">Przytrzymaj zestaw, aby go usunąć.</string>
+    <string name="multi_saved">Zaktualizowano zestawy</string>
+    <string name="multi_delete_confirm">Usunąć ten zestaw?</string>
+    <plurals name="multi_most">
+        <item quantity="one">To urządzenie może pokazać %1$d kanał</item>
+        <item quantity="few">To urządzenie może pokazać naraz %1$d kanały</item>
+        <item quantity="many">To urządzenie może pokazać naraz %1$d kanałów</item>
+        <item quantity="other">To urządzenie może pokazać naraz %1$d kanału</item>
+    </plurals>
+</resources>

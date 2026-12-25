@@ -1,6 +1,5 @@
 package dev.kadr;
 
-import android.app.AlertDialog;
 import android.text.InputType;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -9,13 +8,12 @@ import dev.kadr.iptv.Programme;
 import dev.kadr.iptv.Timeline;
 
 import java.time.ZoneId;
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Plans a recording by channel and time, without the guide. */
 final class ManualRecording {
-    private static final int DAYS = 14, MOST = 60;
+    private static final int DAYS = 14;
     private static final int CLOCK =
             InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME;
     private static final Pattern TIME = Pattern.compile("([01]?\\d|2[0-3])[:. ]?([0-5]\\d)");
@@ -29,37 +27,7 @@ final class ManualRecording {
 
     /** Asks for the channel first. */
     void ask() {
-        Form form = new Form(screen, screen.getString(R.string.record_manual));
-        EditText name = form.field(R.string.record_channel, "", Form.NAME);
-        form.show(
-                R.string.search,
-                () -> {
-                    find(Form.text(name));
-                    return true;
-                });
-    }
-
-    private void find(String name) {
-        IptvFilter filter = IptvFilter.of(IptvKind.CHANNEL).search(name);
-        screen.app()
-                .iptv
-                .read(
-                        catalog -> catalog.page(filter, 0, MOST),
-                        List.<IptvEntry>of(),
-                        found -> {
-                            if (screen.isDestroyed()) return;
-                            if (found.isEmpty()) screen.toast(R.string.search_empty);
-                            else choose(found);
-                        });
-    }
-
-    private void choose(List<IptvEntry> channels) {
-        String[] labels = new String[channels.size()];
-        for (int i = 0; i < labels.length; i++) labels[i] = channels.get(i).name();
-        new AlertDialog.Builder(screen)
-                .setTitle(R.string.record_channel)
-                .setItems(labels, (dialog, index) -> time(channels.get(index)))
-                .show();
+        ChannelChooser.ask(screen, R.string.record_manual, this::time);
     }
 
     private void time(IptvEntry channel) {

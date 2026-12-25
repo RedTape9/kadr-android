@@ -17,6 +17,10 @@ public final class RecordingProvider extends ContentProvider {
                 .build();
     }
 
+    static boolean own(String address) {
+        return address.startsWith("content://") && address.contains(".recordings/");
+    }
+
     private static String authority(Context context) {
         return context.getPackageName() + ".recordings";
     }

@@ -480,4 +480,165 @@ public class ProfilesTest extends Layouts {
         assertEquals(List.of("Tatort TV"), fixture.names(CHANNELS.onlyFavorites()));
         assertEquals(List.of(), fixture.names(CHANNELS.watched()));
     }
+
+    private Recording recorded(String channel, String title, String file) {
+        long start = NOW - HOUR / 2;
+        Programme programme =
+                new Programme("b", start, NOW + HOUR / 2, title, "", "", "", "", "");
+        Appointment what =
+                RecordingPlan.of(programme, 0, 0, 0)
+                        .at(new Broadcast(channel(channel), programme));
+        RecordingStore store = fixture.iptv.recordings();
+        long id = store.create(what, NOW, null);
+        store.addPart(id, file);
+        store.finish(id, null);
+        app.library.add(file, title);
+        parental.load(() -> {});
+        settle();
+        return store.find(id);
+    }
+
+    private List<String> recordings() {
+        List<String> titles = new ArrayList<>();
+        for (Recording each :
+                fixture.<List<Recording>>await(
+                        done ->
+                                fixture.iptv.<List<Recording>>recordings(
+                                        RecordingStore::list, null, done)))
+            titles.add(each.title());
+        Collections.sort(titles);
+        return titles;
+    }
+
+    private List<String> library() {
+        List<String> titles = new ArrayList<>();
+        for (Video each : app.library.list("", false)) titles.add(each.title());
+        Collections.sort(titles);
+        return titles;
+    }
+
+    @Test
+    public void lockedRecordingsAreHiddenEverywhere() {
+        oneLanguageIsEnough();
+        Views.until(app.library::ready);
+        app.pin.set("2468");
+        guide();
+        child();
+        String dark = "content://test/dark", late = "content://test/late", fine = "content://test/fine";
+        recorded("Krimi 2", "Dunkel", dark);
+        recorded("Tatort TV", "Von Hand", late);
+        recorded("Maus", "Lachen", fine);
+        app.playlists.put("Alle", List.of(dark, late, fine));
+        assertEquals(List.of("Dunkel", "Lachen", "Von Hand"), library());
+        lock(channel("Krimi 2"), true);
+        assertEquals(List.of("Lachen", "Von Hand"), library());
+        assertEquals(List.of("Lachen", "Von Hand"), recordings());
+        rules(12, "", false, false);
+        assertEquals("The guide knows that it is from 16", List.of("Lachen"), library());
+        assertEquals(List.of("Lachen"), recordings());
+        assertEquals("Backups are complete", 3, app.library.everything().size());
+        parental.unlock();
+        assertEquals(3, library().size());
+        assertEquals(3, recordings().size());
+        parental.lock();
+        assertTrue("Notifications outlive the PIN", parental.protects(dark));
+        app.queue = List.of(fine, dark);
+        service();
+        PlayerActivity screen = player(dark);
+        assertNull("Not without the PIN", service.session.current());
+        enter("1111");
+        assertNull(service.session.current());
+        enter("2468");
+        assertEquals(dark, service.session.current());
+        assertFalse(screen.isFinishing());
+        parental.lock();
+        pass();
+        assertFalse("Stops when the app is left", service.session.active());
+        service.toggle();
+        pass();
+        assertFalse(service.session.active());
+        app.library.remove(dark);
+        app.library.remove(late);
+        app.library.remove(fine);
+        app.playlists.delete("Alle");
+    }
+
+    private void service() {
+        app.engines =
+                (context, listener) -> {
+                    engine = new FakeVideoEngine(listener);
+                    return engine;
+                };
+        service = Robolectric.setupService(PlaybackService.class);
+        shadowOf(app)
+                .setComponentNameAndServiceForBindService(
+                        new ComponentName(app, PlaybackService.class),
+                        service.onBind(new Intent()));
+    }
+
+    private PlayerActivity player(String uri) {
+        PlayerActivity screen =
+                Robolectric.buildActivity(
+                                PlayerActivity.class,
+                                new Intent().setData(android.net.Uri.parse(uri)))
+                        .setup()
+                        .get();
+        pass();
+        return screen;
+    }
+
+    @Test
+    public void whatWasChosenBeforeTheLockIsRefusedAsWell() {
+        oneLanguageIsEnough();
+        app.pin.set("2468");
+        IptvEntry crime = channel("Tatort TV"), mouse = channel("Maus");
+        play(crime);
+        assertTrue(engine.playing());
+        service.live.play(new LiveRequest(CHANNELS, 0, mouse));
+        pass();
+        child();
+        lock(channel("Tatort TV"), true);
+        assertTrue(service.live.last());
+        pass();
+        assertTrue("The last channel of somebody else", service.live.restricted());
+        assertEquals("Its connection is closed", -1, engine.position());
+        service.live.play(new LiveRequest(CHANNELS, 0, mouse));
+        pass();
+        assertTrue(engine.playing());
+        lock(channel("Maus"), true);
+        pass();
+        assertTrue("While it is on", service.live.restricted());
+    }
+
+    @Test
+    public void lockedRecordingGetsTheOnlyConnection() {
+        oneLanguageIsEnough();
+        app.pin.set("2468");
+        child();
+        lock(channel("Tatort TV"), true);
+        play(channel("Maus"));
+        assertTrue(engine.playing());
+        service.yieldTo(recorded("Tatort TV", "Spät", "content://test/x"));
+        pass();
+        assertTrue(service.live.occupied());
+        assertEquals("Closed", -1, engine.position());
+        app.library.remove("content://test/x");
+    }
+
+    @Test
+    public void limitsCannotBeDeletedWithTheirSource() {
+        oneLanguageIsEnough();
+        app.pin.set("2468");
+        child();
+        boolean[] done = new boolean[1];
+        ProfilesActivity screen = Robolectric.buildActivity(ProfilesActivity.class).setup().get();
+        parental.permit(screen, () -> done[0] = true);
+        assertTrue("Nothing is locked yet", done[0]);
+        lock(channel("Maus"), true);
+        done[0] = false;
+        parental.permit(screen, () -> done[0] = true);
+        assertFalse(done[0]);
+        enter("2468");
+        assertTrue(done[0]);
+    }
 }

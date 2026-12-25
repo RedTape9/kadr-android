@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="multi_title">عدة قنوات</string>
+    <string name="multi_watch">المشاهدة في الوقت نفسه</string>
+    <string name="multi_more">مشاهدة قنوات أخرى بجانبها</string>
+    <string name="multi_add">إضافة قناة</string>
+    <string name="multi_replace">قناة أخرى</string>
+    <string name="multi_arrange">تغيير الترتيب</string>
+    <string name="multi_alone">مشاهدتها وحدها</string>
+    <string name="multi_swap">تبديل المكان</string>
+    <string name="multi_swap_hint">اضغط الآن على الصورة المراد التبديل معها</string>
+    <string name="multi_remove">إزالة</string>
+    <string name="multi_empty">أضف قنوات لمشاهدتها في الوقت نفسه.</string>
+    <string name="multi_there">هذه القناة موجودة بالفعل</string>
+    <string name="multi_failed">غير متاحة. اضغط للمحاولة مجددًا.</string>
+    <string name="multi_occupied">لا يسمح المصدر باتصال آخر</string>
+    <string name="multi_heard">مع الصوت</string>
+    <string name="multi_tired">يكاد الجهاز لا يواكب. قد يكون العرض أسلس بقنوات أقل.</string>
+    <string name="multi_sets">العروض المحفوظة</string>
+    <string name="multi_save">حفظ هذه القنوات</string>
+    <string name="multi_sets_hint">اضغط مطولًا على عرض محفوظ لحذفه.</string>
+    <string name="multi_saved">تم تحديث العروض</string>
+    <string name="multi_delete_confirm">هل تريد حذف هذا العرض؟</string>
+    <plurals name="multi_most">
+        <item quantity="zero">لا يمكن لهذا الجهاز عرض قنوات (%1$d)</item>
+        <item quantity="one">يمكن لهذا الجهاز عرض قناة واحدة (%1$d)</item>
+        <item quantity="two">يمكن لهذا الجهاز عرض قناتين (%1$d) معًا</item>
+        <item quantity="few">يمكن لهذا الجهاز عرض %1$d قنوات معًا</item>
+        <item quantity="many">يمكن لهذا الجهاز عرض %1$d قناة معًا</item>
+        <item quantity="other">يمكن لهذا الجهاز عرض %1$d قناة معًا</item>
+    </plurals>
+</resources>

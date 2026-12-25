@@ -23,11 +23,23 @@ public final class Kadr extends Application {
     Thumbnails thumbnails;
     Iptv iptv;
     Logos logos;
+    WorkPosters workPosters;
+    ServiceKeys keys;
+    Metadata metadata;
+    CaptionDeck captions;
+    SubtitleSearch subtitles;
+    History history;
+    TraktSync trakt;
+    private final Runnable incognito =
+            () -> library.quiet(settings.get(HistoryPreferences.INCOGNITO));
+    WebService web = new HttpWeb();
     Network network;
     ProgressReports reports;
     Downloads downloads;
     ServerFinder.Factory finders = ServerFinder::new;
     VideoEngine.Factory engines = VlcEngine::new;
+    /** How many pictures this device can show at the same time. */
+    ToIntFunction<Context> pictures = DeviceLimit::pictures;
     /** Shared by everything that needs protection. */
     Pin pin;
 
@@ -41,6 +53,7 @@ public final class Kadr extends Application {
     // Keep arbitrarily large queues out of Binder transactions.
     List<String> queue = Collections.emptyList();
     LiveRequest live;
+    List<IptvEntry> multi = List.of();
     GuideActivity.GuideView guide;
     Planner planner;
     Reminders reminders;
@@ -66,6 +79,50 @@ public final class Kadr extends Application {
         registerActivityLifecycleCallbacks(new MiniPlayerHost(this));
         details.execute(() -> LiveBuffer.clean(this));
         open(Executors.newSingleThreadExecutor());
+    }
+
+    private void openMetadata(Storage storage, SecretStore secrets) {
+        keys = new ServiceKeys(secrets, details);
+        MetaStore store = new MetaStore(storage);
+        Recognized recognized = new Recognized(store);
+        Companions companions = new Companions(store);
+        library.listen(recognized);
+        WorkSource source =
+                new Tmdb(request -> web.send(request), () -> keys.get(ServiceKeys.TMDB));
+        metadata = new Metadata(this, recognized, companions, source, Workers.single());
+        workPosters = new WorkPosters(this);
+        subtitles = new SubtitleSearch(this, Workers.single());
+        captions = new CaptionDeck(store);
+        history = new History(store, System::currentTimeMillis, this::title);
+        library.listen(history);
+        trakt = new TraktSync(this, Workers.single());
+        library.listen(trakt);
+        incognito.run();
+        settings.unlisten(incognito);
+        settings.listen(incognito);
+        storage.read(MetaTables::history, List.of(), history::load);
+        // Before the videos, so that everything is known once the library is ready.
+        storage.read(
+                MetaTables::captions,
+                MetaTables.SavedCaptions.NOTHING,
+                saved -> captions.load(saved.files(), saved.choices()));
+        storage.read(MetaTables::sides, Map.of(), companions::load);
+        storage.read(
+                MetaTables::read,
+                new Recognized.Saved(Map.of(), Map.of(), Map.of()),
+                saved -> {
+                    recognized.load(saved);
+                    keys.load(
+                            () -> {
+                                metadata.loaded();
+                                trakt.start();
+                            });
+                });
+    }
+
+    private String title(String uri) {
+        Video video = library.get(uri);
+        return video == null ? "" : video.title();
     }
 
     /** Does slow work with the PIN off the main thread. */
@@ -103,6 +160,8 @@ public final class Kadr extends Application {
         thumbnails = new Thumbnails(this);
         // Before the videos, so that it is complete once the library is ready.
         storage.loadChoices(remembered::load);
+        SecretStore secrets = new KeystoreSecrets(this);
+        openMetadata(storage, secrets);
         seriesMarks = new SeriesMarks(storage);
         storage.loadMarks(seriesMarks::load);
         logos = new Logos(this, new Http(), null);
@@ -111,7 +170,7 @@ public final class Kadr extends Application {
                         this,
                         settings,
                         storage.database(),
-                        new KeystoreSecrets(this),
+                        secrets,
                         new Http(),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor(),
@@ -140,6 +199,8 @@ public final class Kadr extends Application {
 
     /** Also after {@link #iptv} was replaced. */
     void plan() {
+        iptv.parental.changed = this::reconsider;
+        library.conceal(iptv.parental::hides);
         planner = new Planner(iptv, new Alarms(this));
         reminders = new Reminders(this, planner);
         recordings = new Recordings(this, planner);
@@ -148,6 +209,12 @@ public final class Kadr extends Application {
                     reminders.guideChanged();
                     recordings.guideChanged();
                 });
+    }
+
+    /** Something is locked now, or no longer. */
+    private void reconsider() {
+        if (player != null && player.live != null) player.live.reconsider();
+        if (front() instanceof LibraryActivity shown) shown.refresh();
     }
 
     /** What the user is looking at, or null while the app is in the background. */
@@ -160,6 +227,7 @@ public final class Kadr extends Application {
         playlists.forget(uri);
         remembered.forget(uri);
         thumbnails.forget(uri);
+        CaptionFiles.forget(this, uri);
         library.remove(uri);
     }
 }

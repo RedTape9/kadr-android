@@ -25,6 +25,11 @@ record Recording(
         State state,
         String failure,
         List<String> parts) {
+    /** For {@link Parental#hides}. */
+    String name() {
+        return "recording:" + id;
+    }
+
     /** Names are stored. */
     enum State {
         RUNNING,

@@ -4,16 +4,21 @@ import dev.kadr.iptv.AgeRating;
 import dev.kadr.iptv.Programme;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
  * Decides what may be seen right now. The PIN opens everything until the app is left. Used from
- * several threads, but only changed on the main thread.
+ * several threads.
  */
 final class Parental {
     private final Iptv iptv;
     private volatile Profile profile;
     private volatile boolean unlocked;
+    /** Null until it has been read. */
+    private volatile Set<String> concealed;
+    /** Called on the main thread when something else may be seen than before. */
+    Runnable changed = () -> {};
 
     Parental(Iptv iptv) {
         this.iptv = iptv;
@@ -33,7 +38,25 @@ final class Parental {
     }
 
     void lock() {
+        if (!unlocked) return;
         unlocked = false;
+        changed.run();
+    }
+
+    /**
+     * Whether a file in the library, a recording or a download belongs to something locked.
+     *
+     * @param name address or {@link Recording#name}
+     */
+    boolean hides(String name) {
+        return !unlocked && protects(name);
+    }
+
+    /** The same regardless of the PIN, for notifications: they stay when the app is left. */
+    boolean protects(String name) {
+        Set<String> known = concealed;
+        if (name == null) return false;
+        return known == null ? RecordingProvider.own(name) : known.contains(name);
     }
 
     /** Highest age that is allowed at the moment, or 0 for all. */
@@ -67,10 +90,15 @@ final class Parental {
     /** Reads the active profile again. */
     void load(Runnable done) {
         iptv.profiles(
-                Profiles::active,
-                null,
-                found -> {
-                    if (found != null) profile = found;
+                profiles -> {
+                    // Set here, because the next query may need it already.
+                    profile = profiles.active();
+                    concealed = profiles.concealed();
+                    return true;
+                },
+                false,
+                read -> {
+                    changed.run();
                     done.run();
                 });
     }
@@ -128,9 +156,30 @@ final class Parental {
 
     /** Leaving a profile without limits is free, others need the PIN. */
     void choose(Screen screen, Profile next, Runnable done) {
-        Runnable change = () -> activate(next, done);
-        if (profile == null || !profile.restricted() || !screen.app().pin.exists()) change.run();
-        else ask(screen, change);
+        permit(screen, () -> activate(next, done));
+    }
+
+    /** Asks for the PIN if the action could get around the limits of this profile. */
+    void permit(Screen screen, Runnable action) {
+        if (profile == null || !profile.restricted() || !screen.app().pin.exists()) action.run();
+        else ask(screen, action);
+    }
+
+    /**
+     * Asks for the PIN if something is hidden.
+     *
+     * @param refused called if it was not entered
+     */
+    void open(Screen screen, String name, Runnable action, Runnable refused) {
+        if (!hides(name)) action.run();
+        else
+            new PinDialog(screen)
+                    .unlock(
+                            () -> {
+                                unlock();
+                                action.run();
+                            },
+                            refused);
     }
 
     /** Keeps a screen empty until the PIN was entered, if the profile demands it. */
@@ -147,11 +196,11 @@ final class Parental {
                     }
                     new PinDialog(screen)
                             .unlock(
-                            () -> {
-                                unlock();
-                                content.setVisibility(android.view.View.VISIBLE);
-                            },
-                            screen::finish);
+                                    () -> {
+                                        unlock();
+                                        content.setVisibility(android.view.View.VISIBLE);
+                                    },
+                                    screen::finish);
                 });
     }
 }

@@ -31,8 +31,8 @@ final class Recordings implements Planner.Handler {
     private final Map<Long, Progress> progress = new ConcurrentHashMap<>();
     /** Sources of the connected recordings. */
     private final Map<Long, Long> connected = new HashMap<>();
-    /** The source the player is connected to, or 0. */
-    private long watched;
+    /** Sources the player is connected to. */
+    private List<Long> watched = List.of();
 
     Recordings(Kadr app, Planner planner) {
         this.app = app;
@@ -88,18 +88,24 @@ final class Recordings implements Planner.Handler {
 
     private void missed(Appointment appointment, long now) {
         app.iptv.recordings(
-                store ->
-                        !store.done(appointment)
-                                && store.create(appointment, now, IptvException.Reason.TIMEOUT)
-                                        > 0,
-                false,
-                news -> {
-                    if (news)
+                store -> {
+                    if (store.done(appointment)) return null;
+                    long id = store.create(appointment, now, IptvException.Reason.TIMEOUT);
+                    return title(store.concealed(id), appointment.title());
+                },
+                null,
+                title -> {
+                    if (title != null)
                         show(
                                 RESULTS + (int) appointment.id(),
-                                appointment.title(),
+                                title,
                                 app.getString(R.string.record_missed));
                 });
+    }
+
+    /** Notifications must not tell what the active profile is not meant to see. */
+    private String title(boolean concealed, String title) {
+        return concealed ? app.getString(R.string.record_title) : title;
     }
 
     private void begin(Appointment wanted, boolean again, Runnable done) {
@@ -121,11 +127,16 @@ final class Recordings implements Planner.Handler {
             RecordingService.start(app);
         } catch (IllegalStateException forbidden) {
             // Without permission for exact alarms, Android may not let the app start by itself.
-            show(
-                    RESULTS,
-                    app.getString(R.string.record_title),
-                    app.getString(R.string.record_open_app));
+            interrupted();
         }
+    }
+
+    /** Only the user can go on. */
+    void interrupted() {
+        show(
+                RESULTS,
+                app.getString(R.string.record_title),
+                app.getString(R.string.record_open_app));
     }
 
     /** Goes on with what was interrupted by a restart. */
@@ -158,7 +169,8 @@ final class Recordings implements Planner.Handler {
                 store -> {
                     Set<String> conflicts = new LinkedHashSet<>();
                     for (Appointment each : store.planSeries(now))
-                        if (!store.conflicts(each).isEmpty()) conflicts.add(each.title());
+                        if (!store.conflicts(each).isEmpty() && !store.locked(each))
+                            conflicts.add(each.title());
                     return conflicts;
                 },
                 Set.<String>of(),
@@ -221,11 +233,21 @@ final class Recordings implements Planner.Handler {
     }
 
     /** Lists a recording that the player itself has made. */
-    void adopt(String title, String channel, long begun, String file) {
+    void adopt(String title, IptvEntry channel, long begun, String file) {
         long now = System.currentTimeMillis();
-        String options = new RecordingPlan(0, 0, 0, "", "").write();
+        String options = new RecordingPlan(0, 0, 0, "", "", 0).write();
         Appointment made =
-                new Appointment(0, PURPOSE, 0, "", channel, title, begun, now, begun, options);
+                new Appointment(
+                        0,
+                        PURPOSE,
+                        channel.source(),
+                        channel.key(),
+                        channel.name(),
+                        title,
+                        begun,
+                        now,
+                        begun,
+                        options);
         app.iptv.recordings(
                 store -> {
                     long id = store.create(made, begun, null);
@@ -234,7 +256,7 @@ final class Recordings implements Planner.Handler {
                     return true;
                 },
                 false,
-                adopted -> {});
+                adopted -> app.iptv.parental.load(() -> {}));
     }
 
     // The rest is for the service.
@@ -267,7 +289,7 @@ final class Recordings implements Planner.Handler {
         connected.remove(recording);
         int used = Collections.frequency(connected.values(), source);
         if (limit > 0 && used >= limit) return false;
-        if (limit > 0 && used + (watched == source ? 1 : 0) >= limit) {
+        if (limit > 0 && used + Collections.frequency(watched, source) >= limit) {
             Running wanting = tasks.get(recording);
             if (wanting != null) main.post(() -> takeOver(wanting.recording()));
             return false;
@@ -277,25 +299,26 @@ final class Recordings implements Planner.Handler {
     }
 
     private void takeOver(Recording recording) {
-        if (app.player != null && app.player.live != null) app.player.live.yieldTo(recording);
+        if (app.player != null) app.player.yieldTo(recording);
     }
 
     // The rest is for the player.
 
-    /**
-     * Tells which connection the player uses.
-     *
-     * @param entry null if it uses none
-     */
-    synchronized void watching(IptvEntry entry, long source) {
-        watched = entry == null ? 0 : source;
+    /** Tells which connections the player uses: one source for each. */
+    synchronized void watching(List<Long> sources) {
+        watched = sources;
+    }
+
+    /** How many connections of a source recordings need. */
+    int recording(long source) {
+        int needed = 0;
+        for (Running each : tasks.values()) if (each.recording().source() == source) needed++;
+        return needed;
     }
 
     /** Whether recordings need all connections of a source. */
     boolean full(long source, int limit) {
-        int needed = 0;
-        for (Running each : tasks.values()) if (each.recording().source() == source) needed++;
-        return limit > 0 && needed >= limit;
+        return limit > 0 && recording(source) >= limit;
     }
 
     /** Lets a recording look for a connection again, because it can share that of the player. */
@@ -312,10 +335,12 @@ final class Recordings implements Planner.Handler {
         tasks.remove(recording.id());
         progress.remove(recording.id());
         leave(recording.id());
+        boolean concealed = app.iptv.parental.protects(recording.name());
+        app.iptv.parental.load(() -> {});
         if (failure != null)
             show(
                     RESULTS + (int) recording.id(),
-                    recording.title(),
+                    title(concealed, recording.title()),
                     app.getString(
                             R.string.record_failed, IptvTexts.reason(app, failure)));
     }

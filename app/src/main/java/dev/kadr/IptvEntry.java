@@ -22,4 +22,7 @@ record IptvEntry(
         int number,
         boolean radio,
         int catchupDays,
-        boolean locked) {}
+        boolean locked) {
+    /** What stays the same after an update. */
+    record Name(long source, String key) {}
+}

@@ -4,6 +4,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
 import dev.kadr.iptv.LockWords;
+import dev.kadr.iptv.Names;
 
 import java.util.List;
 
@@ -45,6 +46,35 @@ final class ProfileLocks {
                         own(db, kind, which);
                     }
                 });
+    }
+
+    /**
+     * Whether an entry is locked, even if the provider no longer has it.
+     *
+     * @param name as it was known last
+     */
+    static boolean locked(SQLiteDatabase db, IptvKind kind, long source, String key, String name) {
+        String[] which = {"" + source, key};
+        try (Cursor c =
+                db.rawQuery(
+                        "SELECT e.locked FROM "
+                                + kind.table
+                                + " e JOIN iptv_sources s ON s.id = e.source AND s.generation ="
+                                + " e.generation WHERE e.source = ? AND e.key = ?",
+                        which)) {
+            if (c.moveToFirst()) return c.getInt(0) != 0;
+        }
+        try (Cursor c =
+                db.rawQuery(
+                        "SELECT locked FROM iptv_locks WHERE profile = "
+                                + Profiles.ACTIVE
+                                + " AND source = ? AND key = ? AND kind = '"
+                                + kind.name()
+                                + "'",
+                        which)) {
+            if (c.moveToFirst()) return c.getInt(0) != 0;
+        }
+        return new LockWords(new Profiles(db).active().words()).in(Names.search(name));
     }
 
     /** What the user says about an entry counts more than everything else. */

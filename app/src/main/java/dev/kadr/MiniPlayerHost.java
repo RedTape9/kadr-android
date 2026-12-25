@@ -13,7 +13,9 @@ final class MiniPlayerHost implements Application.ActivityLifecycleCallbacks {
     }
 
     private static boolean suits(Activity activity) {
-        return activity instanceof Screen && !(activity instanceof PlayerActivity);
+        return activity instanceof Screen
+                && !(activity instanceof PlayerActivity)
+                && !(activity instanceof MultiActivity);
     }
 
     @Override

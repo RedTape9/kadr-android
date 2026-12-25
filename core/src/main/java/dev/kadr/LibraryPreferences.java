@@ -7,7 +7,9 @@ public final class LibraryPreferences {
     public enum View {
         LIST,
         GRID,
-        FOLDERS
+        FOLDERS,
+        /** Films and series with their posters. */
+        POSTERS
     }
 
     public static final Setting.Choice<View> VIEW =

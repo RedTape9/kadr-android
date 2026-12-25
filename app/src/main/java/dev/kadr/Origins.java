@@ -26,6 +26,14 @@ class Origins {
         return "iptv://movie/" + entry.source() + "/" + entry.key();
     }
 
+    /** The movie a reference stands for, or null. */
+    static IptvEntry.Name movie(String reference) {
+        var parts = MOVIE.matcher(reference);
+        return parts.matches()
+                ? new IptvEntry.Name(Long.parseLong(parts.group(1)), parts.group(2))
+                : null;
+    }
+
     /** Blocks. The result always has a content that may be copied. */
     Location locate(String reference, Task task) throws SourceException {
         SourceAddress video = SourceAddress.parse(reference);
@@ -39,11 +47,11 @@ class Origins {
     }
 
     private Location movie(String reference, Task task) throws SourceException {
-        var parts = MOVIE.matcher(reference);
-        if (!parts.matches()) throw new SourceException(Reason.NOT_FOUND);
+        IptvEntry.Name name = movie(reference);
+        if (name == null) throw new SourceException(Reason.NOT_FOUND);
         IptvPlayable movie;
         try {
-            movie = iptv.movie(Long.parseLong(parts.group(1)), parts.group(2));
+            movie = iptv.movie(name.source(), name.key());
         } catch (Exception failure) {
             throw SourceException.of(failure, task);
         }

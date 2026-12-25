@@ -81,6 +81,7 @@ final class FolderSync {
     void leave(MediaFolder folder) {
         Set<String> videos = app.files.in(folder.uri());
         app.files.leave(folder.uri());
+        app.metadata.left(folder.uri());
         videos.forEach(app::forget);
         documents.release(Uri.parse(folder.uri()));
         changed();
@@ -94,6 +95,7 @@ final class FolderSync {
                     main.post(
                             () -> {
                                 int added = app.files.scanned(scan, app.library);
+                                app.metadata.scanned(scan);
                                 end();
                                 done.accept(scan.folder().available() ? added : -1);
                             });
@@ -102,7 +104,7 @@ final class FolderSync {
 
     private void checkSingleFiles() {
         List<String> uris =
-                app.library.list("", false).stream()
+                app.library.everything().stream()
                         .map(Video::uri)
                         .filter(uri -> local(uri) && app.files.get(uri).folder().isEmpty())
                         .collect(Collectors.toList());
@@ -127,7 +129,9 @@ final class FolderSync {
     private void end() {
         running--;
         changed();
-        if (!running()) examine();
+        if (running()) return;
+        app.metadata.refresh();
+        examine();
     }
 
     private static boolean local(String uri) {
@@ -138,7 +142,7 @@ final class FolderSync {
     private void examine() {
         if (examining) return;
         List<String> next =
-                app.library.list("", false).stream()
+                app.library.everything().stream()
                         .map(Video::uri)
                         .filter(
                                 uri -> {

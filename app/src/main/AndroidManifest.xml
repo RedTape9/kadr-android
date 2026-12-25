@@ -136,6 +136,8 @@
         <activity android:name=".GuideActivity" android:exported="false" android:label="@string/guide_title"/>
         <activity android:name=".TitleActivity" android:exported="false"/>
         <activity android:name=".RemindersActivity" android:exported="false" android:label="@string/remind_title"/>
+        <activity android:name=".MultiActivity" android:exported="false" android:label="@string/multi_title"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>
         <activity android:name=".ProfilesActivity" android:exported="false" android:label="@string/profiles"/>
         <activity android:name=".RecordingsActivity" android:exported="false" android:label="@string/record_title"/>
         <provider android:name=".RecordingProvider" android:authorities="${applicationId}.recordings" android:exported="false"/>
@@ -158,6 +160,8 @@
         <activity android:name=".PrivateActivity" android:exported="false"/>
         <provider android:name=".PrivateProvider" android:authorities="${applicationId}.private" android:exported="false"/>
         <activity android:name=".PlaylistActivity" android:exported="false"/>
+        <activity android:name=".HistoryActivity" android:exported="false"/>
+        <activity android:name=".WorkActivity" android:exported="false"/>
         <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
     </application>
 </manifest>

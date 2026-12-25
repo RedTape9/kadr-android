@@ -395,6 +395,7 @@ public final class LiveActivity extends Screen {
             getString(R.string.remind_title),
             getString(R.string.record_title),
             getString(R.string.profiles),
+            getString(R.string.multi_title),
             getString(R.string.settings)
         };
         new android.app.AlertDialog.Builder(this)
@@ -425,6 +426,7 @@ public final class LiveActivity extends Screen {
                                         startActivity(new Intent(this, RecordingsActivity.class));
                                 case 6 ->
                                         startActivity(new Intent(this, ProfilesActivity.class));
+                                case 7 -> MultiActivity.open(this, List.of());
                                 default ->
                                         startActivity(new Intent(this, SettingsActivity.class));
                             }

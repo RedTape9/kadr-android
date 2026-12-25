@@ -38,14 +38,15 @@ final class Schedule {
 
     /** Whether nobody should be told about it now. */
     boolean locked(Appointment appointment) {
-        try (Cursor c =
-                db.rawQuery(
-                        "SELECT 1 FROM iptv_channels c JOIN iptv_sources s ON s.id = c.source AND"
-                                + " s.generation = c.generation WHERE c.locked = 1 AND c.source = ?"
-                                + " AND c.key = ?",
-                        new String[] {"" + appointment.source(), appointment.key()})) {
-            return visible.length() > 0 && c.moveToFirst();
-        }
+        if (visible.isEmpty()) return false;
+        int allowed = new Profiles(db).active().age();
+        return allowed > 0 && RecordingPlan.read(appointment.options()).age() > allowed
+                || ProfileLocks.locked(
+                        db,
+                        IptvKind.CHANNEL,
+                        appointment.source(),
+                        appointment.key(),
+                        appointment.channel());
     }
 
     /** Replaces another one of the same purpose for the same programme. */
@@ -72,7 +73,12 @@ final class Schedule {
 
     /** What is still to come, the next one first. */
     List<Appointment> list(Appointment.Purpose purpose) {
-        return find(" AND purpose = ?" + visible + " ORDER BY start", purpose.name());
+        List<Appointment> found =
+                find(" AND purpose = ?" + visible + " ORDER BY start", purpose.name());
+        int allowed = visible.isEmpty() ? 0 : new Profiles(db).active().age();
+        if (allowed > 0)
+            found.removeIf(each -> RecordingPlan.read(each.options()).age() > allowed);
+        return found;
     }
 
     Appointment find(Appointment.Purpose purpose, Broadcast broadcast) {

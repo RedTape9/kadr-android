@@ -170,7 +170,10 @@ final class LiveTv {
         handler.removeCallbacks(resolve);
         programmes = List.of();
         direct();
-        if (session.current() != null) session.pause();
+        if (session.current() != null) {
+            session.pause();
+            engine.close();
+        }
         changed.run();
     }
 
@@ -183,6 +186,30 @@ final class LiveTv {
 
     private void resolve() {
         LiveRequest wanted = request;
+        // It may have been chosen before it was locked, or by another profile.
+        iptv.locked(
+                wanted.entry(),
+                locked -> {
+                    if (wanted != request || restricted) return;
+                    if (locked) restrict();
+                    else resolve(wanted);
+                });
+    }
+
+    /** Another profile is active, or the PIN counts no longer. */
+    void reconsider() {
+        if (!active() || restricted) return;
+        LiveRequest on = request;
+        iptv.locked(
+                on.entry(),
+                locked -> {
+                    boolean refused = locked || on.programme() != null && iptv.parental.refuses(on.programme());
+                    if (on == request && !restricted && refused) restrict();
+                });
+        loadProgrammes();
+    }
+
+    private void resolve(LiveRequest wanted) {
         if (wanted.programme() != null)
             iptv.replays(
                     wanted.entry(),
@@ -243,6 +270,7 @@ final class LiveTv {
             open(Math.max(0, from));
         } else if (wanted.live() || wanted.fresh() || !iptv.settings.get(Preferences.RESUME)) open(0);
         else resume(wanted);
+        if (iptv.settings.get(HistoryPreferences.INCOGNITO)) return;
         iptv.lists(
                 lists -> {
                     lists.watched(wanted.entry(), System.currentTimeMillis());
@@ -294,7 +322,7 @@ final class LiveTv {
         String address = Protocols.relayed(chosen.stream().address(), chosen.options().udpxy());
         if (Protocols.multicast(address)) multicast.acquire();
         else if (multicast.isHeld()) multicast.release();
-        options = options(chosen);
+        options = options(iptv.settings, chosen, limit());
         if (!connect(chosen, address)) return;
         timeshift.show(request.programme() == null ? null : window(address));
         timeshift.startAt(address, position);
@@ -313,29 +341,37 @@ final class LiveTv {
         IptvEntry entry = request.entry();
         Recording same = channel() ? app.recordings.of(entry) : null;
         boolean full = app.recordings.full(chosen.source(), chosen.connections());
-        if (full && same == null) {
-            occupied = true;
-            direct();
-            session.pause();
-            changed.run();
-            return false;
-        }
         occupied = false;
         boolean always = iptv.settings.get(LiveShift.MODE) == LiveShift.Mode.ALWAYS;
         // One connection for both, if there is no second one.
         boolean needed = same != null && (full || shift.on());
-        if (channel() && !unbuffered && (needed || always && !archived())) {
+        boolean shared = false;
+        if (channel() && !unbuffered && (needed || always && !full && !archived())) {
             if (needed) app.recordings.reconnect(same.id());
-            buffer(chosen, address, needed);
-        } else direct();
-        app.recordings.watching(entry, chosen.source());
+            shared = buffer(chosen, address, needed);
+        }
+        if (!shared) direct();
+        if (full && !shared) {
+            giveWay();
+            return false;
+        }
+        app.recordings.watching(List.of(chosen.source()));
         return true;
+    }
+
+    /** Recordings need every connection. */
+    private void giveWay() {
+        occupied = true;
+        direct();
+        session.pause();
+        engine.close();
+        changed.run();
     }
 
     private void direct() {
         shift.end();
         timeshift.relay(null, null);
-        app.recordings.watching(null, 0);
+        app.recordings.watching(List.of());
     }
 
     /**
@@ -479,7 +515,10 @@ final class LiveTv {
                 catalog -> catalog.find(IptvKind.CHANNEL, recording.source(), recording.key()),
                 null,
                 found -> {
-                    if (found != null && active()) play(ScreenHost.live(found));
+                    if (!active()) return;
+                    if (found != null) play(ScreenHost.live(found));
+                    // Locked, but still wanted by whoever has planned it.
+                    else giveWay();
                 });
     }
 
@@ -499,6 +538,7 @@ final class LiveTv {
     /** Remembers how far a film or programme has been watched. */
     private void save() {
         if (!opened || !active() || channel()) return;
+        if (iptv.settings.get(HistoryPreferences.INCOGNITO)) return;
         long duration = engine.duration();
         long position = session.ended() ? duration : reached;
         if (duration <= 0) return;
@@ -518,18 +558,23 @@ final class LiveTv {
                 done -> {});
     }
 
-    private MediaOptions options(IptvPlayable chosen) {
+    /**
+     * What the engine needs to know to play a stream.
+     *
+     * @param limit most lines of the picture, or 0
+     */
+    static MediaOptions options(Settings settings, IptvPlayable chosen, int limit) {
         Map<String, String> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         headers.putAll(chosen.stream().headers());
         int buffer = chosen.options().buffer();
         if (buffer == 0) buffer = number(chosen.stream().options().get("network-caching"));
-        if (buffer == 0) buffer = iptv.settings.get(IptvPreferences.BUFFER);
+        if (buffer == 0) buffer = settings.get(IptvPreferences.BUFFER);
         return MediaOptions.DEFAULT
                 .withUserAgent(headers.get("User-Agent"))
                 .withReferer(headers.get("Referer"))
                 .withNetworkBuffer(buffer)
                 .withProxy(chosen.options().proxy())
-                .withMaxHeight(limit());
+                .withMaxHeight(limit);
     }
 
     private static int number(String text) {
@@ -594,7 +639,7 @@ final class LiveTv {
     void recorded(String file) {
         if (file == null || recorded == null) return;
         String title = programmes.isEmpty() ? recorded.title() : programmes.get(0).title();
-        app.recordings.adopt(title, recorded.entry().name(), recordedSince, file);
+        app.recordings.adopt(title, recorded.entry(), recordedSince, file);
         recorded = null;
     }
 

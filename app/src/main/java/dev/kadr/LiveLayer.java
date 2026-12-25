@@ -337,6 +337,13 @@ final class LiveLayer {
         if (live.channel()) RecordingActions.menu(screen, live, row);
         if (live.variants().size() > 1)
             row.accept(screen.getString(R.string.iptv_variants), this::variants);
+        if (live.channel() && !live.restricted())
+            row.accept(
+                    screen.getString(R.string.multi_more),
+                    () -> {
+                        MultiActivity.open(screen, List.of(live.request().entry()));
+                        screen.finish();
+                    });
         row.accept(screen.getString(R.string.guide_title), this::guide);
         row.accept(screen.getString(R.string.iptv_buffer), this::buffer);
         row.accept(screen.getString(R.string.sleep_timer), menus::timer);

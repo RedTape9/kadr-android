@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">Geçmiş</string>
+    <string name="history_show">Geçmişi göster</string>
+    <string name="history_empty">Henüz bir şey izlenmedi</string>
+    <string name="history_remove">Geçmişten kaldır</string>
+    <string name="history_clear">Geçmişi temizle</string>
+    <string name="history_clear_confirm">Tüm girdiler kaldırılsın mı? Konumlar ve kitaplıktaki videolar korunur.</string>
+    <string name="history_week">Son 7 gün: %1$s sa %2$s dk</string>
+    <string name="incognito">Gizli mod</string>
+    <string name="incognito_summary">Açıkken geçmiş, konumlar, seçimler ve yeni açılan videolar kaydedilmez</string>
+    <string name="incognito_on">Gizli mod açık · Bitirmek için dokunun</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">Trakt uygulaması</string>
+    <string name="trakt_client">İstemci kimliği</string>
+    <string name="trakt_client_key">İstemci anahtarı</string>
+    <string name="trakt_client_missing">Her iki değer de gerekli</string>
+    <string name="trakt_key_hint">Trakt üzerinde urn:ietf:wg:oauth:2.0:oob yönlendirme adresiyle ücretsiz bir uygulama oluşturun ve iki değerini buraya girin. Bu cihazda şifreli saklanır. Boş kimlik bunları siler.</string>
+    <string name="trakt_sends">Oturum açıldıktan sonra trakt.tv şunları alır: tanınan film ve dizilerin başlığı, yılı, sezonu ve bölümü, katalog numaraları, ne zaman bitirildikleri ve nereye kadar izlendikleri (burada daha önce izlenenler dahil) ve her bağlantıda olduğu gibi IP adresi. Dosya adları ve özel kayıtlar gönderilmez. Gizli modda hiçbir şey gönderilmez.</string>
+    <string name="trakt_account">Trakt hesabı</string>
+    <string name="trakt_connected">Oturum açıldı</string>
+    <string name="trakt_disconnected">Oturum açılmadı</string>
+    <string name="trakt_sign_out">Trakt oturumu kapatılsın mı? Yerel geçmiş korunur.</string>
+    <string name="trakt_code">%1$s adresini açın, oturum açın ve yukarıdaki kodu girin. Ardından bu pencere kendiliğinden kapanır.</string>
+    <string name="trakt_open">Sayfayı aç</string>
+    <string name="trakt_refused">Oturum açma reddedildi veya çok uzun sürdü</string>
+    <string name="trakt_sync">Şimdi eşitle</string>
+    <string name="trakt_sync_summary">Her başlangıçta ve izledikten sonra da yapılır</string>
+    <string name="trakt_never">Henüz değil</string>
+</resources>

@@ -78,6 +78,7 @@ final class IptvArchive {
         open.put("guides", guides);
         open.put("lists", lists);
         open.put("profiles", profiles.save());
+        open.put("multi", multi());
         secrets.put("sources", logins);
         secrets.put("guides", guideLogins);
         return new Content(open, logins.isEmpty() && guideLogins.isEmpty() ? null : secrets);
@@ -202,7 +203,43 @@ final class IptvArchive {
         return fresh;
     }
 
+    private List<Object> multi() {
+        List<Object> result = new ArrayList<>();
+        for (MultiSet set : new MultiSet.Store(db, new IptvCatalog(db)).list()) {
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("name", set.name());
+            entry.put("large", set.large());
+            entry.put(
+                    "items",
+                    rows(
+                            "SELECT source, 'CHANNEL' AS kind, key FROM multi_items WHERE multi = ?"
+                                    + " ORDER BY position",
+                            set.id()));
+            result.add(entry);
+        }
+        return result;
+    }
+
+    private void multi(Map<?, ?> saved, Map<Long, Long> ids) {
+        String name = text(saved.get("name"));
+        if (name.isEmpty()) return;
+        db.execSQL(
+                "INSERT OR IGNORE INTO multi_sets (name, large) VALUES (?, ?)",
+                new Object[] {name, Json.flag(saved.get("large")) ? 1 : 0});
+        int position = 0;
+        for (Object each : Json.list(saved.get("items"))) {
+            Long source = ids.get(Json.number(Json.map(each).get("source")));
+            Object[] entry = source == null ? null : entry(source, Json.map(each));
+            if (entry != null && position < MultiLimit.MOST)
+                db.execSQL(
+                        "INSERT OR IGNORE INTO multi_items (multi, position, source, key)"
+                                + " SELECT id, ?, ?, ? FROM multi_sets WHERE name = ?",
+                        new Object[] {position++, entry[0], entry[2], name});
+        }
+    }
+
     private void clear() {
+        db.execSQL("DELETE FROM multi_sets");
         IptvLists lists = new IptvLists(db);
         for (IptvList list : lists.list()) lists.delete(list.id());
         for (IptvSourceInfo source : sources.list()) sources.remove(source.id());
@@ -248,6 +285,7 @@ final class IptvArchive {
                 watchlist(source, Json.map(row));
         }
         for (Object each : Json.list(open.get("lists"))) list(Json.map(each), ids);
+        for (Object each : Json.list(open.get("multi"))) multi(Json.map(each), ids);
         new ProfileArchive(db).restore(Json.list(open.get("profiles")), ids);
         return fresh;
     }

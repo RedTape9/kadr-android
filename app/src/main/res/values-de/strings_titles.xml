@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_posters">Filme und Serien</string>
+    <plurals name="episodes">
+        <item quantity="one">%1$d Folge</item>
+        <item quantity="other">%1$d Folgen</item>
+    </plurals>
+    <string name="season">Staffel %1$d</string>
+    <string name="season_specials">Extras</string>
+    <string name="episode">Folge %1$s</string>
+    <string name="title_cast">Mit: %1$s</string>
+    <string name="title_trailer">Trailer ansehen</string>
+    <string name="title_continue">Weiter ab %1$s</string>
+    <string name="title_from_tmdb">Angaben: TMDB</string>
+    <string name="title_from_file">Angaben von Hand oder aus einer Datei neben dem Video</string>
+    <string name="title_correct">Zuordnung ändern</string>
+    <string name="title_reset">Neu erkennen</string>
+    <string name="title_name">Titel</string>
+    <string name="title_name_missing">Titel eingeben</string>
+    <string name="title_year">Jahr (optional)</string>
+    <string name="title_type">Art</string>
+    <string name="title_movie">Film</string>
+    <string name="title_series">Serie</string>
+    <string name="title_season">Staffel (nur Serien)</string>
+    <string name="title_episode">Folge (nur Serien)</string>
+    <string name="title_correct_hint">Der Titel wird bei TMDB gesucht. Die Auswahl gilt auch für weitere Dateien gleichen Namens und bleibt erhalten.</string>
+    <string name="title_correct_offline">TMDB ist nicht eingerichtet, daher gilt nur der hier eingegebene Titel. Poster und Beschreibungen brauchen einen Schlüssel unter Einstellungen → Online-Dienste.</string>
+    <string name="title_plain">Nur den Namen „%1$s“ verwenden</string>
+</resources>

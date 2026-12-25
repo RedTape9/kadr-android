@@ -63,10 +63,19 @@ public final class RecordingService extends Service {
     }
 
     public int onStartCommand(Intent intent, int flags, int startId) {
-        startForeground(ID, notification());
+        try {
+            startForeground(ID, notification());
+        } catch (IllegalStateException forbidden) {
+            // Android 12 and later, if it has started the service again by itself.
+            app().recordings.interrupted();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         if (intent != null && STOP.equals(intent.getAction()))
             for (Job job : jobs.values()) job.task().cancel();
         loading++;
+        // The notification depends on what is locked.
+        app().iptv.parental.load(() -> {});
         app().iptv.<List<Recording>>recordings(
                 RecordingStore::running,
                 List.of(),
@@ -163,12 +172,13 @@ public final class RecordingService extends Service {
     private Notification notification() {
         List<String> lines = new ArrayList<>();
         for (Job job : jobs.values())
-            lines.add(
-                    getString(
-                            R.string.record_until,
-                            job.recording().title(),
-                            job.recording().channel(),
-                            Texts.clock(this, job.recording().until())));
+            if (!app().iptv.parental.protects(job.recording().name()))
+                lines.add(
+                        getString(
+                                R.string.record_until,
+                                job.recording().title(),
+                                job.recording().channel(),
+                                Texts.clock(this, job.recording().until())));
         Notification.Builder builder =
                 new Notification.Builder(this, CHANNEL)
                         .setSmallIcon(R.drawable.ic_record)

@@ -116,6 +116,13 @@ final class EntryMenus {
     void many(List<IptvEntry> entries, IptvFilter filter, Runnable done) {
         boolean channels = filter.kind() == IptvKind.CHANNEL;
         Menu menu = new Menu();
+        menu.row(
+                channels && entries.size() > 1 && entries.size() <= MultiLimit.MOST,
+                R.string.multi_watch,
+                () -> {
+                    MultiActivity.open(screen, entries);
+                    done.run();
+                });
         menu.row(true, R.string.favorite_add, () -> all(entries, done, (c, e) -> c.favorite(e, true)));
         menu.row(
                 true,

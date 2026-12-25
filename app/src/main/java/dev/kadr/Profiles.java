@@ -46,6 +46,30 @@ final class Profiles {
         return result;
     }
 
+    /**
+     * What else belongs to locked entries: names of recordings, and sources and files of
+     * downloads and recordings.
+     */
+    Set<String> concealed() {
+        Set<String> result = new HashSet<>();
+        RecordingStore recordings = new RecordingStore(db);
+        for (Recording each : recordings.list())
+            if (recordings.locked(each)) {
+                result.add(each.name());
+                result.addAll(each.parts());
+            }
+        for (Download each : new DownloadQueue(db).list()) {
+            IptvEntry.Name movie = Origins.movie(each.source());
+            if (movie == null
+                    || !ProfileLocks.locked(
+                            db, IptvKind.MOVIE, movie.source(), movie.key(), each.title()))
+                continue;
+            result.add(each.source());
+            if (!each.file().isEmpty()) result.add(each.file());
+        }
+        return result;
+    }
+
     long create(String name) {
         try (var insert = db.compileStatement("INSERT INTO iptv_profiles (name) VALUES (?)")) {
             insert.bindString(1, name);

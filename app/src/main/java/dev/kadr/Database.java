@@ -72,12 +72,11 @@ final class Database extends SQLiteOpenHelper {
             case 5 -> SeriesTable.create(db);
             case 6 -> TvSchema.create(db);
             case 7 -> NetworkTables.create(db);
-            case 8 -> {
-                // Taken by the metadata tables, which are developed separately.
-            }
+            case 8 -> MetaTables.create(db);
             case 9 -> {
                 RecordingSchema.create(db);
                 ProfileSchema.create(db);
+                MultiSet.create(db);
             }
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }

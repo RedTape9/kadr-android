@@ -606,8 +606,33 @@ final class Iptv {
         return http.through(playable.options().proxy());
     }
 
+    /** Whether the active profile must not see an entry, whatever was known about it before. */
+    void locked(IptvEntry entry, Consumer<Boolean> result) {
+        query(
+                () ->
+                        parental.concealing()
+                                && ProfileLocks.locked(
+                                        db(),
+                                        entry.kind(),
+                                        entry.source(),
+                                        entry.key(),
+                                        entry.name()),
+                true,
+                result);
+    }
+
     <T> void profiles(Function<Profiles, T> query, T fallback, Consumer<T> result) {
         query(() -> query.apply(new Profiles(db())), fallback, result);
+    }
+
+    <T> void multiSets(Function<MultiSet.Store, T> query, T fallback, Consumer<T> result) {
+        query(
+                () ->
+                        query.apply(
+                                new MultiSet.Store(
+                                        db(), new IptvCatalog(db(), parental.concealing()))),
+                fallback,
+                result);
     }
 
     private IptvGuides visibleGuides() {

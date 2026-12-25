@@ -10,11 +10,12 @@ import java.util.*;
 /** Stores recordings and series, and finds what to record next. Every method blocks. */
 final class RecordingStore {
     private static final long MINUTE = 60_000, DAY = 24 * 60 * MINUTE;
+    private static final long MUCH = 20 * MINUTE;
     private static final int MOST = 500;
     private final SQLiteDatabase db;
     private final Schedule schedule;
 
-    private final String visible;
+    private final boolean concealing;
 
     /** Sees everything. */
     RecordingStore(SQLiteDatabase db) {
@@ -22,17 +23,57 @@ final class RecordingStore {
     }
 
     /**
-     * @param concealing whether {@link #list} leaves out locked channels
+     * @param concealing whether lists leave out what the active profile must not see
      */
     RecordingStore(SQLiteDatabase db, boolean concealing) {
         this.db = db;
-        visible = concealing ? " WHERE 1" + String.format(Schedule.OPEN, "recordings") : "";
+        this.concealing = concealing;
         schedule = new Schedule(db);
     }
 
     /** Newest first. */
     List<Recording> list() {
-        return find(visible + " ORDER BY start DESC, id DESC");
+        List<Recording> all = find(" ORDER BY start DESC, id DESC");
+        if (concealing) all.removeIf(this::locked);
+        return all;
+    }
+
+    /** The same for one that was just created. */
+    boolean concealed(long recording) {
+        Recording found = find(recording);
+        return found != null && locked(found);
+    }
+
+    /** The same for one that is planned. */
+    boolean locked(Appointment planned) {
+        return new Schedule(db, concealing).locked(planned);
+    }
+
+    /** Whether the active profile must not see it. */
+    boolean locked(Recording recording) {
+        int allowed = new Profiles(db).active().age();
+        return allowed > 0 && recording.plan().age() > allowed
+                || ProfileLocks.locked(
+                        db,
+                        IptvKind.CHANNEL,
+                        recording.source(),
+                        recording.key(),
+                        recording.channel());
+    }
+
+    /** The highest age among the programmes that take up much of the time, or 0. */
+    private int age(Appointment what, RecordingPlan plan) {
+        IptvEntry channel =
+                new IptvCatalog(db).find(IptvKind.CHANNEL, what.source(), what.key());
+        long from = what.start() - plan.before() * MINUTE, to = RecordingPlan.until(what);
+        int age = plan.age();
+        if (channel != null)
+            for (Programme each : new IptvGuides(db).programmes(channel, from, to)) {
+                long shared = Math.min(to, each.stop()) - Math.max(from, each.start());
+                long much = Math.min(MUCH, (each.stop() - each.start()) / 2);
+                if (shared > much) age = Math.max(age, AgeRating.of(each.rating()));
+            }
+        return age;
     }
 
     List<Recording> running() {
@@ -101,7 +142,7 @@ final class RecordingStore {
             insert.bindLong(6, what.stop());
             insert.bindLong(7, now);
             insert.bindLong(8, RecordingPlan.until(what));
-            insert.bindString(9, what.options());
+            insert.bindString(9, plan.withAge(age(what, plan)).write());
             insert.bindString(10, plan.repeat());
             insert.bindString(
                     11, (failure == null ? Recording.State.RUNNING : Recording.State.FAILED).name());
@@ -167,12 +208,21 @@ final class RecordingStore {
                                 c.getInt(5) != 0,
                                 RecordingPlan.read(c.getString(6))));
         }
+        if (concealing)
+            result.removeIf(
+                    rule ->
+                            ProfileLocks.locked(
+                                    db,
+                                    IptvKind.CHANNEL,
+                                    rule.source(),
+                                    rule.key(),
+                                    rule.channel()));
         return result;
     }
 
     void addRule(Broadcast example, boolean anyChannel, boolean repeats, int before, int after) {
         String title = example.programme().title();
-        String options = new RecordingPlan(before, after, 0, "", "").write();
+        String options = new RecordingPlan(before, after, 0, "", "", 0).write();
         Object[] name = {
             example.channel().source(),
             anyChannel ? "" : example.channel().key(),
@@ -199,7 +249,7 @@ final class RecordingStore {
     /** Plans the coming episodes of all series and returns those that are new. */
     List<Appointment> planSeries(long now) {
         List<Appointment> result = new ArrayList<>();
-        for (Recording.Rule rule : rules())
+        for (Recording.Rule rule : new RecordingStore(db).rules())
             for (IptvGuides.Hit hit : hits(rule, now)) {
                 Appointment wanted = wanted(rule, hit);
                 if (known(wanted, rule.repeats())) continue;
