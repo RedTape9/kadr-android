@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="keys">Touches et télécommande</string>
+    <string name="keys">Touches</string>
     <string name="keys_help">Raccourcis</string>
     <string name="keys_help_summary">Aperçu pour clavier, télécommande, manette et souris</string>
     <string name="keys_reset">Réinitialiser toutes les touches</string>

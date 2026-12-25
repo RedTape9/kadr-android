@@ -29,7 +29,7 @@ Geprüft wurde die mitgelieferte `libvlc.so` (arm64) auf Zeichenketten. Das zeig
 | Dolby Vision, Profile 8 und 7 | Wiedergabe der HDR10- oder HLG-Grundschicht. Die Dolby-Daten werden vermutlich nicht genutzt. | ungeprüft |
 | Dolby Vision, Profil 5 | Ohne Dolby-Decoder sind falsche Farben (grün, violett) wahrscheinlich. | ungeprüft |
 
-**Was das Gerät meldet**, steht im Player unter „Mehr“ → „Medieninfo“: die HDR-Formate des Bildschirms (`Display.HdrCapabilities`) und die der Hardware-Decoder (`MediaCodecList`). Bei Dateien nennt die Medieninfo außerdem Farbraum und Kennlinie des Videos.
+**Was das Gerät meldet**, steht im Player unter „Mehr“ → „Medieninfo“: die HDR-Formate des Bildschirms (`Display.HdrCapabilities`) und die der Hardware-Decoder (`MediaCodecList`, Profile von HEVC, VP9 und AV1). Für HLG gibt es kein eigenes Decoderprofil; dass es in der zweiten Zeile fehlt, bedeutet daher nichts. Bei Dateien nennt die Medieninfo außerdem Farbraum und Kennlinie des Videos.
 
 ## Prüfen am Gerät
 
@@ -56,6 +56,6 @@ Einstellungen → Wiedergabe → „Bildwiederholrate anpassen“, ab Werk an.
 
 | Auswahl | Verhalten |
 | --- | --- |
-| Hardware, bei Fehlern Software | LibVLC versucht zuerst MediaCodec. Meldet es ein unlesbares Format oder kommt trotz laufender Wiedergabe 8 Sekunden lang kein einziges Bild, öffnet Kadr das Video einmal neu mit Software, an derselben Stelle. Das gilt nur für dieses Video. |
+| Hardware, bei Fehlern Software | LibVLC versucht zuerst MediaCodec. Meldet es ein unlesbares Format oder kommt trotz laufender Wiedergabe 8 Sekunden lang kein einziges Bild, öffnet Kadr das Video einmal neu mit Software, an derselben Stelle. Das gilt nur für dieses Video. Steht die Wiedergabe still oder reißt die Verbindung ab, ist nicht der Decoder schuld: Dann verbindet Kadr nur neu und behält den Decoder bei. |
 | Nur Hardware | Kein Ausweichen; ein Fehler wird angezeigt. |
 | Software | Nie MediaCodec. |

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="keys">Tasten und Fernbedienung</string>
+    <string name="keys">Tastenbelegung</string>
     <string name="keys_help">Tastenkürzel</string>
     <string name="keys_help_summary">Übersicht für Tastatur, Fernbedienung, Gamepad und Maus</string>
     <string name="keys_reset">Alle Tasten zurücksetzen</string>

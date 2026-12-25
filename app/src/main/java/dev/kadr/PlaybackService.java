@@ -442,7 +442,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                             () -> {
                                 session.diagnosed(uri, cause);
                                 // What has run before was lost on the way, not in the decoder.
-                                if (!session.played()) recover();
+                                if (cause == Failure.FORMAT && !session.played()) recover();
                             });
                 });
     }

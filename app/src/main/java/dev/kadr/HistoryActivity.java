@@ -41,6 +41,8 @@ public final class HistoryActivity extends Screen {
         ListView list = new ListView(this);
         list.setDivider(null);
         list.setItemsCanFocus(true);
+        // Only what is in it can be chosen.
+        list.setFocusable(false);
         list.setAdapter(adapter);
         body.addView(list, MATCH_PARENT, MATCH_PARENT);
         empty = text(getString(R.string.history_empty), 15, MUTED);
