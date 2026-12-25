@@ -61,7 +61,7 @@ final class NetworkRows extends BaseAdapter {
         wrap(title, 2);
         texts.addView(title, MATCH_PARENT, WRAP_CONTENT);
         if (!entry.details().isEmpty()) {
-            TextView details = screen.text(entry.details(), 13, Screen.MUTED);
+            TextView details = screen.text(entry.details(), 13, screen.palette.muted());
             wrap(details, 3);
             screen.pad(details, 0, 4);
             texts.addView(details, MATCH_PARENT, WRAP_CONTENT);
@@ -92,7 +92,7 @@ final class NetworkRows extends BaseAdapter {
     }
 
     private View heading(NetworkRow entry) {
-        TextView title = screen.text(entry.title(), 13, Screen.MINT);
+        TextView title = screen.text(entry.title(), 13, screen.palette.accent());
         screen.single(title);
         title.setPaddingRelative(screen.dp(18), screen.dp(18), screen.dp(18), screen.dp(6));
         return title;
@@ -100,9 +100,10 @@ final class NetworkRows extends BaseAdapter {
 
     private View picture(NetworkRow entry) {
         ImageView image = new ImageView(screen);
-        image.setBackground(screen.tile(Screen.PANEL, 11));
+        image.setBackground(screen.tile(screen.palette.surface(), 11));
         image.setClipToOutline(true);
         image.setImageResource(entry.icon());
+        image.setColorFilter(screen.palette.muted());
         image.setScaleType(ImageView.ScaleType.CENTER);
         if (!entry.image().isEmpty()) posters.show(image, server, entry.image());
         return image;

@@ -30,7 +30,7 @@ final class SourceForms {
 
     /** Shows the note only while the address is not encrypted. */
     static void warn(EditText address, TextView note) {
-        note.setTextColor(Screen.MINT);
+        note.setTextColor(Palette.of(note.getContext()).accent());
         Runnable update =
                 () ->
                         note.setVisibility(
@@ -183,7 +183,7 @@ final class SourceForms {
             address = secret(form, account ? R.string.iptv_server : R.string.iptv_address, Form.ADDRESS);
             if (!old.address().isEmpty()) address.setHint(IptvTexts.masked(old.address()));
             TextView note = form.note(R.string.iptv_unencrypted);
-            if (IptvTexts.unencrypted(old.address())) note.setTextColor(Screen.MINT);
+            if (IptvTexts.unencrypted(old.address())) note.setTextColor(screen.palette.accent());
             else warn(address, note);
         }
         if (login || portal)
@@ -360,7 +360,7 @@ final class SourceForms {
         Button pick = new Button(screen, null, android.R.attr.borderlessButtonStyle);
         pick.setText(R.string.iptv_add_file);
         pick.setAllCaps(false);
-        pick.setTextColor(Screen.MINT);
+        pick.setTextColor(screen.palette.accent());
         pick.setOnClickListener(
                 v -> {
                     dialog.dismiss();

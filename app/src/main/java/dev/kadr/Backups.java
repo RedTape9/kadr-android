@@ -367,7 +367,7 @@ final class Backups {
         new AlertDialog.Builder(screen)
                 .setTitle(R.string.backup_restored)
                 .setMessage(R.string.backup_restored_hint)
-                .setPositiveButton(R.string.got_it, (d, b) -> screen.adoptLanguage())
+                .setPositiveButton(R.string.got_it, (d, b) -> screen.adopt())
                 .setCancelable(false)
                 .show();
     }

@@ -106,7 +106,7 @@ final class NetworkForms {
                             Login used = login ? new Login(Form.text(user), secret) : Login.NONE;
                             Button connect = dialog[0].getButton(AlertDialog.BUTTON_POSITIVE);
                             connect.setEnabled(false);
-                            note.setTextColor(Screen.MUTED);
+                            note.setTextColor(screen.palette.muted());
                             note.setText(R.string.network_connecting);
                             running[0] =
                                     network.save(
@@ -133,7 +133,7 @@ final class NetworkForms {
             public void failed(SourceException failure) {
                 if (!dialog.isShowing()) return;
                 connect.setEnabled(true);
-                note.setTextColor(0xffffb4a9);
+                note.setTextColor(screen.palette.error());
                 note.setText(NetworkTexts.failure(failure));
             }
         };

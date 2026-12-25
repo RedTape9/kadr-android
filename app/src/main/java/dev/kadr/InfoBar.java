@@ -29,13 +29,13 @@ final class InfoBar {
         LinearLayout texts = screen.box(true);
         texts.setPaddingRelative(screen.dp(14), 0, 0, 0);
         channel = line(texts, screen.heading("", 17));
-        now = line(texts, screen.text("", 14, Screen.WHITE));
+        now = line(texts, screen.text("", 14, screen.palette.text()));
         progress = new ProgressBar(screen, null, android.R.attr.progressBarStyleHorizontal);
         texts.addView(progress, MATCH_PARENT, screen.dp(6));
-        next = line(texts, screen.text("", 13, Screen.MUTED));
+        next = line(texts, screen.text("", 13, screen.palette.muted()));
         shift = new ShiftBar(screen);
         texts.addView(shift.view, MATCH_PARENT, WRAP_CONTENT);
-        technology = line(texts, screen.text("", 12, Screen.MUTED));
+        technology = line(texts, screen.text("", 12, screen.palette.muted()));
         screen.flex(view, texts);
     }
 

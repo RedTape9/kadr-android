@@ -67,12 +67,12 @@ final class PlexDialog {
     void show() {
         LinearLayout view = screen.box(true);
         screen.pad(view, 22, 12);
-        message = screen.text(screen.getString(R.string.network_connecting), 15, Screen.MUTED);
+        message = screen.text(screen.getString(R.string.network_connecting), 15, screen.palette.muted());
         message.setLineSpacing(screen.dp(3), 1);
         view.addView(message);
         code = screen.heading("", 38);
         code.setLetterSpacing(.2f);
-        code.setTextColor(Screen.MINT);
+        code.setTextColor(screen.palette.accent());
         code.setTextIsSelectable(true);
         code.setVisibility(View.GONE);
         screen.pad(code, 0, 16);

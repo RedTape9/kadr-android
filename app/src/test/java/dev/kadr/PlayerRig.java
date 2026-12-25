@@ -3,7 +3,6 @@ package dev.kadr;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
-import android.app.AlertDialog;
 import android.content.*;
 import android.net.Uri;
 import android.os.Looper;
@@ -11,7 +10,6 @@ import android.view.*;
 
 import org.robolectric.*;
 import org.robolectric.android.controller.*;
-import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.time.Duration;
 import java.util.*;
@@ -120,18 +118,16 @@ final class PlayerRig {
         assertTrue(button.performClick());
     }
 
-    /** Selects a row of the open dialog by its beginning. */
+    /** Selects a row of the open menu by its beginning. */
     void pick(String row) {
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        var rows = dialog.getListView().getAdapter();
-        List<String> all = new ArrayList<>();
-        for (int i = 0; i < rows.getCount(); i++) {
-            all.add(rows.getItem(i).toString());
-            if (!all.get(i).startsWith(row)) continue;
-            dialog.getListView().performItemClick(null, i, i);
-            return;
-        }
-        fail(row + " is not in " + all);
+        PanelRows.pick(screen, label -> label.startsWith(row));
+    }
+
+    /** Of the open panel. */
+    String title() {
+        assertTrue(screen.panel.open());
+        ViewGroup header = (ViewGroup) ((ViewGroup) screen.panel.getChildAt(0)).getChildAt(0);
+        return Views.find(header, android.widget.TextView.class).getText().toString();
     }
 
     void pick(int row, Object... values) {

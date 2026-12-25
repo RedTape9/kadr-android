@@ -106,15 +106,8 @@ public class CaptionTest {
     }
 
     private void pick(String row) {
-        var rows = Views.dialog().getListView().getAdapter();
-        List<String> all = new ArrayList<>();
-        for (int i = 0; i < rows.getCount(); i++) {
-            all.add(rows.getItem(i).toString());
-            if (!all.get(i).startsWith(row)) continue;
-            Views.choose(i);
-            return;
-        }
-        fail(row + " is not in " + all);
+        PanelRows.pick(screen, label -> label.startsWith(row));
+        Views.idle();
     }
 
     private void menu() {
@@ -240,9 +233,12 @@ public class CaptionTest {
         fine.onKeyDown(KeyEvent.KEYCODE_DPAD_RIGHT, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
         assertEquals(10, service.captions.timing(CaptionDeck.FIRST).delay());
         Views.row(root, screen.getString(R.string.captions_rate)).performClick();
-        Views.choose(1);
+        PanelRows.pick(screen, 1);
+        Views.idle();
         assertEquals(Timing.Rate.FILM_TO_PAL, service.captions.timing(CaptionDeck.FIRST).rate());
         assertEquals(10, service.captions.timing(CaptionDeck.FIRST).delay());
+        screen.onBackPressed();
+        assertTrue("Back to the menu", screen.panel.open());
         screen.onBackPressed();
         assertFalse(screen.panel.open());
         assertFalse(screen.isFinishing());
@@ -262,7 +258,8 @@ public class CaptionTest {
         style();
         View root = screen.getWindow().getDecorView();
         Views.row(root, screen.getString(R.string.captions_color)).performClick();
-        Views.choose(1);
+        PanelRows.pick(screen, 1);
+        Views.idle();
         Views.row(root, screen.getString(R.string.captions_bold)).performClick();
         screen.onBackPressed();
         CaptionStyle now = CaptionStyle.of(app.settings);
@@ -409,9 +406,8 @@ public class CaptionTest {
         assertEquals("Hallo Größe", text(CaptionDeck.FIRST));
         assertEquals("The engine shows none of them", Track.NONE, engine.selected(Track.Kind.SUBTITLE));
         menu();
-        var rows = Views.dialog().getListView().getAdapter();
-        long german = 0;
-        for (int i = 0; i < rows.getCount(); i++) if (rows.getItem(i).toString().contains("Deutsch")) german++;
+        long german =
+                PanelRows.of(screen).stream().filter(row -> row.contains("Deutsch")).count();
         assertEquals("Offered once", 1, german);
         stop();
         play();

@@ -1,0 +1,15 @@
+<!-- Roles of colours; see Palette. The themes in styles.xml fill them. -->
+<resources>
+    <attr name="kadrBackground" format="color"/>
+    <!-- Cards, chosen tabs and fields on the background -->
+    <attr name="kadrSurface" format="color"/>
+    <attr name="kadrText" format="color"/>
+    <attr name="kadrMuted" format="color"/>
+    <!-- Signs that wait to be used; not for text -->
+    <attr name="kadrQuiet" format="color"/>
+    <attr name="kadrAccent" format="color"/>
+    <attr name="kadrOnAccent" format="color"/>
+    <attr name="kadrWarning" format="color"/>
+    <attr name="kadrError" format="color"/>
+    <attr name="kadrTouch" format="color"/>
+</resources>

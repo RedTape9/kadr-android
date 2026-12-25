@@ -8,6 +8,7 @@ Every version has a section named exactly like `versionName` in `app/build.gradl
 
 - Live TV: M3U lists, Xtream, Stalker portals, FRITZ!Box, HDHomeRun, Enigma2 and TVHeadend, with programme guide, catch-up and reminders
 - Films and series from IPTV sources
+- Light, dark and black looks with an accent colour, two panes on large screens, player menus beside the video
 - Network: SMB, SFTP, NFS, FTP, WebDAV, DLNA, Jellyfin, Emby and Plex, downloads and Chromecast
 - Library with folders, filters, playlists, import and export
 - Player: gestures, equalizer, picture settings, picture-in-picture, chapters, clips and child lock

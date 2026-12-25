@@ -22,7 +22,7 @@ final class PictureMenu extends PlayerMenu {
         for (Aspect value : Preferences.SCALE.options())
             rows.add(
                     new Row(
-                            (engine().aspect() == value ? "✓  " : "") + label(value),
+                            mark(engine().aspect() == value, label(value)),
                             () -> {
                                 if (value == Aspect.CUSTOM) custom();
                                 else service().preferences.chooseScale(value);

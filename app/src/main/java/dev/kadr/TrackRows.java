@@ -21,7 +21,7 @@ final class TrackRows extends PlayerMenu {
     private Row row(Track.Kind kind, int id, String label) {
         PlaybackPreferences preferences = service().preferences;
         return new Row(
-                (engine().selected(kind) == id ? "✓  " : "") + label,
+                mark(engine().selected(kind) == id, label),
                 () -> {
                     if (kind == Track.Kind.SUBTITLE) preferences.chooseSubtitleTrack(id);
                     else preferences.chooseAudioTrack(id);

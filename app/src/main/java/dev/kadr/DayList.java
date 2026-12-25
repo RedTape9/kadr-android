@@ -19,7 +19,8 @@ final class DayList extends BaseAdapter {
     final LinearLayout view;
     private final Screen screen;
     private final GuideGrid.Marks marks;
-    private final TextView channel, date, empty;
+    private final TextView channel, date;
+    private final StateView empty;
     private final ListView list;
     private final long from, until;
     private IptvEntry entry;
@@ -36,7 +37,7 @@ final class DayList extends BaseAdapter {
         this.from = from;
         this.until = until;
         view = screen.box(true);
-        view.setBackgroundColor(Screen.INK);
+        view.setBackgroundColor(screen.palette.background());
         channel = screen.heading("", 17);
         screen.single(channel);
         screen.pad(channel, 16, 8);
@@ -56,7 +57,7 @@ final class DayList extends BaseAdapter {
                 (parent, row, index, id) ->
                         listener.open(new Broadcast(entry, programmes.get(index))));
         body.addView(list);
-        empty = screen.text(screen.getString(R.string.iptv_no_programme), 15, Screen.MUTED);
+        empty = new StateView(screen);
         body.addView(empty, MATCH_PARENT, MATCH_PARENT);
         screen.flex(view, body);
     }
@@ -93,7 +94,8 @@ final class DayList extends BaseAdapter {
                         found -> {
                             if (wanted != entry || start != day) return;
                             programmes = found;
-                            empty.setVisibility(found.isEmpty() ? View.VISIBLE : View.GONE);
+                            if (!found.isEmpty()) empty.hide();
+                            else empty.show(R.drawable.ic_guide, 0, R.string.iptv_no_programme);
                             notifyDataSetChanged();
                             list.setSelection(current(now));
                         });
@@ -124,14 +126,14 @@ final class DayList extends BaseAdapter {
         LinearLayout line = screen.box(false);
         screen.pad(line, 16, 8);
         line.setMinimumHeight(screen.dp(56));
-        TextView time = screen.text("", 14, Screen.MINT);
+        TextView time = screen.text("", 14, screen.palette.accent());
         time.setMinWidth(screen.dp(64));
         screen.single(time);
         line.addView(time);
         LinearLayout texts = screen.box(true);
         TextView title = screen.heading("", 16);
         screen.single(title);
-        TextView more = screen.text("", 13, Screen.MUTED);
+        TextView more = screen.text("", 13, screen.palette.muted());
         screen.single(more);
         more.setPadding(0, screen.dp(4), 0, 0);
         texts.addView(title, MATCH_PARENT, WRAP_CONTENT);
@@ -151,7 +153,7 @@ final class DayList extends BaseAdapter {
         row.time().setText(Texts.clock(screen, programme.start()));
         row.title().setText(programme.title());
         boolean running = !over && programme.start() <= now;
-        row.title().setTextColor(running ? Screen.MINT : over ? Screen.MUTED : Screen.WHITE);
+        row.title().setTextColor(running ? screen.palette.accent() : over ? screen.palette.muted() : screen.palette.text());
         List<String> more = new ArrayList<>();
         List<String> spoken = new ArrayList<>();
         if (marks.replayable(entry, programme)) {

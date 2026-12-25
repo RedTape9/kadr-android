@@ -47,8 +47,8 @@ final class FocusRing {
         LayerDrawable ring =
                 new LayerDrawable(
                         new Drawable[] {
-                            line(Screen.WHITE, light, radius),
-                            line(Screen.INK, screen.dp(DARK), Math.max(0, radius - light))
+                            line(screen.palette.text(), light, radius),
+                            line(screen.palette.background(), screen.dp(DARK), Math.max(0, radius - light))
                         });
         ring.setLayerInset(1, light, light, light, light);
         StateListDrawable result = new StateListDrawable();

@@ -38,7 +38,7 @@ final class SeekPreview {
         time = screen.heading("", 15);
         screen.pad(time, 8, 4);
         box.addView(time);
-        chapter = screen.text("", 12, Screen.MUTED);
+        chapter = screen.text("", 12, screen.palette.muted());
         chapter.setMaxWidth(screen.dp(WIDTH));
         chapter.setMaxLines(2);
         chapter.setPadding(0, 0, 0, screen.dp(4));

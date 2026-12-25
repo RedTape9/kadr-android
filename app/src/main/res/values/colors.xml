@@ -1,0 +1,35 @@
+<!-- Every colour outside of pictures and the video. The code only knows the roles in attrs.xml. -->
+<resources>
+    <color name="night">#101314</color>
+    <color name="night_raised">#202527</color>
+    <color name="night_text">#F4F6F5</color>
+    <color name="night_muted">#A0ABAA</color>
+    <color name="night_quiet">#7D8584</color>
+    <color name="night_warning">#FFD6A5</color>
+    <color name="night_error">#FFB4A9</color>
+    <color name="night_touch">#33FFFFFF</color>
+
+    <color name="black">#000000</color>
+    <color name="black_raised">#171B1C</color>
+
+    <color name="day">#F5F8F7</color>
+    <color name="day_raised">#E3E9E7</color>
+    <color name="day_floating">#FFFFFF</color>
+    <color name="day_text">#121817</color>
+    <color name="day_muted">#4A5654</color>
+    <color name="day_quiet">#6C7876</color>
+    <color name="day_warning">#7A4300</color>
+    <color name="day_error">#A6271B</color>
+    <color name="day_touch">#24000000</color>
+
+    <color name="mint">#ACF7C5</color>
+    <color name="mint_day">#12663F</color>
+    <color name="sky">#A9D6FA</color>
+    <color name="sky_day">#1B5C8E</color>
+    <color name="lilac">#D2C6FB</color>
+    <color name="lilac_day">#5E4A9E</color>
+    <color name="sand">#EBD6AE</color>
+    <color name="sand_day">#6F5318</color>
+    <color name="silver">#DCE3E1</color>
+    <color name="silver_day">#3A4543</color>
+</resources>

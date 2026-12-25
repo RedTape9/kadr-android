@@ -132,7 +132,7 @@
     <string name="iptv_recent">Recently watched</string>
     <string name="iptv_group_current">Group: %1$s</string>
     <string name="iptv_search_hint">Channel, programme, film or series</string>
-    <string name="iptv_start_hint">Add your own TV list or the account of your provider.\nTap here to start.</string>
+    <string name="iptv_start_hint">Add your own TV list or the account of your provider.</string>
     <string name="iptv_favorites_hint">Touch and hold a channel to add it to your favorites.</string>
     <string name="iptv_nothing">Nothing here.</string>
     <string name="iptv_select">Select several</string>

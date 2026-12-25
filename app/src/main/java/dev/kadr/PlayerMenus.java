@@ -22,6 +22,10 @@ final class PlayerMenus {
         playback.timer();
     }
 
+    void choose(String title, String[] rows, int chosen, IntConsumer select) {
+        playback.choose(title, rows, chosen, select);
+    }
+
     void choose(String title, String[] rows, IntConsumer select) {
         playback.choose(title, rows, select);
     }

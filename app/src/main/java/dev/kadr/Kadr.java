@@ -28,6 +28,8 @@ public final class Kadr extends Application {
     Iptv iptv;
     Logos logos;
     WorkPosters workPosters;
+    /** Posters of films and series of TV sources. */
+    Logos covers;
     ServiceKeys keys;
     Metadata metadata;
     CaptionDeck captions;
@@ -195,6 +197,7 @@ public final class Kadr extends Application {
         seriesMarks = new SeriesMarks(storage);
         storage.loadMarks(seriesMarks::load);
         logos = new Logos(this, new Http(), null);
+        covers = new Logos(this, new Http(), null, "covers", 200, () -> true);
         iptv =
                 new Iptv(
                         this,

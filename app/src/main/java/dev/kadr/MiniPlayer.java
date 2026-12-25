@@ -24,7 +24,7 @@ final class MiniPlayer {
         this.service = service;
         content = screen.findViewById(android.R.id.content);
         bar = screen.box(false);
-        bar.setBackground(screen.tile(Screen.PANEL, 0));
+        bar.setBackground(screen.tile(screen.palette.surface(), 0));
         bar.setPaddingRelative(screen.dp(8), 0, screen.dp(4), 0);
         bar.setOnClickListener(v -> open());
         video = new FrameLayout(screen);
@@ -36,7 +36,7 @@ final class MiniPlayer {
         texts.setPaddingRelative(screen.dp(12), 0, screen.dp(4), 0);
         texts.addView(title, MATCH_PARENT, WRAP_CONTENT);
         // The picture is too small for readable subtitles.
-        caption = screen.text("", 13, Screen.MUTED);
+        caption = screen.text("", 13, screen.palette.muted());
         caption.setMaxLines(2);
         caption.setEllipsize(android.text.TextUtils.TruncateAt.END);
         caption.setGravity(Gravity.START);

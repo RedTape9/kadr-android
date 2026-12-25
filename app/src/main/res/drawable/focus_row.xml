@@ -1,4 +1,4 @@
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/kadrTouch">
     <item android:drawable="@drawable/focus_ring"/>
     <item android:id="@android:id/mask" android:drawable="@android:color/white"/>
 </ripple>

@@ -22,6 +22,12 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
 
         boolean selected(String uri);
 
+        /** Whether it is shown beside the list. */
+        boolean current(String uri);
+
+        /** Arrow keys have reached it. */
+        void focused(String uri);
+
         void open(Titles.Title title);
 
         void hold(Titles.Title title);
@@ -56,11 +62,13 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
     LibraryAdapter(Screen screen, Actions actions) {
         cells = new Cells(screen, actions);
         setHasStableIds(true);
+        setStateRestorationPolicy(StateRestorationPolicy.PREVENT_WHEN_EMPTY);
     }
 
     /** One column for everything but tiles. */
     GridLayoutManager layout(Screen screen) {
         width = Navigation.contentWidth(screen);
+        if (Panes.two(screen)) width -= Panes.width(screen, .42f);
         columns = Math.max(2, width / 176);
         layout = new GridLayoutManager(screen, columns);
         layout.setSpanSizeLookup(
@@ -77,7 +85,8 @@ final class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.Holder> {
         this.items = items;
         this.tiles = tiles;
         boolean posters = items.stream().anyMatch(item -> item instanceof Titles.Title);
-        columns = Math.max(2, width / (posters ? 132 : 176));
+        columns = Math.max(2, width / (posters ? 116 : 176));
+        cells.posters(width / columns - 12);
         layout.setSpanCount(columns);
         notifyDataSetChanged();
     }

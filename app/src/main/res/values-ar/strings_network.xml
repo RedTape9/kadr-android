@@ -3,7 +3,7 @@
     <string name="network">الشبكة</string>
     <string name="network_add">إضافة خادم</string>
     <string name="network_found">عُثر عليها في الشبكة</string>
-    <string name="network_empty">لا توجد خوادم بعد. يبحث Kadr في الشبكة المحلية، ويمكن إضافة خوادم أخرى بعناوينها.</string>
+    <string name="network_empty">يبحث Kadr في الشبكة المحلية، ويمكن إضافة خوادم أخرى بعناوينها.</string>
     <string name="network_folder_empty">لا توجد مقاطع فيديو أو مجلدات هنا</string>
     <string name="network_smb">مشاركة Windows ‏(SMB)</string>
     <string name="network_ftps">FTP مع TLS</string>
@@ -50,7 +50,7 @@
     <string name="download_wifi">التنزيل عبر Wi-Fi فقط</string>
     <string name="download_wifi_summary">بتعبير أدق: عبر الاتصالات غير محدودة البيانات فقط</string>
     <string name="download_added">أُضيف إلى التنزيلات</string>
-    <string name="download_empty">لا شيء بعد. يمكن تنزيل مقاطع الخوادم وأفلام مصادر التلفاز من قوائمها. لا يتوفر ذلك بعد لمشاركات Windows وSFTP وNFS.</string>
+    <string name="download_empty">يمكن تنزيل مقاطع الخوادم وأفلام مصادر التلفاز من قوائمها. لا يتوفر ذلك بعد لمشاركات Windows وSFTP وNFS.</string>
     <string name="download_folder">مكان الحفظ</string>
     <string name="download_folder_none">لم يُحدد بعد</string>
     <string name="download_folder_root">المجلد الرئيسي</string>
