@@ -15,7 +15,7 @@ import java.util.function.Supplier;
  * queue up in order instead of failing.
  */
 final class Database extends SQLiteOpenHelper {
-    static final int VERSION = 6;
+    static final int VERSION = 9;
     private final Supplier<Contents> initial;
 
     /**
@@ -71,6 +71,10 @@ final class Database extends SQLiteOpenHelper {
             case 4 -> MediaTables.create(db);
             case 5 -> SeriesTable.create(db);
             case 6 -> TvSchema.create(db);
+            case 7, 8 -> {
+                // Taken by the network and the metadata tables, which are developed separately.
+            }
+            case 9 -> RecordingSchema.create(db);
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }
     }

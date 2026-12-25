@@ -357,6 +357,7 @@ public final class LiveActivity extends Screen {
             getString(R.string.iptv_recent_clear),
             getString(R.string.film_order),
             getString(R.string.remind_title),
+            getString(R.string.record_title),
             getString(R.string.settings)
         };
         new android.app.AlertDialog.Builder(this)
@@ -383,6 +384,8 @@ public final class LiveActivity extends Screen {
                                 case 3 -> sort();
                                 case 4 ->
                                         startActivity(new Intent(this, RemindersActivity.class));
+                                case 5 ->
+                                        startActivity(new Intent(this, RecordingsActivity.class));
                                 default ->
                                         startActivity(new Intent(this, SettingsActivity.class));
                             }

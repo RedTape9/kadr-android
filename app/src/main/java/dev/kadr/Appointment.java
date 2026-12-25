@@ -1,8 +1,7 @@
 package dev.kadr;
 
 /**
- * Something the app has to do at a certain time for a programme. Reminders are one purpose,
- * recordings are meant to be another.
+ * Something the app has to do at a certain time for a programme.
  *
  * @param id 0 for a new one
  * @param key of the channel, stable across updates of the source
@@ -23,7 +22,9 @@ record Appointment(
         String options) {
     /** Names are stored. */
     enum Purpose {
-        REMINDER
+        REMINDER,
+        /** Options are {@link RecordingPlan}. */
+        RECORDING
     }
 
     static Appointment of(Purpose purpose, Broadcast broadcast, long due, String options) {

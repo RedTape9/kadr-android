@@ -15,6 +15,8 @@ public final class AlarmReceiver extends BroadcastReceiver {
         PendingResult result = goAsync();
         // Not if it was called directly, as in tests.
         Runnable done = result == null ? () -> {} : result::finish;
-        ((Kadr) context.getApplicationContext()).planner.check(done);
+        Kadr app = (Kadr) context.getApplicationContext();
+        app.recordings.resume();
+        app.planner.check(done);
     }
 }

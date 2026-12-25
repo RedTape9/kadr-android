@@ -443,22 +443,20 @@ final class Iptv {
      * @param limit most lines of the picture, or 0
      */
     void streams(IptvEntry entry, int limit, Consumer<List<IptvPlayable>> result) {
-        query(
-                () -> {
-                    Map<Long, IptvSource> open = new HashMap<>();
-                    List<IptvPlayable> variants = new ArrayList<>();
-                    for (IptvCatalog.Stored stored : new IptvCatalog(db()).streams(entry)) {
-                        IptvSourceInfo info = sources().find(stored.source());
-                        if (!open.containsKey(info.id()))
-                            open.put(info.id(), sources().open(info.id(), null));
-                        variants.add(playable(open.get(info.id()), info, stored.stream()));
-                    }
-                    return variants.size() < 2
-                            ? variants
-                            : Qualities.order(variants, each -> each.stream().label(), limit);
-                },
-                List.of(),
-                result);
+        query(() -> variants(entry, limit), List.of(), result);
+    }
+
+    private List<IptvPlayable> variants(IptvEntry entry, int limit) throws IptvException {
+        Map<Long, IptvSource> open = new HashMap<>();
+        List<IptvPlayable> variants = new ArrayList<>();
+        for (IptvCatalog.Stored stored : new IptvCatalog(db()).streams(entry)) {
+            IptvSourceInfo info = sources().find(stored.source());
+            if (!open.containsKey(info.id())) open.put(info.id(), sources().open(info.id(), null));
+            variants.add(playable(open.get(info.id()), info, stored.stream()));
+        }
+        return variants.size() < 2
+                ? variants
+                : Qualities.order(variants, each -> each.stream().label(), limit);
     }
 
     /** The same for one episode of a series. */
@@ -552,6 +550,35 @@ final class Iptv {
     /** Reads or changes appointments; {@link Planner} takes care of the alarm. */
     <T> void schedule(Function<Schedule, T> query, T fallback, Consumer<T> result) {
         query(() -> query.apply(new Schedule(db())), fallback, result);
+    }
+
+    <T> void recordings(Function<RecordingStore, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new RecordingStore(db())), fallback, result);
+    }
+
+    /** For the thread of a recording: blocks, and may be called from any thread. */
+    RecordingStore recordings() {
+        return new RecordingStore(db());
+    }
+
+    /**
+     * How to reach a channel right now. Blocks.
+     *
+     * @param attempt chooses another variant after each failure
+     */
+    IptvPlayable reach(long source, String key, int attempt, int limit, Task task)
+            throws IptvException {
+        IptvEntry channel = new IptvCatalog(db()).find(IptvKind.CHANNEL, source, key);
+        List<IptvPlayable> variants = channel == null ? List.of() : variants(channel, limit);
+        if (variants.isEmpty()) throw new IptvException(Reason.EMPTY);
+        IptvPlayable chosen = variants.get(attempt % variants.size());
+        if (!chosen.temporary()) return chosen;
+        return chosen.at(sources().open(chosen.source(), null).open(chosen.stream(), task));
+    }
+
+    /** The access to servers a source is set up with. */
+    Http http(IptvPlayable playable) throws IptvException {
+        return http.through(playable.options().proxy());
     }
 
     /** Lets appointments follow their programmes after a guide has changed. */

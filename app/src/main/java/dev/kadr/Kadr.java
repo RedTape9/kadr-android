@@ -39,6 +39,7 @@ public final class Kadr extends Application {
     GuideActivity.GuideView guide;
     Planner planner;
     Reminders reminders;
+    Recordings recordings;
     private final FrontScreen front = new FrontScreen();
     private final Executor scans = Workers.single();
     private final Executor details = Workers.single();
@@ -115,7 +116,12 @@ public final class Kadr extends Application {
     void plan() {
         planner = new Planner(iptv, new Alarms(this));
         reminders = new Reminders(this, planner);
-        iptv.onGuide(reminders::guideChanged);
+        recordings = new Recordings(this, planner);
+        iptv.onGuide(
+                () -> {
+                    reminders.guideChanged();
+                    recordings.guideChanged();
+                });
     }
 
     /** What the user is looking at, or null while the app is in the background. */

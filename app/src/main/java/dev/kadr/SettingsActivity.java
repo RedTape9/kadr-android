@@ -19,6 +19,7 @@ public final class SettingsActivity extends Screen {
     private LinearLayout rows;
     private ScrollView scroll;
     final Backups backups = new Backups(this);
+    final FolderChoice recordings = new FolderChoice(this, IptvPreferences.RECORD_FOLDER);
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -81,6 +82,7 @@ public final class SettingsActivity extends Screen {
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         backups.result(request, result, data);
+        recordings.result(request, result, data);
     }
 
     protected void onDestroy() {

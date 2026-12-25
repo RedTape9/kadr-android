@@ -46,8 +46,13 @@ final class InfoBar {
         IptvEntry entry = live.request().entry();
         if (!entry.logo().equals(logo.getTag()))
             screen.app().logos.show(logo, entry.logo(), EntryRow.icon(entry));
-        channel.setText(
-                entry.number() > 0 ? entry.number() + "  ·  " + entry.name() : entry.name());
+        String name =
+                entry.number() > 0 ? entry.number() + "  ·  " + entry.name() : entry.name();
+        boolean recording =
+                screen.app().recordings.of(entry) != null || service.engine.recording();
+        channel.setText(recording ? "◉  " + name : name);
+        channel.setContentDescription(
+                recording ? name + ", " + screen.getString(R.string.record_running) : null);
         List<Programme> programmes = live.programmes();
         boolean running =
                 !programmes.isEmpty()

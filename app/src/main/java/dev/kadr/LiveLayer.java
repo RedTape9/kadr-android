@@ -309,6 +309,7 @@ final class LiveLayer {
                         screen.getString(R.string.replay_start),
                         () -> live.play(LiveRequest.replay(running, true)));
         }
+        if (live.channel()) RecordingActions.menu(screen, live, row);
         if (live.variants().size() > 1)
             row.accept(screen.getString(R.string.iptv_variants), this::variants);
         row.accept(screen.getString(R.string.guide_title), this::guide);

@@ -358,6 +358,12 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         if (cause == Failure.NETWORK && waits) diagnose(uri);
     }
 
+    @Override
+    public void recording(String file) {
+        live.recorded(file);
+        changed();
+    }
+
     private void diagnose(String uri) {
         MediaOptions used = options();
         checks.execute(

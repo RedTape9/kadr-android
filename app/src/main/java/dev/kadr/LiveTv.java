@@ -34,7 +34,8 @@ final class LiveTv {
     private KidsMode allowance;
     private final Handler handler;
     private final WifiManager.MulticastLock multicast;
-    private LiveRequest request, previous;
+    private LiveRequest request, previous, recorded;
+    private long recordedSince;
     private List<IptvPlayable> variants = List.of();
     private List<Replay> replays = List.of();
     private Fallback fallback = new Fallback(0);
@@ -346,6 +347,38 @@ final class LiveTv {
         return active()
                 && !variants.isEmpty()
                 && variants.get(fallback.current()).connections() == 1;
+    }
+
+    /** Whether the running stream can be fetched a second time to record it. */
+    boolean fetchable() {
+        if (variants.isEmpty()) return false;
+        IptvPlayable playing = variants.get(fallback.current());
+        return Protocols.relayed(playing.stream().address(), playing.options().udpxy())
+                .toLowerCase(Locale.ROOT)
+                .startsWith("http");
+    }
+
+    boolean playable() {
+        return !variants.isEmpty();
+    }
+
+    /** Lets the engine record what it plays, for everything that only it can receive. */
+    boolean record(String folder) {
+        recorded = request;
+        recordedSince = System.currentTimeMillis();
+        return engine.startRecording(folder);
+    }
+
+    /**
+     * @param file finished by the engine, or null when it has started
+     */
+    void recorded(String file) {
+        if (file == null || recorded == null) return;
+        String title = programmes.isEmpty() ? recorded.title() : programmes.get(0).title();
+        ((Kadr) context.getApplicationContext())
+                .recordings
+                .adopt(title, recorded.entry().name(), recordedSince, file);
+        recorded = null;
     }
 
     /** Plays another variant. */
