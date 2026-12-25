@@ -286,6 +286,8 @@ public class StorageTest {
     }
 
     private static void dropNetwork(SQLiteDatabase raw) {
+        List<String> later = List.of("recording_parts", "recordings", "recording_rules");
+        for (String table : later) raw.execSQL("DROP TABLE " + table);
         for (String table : List.of("servers", "server_progress", "downloads"))
             raw.execSQL("DROP TABLE " + table);
     }
