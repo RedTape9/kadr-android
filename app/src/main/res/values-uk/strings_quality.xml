@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Kadr несподівано завершив роботу</string>
+    <string name="crash_hint">Звіт збережено лише на цьому пристрої. У ньому немає адрес, даних для входу та імен файлів, і сам він ніколи не надсилається.</string>
+    <string name="crash_show">Показати звіт</string>
+    <string name="crash_report">Звіт про збій</string>
+    <string name="crash_report_summary">Залишається на пристрої, доки ним не поділяться</string>
+    <string name="crash_none">Збоїв не записано</string>
+    <string name="crash_delete">Видалити звіт</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_check">Yeni sürümleri denetle</string>
+    <string name="update_check_summary">GitHub’a günde en fazla bir kez sorar. Videolar veya kullanım hakkında hiçbir bilgi gönderilmez.</string>
+    <string name="update_releases">Sürümler ve değişiklikler</string>
+    <string name="update_releases_summary">GitHub’daki sayfayı açar</string>
+    <string name="update_available">Kadr %1$s hazır</string>
+    <string name="update_hint">GitHub sayfası değişiklikleri listeler ve indirmeyi sunar. Bu bildirim Ayarlar → Hakkında bölümünden kapatılabilir.</string>
+    <string name="update_open">Sayfayı aç</string>
+    <string name="update_later">Daha sonra</string>
+    <string name="license_vlc_notice">LibVLC: kaynak kodu ve değiştirme</string>
+    <string name="license_vlc_notice_text">Kadr videoları, VideoLAN tarafından yayımlandığı haliyle değiştirilmemiş Android için LibVLC %1$s ile oynatır. LibVLC, GNU LGPL 2.1 veya üstü lisansıyla sunulur. Yayımlanan dosyalar başka lisanslara sahip bileşenler de içerir; bunlar arasında GNU GPL 2 veya üstü lisanslı x264, libdvdread ve libdvdcss vardır.\n\nKaynak kodu ve derleme betikleri:\n%2$s\n\nLibVLC ayrı dosyalar olarak eklenmiştir (libvlc.so ve libvlcjni.so). Üzerinde değişiklik yapılabilir ve yenisiyle değiştirilebilir: Kadr’ın kaynak kodu açıktır, bu nedenle uygulama her zaman başka bir LibVLC sürümüyle derlenebilir:\n%3$s</string>
+</resources>

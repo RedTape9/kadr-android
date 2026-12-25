@@ -10,6 +10,9 @@ final class Profiles {
     /** Id of the active profile, for other statements. */
     static final String ACTIVE = "(SELECT id FROM iptv_profiles WHERE active = 1)";
 
+    /** Id of the one that all devices of the user share; others and all locks stay on a device. */
+    static final String SHARED = "(SELECT MIN(id) FROM iptv_profiles)";
+
     private static final String SELECT =
             "SELECT id, name, active, age, words, listed, settings, (SELECT COUNT(*) FROM"
                     + " iptv_locks k WHERE k.profile = iptv_profiles.id AND k.locked = 1)"
@@ -112,7 +115,7 @@ final class Profiles {
                             "UPDATE iptv_profiles SET active = (id = ?1) WHERE EXISTS (SELECT 1"
                                     + " FROM iptv_profiles WHERE id = ?1)",
                             new Object[] {profile});
-                    favorites();
+                    favorites(db);
                     for (IptvSourceInfo source : IptvSources.list(db)) {
                         long generation = IptvImport.generation(db, source.id());
                         for (IptvKind kind : IptvKind.values())
@@ -124,7 +127,7 @@ final class Profiles {
     }
 
     /** Copies the favourites of the active profile to where lists look for them. */
-    private void favorites() {
+    static void favorites(SQLiteDatabase db) {
         String mine = " FROM iptv_favorites f WHERE f.profile = " + ACTIVE;
         db.execSQL("UPDATE iptv_custom SET favorite = 0 WHERE favorite = 1");
         db.execSQL(
@@ -140,14 +143,19 @@ final class Profiles {
 
     /** Remembers a favourite of the active profile. */
     static void favorite(SQLiteDatabase db, Object[] entry, boolean favorite) {
+        favorite(db, ACTIVE, entry, favorite);
+    }
+
+    static void favorite(
+            SQLiteDatabase db, String profile, Object[] entry, boolean favorite) {
         db.execSQL(
                 favorite
                         ? "INSERT OR IGNORE INTO iptv_favorites (profile, source, kind, key)"
                                 + " VALUES ("
-                                + ACTIVE
+                                + profile
                                 + ", ?, ?, ?)"
                         : "DELETE FROM iptv_favorites WHERE profile = "
-                                + ACTIVE
+                                + profile
                                 + " AND source = ? AND kind = ? AND key = ?",
                 entry);
     }

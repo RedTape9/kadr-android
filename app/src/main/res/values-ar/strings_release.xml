@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_check">البحث عن إصدارات جديدة</string>
+    <string name="update_check_summary">يسأل GitHub مرة واحدة يوميًا على الأكثر. لا يُرسل أي شيء عن الفيديوهات أو الاستخدام.</string>
+    <string name="update_releases">الإصدارات والتغييرات</string>
+    <string name="update_releases_summary">يفتح الصفحة على GitHub</string>
+    <string name="update_available">يتوفر Kadr %1$s</string>
+    <string name="update_hint">تعرض الصفحة على GitHub التغييرات وتتيح التنزيل. يمكن إيقاف هذا التنبيه من الإعدادات ← حول التطبيق.</string>
+    <string name="update_open">فتح الصفحة</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="license_vlc_notice">LibVLC: الشيفرة المصدرية والاستبدال</string>
+    <string name="license_vlc_notice_text">يشغّل Kadr الفيديوهات باستخدام LibVLC لنظام Android %1$s دون تغيير كما نشرتها VideoLAN. تتوفر LibVLC بموجب رخصة GNU LGPL 2.1 أو أحدث. تحتوي الملفات المنشورة أيضًا على مكونات برخص أخرى، منها x264 وlibdvdread وlibdvdcss بموجب رخصة GNU GPL 2 أو أحدث.\n\nالشيفرة المصدرية ونصوص البناء:\n%2$s\n\nتُرفق LibVLC كملفات منفصلة (libvlc.so وlibvlcjni.so). يمكن تعديلها واستبدالها: الشيفرة المصدرية لتطبيق Kadr متاحة للجميع، لذلك يمكن بناء التطبيق في أي وقت بإصدار آخر من LibVLC:\n%3$s</string>
+</resources>

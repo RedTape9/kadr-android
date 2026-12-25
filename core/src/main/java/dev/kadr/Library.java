@@ -204,6 +204,21 @@ public final class Library {
                 });
     }
 
+    /** Takes over what was watched last on another device, but nothing was watched here. */
+    public void follow(String uri, long time, long length) {
+        whenReady(
+                () -> {
+                    if (guests.contains(uri)) return;
+                    Entry entry = items.remove(uri);
+                    if (entry == null) return;
+                    Video v = entry.video();
+                    long duration = length > 0 ? length : v.duration();
+                    Video changed = v.withProgress(Math.max(0, time), duration, ++seen);
+                    items.put(uri, entry.with(changed));
+                    store.upsert(Collections.singletonList(changed));
+                });
+    }
+
     /** Sets the length of a video that was never played. */
     public void length(String uri, long length) {
         whenReady(

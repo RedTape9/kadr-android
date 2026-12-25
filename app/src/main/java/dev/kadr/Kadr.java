@@ -2,6 +2,8 @@ package dev.kadr;
 
 import android.app.Application;
 import android.content.Context;
+import android.content.res.AssetManager;
+import android.content.res.Resources;
 import android.os.*;
 
 import dev.kadr.iptv.Http;
@@ -12,6 +14,7 @@ import java.util.concurrent.*;
 import java.util.function.*;
 
 public final class Kadr extends Application {
+    private LocalizedContext localized;
     Library library;
     Playlists playlists;
     Settings settings;
@@ -37,6 +40,7 @@ public final class Kadr extends Application {
     Network network;
     ProgressReports reports;
     Downloads downloads;
+    DeviceSync devices;
     ServerFinder.Factory finders = ServerFinder::new;
     VideoEngine.Factory engines = VlcEngine::new;
     /** How many pictures this device can show at the same time. */
@@ -47,6 +51,9 @@ public final class Kadr extends Application {
 
     Privacy privacy;
     AppLock lock;
+
+    UpdateNotice updates;
+    Crashes crashes;
 
     private final ExecutorService checks = Executors.newSingleThreadExecutor();
 
@@ -70,13 +77,29 @@ public final class Kadr extends Application {
     protected void attachBaseContext(Context base) {
         settings = new Settings(new PreferenceStore(base));
         bindings = new KeyBindings(settings, Keys.defaults());
-        super.attachBaseContext(new LocalizedContext(base, () -> settings));
+        // Android insists on its own context as the base when it delivers a broadcast.
+        super.attachBaseContext(base);
+        localized = new LocalizedContext(base, () -> settings);
+    }
+
+    @Override
+    public Resources getResources() {
+        return localized == null ? super.getResources() : localized.getResources();
+    }
+
+    @Override
+    public AssetManager getAssets() {
+        return getResources().getAssets();
     }
 
     public void onCreate() {
         super.onCreate();
+        crashes = new Crashes(this);
+        crashes.watch();
+        Strictness.apply(this);
         pin = new Pin(new PinStore(this), System::currentTimeMillis);
         Language.migrate(this, settings);
+        updates = new UpdateNotice(this, UpdateNotice::fetch);
         registerActivityLifecycleCallbacks(front);
         lock = new AppLock(this);
         registerActivityLifecycleCallbacks(lock);
@@ -190,6 +213,10 @@ public final class Kadr extends Application {
                         new DownloadFolder(this, settings),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor());
+        unregisterActivityLifecycleCallbacks(devices);
+        devices =
+                new DeviceSync(this, network, iptv, new KeystoreSecrets(this), Workers.single());
+        registerActivityLifecycleCallbacks(devices);
         plan();
         storage.loadMedia(
                 saved -> {

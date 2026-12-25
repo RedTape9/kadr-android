@@ -11,4 +11,9 @@ interface SecretStore {
     String get(String name);
 
     void remove(String name);
+
+    /** Whether there is a value, even if it cannot be read any more. */
+    default boolean contains(String name) {
+        return get(name) != null;
+    }
 }

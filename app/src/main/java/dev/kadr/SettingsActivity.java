@@ -84,6 +84,7 @@ public final class SettingsActivity extends Screen {
         super.onActivityResult(request, result, data);
         backups.result(request, result, data);
         recordings.result(request, result, data);
+        SyncSettings.result(this, request, result, data);
     }
 
     protected void onStart() {

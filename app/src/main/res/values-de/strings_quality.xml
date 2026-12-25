@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Kadr wurde unerwartet beendet</string>
+    <string name="crash_hint">Ein Bericht wurde nur auf diesem Gerät gespeichert. Er enthält keine Adressen, Zugangsdaten oder Dateinamen und wird nie von selbst gesendet.</string>
+    <string name="crash_show">Bericht ansehen</string>
+    <string name="crash_report">Fehlerbericht</string>
+    <string name="crash_report_summary">Bleibt auf diesem Gerät, bis er geteilt wird</string>
+    <string name="crash_none">Kein Absturz aufgezeichnet</string>
+    <string name="crash_delete">Bericht löschen</string>
+</resources>

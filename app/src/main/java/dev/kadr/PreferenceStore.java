@@ -11,7 +11,12 @@ final class PreferenceStore implements Settings.Store {
     private final SharedPreferences saved;
 
     PreferenceStore(Context context) {
-        saved = context.getSharedPreferences("settings", Context.MODE_PRIVATE);
+        this(context, "settings");
+    }
+
+    /** For what belongs neither to the settings nor in backups. */
+    PreferenceStore(Context context, String name) {
+        saved = context.getSharedPreferences(name, Context.MODE_PRIVATE);
     }
 
     public String read(String key) {

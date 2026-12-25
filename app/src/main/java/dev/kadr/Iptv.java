@@ -346,6 +346,24 @@ final class Iptv {
                                 }));
     }
 
+    /** For the exchange with other devices. Its methods block. */
+    IptvSync sync() {
+        return new IptvSync(
+                db(),
+                sources(),
+                new IptvSync.Listener() {
+                    public void removing(long source) {
+                        Task task = running.get(source);
+                        if (task != null) task.cancel();
+                    }
+
+                    public void applied(List<Long> fresh) {
+                        UpdateJob.plan(context, sources().list());
+                        main.post(() -> load(fresh));
+                    }
+                });
+    }
+
     private void load(List<Long> sources) {
         for (long source : sources) update(source, new SourcesActivity.Silent<>());
         completeGuides(new SourcesActivity.Silent<>());

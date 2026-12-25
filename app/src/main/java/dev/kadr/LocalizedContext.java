@@ -6,7 +6,7 @@ import android.content.res.*;
 import java.util.function.Supplier;
 
 /**
- * Base of the application and the service. Both outlive a change of language, so the resources are
+ * Texts for the application and base of its services. Both outlive a change of language, so the resources are
  * looked up again on every use.
  */
 final class LocalizedContext extends ContextWrapper {

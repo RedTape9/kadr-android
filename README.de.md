@@ -86,11 +86,17 @@ Bricht ein Netzwerkstream ab, verbindet sich Kadr mit wachsendem Abstand von sel
 
 Einstellungen → Sicherung speichert Einstellungen, Verlauf, Favoriten, Lesezeichen, Ordner, Playlists und TV-Quellen in eine Datei und stellt alles oder einzelne Bereiche wieder her, ergänzend oder ersetzend. Adressen, die Zugangsdaten zu enthalten scheinen, kommen nur auf Wunsch und mit einem Passwort verschlüsselt hinein (PBKDF2, AES-256-GCM). Auf einem neuen Gerät dieselben Ordner erneut hinzufügen, damit Android den Zugriff erlaubt.
 
+### Geräteabgleich
+
+Einstellungen → Geräteabgleich hält Handy, Tablet und Fernseher über eine gemeinsame Datei gleich, auf einem eigenen WebDAV-Server oder an einem im Android-Dateidialog gewählten Ort. Ein Kadr-Konto gibt es nicht. Die Datei wird auf dem Gerät mit einem Passwort verschlüsselt (PBKDF2, AES-256-GCM). Enthalten sind TV-Quellen, Favoriten, Sortierung, Fortschritt, Server und Playlists, aber keine Dateien des Geräts. Die spätere Änderung gilt. Alle Regeln stehen in [docs/abgleich.md](docs/abgleich.md).
+
 ### Kompatibilität und Daten
 
-Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste und Cloud-Synchronisierung werden nicht unterstützt.
+Der Player verwendet LibVLC 3.7.8. Die Mediathek erkennt MP4, M4V, MKV, AVI, MOV, WebM, WMV, FLV, MPEG, TS, M2TS, VOB, 3GP, OGV und weitere Formate. Beim Import eines Ordners entscheidet die Dateiendung über die Aufnahme in den Katalog. Ob eine Datei abgespielt werden kann, hängt von Codecs, Profil, Leistung, Unversehrtheit der Datei und dem Zugriff darauf ab. Bei schwierigen Dateien hilft möglicherweise der Softwaredecoder. DRM-geschützte Dienste werden nicht unterstützt ([Begründung](docs/media3.md)). Videos in einem Cloud-Speicher lassen sich über WebDAV oder den Android-Dateidialog öffnen ([Einzelheiten](docs/cloud.md)).
 
 Videos werden über den Systemdialog von Android geöffnet, ohne Leseberechtigung für den gesamten Speicher. Aus einer anderen App geöffnete Dateien müssen eventuell erneut ausgewählt werden. Verlauf, vollständige URLs, Lesezeichen und Playlists werden lokal gespeichert. Keine geheimen Links verwenden. Für eine vertrauliche Verbindung HTTPS wählen. Geöffnete oder geladene Untertitel werden in den App-Speicher kopiert und zusammen mit ihrem Video entfernt. Das Löschen der App-Daten in Android entfernt alle Einstellungen und die Mediathek von Kadr.
+
+Höchstens einmal am Tag fragt Kadr bei GitHub nach der neuesten Version und verweist auf deren Seite. Angaben über Videos oder Nutzung werden nicht gesendet; GitHub sieht aber wie bei jeder Anfrage die IP-Adresse. Abschalten unter Einstellungen → Über.
 
 ## Build und Tests
 
@@ -101,7 +107,7 @@ Benötigt werden JDK 17 oder 21, Android SDK Platform 36, Build Tools 35.0.0 und
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Das Debug-APK ist mit einem Testschlüssel signiert. Für eine Veröffentlichung ist eine eigene Release-Signatur nötig. Unter Windows `gradlew.bat` verwenden.
+Das Debug-APK ist mit einem Testschlüssel signiert. Signierte Versionen entstehen über GitHub Actions, siehe [docs/release.md](docs/release.md). Unter Windows `gradlew.bat` verwenden.
 
 | Testsuite | Befehl |
 | --- | --- |
@@ -122,4 +128,4 @@ Die Gerätetests öffnen synthetische Clips über einen privaten FileProvider de
 
 ## Lizenzen
 
-Der Quellcode von Kadr steht unter der [MIT-Lizenz](LICENSE). Für Komponenten Dritter gelten eigene Bedingungen. Die Engine [LibVLC für Android](https://code.videolan.org/videolan/vlc-android) wird über [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8) bezogen. Vor der Weitergabe eines Binär-Builds die Lizenzen der einzelnen nativen Bibliotheken und die Vorgaben zur Bereitstellung ihres Quellcodes prüfen.
+Der Quellcode von Kadr steht unter der [MIT-Lizenz](LICENSE). Für Komponenten Dritter gelten eigene Bedingungen. Die Engine [LibVLC für Android](https://code.videolan.org/videolan/vlc-android) wird über [Maven Central](https://central.sonatype.com/artifact/org.videolan.android/libvlc-all/3.7.8) bezogen. Vor der Weitergabe eines Binär-Builds die Lizenzen der einzelnen nativen Bibliotheken und die Vorgaben zur Bereitstellung ihres Quellcodes prüfen. Bestandteile und offene Fragen stehen in [docs/lizenzen.md](docs/lizenzen.md).

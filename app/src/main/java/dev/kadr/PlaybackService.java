@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.*;
 import android.widget.Toast;
 
+import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.concurrent.*;
 
@@ -19,13 +20,20 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     private static final int ID = 40;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    final class Connection extends Binder {
+    /** The system may keep it long after the service has ended, so it must not hold the engine. */
+    static final class Connection extends Binder {
+        private final WeakReference<PlaybackService> service;
+
+        Connection(PlaybackService service) {
+            this.service = new WeakReference<>(service);
+        }
+
         PlaybackService service() {
-            return PlaybackService.this;
+            return service.get();
         }
     }
 
-    private final Connection binder = new Connection();
+    private final Connection binder = new Connection(this);
     private MediaSession media;
     private AudioFocusRequest focus;
     private PowerManager.WakeLock wake;
