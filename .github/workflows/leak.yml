@@ -1,0 +1,60 @@
+name: Leak study
+on:
+  push:
+    branches: [fix/memory]
+permissions:
+  contents: read
+concurrency:
+  group: leak
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v5
+      - run: install -D .github/maven-mirror.gradle ~/.gradle/init.d/maven-mirror.gradle
+      - run: ./gradlew assembleDebug assembleDebugAndroidTest --console=plain
+      - uses: actions/upload-artifact@v6
+        with:
+          name: apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+  study:
+    needs: build
+    name: ${{ matrix.variant }} ${{ matrix.trace }} ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30]
+        trace: ['']
+        variant: [app, engine, quiet, file, texture, novideo, raw, dummy, sound, soundonly]
+        include:
+          - { api: 30, variant: app, trace: trace }
+          - { api: 30, variant: raw, trace: trace }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with: { name: apk, path: apk }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: scripts/leak.sh ${{ matrix.variant }} 10 ${{ matrix.trace }}
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: out-${{ matrix.variant }}-${{ matrix.trace }}-${{ matrix.api }}
+          path: out
