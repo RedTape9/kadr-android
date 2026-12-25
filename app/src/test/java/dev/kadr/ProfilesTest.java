@@ -41,7 +41,6 @@ public class ProfilesTest extends Layouts {
         app.logos = new Logos(app, new Http(1000, 1000), Runnable::run);
         app.plan();
         parental = app.iptv.parental;
-        app.settings.set(LockPreferences.BIOMETRIC, false);
         list("Kino XXX");
         settle();
     }
@@ -331,6 +330,7 @@ public class ProfilesTest extends Layouts {
     }
 
     private void enter(String pin) {
+        Views.input().setError(null);
         Views.input().setText(pin);
         Views.press(AlertDialog.BUTTON_POSITIVE);
         AlertDialog asked = Views.dialog();

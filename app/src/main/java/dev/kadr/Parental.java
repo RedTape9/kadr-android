@@ -111,7 +111,10 @@ final class Parental {
         change(profiles -> profiles.activate(next.id()), done);
     }
 
-    /** Asks for the PIN unless that has happened already; a first one is created. */
+    /**
+     * Asks for the PIN unless that has happened already; a first one is created. Fingerprints do
+     * not count, because the device may know that of the child as well.
+     */
     void ask(Screen screen, Runnable action) {
         Runnable open =
                 () -> {
@@ -120,7 +123,7 @@ final class Parental {
                 };
         if (unlocked) action.run();
         else if (!screen.app().pin.exists()) new PinDialog(screen).create(open);
-        else Unlock.ask(screen, open);
+        else new PinDialog(screen).unlock(open);
     }
 
     /** Leaving a profile without limits is free, others need the PIN. */
@@ -142,8 +145,8 @@ final class Parental {
                         content.setVisibility(android.view.View.VISIBLE);
                         return;
                     }
-                    Unlock.ask(
-                            screen,
+                    new PinDialog(screen)
+                            .unlock(
                             () -> {
                                 unlock();
                                 content.setVisibility(android.view.View.VISIBLE);
