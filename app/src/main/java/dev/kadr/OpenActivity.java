@@ -20,6 +20,7 @@ public final class OpenActivity extends Screen {
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        getTheme().applyStyle(R.style.SeeThrough, true);
         documents = new Documents(getContentResolver());
         if (HomeRow.WATCH.equals(getIntent().getAction())) {
             HomeRow.open(this);
@@ -79,7 +80,7 @@ public final class OpenActivity extends Screen {
     private void waiting() {
         FrameLayout stage = new FrameLayout(this);
         ProgressBar progress = new ProgressBar(this);
-        progress.setBackground(tile(PANEL, 20));
+        progress.setBackground(tile(palette.surface(), 12));
         pad(progress, 16, 16);
         stage.addView(progress, new FrameLayout.LayoutParams(dp(80), dp(80), Gravity.CENTER));
         setContentView(stage);

@@ -27,7 +27,7 @@ final class KidsLayer extends FrameLayout {
         over = screen.heading(screen.getString(R.string.kids_over), 22);
         addView(over, new LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER));
         lock = screen.icon(R.drawable.ic_lock, R.string.unlock, this::ask);
-        lock.setBackground(screen.tile(Screen.PANEL, 30));
+        lock.setBackground(screen.tile(screen.palette.surface(), 30));
         LayoutParams place =
                 new LayoutParams(
                         screen.dp(54), screen.dp(54), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);

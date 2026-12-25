@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance, films and series, and what is shown instead of content -->
+<resources>
+    <string name="look">Apariencia</string>
+    <string name="look_scheme">Esquema de colores</string>
+    <string name="look_scheme_summary">El reproductor sigue oscuro sobre el vídeo</string>
+    <string name="look_system">Como el sistema</string>
+    <string name="look_light">Claro</string>
+    <string name="look_dark">Oscuro</string>
+    <string name="look_black">Negro (AMOLED)</string>
+    <string name="look_accent">Color de acento</string>
+    <string name="look_accent_summary">Para botones principales y lo elegido</string>
+    <string name="look_mint">Menta</string>
+    <string name="look_sky">Azul cielo</string>
+    <string name="look_lilac">Lila</string>
+    <string name="look_sand">Arena</string>
+    <string name="look_silver">Plata</string>
+    <string name="films">Películas y series</string>
+    <string name="films_all">Todo</string>
+    <string name="films_all_of">%1$s, ver todo</string>
+    <string name="films_search">Buscar películas y series</string>
+    <string name="films_groups">Listas y grupos</string>
+    <string name="films_library">Películas de la biblioteca</string>
+    <string name="films_library_series">Series de la biblioteca</string>
+    <string name="films_empty">Aún no hay películas ni series</string>
+    <string name="films_empty_hint">Aquí aparecen los archivos reconocidos de la biblioteca y los catálogos de las fuentes de TV.</string>
+    <string name="films_empty_sources">Las fuentes de TV no ofrecen películas ni series y en la biblioteca no se reconoció ninguna.</string>
+    <string name="films_to_library">Abrir biblioteca</string>
+    <string name="films_none_found">Ningún título coincide</string>
+    <string name="films_failed">Catálogo no cargado</string>
+    <string name="live_empty">Aún no hay fuente de TV</string>
+    <string name="live_no_favorites">Aún no hay favoritos</string>
+    <string name="live_nothing">No hay nada aquí</string>
+    <string name="live_nothing_hint">Este grupo no tiene entradas por ahora.</string>
+    <string name="live_update_hint">Las fuentes de TV no ofrecen nada para esta sección. Actualizarlas puede ayudar.</string>
+    <string name="live_show_all">Ver todo</string>
+    <string name="live_failed">Fuente no cargada</string>
+    <string name="state_loading">Cargando</string>
+</resources>

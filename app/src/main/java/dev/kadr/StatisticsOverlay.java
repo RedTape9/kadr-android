@@ -16,7 +16,7 @@ final class StatisticsOverlay {
 
     StatisticsOverlay(PlayerActivity screen, FrameLayout stage) {
         this.screen = screen;
-        lines = screen.text("", 12, Screen.WHITE);
+        lines = screen.text("", 12, screen.palette.text());
         lines.setGravity(Gravity.START);
         lines.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         lines.setLineSpacing(screen.dp(3), 1);

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance, films and series, and what is shown instead of content -->
+<resources>
+    <string name="look">Appearance</string>
+    <string name="look_scheme">Colour scheme</string>
+    <string name="look_scheme_summary">The player stays dark above the video</string>
+    <string name="look_system">Same as device</string>
+    <string name="look_light">Light</string>
+    <string name="look_dark">Dark</string>
+    <string name="look_black">Black (AMOLED)</string>
+    <string name="look_accent">Accent colour</string>
+    <string name="look_accent_summary">For main buttons and what is chosen</string>
+    <string name="look_mint">Mint</string>
+    <string name="look_sky">Sky blue</string>
+    <string name="look_lilac">Lilac</string>
+    <string name="look_sand">Sand</string>
+    <string name="look_silver">Silver</string>
+    <string name="films">Films and series</string>
+    <string name="films_all">All</string>
+    <string name="films_all_of">%1$s, show all</string>
+    <string name="films_search">Search films and series</string>
+    <string name="films_groups">Lists and groups</string>
+    <string name="films_library">Films in the library</string>
+    <string name="films_library_series">Series in the library</string>
+    <string name="films_empty">No films or series yet</string>
+    <string name="films_empty_hint">Recognized files from the library and the catalogues of your TV sources appear here.</string>
+    <string name="films_empty_sources">The TV sources offer no films or series, and none were recognized in the library.</string>
+    <string name="films_to_library">Open library</string>
+    <string name="films_none_found">No matching titles</string>
+    <string name="films_failed">Catalogue not loaded</string>
+    <string name="live_empty">No TV source yet</string>
+    <string name="live_no_favorites">No favorites yet</string>
+    <string name="live_nothing">Nothing here</string>
+    <string name="live_nothing_hint">This group has no entries at the moment.</string>
+    <string name="live_update_hint">The TV sources offer nothing for this area. Updating them may help.</string>
+    <string name="live_show_all">Show all</string>
+    <string name="live_failed">Source not loaded</string>
+    <string name="state_loading">Loading</string>
+</resources>

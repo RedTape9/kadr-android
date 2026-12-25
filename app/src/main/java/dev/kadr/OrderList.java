@@ -120,17 +120,17 @@ final class OrderList extends RecyclerView.Adapter<OrderList.Holder> {
         row.setLayoutParams(new RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
         row.setPaddingRelative(screen.dp(4), screen.dp(4), screen.dp(4), screen.dp(4));
         row.setMinimumHeight(screen.dp(64));
-        row.setBackground(screen.tile(Screen.INK, 14));
+        row.setBackground(screen.tile(screen.palette.background(), 12));
         row.setFocusable(true);
         ImageButton handle = screen.icon(R.drawable.ic_drag, R.string.move, () -> {});
-        handle.setColorFilter(Screen.MUTED);
+        handle.setColorFilter(screen.palette.muted());
         row.addView(handle);
         LinearLayout texts = screen.box(true);
         screen.pad(texts, 8, 0);
         TextView title = screen.heading("", 16);
         screen.single(title);
         texts.addView(title, MATCH_PARENT, WRAP_CONTENT);
-        TextView note = screen.text("", 13, Screen.MUTED);
+        TextView note = screen.text("", 13, screen.palette.muted());
         screen.single(note);
         note.setPadding(0, screen.dp(4), 0, 0);
         texts.addView(note, MATCH_PARENT, WRAP_CONTENT);
@@ -147,7 +147,7 @@ final class OrderList extends RecyclerView.Adapter<OrderList.Holder> {
         Video video = screen.app().library.get(uri);
         boolean playing = uri.equals(current);
         holder.title.setText(Texts.title(screen, video));
-        holder.title.setTextColor(playing ? Screen.MINT : Screen.WHITE);
+        holder.title.setTextColor(playing ? screen.palette.accent() : screen.palette.text());
         boolean missing = screen.app().files.get(uri).missing();
         holder.note.setText(
                 missing

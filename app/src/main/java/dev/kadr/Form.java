@@ -61,7 +61,7 @@ final class Form {
         CheckBox box = new CheckBox(screen);
         box.setText(label);
         box.setTextSize(15);
-        box.setTextColor(Screen.WHITE);
+        box.setTextColor(screen.palette.text());
         box.setMinHeight(screen.dp(48));
         box.setChecked(value);
         fields.addView(box, MATCH_PARENT, WRAP_CONTENT);
@@ -82,7 +82,7 @@ final class Form {
     }
 
     TextView note(int text) {
-        TextView note = screen.text(screen.getString(text), 13, Screen.MUTED);
+        TextView note = screen.text(screen.getString(text), 13, screen.palette.muted());
         note.setGravity(Gravity.START);
         screen.pad(note, 0, 8);
         fields.addView(note, MATCH_PARENT, WRAP_CONTENT);
@@ -92,7 +92,7 @@ final class Form {
     /** Opens a page in the browser. */
     void link(int text, String address) {
         TextView link = screen.heading(screen.getString(text), 15);
-        link.setTextColor(Screen.MINT);
+        link.setTextColor(screen.palette.accent());
         link.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         link.setMinHeight(screen.dp(48));
         link.setFocusable(true);
@@ -101,7 +101,7 @@ final class Form {
     }
 
     private void label(int text) {
-        TextView label = screen.text(screen.getString(text), 13, Screen.MUTED);
+        TextView label = screen.text(screen.getString(text), 13, screen.palette.muted());
         label.setGravity(Gravity.START);
         label.setPadding(screen.dp(4), screen.dp(10), 0, 0);
         fields.addView(label, MATCH_PARENT, WRAP_CONTENT);

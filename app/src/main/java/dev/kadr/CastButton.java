@@ -31,7 +31,7 @@ final class CastButton extends ImageButton {
                 engine.capabilities().contains(MediaEngine.Capability.RENDERER)
                         && !engine.renderers().isEmpty();
         setVisibility(possible ? View.VISIBLE : View.GONE);
-        setColorFilter(engine.renderer() == null ? Screen.WHITE : Screen.MINT);
+        setColorFilter(engine.renderer() == null ? player.palette.text() : player.palette.accent());
     }
 
     private void choose() {
@@ -63,7 +63,7 @@ final class CastButton extends ImageButton {
         String usual = player.getString(R.string.cast_hint);
         if (others) advice.add(televisions ? "Chromecast: " + usual : usual);
         if (televisions) advice.add(player.getString(R.string.cast_dlna_hint));
-        TextView hint = player.text(String.join("\n\n", advice), 13, Screen.MUTED);
+        TextView hint = player.text(String.join("\n\n", advice), 13, player.palette.muted());
         hint.setGravity(android.view.Gravity.START);
         hint.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         player.pad(hint, 24, 12);
@@ -74,7 +74,7 @@ final class CastButton extends ImageButton {
     private View volume(VideoEngine engine) {
         LinearLayout row = player.box(true);
         player.pad(row, 24, 10);
-        TextView level = player.text("", 14, Screen.WHITE);
+        TextView level = player.text("", 14, player.palette.text());
         SeekBar bar = new SeekBar(player);
         bar.setMinimumHeight(player.dp(48));
         bar.setProgress(engine.remoteVolume());

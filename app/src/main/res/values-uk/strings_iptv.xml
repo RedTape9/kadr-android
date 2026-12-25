@@ -147,7 +147,7 @@
     <string name="iptv_recent">Нещодавні</string>
     <string name="iptv_group_current">Група: %1$s</string>
     <string name="iptv_search_hint">Канал, передача, фільм або серіал</string>
-    <string name="iptv_start_hint">Додайте власний список каналів або обліковий запис провайдера.\nТоркніться тут, щоб почати.</string>
+    <string name="iptv_start_hint">Додайте власний список каналів або обліковий запис провайдера.</string>
     <string name="iptv_favorites_hint">Утримуйте канал, щоб додати його до вибраного.</string>
     <string name="iptv_nothing">Тут нічого немає.</string>
     <string name="iptv_select">Вибрати кілька</string>

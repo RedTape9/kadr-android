@@ -101,11 +101,13 @@ final class Logos {
         view.setTag(address);
         Bitmap known = address.isEmpty() ? null : memory.get(address);
         if (known != null) {
+            view.clearColorFilter();
             view.setImageBitmap(known);
             view.setScaleType(scale);
             return;
         }
         view.setImageResource(fallback);
+        view.setColorFilter(Palette.of(view.getContext()).muted());
         view.setScaleType(ImageView.ScaleType.CENTER);
         if (address.isEmpty() || failed.containsKey(address)) return;
         loader.execute(
@@ -119,6 +121,7 @@ final class Logos {
                     main.post(
                             () -> {
                                 if (!address.equals(view.getTag())) return;
+                                view.clearColorFilter();
                                 view.setImageBitmap(logo);
                                 view.setScaleType(scale);
                             });

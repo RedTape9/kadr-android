@@ -58,20 +58,20 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
         screen.safeArea(view);
         view.addView(header(), MATCH_PARENT, WRAP_CONTENT);
         boolean wide = screen.getResources().getConfiguration().screenWidthDp >= 600;
-        info = screen.text("", 14, Screen.WHITE);
+        info = screen.text("", 14, screen.palette.text());
         hole = preview ? new View(screen) : null;
         if (preview || wide) view.addView(top(wide), MATCH_PARENT, screen.dp(wide ? 118 : 94));
         body = new FrameLayout(screen);
-        body.setBackgroundColor(Screen.INK);
+        body.setBackgroundColor(screen.palette.background());
         screen.flex(view, body);
-        empty = screen.text(screen.getString(R.string.iptv_nothing), 15, Screen.MUTED);
+        empty = screen.text(screen.getString(R.string.iptv_nothing), 15, screen.palette.muted());
         empty.setVisibility(View.GONE);
         body.addView(empty, MATCH_PARENT, MATCH_PARENT);
     }
 
     private LinearLayout header() {
         LinearLayout row = screen.box(false);
-        row.setBackgroundColor(Screen.INK);
+        row.setBackgroundColor(screen.palette.background());
         screen.pad(row, 6, 4);
         row.addView(screen.icon(R.drawable.ic_back, R.string.back, this::back));
         group = screen.heading("", 16);
@@ -98,8 +98,8 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
         chip.setMinHeight(screen.dp(48));
         chip.setMinWidth(screen.dp(48));
         chip.setFocusable(true);
-        chip.setBackground(screen.tile(0x01000000, 14));
-        chip.setTextColor(Screen.MINT);
+        chip.setBackground(screen.tile(0x01000000, 12));
+        chip.setTextColor(screen.palette.accent());
         screen.pad(chip, 8, 0);
         return chip;
     }
@@ -114,7 +114,7 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
         info.setGravity(Gravity.START);
         info.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         info.setLineSpacing(screen.dp(2), 1);
-        info.setBackgroundColor(Screen.INK);
+        info.setBackgroundColor(screen.palette.background());
         info.setEllipsize(android.text.TextUtils.TruncateAt.END);
         screen.pad(info, 14, 6);
         row.addView(info, new LinearLayout.LayoutParams(0, MATCH_PARENT, 1));

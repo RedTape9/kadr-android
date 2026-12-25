@@ -49,7 +49,7 @@ public final class PlaylistActivity extends Screen {
         title = heading(name, 20);
         single(title);
         names.addView(title, MATCH_PARENT, WRAP_CONTENT);
-        summary = text("", 13, MUTED);
+        summary = text("", 13, palette.muted());
         single(summary);
         summary.setPadding(0, dp(4), 0, 0);
         names.addView(summary, MATCH_PARENT, WRAP_CONTENT);
@@ -60,10 +60,10 @@ public final class PlaylistActivity extends Screen {
         flex(root, order.view);
         LinearLayout actions = box(false);
         pad(actions, 16, 12);
-        TextView play = button(R.string.playlist_play, MINT, INK);
+        TextView play = button(R.string.playlist_play, palette.accent(), palette.background());
         play.setOnClickListener(v -> play(false));
         flex(actions, play);
-        TextView shuffle = button(R.string.playlist_shuffle, PANEL, WHITE);
+        TextView shuffle = button(R.string.playlist_shuffle, palette.surface(), palette.text());
         shuffle.setOnClickListener(v -> play(true));
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1);
         size.setMarginStart(dp(10));
@@ -77,7 +77,7 @@ public final class PlaylistActivity extends Screen {
         TextView button = heading(getString(label), 16);
         button.setTextColor(ink);
         button.setMinHeight(dp(54));
-        button.setBackground(tile(color, 18));
+        button.setBackground(tile(color, 12));
         return button;
     }
 

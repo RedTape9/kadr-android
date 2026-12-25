@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance, films and series, and what is shown instead of content -->
+<resources>
+    <string name="look">Оформление</string>
+    <string name="look_scheme">Цветовая схема</string>
+    <string name="look_scheme_summary">Плеер поверх видео остаётся тёмным</string>
+    <string name="look_system">Как в системе</string>
+    <string name="look_light">Светлая</string>
+    <string name="look_dark">Тёмная</string>
+    <string name="look_black">Чёрная (AMOLED)</string>
+    <string name="look_accent">Цвет акцента</string>
+    <string name="look_accent_summary">Для главных кнопок и выбранного</string>
+    <string name="look_mint">Мятный</string>
+    <string name="look_sky">Голубой</string>
+    <string name="look_lilac">Сиреневый</string>
+    <string name="look_sand">Песочный</string>
+    <string name="look_silver">Серебристый</string>
+    <string name="films">Фильмы и сериалы</string>
+    <string name="films_all">Все</string>
+    <string name="films_all_of">%1$s, показать все</string>
+    <string name="films_search">Поиск фильмов и сериалов</string>
+    <string name="films_groups">Списки и группы</string>
+    <string name="films_library">Фильмы медиатеки</string>
+    <string name="films_library_series">Сериалы медиатеки</string>
+    <string name="films_empty">Пока нет фильмов и сериалов</string>
+    <string name="films_empty_hint">Здесь появятся распознанные файлы медиатеки и каталоги ТВ-источников.</string>
+    <string name="films_empty_sources">В ТВ-источниках нет фильмов и сериалов, в медиатеке они не распознаны.</string>
+    <string name="films_to_library">Открыть медиатеку</string>
+    <string name="films_none_found">Ничего не найдено</string>
+    <string name="films_failed">Каталог не загружен</string>
+    <string name="live_empty">Пока нет ТВ-источника</string>
+    <string name="live_no_favorites">Пока нет избранного</string>
+    <string name="live_nothing">Здесь пусто</string>
+    <string name="live_nothing_hint">В этой группе сейчас нет записей.</string>
+    <string name="live_update_hint">ТВ-источники ничего не предлагают для этого раздела. Возможно, поможет обновление.</string>
+    <string name="live_show_all">Показать все</string>
+    <string name="live_failed">Источник не загружен</string>
+    <string name="state_loading">Загрузка</string>
+</resources>

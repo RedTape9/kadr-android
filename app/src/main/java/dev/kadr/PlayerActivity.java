@@ -67,6 +67,12 @@ public final class PlayerActivity extends Screen {
                 }
             };
 
+    /** The video decides how bright it is. */
+    @Override
+    Theming wanted() {
+        return super.wanted().dark();
+    }
+
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         boolean live = LiveLayer.wanted(getIntent());
@@ -101,12 +107,12 @@ public final class PlayerActivity extends Screen {
         stage.addView(panel);
         feedback = heading("", 16);
         pad(feedback, 18, 12);
-        feedback.setBackground(tile(0xdf202527, 15));
+        feedback.setBackground(tile(0xdf202527, 12));
         feedback.setVisibility(View.GONE);
         stage.addView(
                 feedback, new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER));
         unlock = icon(R.drawable.ic_unlock, R.string.unlock, () -> lock(false));
-        unlock.setBackground(tile(PANEL, 30));
+        unlock.setBackground(tile(palette.surface(), 30));
         unlock.setVisibility(View.GONE);
         FrameLayout.LayoutParams lp =
                 new FrameLayout.LayoutParams(dp(54), dp(54), Gravity.END | Gravity.CENTER_VERTICAL);
@@ -557,8 +563,8 @@ public final class PlayerActivity extends Screen {
         for (SkipButton skip : skipButtons) {
             if (skip == skipButtons[1]) {
                 play = tool(R.drawable.ic_pause, R.string.pause, () -> service.toggle());
-                play.setColorFilter(INK);
-                play.setBackground(tile(MINT, 38));
+                play.setColorFilter(palette.onAccent());
+                play.setBackground(tile(palette.accent(), 38));
                 pad(play, 18, 18);
                 play.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 transport.addView(play, dp(66), dp(66));
@@ -575,8 +581,8 @@ public final class PlayerActivity extends Screen {
         footer.setBackgroundColor(EDGE);
         timeline = box(false);
         timeline.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        position = text("00:00", 13, WHITE);
-        duration = text("00:00", 13, WHITE);
+        position = text("00:00", 13, palette.text());
+        duration = text("00:00", 13, palette.text());
         seek = new SeekBar(this);
         seek.setMax(10000);
         Spoken.value(
@@ -620,7 +626,7 @@ public final class PlayerActivity extends Screen {
         footer.addView(timeline, MATCH_PARENT, dp(48));
         LinearLayout options = box(false);
         speed = heading(Texts.speed(this, 1), 15);
-        speed.setBackground(tile(0x01000000, 20));
+        speed.setBackground(tile(0x01000000, 12));
         Spoken.value(speed, getString(R.string.speed), () -> speed.getText().toString());
         speed.setMinHeight(dp(48));
         speed.setOnClickListener(

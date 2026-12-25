@@ -76,8 +76,8 @@ final class ChannelPanel {
         programmes.setVisibility(guide ? View.VISIBLE : View.GONE);
         for (int i = 0; i < tabs.length; i++) {
             boolean active = (i == 1) == guide;
-            tabs[i].setBackground(screen.tile(active ? Screen.PANEL : 0x01000000, 15));
-            tabs[i].setTextColor(active ? Screen.MINT : Screen.MUTED);
+            tabs[i].setBackground(screen.tile(active ? screen.palette.surface() : 0x01000000, 12));
+            tabs[i].setTextColor(active ? screen.palette.accent() : screen.palette.muted());
             tabs[i].setSelected(active);
         }
         if (guide) list();
@@ -99,7 +99,7 @@ final class ChannelPanel {
                         TextView line =
                                 reused instanceof TextView known
                                         ? known
-                                        : screen.text("", 15, Screen.WHITE);
+                                        : screen.text("", 15, screen.palette.text());
                         line.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
                         line.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
                         line.setMinHeight(screen.dp(48));

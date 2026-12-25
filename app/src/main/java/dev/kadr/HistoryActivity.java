@@ -32,7 +32,7 @@ public final class HistoryActivity extends Screen {
         header.addView(clear);
         root.addView(header, MATCH_PARENT, WRAP_CONTENT);
         root.addView(incognitoRow(), MATCH_PARENT, WRAP_CONTENT);
-        summary = text("", 13, MUTED);
+        summary = text("", 13, palette.muted());
         summary.setGravity(Gravity.START);
         summary.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         pad(summary, 18, 8);
@@ -45,7 +45,7 @@ public final class HistoryActivity extends Screen {
         list.setFocusable(false);
         list.setAdapter(adapter);
         body.addView(list, MATCH_PARENT, MATCH_PARENT);
-        empty = text(getString(R.string.history_empty), 15, MUTED);
+        empty = text(getString(R.string.history_empty), 15, palette.muted());
         pad(empty, 24, 24);
         body.addView(
                 empty, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER));
@@ -58,13 +58,13 @@ public final class HistoryActivity extends Screen {
         LinearLayout row = box(false);
         pad(row, 18, 8);
         row.setMinimumHeight(dp(56));
-        row.setBackground(tile(INK, 14));
+        row.setBackground(tile(palette.background(), 12));
         row.setFocusable(true);
         LinearLayout texts = box(true);
         for (TextView line :
                 new TextView[] {
                     heading(getString(R.string.incognito), 16),
-                    text(getString(R.string.incognito_summary), 13, MUTED)
+                    text(getString(R.string.incognito_summary), 13, palette.muted())
                 }) {
             line.setGravity(Gravity.START);
             line.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -202,7 +202,7 @@ public final class HistoryActivity extends Screen {
         public View getView(int index, View reused, ViewGroup parent) {
             if (!(rows.get(index) instanceof History.Entry entry)) {
                 TextView day = reused instanceof TextView known ? known : heading("", 14);
-                day.setTextColor(MINT);
+                day.setTextColor(palette.accent());
                 Spoken.heading(day);
                 single(day);
                 pad(day, 18, 10);
@@ -214,9 +214,9 @@ public final class HistoryActivity extends Screen {
             LinearLayout texts = box(true);
             texts.setMinimumHeight(dp(52));
             texts.setFocusable(true);
-            texts.setBackground(tile(INK, 14));
+            texts.setBackground(tile(palette.background(), 12));
             TextView name = heading(name(entry), 15);
-            TextView status = text(status(entry), 13, MUTED);
+            TextView status = text(status(entry), 13, palette.muted());
             for (TextView line : new TextView[] {name, status}) {
                 line.setGravity(Gravity.START);
                 line.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);

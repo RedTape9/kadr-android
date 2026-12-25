@@ -15,6 +15,7 @@ final class SettingsCatalog {
         return page(
                 R.string.settings,
                 general(),
+                AppearanceSettings.page(),
                 playback(),
                 PlayerSettings.gestures(),
                 PlayerSettings.keys(),
@@ -276,6 +277,7 @@ final class SettingsCatalog {
         screen.app().settings.reset();
         screen.toast(R.string.settings_reset_done);
         Language.choose(screen, "");
+        screen.adopt();
     }
 
     private static void forget(SettingsActivity screen) {

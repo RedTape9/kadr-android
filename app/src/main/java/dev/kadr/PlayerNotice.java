@@ -12,9 +12,9 @@ final class PlayerNotice {
     private final Button retry, next;
 
     PlayerNotice(PlayerActivity screen, FrameLayout stage) {
-        line = screen.text("", 14, Screen.WHITE);
+        line = screen.text("", 14, screen.palette.text());
         screen.pad(line, 14, 8);
-        line.setBackground(screen.tile(0xdf202527, 15));
+        line.setBackground(screen.tile(0xdf202527, 12));
         FrameLayout.LayoutParams top =
                 new FrameLayout.LayoutParams(
                         WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -23,8 +23,8 @@ final class PlayerNotice {
 
         panel = screen.box(true);
         screen.pad(panel, 18, 12);
-        panel.setBackground(screen.tile(0xef202527, 15));
-        reason = screen.text("", 15, Screen.WHITE);
+        panel.setBackground(screen.tile(0xef202527, 12));
+        reason = screen.text("", 15, screen.palette.text());
         reason.setMaxWidth(screen.dp(420));
         panel.addView(reason, WRAP_CONTENT, WRAP_CONTENT);
         LinearLayout buttons = screen.box(screen.large());
@@ -46,7 +46,7 @@ final class PlayerNotice {
         Button button = new Button(screen, null, android.R.attr.borderlessButtonStyle);
         button.setText(label);
         button.setAllCaps(false);
-        button.setTextColor(Screen.MINT);
+        button.setTextColor(screen.palette.accent());
         button.setMinHeight(screen.dp(48));
         button.setOnClickListener(
                 v -> {

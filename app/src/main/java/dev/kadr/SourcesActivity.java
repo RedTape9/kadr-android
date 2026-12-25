@@ -51,17 +51,17 @@ public final class SourcesActivity extends Screen {
         list.setDivider(null);
         list.setOnItemClickListener((parent, v, index, id) -> menu(sources.get(index)));
         body.addView(list);
-        TextView empty = text(getString(R.string.iptv_sources_empty), 15, MUTED);
+        TextView empty = text(getString(R.string.iptv_sources_empty), 15, palette.muted());
         empty.setLineSpacing(dp(4), 1);
         pad(empty, 26, 0);
         body.addView(empty, MATCH_PARENT, MATCH_PARENT);
         list.setEmptyView(empty);
 
         TextView add = heading(getString(R.string.iptv_source_add), 16);
-        add.setTextColor(INK);
+        add.setTextColor(palette.onAccent());
         add.setMinHeight(dp(54));
         add.setFocusable(true);
-        add.setBackground(tile(MINT, 18));
+        add.setBackground(tile(palette.accent(), 12));
         add.setOnClickListener(v -> choose());
         LinearLayout footer = box(false);
         pad(footer, 16, 16);
@@ -187,7 +187,7 @@ public final class SourcesActivity extends Screen {
     }
 
     private void add(IptvDraft draft, Runnable after) {
-        TextView status = text(getString(R.string.iptv_updating), 15, MUTED);
+        TextView status = text(getString(R.string.iptv_updating), 15, palette.muted());
         IptvListener<IptvResult> listener =
                 new IptvListener<>() {
                     @Override
@@ -463,7 +463,7 @@ public final class SourcesActivity extends Screen {
             row.setPadding(dp(20), dp(10), dp(8), dp(10));
             LinearLayout details = box(true);
             TextView name = heading(source.name(), 17);
-            name.setTextColor(source.enabled() ? WHITE : MUTED);
+            name.setTextColor(source.enabled() ? palette.text() : palette.muted());
             single(name);
             details.addView(name, MATCH_PARENT, WRAP_CONTENT);
             TextView status =
@@ -472,7 +472,7 @@ public final class SourcesActivity extends Screen {
                                     ? IptvTexts.status(SourcesActivity.this, source)
                                     : IptvTexts.progress(SourcesActivity.this, progress),
                             13,
-                            source.failure() == null || progress != null ? MUTED : MINT);
+                            source.failure() == null || progress != null ? palette.muted() : palette.accent());
             status.setGravity(Gravity.START);
             status.setLineSpacing(dp(3), 1);
             pad(status, 0, 5);

@@ -2,4 +2,11 @@
 <resources>
     <item name="settings_search" type="id"/>
     <item name="favorite" type="id"/>
+    <item name="film_shelves" type="id"/>
+    <item name="film_grid" type="id"/>
+    <item name="library_list" type="id"/>
+    <item name="live_list" type="id"/>
+    <item name="live_groups" type="id"/>
+    <item name="live_search" type="id"/>
+    <item name="library_search" type="id"/>
 </resources>

@@ -1,0 +1,12 @@
+<!-- Sizes that decide about the structure of a screen, in dp -->
+<resources>
+    <!-- From this width on, the main areas are beside the content -->
+    <integer name="rail_from">600</integer>
+    <integer name="rail_width">92</integer>
+    <!-- From this width of the content on, a list and what belongs to it are side by side -->
+    <integer name="two_panes_from">560</integer>
+    <integer name="pane_least">260</integer>
+    <integer name="pane_most">400</integer>
+    <!-- Lines longer than this are hard to read -->
+    <integer name="text_most">720</integer>
+</resources>

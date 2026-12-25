@@ -161,7 +161,7 @@
     <string name="iptv_recent">شوهدت مؤخرًا</string>
     <string name="iptv_group_current">المجموعة: %1$s</string>
     <string name="iptv_search_hint">قناة أو برنامج أو فيلم أو مسلسل</string>
-    <string name="iptv_start_hint">أضف قائمة قنواتك أو حساب مزود الخدمة.\nاضغط هنا للبدء.</string>
+    <string name="iptv_start_hint">أضف قائمة قنواتك أو حساب مزود الخدمة.</string>
     <string name="iptv_favorites_hint">اضغط مطولًا على قناة لإضافتها إلى المفضلة.</string>
     <string name="iptv_nothing">لا يوجد شيء هنا.</string>
     <string name="iptv_select">تحديد عدة عناصر</string>

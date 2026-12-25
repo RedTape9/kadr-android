@@ -116,6 +116,17 @@ final class LibraryHeader {
         return tab;
     }
 
+    /** Null while the search is closed. */
+    String query() {
+        return search.getVisibility() == View.VISIBLE ? search.getText().toString() : null;
+    }
+
+    void restore(String query) {
+        if (query == null) return;
+        search.setVisibility(View.VISIBLE);
+        search.setText(query);
+    }
+
     void openSearch() {
         search.setVisibility(View.VISIBLE);
         search.requestFocus();
@@ -148,14 +159,14 @@ final class LibraryHeader {
         restart.setVisibility(selected == 1 ? View.VISIBLE : View.GONE);
         heart().setContentDescription(
                 screen.getString(starred ? R.string.favorite_remove : R.string.favorite_add));
-        heart().setColorFilter(starred ? Screen.MINT : Screen.WHITE);
+        heart().setColorFilter(starred ? screen.palette.accent() : screen.palette.text());
         for (TextView tab : new TextView[] {all, stars}) {
             boolean active = (tab == stars) == filter.favorites();
-            tab.setBackground(screen.tile(active ? Screen.PANEL : Screen.INK, 15));
-            tab.setTextColor(active ? Screen.MINT : Screen.MUTED);
+            tab.setBackground(screen.tile(active ? screen.palette.surface() : screen.palette.background(), 12));
+            tab.setTextColor(active ? screen.palette.accent() : screen.palette.muted());
             tab.setSelected(active);
         }
-        this.filter.setColorFilter(filter.active() ? Screen.MINT : Screen.WHITE);
+        this.filter.setColorFilter(filter.active() ? screen.palette.accent() : screen.palette.text());
         this.filter.setContentDescription(
                 screen.getString(filter.active() ? R.string.filter_active : R.string.filter));
         view.setImageResource(

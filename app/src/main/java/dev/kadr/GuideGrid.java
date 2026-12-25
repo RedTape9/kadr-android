@@ -51,8 +51,7 @@ final class GuideGrid extends View {
 
     private static final long MINUTE = 60_000;
     private static final long HOUR = 60 * MINUTE;
-    private static final int PAST = 0xff181c1d;
-    private static final int RUNNING = 0xff2c3b33;
+    private final int over, running;
     private final Screen screen;
     private final GuideData data;
     private final Listener listener;
@@ -86,6 +85,9 @@ final class GuideGrid extends View {
         this.listener = listener;
         this.marks = marks;
         this.until = until;
+        Palette colors = screen.palette;
+        over = Palette.mix(colors.surface(), colors.background(), .5f);
+        running = Palette.mix(colors.accent(), colors.surface(), .13f);
         boolean wide = screen.getResources().getConfiguration().screenWidthDp >= 600;
         float font = Math.min(1.4f, screen.getResources().getConfiguration().fontScale);
         column = screen.dp(wide ? 150 : 88);
@@ -97,7 +99,7 @@ final class GuideGrid extends View {
         small.setTextSize(screen.dp(12) * font);
         frame.setStyle(Paint.Style.STROKE);
         frame.setStrokeWidth(screen.dp(2));
-        frame.setColor(Screen.MINT);
+        frame.setColor(screen.palette.accent());
         scroller = new OverScroller(screen);
         gestures = new GestureDetector(screen, new Touch());
         nodes = new GuideNodes(this);
@@ -195,7 +197,7 @@ final class GuideGrid extends View {
         canvas.clipRect(mirror(column, axis, getWidth(), getHeight()));
         for (Cell cell : cells) if (cell.slot() != null) draw(canvas, cell, now);
         float line = column + scale.x(now) - left;
-        fill.setColor(Screen.MINT);
+        fill.setColor(screen.palette.accent());
         canvas.drawRect(mirror(line - gap, axis, line + gap, getHeight()), fill);
         canvas.restore();
         canvas.save();
@@ -251,10 +253,10 @@ final class GuideGrid extends View {
     private void draw(Canvas canvas, Cell cell, long now) {
         Slot slot = cell.slot();
         boolean past = slot.stop() <= now;
-        boolean running = slot.start() <= now && !past;
+        boolean on = slot.start() <= now && !past;
         place.set(cell.area());
         place.inset(gap, gap);
-        fill.setColor(slot.empty() || past ? PAST : running ? RUNNING : Screen.PANEL);
+        fill.setColor(slot.empty() || past ? over : on ? running : screen.palette.surface());
         canvas.drawRoundRect(place, screen.dp(6), screen.dp(6), fill);
         boolean focus = cell.row() == row && slot.start() <= time && time < slot.stop();
         if (focus && isFocused()) {
@@ -265,8 +267,8 @@ final class GuideGrid extends View {
         if (!uncover(cell, cut)) return;
         cut.inset(screen.dp(8), screen.dp(7));
         if (cut.width() < screen.dp(14)) return;
-        title.setColor(slot.empty() || past ? Screen.MUTED : Screen.WHITE);
-        small.setColor(Screen.MUTED);
+        title.setColor(slot.empty() || past ? screen.palette.muted() : screen.palette.text());
+        small.setColor(screen.palette.muted());
         float upper = cell.area().top + screen.dp(8) - title.ascent();
         if (slot.empty()) {
             text(canvas, screen.getString(R.string.iptv_no_programme), small, cut, upper);
@@ -290,14 +292,14 @@ final class GuideGrid extends View {
     }
 
     private void drawChannel(Canvas canvas, Cell cell) {
-        fill.setColor(Screen.INK);
+        fill.setColor(screen.palette.background());
         canvas.drawRect(cell.area(), fill);
         IptvEntry channel = cell.channel();
         Bitmap logo = screen.app().logos.get(channel.logo(), this::invalidate);
         cut.set(cell.area());
         cut.inset(screen.dp(6), screen.dp(6));
         TextPaint paint = logo == null ? title : small;
-        paint.setColor(cell.row() == row && isFocused() ? Screen.MINT : Screen.WHITE);
+        paint.setColor(cell.row() == row && isFocused() ? screen.palette.accent() : screen.palette.text());
         if (logo == null) {
             text(
                     canvas,
@@ -316,14 +318,14 @@ final class GuideGrid extends View {
         float width = logo.getWidth() * size;
         float start = mirrored() ? cut.right - width : cut.left;
         place.set(start, cut.top, start + width, cut.top + logo.getHeight() * size);
-        fill.setColor(Screen.WHITE);
+        fill.setColor(screen.palette.text());
         canvas.drawBitmap(logo, null, place, fill);
     }
 
     private void drawAxis(Canvas canvas, long now) {
-        fill.setColor(Screen.INK);
+        fill.setColor(screen.palette.background());
         canvas.drawRect(0, 0, getWidth(), axis, fill);
-        small.setColor(Screen.MUTED);
+        small.setColor(screen.palette.muted());
         float base = (axis - small.ascent() - small.descent()) / 2;
         canvas.save();
         canvas.clipRect(mirror(column, 0, getWidth(), axis));

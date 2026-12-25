@@ -67,7 +67,7 @@ public final class TitleActivity extends Screen {
                 });
         flex(root, list);
         setContentView(root);
-        status = text(getString(R.string.iptv_updating), 15, MUTED);
+        status = text(getString(R.string.iptv_updating), 15, palette.muted());
         pad(status, 0, 30);
         content.addView(status, MATCH_PARENT, WRAP_CONTENT);
         app().metadata.listen(supplemented);
@@ -169,17 +169,17 @@ public final class TitleActivity extends Screen {
         commonActions();
         Details details = supplement.details();
         content.addView(new Space(this), 1, dp(8));
-        paragraph(details.plot(), WHITE);
+        paragraph(details.plot(), palette.text());
         if (!details.director().isEmpty())
-            paragraph(getString(R.string.film_director, details.director()), MUTED);
+            paragraph(getString(R.string.film_director, details.director()), palette.muted());
         if (!details.cast().isEmpty())
-            paragraph(getString(R.string.film_cast, details.cast()), MUTED);
+            paragraph(getString(R.string.film_cast, details.cast()), palette.muted());
         if (title.failure() != null)
             paragraph(
                     getString(
                             R.string.film_details_failed,
                             IptvTexts.failure(this, title.failure())),
-                    MUTED);
+                    palette.muted());
         supplementActions();
         if (series()) seasons();
         View again = index < 0 ? null : content.getChildAt(index);
@@ -187,14 +187,14 @@ public final class TitleActivity extends Screen {
     }
 
     private void supplementActions() {
-        if (asking) paragraph(getString(R.string.film_catalogue_asking), MUTED);
+        if (asking) paragraph(getString(R.string.film_catalogue_asking), palette.muted());
         else if (supplement.useful())
             action(getString(R.string.film_catalogue_ask), false, this::ask);
         if (supplement.work() != null) {
-            paragraph(getString(R.string.film_catalogue_used), MUTED);
+            paragraph(getString(R.string.film_catalogue_used), palette.muted());
             action(getString(R.string.film_catalogue_remove), false, supplement::remove);
         } else if (supplement.unknown()) {
-            paragraph(getString(R.string.film_catalogue_nothing), MUTED);
+            paragraph(getString(R.string.film_catalogue_nothing), palette.muted());
             action(
                     getString(R.string.film_catalogue_again),
                     false,
@@ -214,7 +214,7 @@ public final class TitleActivity extends Screen {
         row.setGravity(Gravity.TOP);
         pad(row, 0, 8);
         ImageView poster = new ImageView(this);
-        poster.setBackground(tile(PANEL, 10));
+        poster.setBackground(tile(palette.surface(), 10));
         poster.setContentDescription(getString(R.string.film_poster));
         app().logos.show(poster, supplement.details().poster(), R.drawable.ic_play);
         row.addView(poster, dp(110), dp(160));
@@ -223,7 +223,7 @@ public final class TitleActivity extends Screen {
         TextView name = start(heading(title.entry().name(), 21));
         texts.addView(name, MATCH_PARENT, WRAP_CONTENT);
         for (String line : facts()) {
-            TextView fact = start(text(line, 14, MUTED));
+            TextView fact = start(text(line, 14, palette.muted()));
             fact.setPadding(0, dp(7), 0, 0);
             texts.addView(fact, MATCH_PARENT, WRAP_CONTENT);
         }
@@ -262,8 +262,8 @@ public final class TitleActivity extends Screen {
     private TextView action(String label, boolean main, Runnable run) {
         TextView button = button(label);
         if (main) {
-            button.setTextColor(INK);
-            button.setBackground(tile(MINT, 14));
+            button.setTextColor(palette.onAccent());
+            button.setBackground(tile(palette.accent(), 12));
         }
         button.setOnClickListener(v -> run.run());
         LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
@@ -339,7 +339,7 @@ public final class TitleActivity extends Screen {
         for (Season each : title.seasons())
             if (each.number() == episodes.season().number()) episodes.show(each, progress);
         TextView name = action(name(episodes.season()), false, this::chooseSeason);
-        name.setTextColor(MINT);
+        name.setTextColor(palette.accent());
         if (title.seasons().size() > 1)
             name.setContentDescription(
                     name.getText() + ", " + getString(R.string.film_season_choose));

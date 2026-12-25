@@ -119,13 +119,13 @@ final class PrivateImport {
 
     private void option(LinearLayout box, int name, int hint, Runnable action) {
         LinearLayout row = screen.box(true);
-        row.setBackground(screen.tile(Screen.PANEL, 14));
+        row.setBackground(screen.tile(screen.palette.surface(), 12));
         screen.pad(row, 14, 12);
         row.setFocusable(true);
         for (TextView text :
                 new TextView[] {
                     screen.heading(screen.getString(name), 16),
-                    screen.text(screen.getString(hint), 13, Screen.MUTED)
+                    screen.text(screen.getString(hint), 13, screen.palette.muted())
                 }) {
             text.setGravity(Gravity.START);
             text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);

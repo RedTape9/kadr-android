@@ -94,12 +94,12 @@ final class PhoneInput {
         code.setImageDrawable(new QrPicture(QrCode.of(address)));
         code.setContentDescription(screen.getString(R.string.phone_code));
         box.addView(code, screen.dp(200), screen.dp(200));
-        TextView hint = screen.text(screen.getString(R.string.phone_hint), 15, Screen.WHITE);
+        TextView hint = screen.text(screen.getString(R.string.phone_hint), 15, screen.palette.text());
         hint.setPadding(0, screen.dp(12), 0, screen.dp(8));
         box.addView(hint, MATCH_PARENT, WRAP_CONTENT);
-        TextView link = screen.text(Texts.ltr(screen, address), 14, Screen.MINT);
+        TextView link = screen.text(Texts.ltr(screen, address), 14, screen.palette.accent());
         box.addView(link, MATCH_PARENT, WRAP_CONTENT);
-        TextView open = screen.text(screen.getString(R.string.phone_open), 13, Screen.MUTED);
+        TextView open = screen.text(screen.getString(R.string.phone_open), 13, screen.palette.muted());
         open.setPadding(0, screen.dp(8), 0, 0);
         box.addView(open, MATCH_PARENT, WRAP_CONTENT);
         box.setGravity(Gravity.CENTER_HORIZONTAL);

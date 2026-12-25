@@ -143,7 +143,7 @@ final class PlayerPanel extends FrameLayout {
         line.setMinimumHeight(screen.dp(24));
         TextView name = label(label);
         screen.flex(line, name);
-        TextView number = screen.text(text.apply(value), 14, Screen.MINT);
+        TextView number = screen.text(text.apply(value), 14, screen.palette.accent());
         line.addView(number);
         row.addView(line, MATCH_PARENT, WRAP_CONTENT);
         SeekBar bar = new SeekBar(screen);
@@ -197,7 +197,7 @@ final class PlayerPanel extends FrameLayout {
     /** Returns the view of the value, which may be empty. */
     TextView action(String label, String value, Runnable action) {
         LinearLayout row = row(label, null);
-        TextView current = screen.text(value, 14, Screen.MINT);
+        TextView current = screen.text(value, 14, screen.palette.accent());
         row.addView(current);
         row.setOnClickListener(v -> action.run());
         return current;
@@ -212,7 +212,7 @@ final class PlayerPanel extends FrameLayout {
         LinearLayout row = screen.box(true);
         screen.pad(row, 10, 6);
         if (label != null) {
-            TextView name = screen.text(label, 12, Screen.MUTED);
+            TextView name = screen.text(label, 12, screen.palette.muted());
             name.setGravity(Gravity.START);
             name.setTextAlignment(TEXT_ALIGNMENT_VIEW_START);
             row.addView(name, MATCH_PARENT, WRAP_CONTENT);
@@ -222,7 +222,7 @@ final class PlayerPanel extends FrameLayout {
     }
 
     void note(String text) {
-        TextView note = screen.text(text, 13, Screen.MUTED);
+        TextView note = screen.text(text, 13, screen.palette.muted());
         note.setGravity(Gravity.START);
         note.setTextAlignment(TEXT_ALIGNMENT_VIEW_START);
         screen.pad(note, 10, 8);
@@ -238,7 +238,7 @@ final class PlayerPanel extends FrameLayout {
         LinearLayout texts = screen.box(true);
         texts.addView(label(label), MATCH_PARENT, WRAP_CONTENT);
         if (summary != null) {
-            TextView more = screen.text(summary, 12, Screen.MUTED);
+            TextView more = screen.text(summary, 12, screen.palette.muted());
             more.setGravity(Gravity.START);
             more.setTextAlignment(TEXT_ALIGNMENT_VIEW_START);
             more.setPadding(0, screen.dp(3), 0, 0);

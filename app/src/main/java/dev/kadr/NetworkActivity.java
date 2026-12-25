@@ -83,7 +83,7 @@ public final class NetworkActivity extends Screen {
         pad(notice, 28, 20);
         waiting = new ProgressBar(this);
         notice.addView(waiting, dp(48), dp(48));
-        message = text("", 15, MUTED);
+        message = text("", 15, palette.muted());
         message.setLineSpacing(dp(4), 1);
         pad(message, 0, 12);
         notice.addView(message, MATCH_PARENT, WRAP_CONTENT);
@@ -99,9 +99,9 @@ public final class NetworkActivity extends Screen {
         LinearLayout actions = box(false);
         pad(actions, 16, 16);
         TextView button = heading(getString(R.string.network_add), 16);
-        button.setTextColor(INK);
+        button.setTextColor(palette.onAccent());
         button.setMinHeight(dp(54));
-        button.setBackground(tile(MINT, 18));
+        button.setBackground(tile(palette.accent(), 12));
         button.setFocusable(true);
         button.setOnClickListener(v -> forms.add());
         flex(actions, button);

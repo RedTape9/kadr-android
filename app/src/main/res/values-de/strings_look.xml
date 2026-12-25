@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance, films and series, and what is shown instead of content -->
+<resources>
+    <string name="look">Erscheinungsbild</string>
+    <string name="look_scheme">Farbschema</string>
+    <string name="look_scheme_summary">Der Player bleibt über dem Video dunkel</string>
+    <string name="look_system">Wie System</string>
+    <string name="look_light">Hell</string>
+    <string name="look_dark">Dunkel</string>
+    <string name="look_black">Schwarz (AMOLED)</string>
+    <string name="look_accent">Akzentfarbe</string>
+    <string name="look_accent_summary">Für Hauptknöpfe und Ausgewähltes</string>
+    <string name="look_mint">Mint</string>
+    <string name="look_sky">Himmelblau</string>
+    <string name="look_lilac">Flieder</string>
+    <string name="look_sand">Sand</string>
+    <string name="look_silver">Silber</string>
+    <string name="films">Filme und Serien</string>
+    <string name="films_all">Alle</string>
+    <string name="films_all_of">%1$s, alle anzeigen</string>
+    <string name="films_search">Filme und Serien suchen</string>
+    <string name="films_groups">Listen und Gruppen</string>
+    <string name="films_library">Filme der Mediathek</string>
+    <string name="films_library_series">Serien der Mediathek</string>
+    <string name="films_empty">Noch keine Filme und Serien</string>
+    <string name="films_empty_hint">Hier erscheinen erkannte Dateien der Mediathek und die Kataloge der eigenen TV-Quellen.</string>
+    <string name="films_empty_sources">Die TV-Quellen bieten keine Filme und Serien, und in der Mediathek wurden keine erkannt.</string>
+    <string name="films_to_library">Mediathek öffnen</string>
+    <string name="films_none_found">Keine passenden Titel</string>
+    <string name="films_failed">Katalog nicht geladen</string>
+    <string name="live_empty">Noch keine TV-Quelle</string>
+    <string name="live_no_favorites">Noch keine Favoriten</string>
+    <string name="live_nothing">Hier ist nichts</string>
+    <string name="live_nothing_hint">Diese Gruppe hat im Moment keine Einträge.</string>
+    <string name="live_update_hint">Die TV-Quellen bieten für diesen Bereich nichts an. Aktualisieren kann helfen.</string>
+    <string name="live_show_all">Alle anzeigen</string>
+    <string name="live_failed">Quelle nicht geladen</string>
+    <string name="state_loading">Wird geladen</string>
+</resources>

@@ -22,6 +22,7 @@ final class EntryMenus {
 
     /**
      * @param changed the list has to be read again
+     * @param mover null where the order cannot be changed
      */
     EntryMenus(Screen screen, Runnable changed, Mover mover) {
         this.screen = screen;
@@ -66,7 +67,7 @@ final class EntryMenus {
 
     /**
      * @param filter the list the entry is shown in
-     * @param select starts choosing several entries with this one
+     * @param select starts choosing several entries with this one, or null
      */
     void one(IptvEntry entry, IptvFilter filter, Runnable select) {
         boolean channel = entry.kind() == IptvKind.CHANNEL;
@@ -81,11 +82,14 @@ final class EntryMenus {
                 entry.kind() == IptvKind.MOVIE,
                 R.string.download,
                 () -> DownloadsActivity.add(screen, Origins.movie(entry), entry.name()));
-        menu.row(!group, R.string.iptv_select, select);
+        menu.row(!group && select != null, R.string.iptv_select, select);
         menu.row(!group, R.string.iptv_group_add, () -> pick(single, filter, false));
         menu.row(true, R.string.iptv_rename, () -> rename(entry));
         menu.row(channel, R.string.iptv_number, () -> renumber(single));
-        menu.row(sortable(filter), R.string.iptv_move, () -> mover.move(single));
+        menu.row(
+                sortable(filter) && mover != null,
+                R.string.iptv_move,
+                () -> mover.move(single));
         menu.row(channel, R.string.iptv_guide_assign, () -> guide(entry));
         menu.row(channel, R.string.iptv_shift, () -> shift(entry));
         menu.row(channel, R.string.iptv_separate, () -> change(custom -> custom.separate(entry)));

@@ -13,9 +13,11 @@ import dev.kadr.iptv.*;
 
 import java.util.*;
 
-/** Channels, films and series of all TV sources. */
+/** The channels of all TV sources, or the lists and groups of their films and series. */
 public final class LiveActivity extends Screen {
     private static final int WIDE = 600;
+    private static final String FILMS = "films";
+    private static final String TAB = "tab", GROUP = "group", QUERY = "query";
     private static final long MINUTE = 60_000;
     private static final long TYPING = 250;
     private static final IptvKind[] KINDS = {IptvKind.CHANNEL, IptvKind.MOVIE, IptvKind.SERIES};
@@ -31,18 +33,29 @@ public final class LiveActivity extends Screen {
     private SearchResults results;
     private LinearLayout header, selection, choices;
     private FrameLayout body;
-    private TextView title, group, empty;
+    private TextView title, group;
+    private StateView state;
     private View guide;
     private EditText search;
     private IptvFilter filter = IptvFilter.of(IptvKind.CHANNEL);
+    /** As it is in the list of groups. */
+    private IptvFilter shown = filter;
     private List<IptvEntry> moving;
     private IptvEntry shownGroup;
     private String groupName;
-    private boolean wide, hidden, browsing, resumed;
+    private boolean wide, hidden, browsing, resumed, films;
+    /** Key of the group that was shown before the screen was built again. */
+    private String before;
 
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    /** All films and series with their groups, to look something up or to put it in order. */
+    static Intent films(Screen screen) {
+        return new Intent(screen, LiveActivity.class).putExtra(FILMS, true);
+    }
+
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
         iptv = app().iptv;
+        films = getIntent().getBooleanExtra(FILMS, false);
         menus = new EntryMenus(this, this::reload, this::move);
         wide = Navigation.contentWidth(this) >= WIDE;
         LinearLayout root = box(true);
@@ -51,6 +64,7 @@ public final class LiveActivity extends Screen {
         search = new EditText(this);
         search.setHint(R.string.iptv_search_hint);
         search.setSingleLine();
+        search.setId(R.id.live_search);
         search.setVisibility(View.GONE);
         pad(search, 20, 12);
         search.addTextChangedListener(
@@ -70,7 +84,7 @@ public final class LiveActivity extends Screen {
         single(group);
         group.setMinHeight(dp(48));
         group.setFocusable(true);
-        group.setBackground(tile(PANEL, 14));
+        group.setBackground(tile(palette.surface(), 12));
         pad(group, 16, 0);
         group.setOnClickListener(v -> browse(!browsing));
         LinearLayout bar = box(false);
@@ -79,18 +93,34 @@ public final class LiveActivity extends Screen {
         bar.setVisibility(wide ? View.GONE : View.VISIBLE);
         choices.addView(bar, MATCH_PARENT, WRAP_CONTENT);
         root.addView(content(), new LinearLayout.LayoutParams(MATCH_PARENT, 0, 1));
-        setContentView(Navigation.frame(this, Destination.LIVE, root));
+        setContentView(
+                Navigation.frame(
+                        this, films ? Destination.FILMS : Destination.LIVE, root));
         results = new SearchResults(this);
         body.addView(results.view);
-        choose(0);
-        resumed = state != null;
+        before = saved == null ? null : saved.getString(GROUP);
+        choose(saved == null ? films ? 1 : 0 : saved.getInt(TAB));
+        String query = saved == null ? null : saved.getString(QUERY);
+        if (query != null) {
+            search.setVisibility(View.VISIBLE);
+            search.setText(query);
+        }
+        resumed = saved != null;
+    }
+
+    protected void onSaveInstanceState(Bundle saved) {
+        super.onSaveInstanceState(saved);
+        saved.putInt(TAB, Arrays.asList(KINDS).indexOf(filter.kind()));
+        saved.putString(GROUP, groups.key(shown));
+        if (search.getVisibility() == View.VISIBLE)
+            saved.putString(QUERY, search.getText().toString());
     }
 
     private LinearLayout header() {
         LinearLayout row = box(false);
         pad(row, 6, 4);
         row.addView(icon(R.drawable.ic_back, R.string.back, this::finish));
-        title = heading(getString(R.string.iptv_live), 20);
+        title = heading(getString(name()), 20);
         single(title);
         pad(title, 6, 0);
         flex(row, title);
@@ -100,10 +130,14 @@ public final class LiveActivity extends Screen {
         return row;
     }
 
+    private int name() {
+        return films ? R.string.films : R.string.iptv_live;
+    }
+
     private LinearLayout selection() {
         LinearLayout row = box(false);
         pad(row, 6, 4);
-        row.setBackgroundColor(PANEL);
+        row.setBackgroundColor(palette.surface());
         row.addView(icon(R.drawable.ic_close, R.string.cancel, this::stopSelecting));
         TextView count = heading("", 16);
         single(count);
@@ -132,9 +166,11 @@ public final class LiveActivity extends Screen {
             tabs[i].setMinHeight(dp(48));
             tabs[i].setFocusable(true);
             tabs[i].setOnClickListener(v -> choose(index));
+            // Channels and films are separate areas.
+            tabs[i].setVisibility((KINDS[i] != IptvKind.CHANNEL) == films ? View.VISIBLE : View.GONE);
             flex(row, tabs[i]);
         }
-        column.addView(row, MATCH_PARENT, WRAP_CONTENT);
+        if (films) column.addView(row, MATCH_PARENT, WRAP_CONTENT);
         return column;
     }
 
@@ -159,13 +195,12 @@ public final class LiveActivity extends Screen {
                             }
                         });
         groups = new GroupList(this, this::show, this::groupMenu);
-        empty = text("", 15, MUTED);
-        empty.setLineSpacing(dp(4), 1);
-        empty.setFocusable(true);
-        pad(empty, 26, 0);
+        entries.view.setId(R.id.live_list);
+        groups.view.setId(R.id.live_groups);
+        state = new StateView(this);
         body = new FrameLayout(this);
         body.addView(entries.view);
-        body.addView(empty, MATCH_PARENT, MATCH_PARENT);
+        body.addView(state, MATCH_PARENT, MATCH_PARENT);
         if (!wide) {
             body.addView(groups.view);
             return body;
@@ -178,8 +213,8 @@ public final class LiveActivity extends Screen {
 
     private void choose(int tab) {
         for (int i = 0; i < tabs.length; i++) {
-            tabs[i].setBackground(tile(i == tab ? PANEL : INK, 15));
-            tabs[i].setTextColor(i == tab ? MINT : MUTED);
+            tabs[i].setBackground(tile(i == tab ? palette.surface() : palette.background(), 12));
+            tabs[i].setTextColor(i == tab ? palette.accent() : palette.muted());
             tabs[i].setSelected(i == tab);
         }
         shownGroup = null;
@@ -192,11 +227,12 @@ public final class LiveActivity extends Screen {
                 filter.kind(),
                 hidden,
                 iptv.parental.listed(),
-                () ->
-                        groups.current(
-                                filter.withHidden(false)
-                                        .withLocked(false)
-                                        .sorted(IptvOrder.PROVIDER)));
+                () -> {
+                    groups.current(shown);
+                    GroupList.Row row = groups.row(before);
+                    before = null;
+                    if (row != null) show(row);
+                });
     }
 
     private IptvOrder order(IptvKind kind) {
@@ -246,6 +282,7 @@ public final class LiveActivity extends Screen {
 
     private void show(IptvFilter wanted, String name) {
         moving = null;
+        shown = wanted;
         filter =
                 wanted.withHidden(hidden)
                         .withLocked(iptv.parental.listed())
@@ -284,7 +321,7 @@ public final class LiveActivity extends Screen {
                     .setText(
                             getResources()
                                     .getQuantityString(R.plurals.iptv_selected, count, count));
-        title.setText(moving == null ? R.string.iptv_live : R.string.iptv_move_hint);
+        title.setText(moving == null ? name() : R.string.iptv_move_hint);
         title.setTextSize(moving == null ? 20 : 14);
         title.setSingleLine(moving == null && !large());
         title.setMaxLines(moving == null && !large() ? 1 : 4);
@@ -293,26 +330,60 @@ public final class LiveActivity extends Screen {
         choices.setVisibility(searching ? View.GONE : View.VISIBLE);
         entries.view.setVisibility(browsing || searching ? View.GONE : View.VISIBLE);
         if (results != null) results.view.setVisibility(searching ? View.VISIBLE : View.GONE);
-        boolean nothing = entries.nothing() && !browsing && !searching;
-        empty.setVisibility(nothing ? View.VISIBLE : View.GONE);
-        if (nothing) explain();
+        if (browsing || searching || entries.size() > 0) state.hide();
+        else if (entries.nothing()) explain();
+        else state.loading();
     }
 
     /** Without any source this is where everybody starts. */
     private void explain() {
         iptv.sources(
                 sources -> {
-                    boolean none = sources.isEmpty();
-                    empty.setText(
-                            none
-                                    ? R.string.iptv_start_hint
-                                    : filter.favorites()
-                                            ? R.string.iptv_favorites_hint
-                                            : R.string.iptv_nothing);
-                    empty.setTextColor(none ? MINT : MUTED);
-                    empty.setOnClickListener(none ? v -> manage() : null);
-                    empty.setClickable(none);
+                    if (!entries.nothing() || browsing || searching()) return;
+                    int icon = films ? R.drawable.ic_film : R.drawable.ic_tv;
+                    IptvSourceInfo failed = null;
+                    for (IptvSourceInfo source : sources)
+                        if (source.failure() != null && source.updated() == 0) failed = source;
+                    if (sources.isEmpty())
+                        state.show(
+                                icon,
+                                R.string.live_empty,
+                                R.string.iptv_start_hint,
+                                R.string.iptv_source_add,
+                                this::manage);
+                    else if (filter.favorites())
+                        state.show(
+                                R.drawable.ic_heart,
+                                R.string.live_no_favorites,
+                                R.string.iptv_favorites_hint,
+                                R.string.live_show_all,
+                                () -> everything());
+                    else if (failed != null)
+                        state.failed(
+                                R.string.live_failed,
+                                IptvTexts.reason(this, failed.failure()),
+                                R.string.iptv_sources,
+                                this::manage);
+                    else if (!shown.equals(IptvFilter.of(filter.kind())))
+                        state.show(
+                                icon,
+                                R.string.live_nothing,
+                                R.string.live_nothing_hint,
+                                R.string.live_show_all,
+                                () -> everything());
+                    else
+                        state.show(
+                                icon,
+                                R.string.live_nothing,
+                                R.string.live_update_hint,
+                                R.string.iptv_sources,
+                                this::manage);
                 });
+    }
+
+    private void everything() {
+        shownGroup = null;
+        show(IptvFilter.of(filter.kind()), getString(R.string.iptv_all));
     }
 
     private void manage() {
@@ -400,7 +471,7 @@ public final class LiveActivity extends Screen {
             getString(R.string.settings)
         };
         new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.iptv_live)
+                .setTitle(name())
                 .setItems(
                         labels,
                         (dialog, index) -> {

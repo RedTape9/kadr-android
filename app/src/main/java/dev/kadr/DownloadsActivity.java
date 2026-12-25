@@ -67,7 +67,7 @@ public final class DownloadsActivity extends Screen {
                     return true;
                 });
         body.addView(list);
-        empty = text(getString(R.string.download_empty), 15, MUTED);
+        empty = text(getString(R.string.download_empty), 15, palette.muted());
         empty.setLineSpacing(dp(4), 1);
         pad(empty, 28, 20);
         body.addView(empty, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER));
@@ -81,10 +81,10 @@ public final class DownloadsActivity extends Screen {
         pad(row, 18, 10);
         row.setMinimumHeight(dp(56));
         row.setFocusable(true);
-        row.setBackground(tile(INK, 14));
+        row.setBackground(tile(palette.background(), 12));
         row.setOnClickListener(v -> choose());
         TextView label = heading(getString(R.string.download_folder), 16);
-        folder = text("", 14, MINT);
+        folder = text("", 14, palette.accent());
         for (TextView line : new TextView[] {label, folder}) {
             line.setGravity(Gravity.START);
             line.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
