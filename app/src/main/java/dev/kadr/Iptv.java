@@ -48,6 +48,7 @@ final class Iptv {
     final Settings settings;
     // Settings belong to the main thread, updates do not.
     private volatile NameRules rules;
+    private volatile Runnable guideChanged = () -> {};
     private final SecretStore secrets;
     private final Http http;
     private final Executor updates;
@@ -481,6 +482,32 @@ final class Iptv {
         query(() -> query.apply(new IptvProgress(db())), fallback, result);
     }
 
+    /** Reads or changes appointments; {@link Planner} takes care of the alarm. */
+    <T> void schedule(Function<Schedule, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new Schedule(db())), fallback, result);
+    }
+
+    /** Lets appointments follow their programmes after a guide has changed. */
+    void adjustSchedule(long now, Runnable done) {
+        query(
+                () -> {
+                    new Schedule(db())
+                            .adjust(new IptvCatalog(db()), new IptvGuides(db()), now);
+                    return true;
+                },
+                false,
+                unused -> done.run());
+    }
+
+    <T> void keywords(Function<Keywords, T> query, T fallback, Consumer<T> result) {
+        query(() -> query.apply(new Keywords(db())), fallback, result);
+    }
+
+    /** Called on the main thread after a guide was loaded. */
+    void onGuide(Runnable action) {
+        guideChanged = action;
+    }
+
     /** The headers of the source also apply to its streams, unless the list names others. */
     private IptvPlayable playable(IptvSource source, IptvSourceInfo info, Stream stored) {
         IptvAccess access = sources().access(info.id());
@@ -579,7 +606,9 @@ final class Iptv {
         try (GuideImport next = new GuideImport(db(), id, System.currentTimeMillis())) {
             int skipped = sources().openGuide(id, language).load(next, task);
             task.check();
-            return next.commit(skipped);
+            GuideResult result = next.commit(skipped);
+            main.post(guideChanged);
+            return result;
         }
     }
 

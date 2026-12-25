@@ -30,4 +30,25 @@
     <string name="replay_before_summary">Запас перед передачами з архіву</string>
     <string name="replay_after">Закінчувати пізніше</string>
     <string name="replay_after_summary">Запас після передач з архіву</string>
+    <string name="remind">Нагадати</string>
+    <string name="remind_remove">Видалити нагадування</string>
+    <string name="remind_title">Нагадування</string>
+    <string name="remind_lead">За скільки до початку</string>
+    <string name="remind_switch">Перемкнути на канал, якщо застосунок відкрито</string>
+    <string name="remind_set">Нагадування о %1$s</string>
+    <string name="remind_none">Нагадувань ще немає. Їх можна створити в телегіді для майбутніх передач.</string>
+    <string name="remind_starts">%1$s на %2$s</string>
+    <string name="remind_notifications">Сповіщення для Kadr вимкнено. Торкніться тут, щоб дозволити.</string>
+    <string name="remind_exact">Без дозволу на точні будильники нагадування можуть запізнюватися на кілька хвилин. Торкніться тут, щоб дозволити.</string>
+    <string name="keywords">Ключові слова</string>
+    <string name="keyword_add">Додати ключове слово</string>
+    <string name="keyword_hint">Kadr повідомить, щойно в програмі з’явиться передача з цими словами в назві.</string>
+    <string name="keyword_remove">Видалити ключове слово</string>
+    <plurals name="keyword_hits">
+        <item quantity="one">%1$d майбутня передача</item>
+        <item quantity="few">%1$d майбутні передачі</item>
+        <item quantity="many">%1$d майбутніх передач</item>
+        <item quantity="other">%1$d майбутньої передачі</item>
+    </plurals>
+    <string name="keyword_found">Нове в програмі: %1$s</string>
 </resources>

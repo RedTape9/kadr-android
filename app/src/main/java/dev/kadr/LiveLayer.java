@@ -17,6 +17,7 @@ import java.util.*;
  */
 final class LiveLayer {
     private static final String ACTION = "live";
+    private static final String SOURCE = "source", KEY = "channel";
     private static final long SHOWN = 5000;
     private final PlayerActivity screen;
     private final PlayerMenus menus;
@@ -74,12 +75,44 @@ final class LiveLayer {
         from.startActivity(new Intent(from, PlayerActivity.class).setAction(ACTION));
     }
 
-    /** Plays what was passed to {@link #open}. */
+    /** Opens the player with a channel, also from outside of the app. */
+    static Intent intent(android.content.Context context, long source, String key) {
+        return new Intent(context, PlayerActivity.class)
+                .setAction(ACTION)
+                .putExtra(SOURCE, source)
+                .putExtra(KEY, key);
+    }
+
+    /** Plays what was passed to {@link #open} or {@link #intent}. */
     void start() {
+        String key = screen.getIntent().getStringExtra(KEY);
+        if (key != null) {
+            find(screen.getIntent().getLongExtra(SOURCE, 0), key);
+            return;
+        }
         LiveRequest request = screen.app().live;
         if (request != null) live().play(request);
         // The system has ended the app meanwhile.
         else if (!live().active()) screen.finish();
+    }
+
+    private void find(long source, String key) {
+        IptvFilter list = IptvFilter.of(IptvKind.CHANNEL).in(source);
+        screen.app()
+                .iptv
+                .read(
+                        catalog -> {
+                            IptvEntry channel = catalog.find(IptvKind.CHANNEL, source, key);
+                            return channel == null
+                                    ? null
+                                    : new LiveRequest(list, catalog.place(list, channel), channel);
+                        },
+                        null,
+                        request -> {
+                            if (screen.service == null) return;
+                            if (request != null) live().play(request);
+                            else if (!live().active()) screen.finish();
+                        });
     }
 
     private LiveTv live() {

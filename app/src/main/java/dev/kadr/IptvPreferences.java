@@ -29,6 +29,13 @@ final class IptvPreferences {
 
     static final Setting.Range AFTER = Setting.range("iptv.replay.after", 0, 60, 5, 0);
 
+    /** Minutes between a reminder and the start of the programme. */
+    static final Setting.Choice<Integer> LEAD =
+            Setting.choice("iptv.remind.lead", List.of(0, 2, 5, 10, 15, 30, 60), 5);
+
+    /** Whether the player changes to the channel at the start. */
+    static final Setting<Boolean> SWITCH = Setting.toggle("iptv.remind.switch", false);
+
     static final Setting<Boolean> PREFIX = Setting.toggle("iptv.names.prefix", false);
     static final Setting<Boolean> QUALITY = Setting.toggle("iptv.names.quality", false);
     static final Setting<Boolean> BRACKETS = Setting.toggle("iptv.names.brackets", false);

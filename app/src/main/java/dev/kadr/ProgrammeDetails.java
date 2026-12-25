@@ -15,17 +15,21 @@ final class ProgrammeDetails {
     static void show(ProgrammeActions.Host host, Broadcast broadcast, LiveRequest live) {
         Screen screen = host.screen();
         String part = LiveRequest.replay(broadcast, false).part();
-        screen.app()
-                .iptv
-                .progress(
-                        progress -> progress.of(broadcast.channel(), part),
-                        IptvProgress.State.NONE,
-                        progress -> {
-                            if (screen.isDestroyed()) return;
-                            show(
-                                    host,
-                                    new ProgrammeActions.Situation(broadcast, live, progress));
-                        });
+        Iptv iptv = screen.app().iptv;
+        iptv.progress(
+                progress -> progress.of(broadcast.channel(), part),
+                IptvProgress.State.NONE,
+                progress ->
+                        iptv.schedule(
+                                schedule -> schedule.find(Reminders.PURPOSE, broadcast),
+                                null,
+                                reminder -> {
+                                    if (!screen.isDestroyed())
+                                        show(
+                                                host,
+                                                new ProgrammeActions.Situation(
+                                                        broadcast, live, progress, reminder));
+                                }));
     }
 
     private static void show(ProgrammeActions.Host host, ProgrammeActions.Situation situation) {

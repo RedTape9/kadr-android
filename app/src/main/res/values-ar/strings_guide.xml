@@ -32,4 +32,27 @@
     <string name="replay_before_summary">وقت إضافي قبل البرامج من الأرشيف</string>
     <string name="replay_after">الانتهاء لاحقًا</string>
     <string name="replay_after_summary">وقت إضافي بعد البرامج من الأرشيف</string>
+    <string name="remind">تذكيري</string>
+    <string name="remind_remove">إزالة التذكير</string>
+    <string name="remind_title">التذكيرات</string>
+    <string name="remind_lead">كم قبل البداية</string>
+    <string name="remind_switch">الانتقال إلى القناة إذا كان التطبيق مفتوحًا</string>
+    <string name="remind_set">تذكير في %1$s</string>
+    <string name="remind_none">لا توجد تذكيرات بعد. يمكن ضبطها في دليل التلفاز للبرامج القادمة.</string>
+    <string name="remind_starts">%1$s على %2$s</string>
+    <string name="remind_notifications">إشعارات Kadr متوقفة. اضغط هنا للسماح بها.</string>
+    <string name="remind_exact">بدون إذن المنبهات الدقيقة قد تتأخر التذكيرات بضع دقائق. اضغط هنا للسماح بها.</string>
+    <string name="keywords">الكلمات المفتاحية</string>
+    <string name="keyword_add">إضافة كلمة مفتاحية</string>
+    <string name="keyword_hint">يخبرك Kadr فور ظهور برنامج يحتوي عنوانه على هذه الكلمات في الدليل.</string>
+    <string name="keyword_remove">إزالة الكلمة المفتاحية</string>
+    <plurals name="keyword_hits">
+        <item quantity="zero">%1$d برنامج قادم</item>
+        <item quantity="one">برنامج قادم واحد (%1$d)</item>
+        <item quantity="two">برنامجان قادمان (%1$d)</item>
+        <item quantity="few">%1$d برامج قادمة</item>
+        <item quantity="many">%1$d برنامجًا قادمًا</item>
+        <item quantity="other">%1$d برنامج قادم</item>
+    </plurals>
+    <string name="keyword_found">جديد في الدليل: %1$s</string>
 </resources>

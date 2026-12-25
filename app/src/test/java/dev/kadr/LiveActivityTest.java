@@ -32,6 +32,7 @@ public class LiveActivityTest extends Layouts {
         app = (Kadr) RuntimeEnvironment.getApplication();
         fixture = new IptvFixture(app, app.settings);
         app.iptv = fixture.iptv;
+        app.plan();
         app.logos = new Logos(app, new Http(1000, 1000), Runnable::run);
     }
 

@@ -45,6 +45,7 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
     private DayList day;
     private LiveRequest start;
     private long first, until;
+    private Set<String> reminded = Set.of();
 
     /**
      * @param preview whether to leave a hole for the running picture
@@ -52,7 +53,7 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
     GuidePanel(Screen screen, Owner owner, boolean preview) {
         this.screen = screen;
         this.owner = owner;
-        data = new GuideData(screen.app().iptv, this::changed);
+        data = new GuideData(screen.app().iptv, this::update);
         view = new FocusBox(screen);
         screen.safeArea(view);
         view.addView(header(), MATCH_PARENT, WRAP_CONTENT);
@@ -180,6 +181,7 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
     void resume() {
         handler.removeCallbacks(minute);
         handler.post(minute);
+        changed();
     }
 
     void pause() {
@@ -206,7 +208,20 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
         return day == null ? this::day : null;
     }
 
+    /** Reminders may have changed. */
     public void changed() {
+        screen.app()
+                .reminders
+                .list(
+                        found -> {
+                            Set<String> names = new HashSet<>();
+                            for (Appointment each : found) names.add(each.name());
+                            reminded = names;
+                            update();
+                        });
+    }
+
+    private void update() {
         if (grid == null) return;
         if (start != null && data.size() > 0) {
             grid.goToRow(start.index());
@@ -222,7 +237,7 @@ final class GuidePanel implements ProgrammeActions.Host, GuideGrid.Marks {
     }
 
     public boolean reminded(IptvEntry channel, Programme programme) {
-        return false;
+        return reminded.contains(new Broadcast(channel, programme).name());
     }
 
     private void describe() {

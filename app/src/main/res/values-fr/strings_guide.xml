@@ -29,4 +29,24 @@
     <string name="replay_before_summary">Marge avant les émissions des archives</string>
     <string name="replay_after">Terminer plus tard</string>
     <string name="replay_after_summary">Marge après les émissions des archives</string>
+    <string name="remind">Me le rappeler</string>
+    <string name="remind_remove">Supprimer le rappel</string>
+    <string name="remind_title">Rappels</string>
+    <string name="remind_lead">Combien de temps avant le début</string>
+    <string name="remind_switch">Passer sur la chaîne si l’application est ouverte</string>
+    <string name="remind_set">Rappel à %1$s</string>
+    <string name="remind_none">Aucun rappel pour l’instant. Ils se créent dans le guide TV pour les émissions à venir.</string>
+    <string name="remind_starts">%1$s sur %2$s</string>
+    <string name="remind_notifications">Les notifications de Kadr sont désactivées. Touchez ici pour les autoriser.</string>
+    <string name="remind_exact">Sans autorisation pour les alarmes exactes, les rappels peuvent arriver avec quelques minutes de retard. Touchez ici pour les autoriser.</string>
+    <string name="keywords">Mots-clés</string>
+    <string name="keyword_add">Ajouter un mot-clé</string>
+    <string name="keyword_hint">Kadr prévient dès qu’une émission avec ces mots dans son titre apparaît dans le guide.</string>
+    <string name="keyword_remove">Supprimer le mot-clé</string>
+    <plurals name="keyword_hits">
+        <item quantity="one">%1$d émission à venir</item>
+        <item quantity="many">%1$d d’émissions à venir</item>
+        <item quantity="other">%1$d émissions à venir</item>
+    </plurals>
+    <string name="keyword_found">Nouveau dans le guide : %1$s</string>
 </resources>

@@ -334,6 +334,7 @@ public final class LiveActivity extends Screen {
             getString(R.string.iptv_sources),
             getString(hidden ? R.string.iptv_hidden_off : R.string.iptv_hidden_on),
             getString(R.string.iptv_recent_clear),
+            getString(R.string.remind_title),
             getString(R.string.settings)
         };
         new android.app.AlertDialog.Builder(this)
@@ -357,6 +358,8 @@ public final class LiveActivity extends Screen {
                                                 },
                                                 false,
                                                 done -> reload());
+                                case 3 ->
+                                        startActivity(new Intent(this, RemindersActivity.class));
                                 default ->
                                         startActivity(new Intent(this, SettingsActivity.class));
                             }
@@ -409,6 +412,8 @@ public final class LiveActivity extends Screen {
     protected void onStart() {
         super.onStart();
         reload();
+        // The system may have dropped the alarm, for example after a forced stop.
+        app().planner.check(() -> {});
         handler.postDelayed(minute, MINUTE);
         if (!resumed && app().settings.get(IptvPreferences.RESUME)) resumeLast();
         resumed = true;

@@ -130,6 +130,15 @@ final class SettingsCatalog {
                         R.string.iptv_buffer_summary,
                         IptvPreferences.BUFFER,
                         IptvTexts::buffer),
+                action(
+                        R.string.remind_title,
+                        0,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(
+                                                screen, RemindersActivity.class))),
+                choice(R.string.remind_lead, 0, IptvPreferences.LEAD, GuideTexts::minutes),
+                toggle(R.string.remind_switch, 0, IptvPreferences.SWITCH),
                 range(
                         R.string.replay_before,
                         R.string.replay_before_summary,

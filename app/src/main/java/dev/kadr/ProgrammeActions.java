@@ -31,8 +31,13 @@ final class ProgrammeActions {
      *
      * @param live how to watch the channel
      * @param progress how far the programme has been watched
+     * @param reminder null if there is none
      */
-    record Situation(Broadcast broadcast, LiveRequest live, IptvProgress.State progress) {}
+    record Situation(
+            Broadcast broadcast,
+            LiveRequest live,
+            IptvProgress.State progress,
+            Appointment reminder) {}
 
     interface Provider {
         /** Adds what is possible at the moment. */
@@ -40,7 +45,11 @@ final class ProgrammeActions {
     }
 
     private static final List<Provider> PROVIDERS = 
-            List.of(ProgrammeActions::watch, ProgrammeActions::replay, ProgrammeActions::day);
+            List.of(
+                    ProgrammeActions::watch,
+                    ProgrammeActions::replay,
+                    ReminderActions::add,
+                    ProgrammeActions::day);
 
     private ProgrammeActions() {}
 

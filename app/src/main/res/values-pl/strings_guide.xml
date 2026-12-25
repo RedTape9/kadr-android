@@ -30,4 +30,25 @@
     <string name="replay_before_summary">Dodatkowy czas przed audycjami z archiwum</string>
     <string name="replay_after">Kończ później</string>
     <string name="replay_after_summary">Dodatkowy czas po audycjach z archiwum</string>
+    <string name="remind">Przypomnij</string>
+    <string name="remind_remove">Usuń przypomnienie</string>
+    <string name="remind_title">Przypomnienia</string>
+    <string name="remind_lead">Ile przed rozpoczęciem</string>
+    <string name="remind_switch">Przełącz na kanał, jeśli aplikacja jest otwarta</string>
+    <string name="remind_set">Przypomnienie o %1$s</string>
+    <string name="remind_none">Nie ma jeszcze przypomnień. Można je ustawić w przewodniku TV dla nadchodzących audycji.</string>
+    <string name="remind_starts">%1$s na %2$s</string>
+    <string name="remind_notifications">Powiadomienia aplikacji Kadr są wyłączone. Dotknij tutaj, aby je włączyć.</string>
+    <string name="remind_exact">Bez zgody na dokładne alarmy przypomnienia mogą spóźniać się o kilka minut. Dotknij tutaj, aby je włączyć.</string>
+    <string name="keywords">Słowa kluczowe</string>
+    <string name="keyword_add">Dodaj słowo kluczowe</string>
+    <string name="keyword_hint">Kadr powiadomi, gdy w programie pojawi się audycja z tymi słowami w tytule.</string>
+    <string name="keyword_remove">Usuń słowo kluczowe</string>
+    <plurals name="keyword_hits">
+        <item quantity="one">%1$d nadchodząca audycja</item>
+        <item quantity="few">%1$d nadchodzące audycje</item>
+        <item quantity="many">%1$d nadchodzących audycji</item>
+        <item quantity="other">%1$d nadchodzącej audycji</item>
+    </plurals>
+    <string name="keyword_found">Nowość w programie: %1$s</string>
 </resources>

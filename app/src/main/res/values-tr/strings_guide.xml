@@ -28,4 +28,23 @@
     <string name="replay_before_summary">Arşivdeki programlardan önce ek süre</string>
     <string name="replay_after">Daha geç bitir</string>
     <string name="replay_after_summary">Arşivdeki programlardan sonra ek süre</string>
+    <string name="remind">Hatırlat</string>
+    <string name="remind_remove">Hatırlatıcıyı kaldır</string>
+    <string name="remind_title">Hatırlatıcılar</string>
+    <string name="remind_lead">Başlamadan ne kadar önce</string>
+    <string name="remind_switch">Uygulama açıksa kanala geç</string>
+    <string name="remind_set">Hatırlatma: %1$s</string>
+    <string name="remind_none">Henüz hatırlatıcı yok. TV rehberinde gelecek programlar için ayarlanabilir.</string>
+    <string name="remind_starts">%1$s, %2$s</string>
+    <string name="remind_notifications">Kadr bildirimleri kapalı. İzin vermek için buraya dokunun.</string>
+    <string name="remind_exact">Tam zamanlı alarm izni olmadan hatırlatmalar birkaç dakika gecikebilir. İzin vermek için buraya dokunun.</string>
+    <string name="keywords">Anahtar kelimeler</string>
+    <string name="keyword_add">Anahtar kelime ekle</string>
+    <string name="keyword_hint">Başlığında bu kelimeler geçen bir program rehberde göründüğünde Kadr haber verir.</string>
+    <string name="keyword_remove">Anahtar kelimeyi kaldır</string>
+    <plurals name="keyword_hits">
+        <item quantity="one">%1$d gelecek program</item>
+        <item quantity="other">%1$d gelecek program</item>
+    </plurals>
+    <string name="keyword_found">Rehberde yeni: %1$s</string>
 </resources>

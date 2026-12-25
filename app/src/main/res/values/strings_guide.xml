@@ -28,4 +28,23 @@
     <string name="replay_before_summary">Extra time before programmes from the archive</string>
     <string name="replay_after">Stop later</string>
     <string name="replay_after_summary">Extra time after programmes from the archive</string>
+    <string name="remind">Remind me</string>
+    <string name="remind_remove">Remove reminder</string>
+    <string name="remind_title">Reminders</string>
+    <string name="remind_lead">How long before the start</string>
+    <string name="remind_switch">Switch to the channel if the app is open</string>
+    <string name="remind_set">Reminder at %1$s</string>
+    <string name="remind_none">No reminders yet. They can be set for coming programmes in the TV guide.</string>
+    <string name="remind_starts">%1$s on %2$s</string>
+    <string name="remind_notifications">Notifications are turned off for Kadr. Tap here to allow them.</string>
+    <string name="remind_exact">Without permission for exact alarms, reminders can be some minutes late. Tap here to allow them.</string>
+    <string name="keywords">Keywords</string>
+    <string name="keyword_add">Add keyword</string>
+    <string name="keyword_hint">Kadr tells you as soon as a programme with these words in its title appears in the guide.</string>
+    <string name="keyword_remove">Remove keyword</string>
+    <plurals name="keyword_hits">
+        <item quantity="one">%1$d coming programme</item>
+        <item quantity="other">%1$d coming programmes</item>
+    </plurals>
+    <string name="keyword_found">New in the guide: %1$s</string>
 </resources>

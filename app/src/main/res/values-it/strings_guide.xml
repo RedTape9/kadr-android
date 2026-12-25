@@ -29,4 +29,24 @@
     <string name="replay_before_summary">Tempo extra prima dei programmi dall’archivio</string>
     <string name="replay_after">Finisci dopo</string>
     <string name="replay_after_summary">Tempo extra dopo i programmi dall’archivio</string>
+    <string name="remind">Ricordamelo</string>
+    <string name="remind_remove">Rimuovi promemoria</string>
+    <string name="remind_title">Promemoria</string>
+    <string name="remind_lead">Quanto prima dell’inizio</string>
+    <string name="remind_switch">Passa al canale se l’app è aperta</string>
+    <string name="remind_set">Promemoria alle %1$s</string>
+    <string name="remind_none">Ancora nessun promemoria. Si possono creare nella guida TV per i prossimi programmi.</string>
+    <string name="remind_starts">%1$s su %2$s</string>
+    <string name="remind_notifications">Le notifiche di Kadr sono disattivate. Tocca qui per consentirle.</string>
+    <string name="remind_exact">Senza il permesso per gli allarmi esatti, i promemoria possono arrivare con qualche minuto di ritardo. Tocca qui per consentirli.</string>
+    <string name="keywords">Parole chiave</string>
+    <string name="keyword_add">Aggiungi parola chiave</string>
+    <string name="keyword_hint">Kadr avvisa non appena nella guida compare un programma con queste parole nel titolo.</string>
+    <string name="keyword_remove">Rimuovi parola chiave</string>
+    <plurals name="keyword_hits">
+        <item quantity="one">%1$d prossimo programma</item>
+        <item quantity="many">%1$d di prossimi programmi</item>
+        <item quantity="other">%1$d prossimi programmi</item>
+    </plurals>
+    <string name="keyword_found">Novità nella guida: %1$s</string>
 </resources>
