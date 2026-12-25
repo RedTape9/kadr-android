@@ -7,6 +7,9 @@ Jede Version hat in allen drei Dateien einen Abschnitt, der genau wie `versionNa
 ## 0.1.0
 
 - Live-TV: M3U-Listen, Xtream, Stalker-Portale, FRITZ!Box, HDHomeRun, Enigma2 und TVHeadend mit Programmübersicht, Archiv und Erinnerungen
+- Aufnahmen sofort, geplant und als Serie, Live-TV anhalten und zurückspulen, mehrere Sender gleichzeitig
+- Profile und Kindersicherung mit PIN
+- Android TV mit Fernbedienung, Startbildschirm und Eingabe per Handy
 - Filme und Serien aus IPTV-Quellen
 - Hell, Dunkel und Schwarz mit wählbarer Akzentfarbe, zwei Spalten auf großen Bildschirmen, Player-Menüs neben dem Video
 - Netzwerk: SMB, SFTP, NFS, FTP, WebDAV, DLNA, Jellyfin, Emby und Plex, Downloads und Chromecast
