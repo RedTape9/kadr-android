@@ -198,6 +198,9 @@ public class NetworkActivityTest extends Layouts {
         layout(screen, 320, 568, "network-films");
         settle();
         layout(screen, 320, 568, "network-films");
+        assertTrue(
+                fixture.server.requests.stream()
+                        .anyMatch(request -> request.path().equals("/Items/a1/Images/Primary")));
         media.played = true;
         media.position = 0;
         click(screen, R.string.back);

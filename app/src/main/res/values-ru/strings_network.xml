@@ -47,4 +47,26 @@
     <string name="network_plex_code">Откройте %1$s на любом устройстве, войдите и введите этот код:</string>
     <string name="network_plex_expired">Срок действия кода истёк. Начните заново, чтобы получить новый.</string>
     <string name="network_plex_none">У этой учётной записи нет сервера Plex.</string>
+    <string name="download">Скачать</string>
+    <string name="downloads">Загрузки</string>
+    <string name="downloads_summary">Очередь и папка для просмотра без сети</string>
+    <string name="download_wifi">Скачивать только по Wi-Fi</string>
+    <string name="download_wifi_summary">Точнее: только через соединения без ограничения трафика</string>
+    <string name="download_added">Добавлено в загрузки</string>
+    <string name="download_empty">Здесь пока пусто. Видео с серверов и фильмы из ТВ-источников можно скачать через их меню. Для общих папок Windows, SFTP и NFS это пока невозможно.</string>
+    <string name="download_folder">Папка для загрузок</string>
+    <string name="download_folder_none">Ещё не выбрана</string>
+    <string name="download_folder_root">Корневая папка</string>
+    <string name="download_folder_hint">Выберите папку для загрузок, например на карте памяти. Kadr сможет записывать только в неё.</string>
+    <string name="download_folder_choose">Выбрать папку</string>
+    <string name="download_no_chooser">На этом устройстве нет приложения для выбора папок.</string>
+    <string name="download_amount">%1$s из %2$s</string>
+    <string name="download_running">Загружается</string>
+    <string name="download_queued">В очереди</string>
+    <string name="download_waiting">Ожидание подходящей сети</string>
+    <string name="download_paused">Приостановлено</string>
+    <string name="download_done">Сохранено</string>
+    <string name="download_resume">Продолжить</string>
+    <string name="download_forget">Убрать из списка, файл оставить</string>
+    <string name="download_delete">Удалить загрузку</string>
 </resources>

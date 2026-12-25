@@ -29,7 +29,7 @@ public final class WebContent implements Content {
         if (reply.status() == 416 && from > 0 && known.startsWith("bytes */")) {
             reply.close();
             long end = number(known.substring(8));
-            return new Part(new ByteArrayInputStream(new byte[0]), from, end, "", "");
+            return new Part(new ByteArrayInputStream(new byte[0]), from, end, "", version(reply));
         }
         if (reply.status() == 416 && from == 0) {
             // An empty file has no first byte.
@@ -41,8 +41,6 @@ public final class WebContent implements Content {
             reply.close();
             throw SourceException.status(reply.status());
         }
-        String version = reply.header("etag");
-        if (version.isEmpty()) version = reply.header("last-modified");
         long start = 0, size = reply.length();
         if (reply.status() == 206) {
             // bytes 100-199/1000
@@ -54,7 +52,12 @@ public final class WebContent implements Content {
             reply.close();
             throw new SourceException(SourceException.Reason.WRONG_FORMAT);
         }
-        return new Part(reply.body(), start, size, reply.header("content-type"), version);
+        return new Part(reply.body(), start, size, reply.header("content-type"), version(reply));
+    }
+
+    private static String version(Web.Reply reply) {
+        String tag = reply.header("etag");
+        return tag.isEmpty() ? reply.header("last-modified") : tag;
     }
 
     private static long number(String text) {

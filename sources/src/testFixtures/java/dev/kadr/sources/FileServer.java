@@ -11,7 +11,12 @@ import java.util.concurrent.*;
 
 /** A web server that knows ranges and logins and can fail on purpose. */
 public final class FileServer implements AutoCloseable {
-    public record Request(String method, String path, String query, Headers headers, String body) {}
+    public record Request(String method, String path, String query, Headers headers, String body) {
+        /** Android's own classes do not include the type of the headers. */
+        public String header(String name) {
+            return headers.getFirst(name);
+        }
+    }
 
     public record Answer(int status, String type, byte[] body) {
         public static Answer text(int status, String body) {

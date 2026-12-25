@@ -47,4 +47,26 @@
     <string name="network_plex_code">Ouvrez %1$s sur n’importe quel appareil, connectez-vous et saisissez ce code :</string>
     <string name="network_plex_expired">Le code a expiré. Recommencez pour en obtenir un nouveau.</string>
     <string name="network_plex_none">Ce compte n’a aucun serveur Plex.</string>
+    <string name="download">Télécharger</string>
+    <string name="downloads">Téléchargements</string>
+    <string name="downloads_summary">File d’attente et dossier pour regarder hors ligne</string>
+    <string name="download_wifi">Télécharger uniquement en Wi-Fi</string>
+    <string name="download_wifi_summary">Plus précisément : uniquement avec des connexions sans limite de données</string>
+    <string name="download_added">Ajouté aux téléchargements</string>
+    <string name="download_empty">Rien pour l’instant. Les vidéos des serveurs et les films des sources TV se téléchargent depuis leur menu. Ce n’est pas encore possible avec les partages Windows, SFTP et NFS.</string>
+    <string name="download_folder">Enregistrer dans</string>
+    <string name="download_folder_none">Pas encore choisi</string>
+    <string name="download_folder_root">Dossier principal</string>
+    <string name="download_folder_hint">Choisissez un dossier pour les téléchargements, par exemple sur une carte mémoire. Kadr ne peut écrire que dans ce dossier.</string>
+    <string name="download_folder_choose">Choisir un dossier</string>
+    <string name="download_no_chooser">Cet appareil n’a pas d’application pour choisir un dossier.</string>
+    <string name="download_amount">%1$s sur %2$s</string>
+    <string name="download_running">En cours</string>
+    <string name="download_queued">En file d’attente</string>
+    <string name="download_waiting">En attente d’un réseau adapté</string>
+    <string name="download_paused">En pause</string>
+    <string name="download_done">Enregistré</string>
+    <string name="download_resume">Reprendre</string>
+    <string name="download_forget">Retirer de la liste, garder le fichier</string>
+    <string name="download_delete">Supprimer le téléchargement</string>
 </resources>

@@ -18,6 +18,7 @@ public final class Kadr extends Application {
     Iptv iptv;
     Logos logos;
     Network network;
+    Downloads downloads;
     ServerFinder.Factory finders = ServerFinder::new;
     VideoEngine.Factory engines = VlcEngine::new;
     // Keep arbitrarily large queues out of Binder transactions.
@@ -60,6 +61,14 @@ public final class Kadr extends Application {
                         new KeystoreSecrets(this),
                         new Http(),
                         Executors.newSingleThreadExecutor(),
+                        Executors.newSingleThreadExecutor(),
+                        Executors.newSingleThreadExecutor());
+        downloads =
+                new Downloads(
+                        storage.database(),
+                        new Origins(network, iptv),
+                        library,
+                        new DownloadFolder(this, settings),
                         Executors.newSingleThreadExecutor(),
                         Executors.newSingleThreadExecutor());
         storage.load(

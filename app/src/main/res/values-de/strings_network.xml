@@ -47,4 +47,26 @@
     <string name="network_plex_code">%1$s auf einem beliebigen Gerät öffnen, anmelden und diesen Code eingeben:</string>
     <string name="network_plex_expired">Der Code ist abgelaufen. Für einen neuen Code noch einmal beginnen.</string>
     <string name="network_plex_none">Zu diesem Konto gehört kein Plex-Server.</string>
+    <string name="download">Herunterladen</string>
+    <string name="downloads">Downloads</string>
+    <string name="downloads_summary">Warteschlange und Ordner zum Ansehen ohne Netz</string>
+    <string name="download_wifi">Nur im WLAN herunterladen</string>
+    <string name="download_wifi_summary">Genauer: nur über Verbindungen ohne Datenlimit</string>
+    <string name="download_added">Zu den Downloads hinzugefügt</string>
+    <string name="download_empty">Noch nichts vorhanden. Videos auf Servern und Filme aus TV-Quellen lassen sich über ihr Menü herunterladen. Bei Windows-Freigaben, SFTP und NFS geht das noch nicht.</string>
+    <string name="download_folder">Speicherort</string>
+    <string name="download_folder_none">Noch nicht gewählt</string>
+    <string name="download_folder_root">Oberster Ordner</string>
+    <string name="download_folder_hint">Einen Ordner für Downloads wählen, zum Beispiel auf einer Speicherkarte. Kadr kann nur in diesen Ordner schreiben.</string>
+    <string name="download_folder_choose">Ordner wählen</string>
+    <string name="download_no_chooser">Auf diesem Gerät gibt es keine App zur Ordnerauswahl.</string>
+    <string name="download_amount">%1$s von %2$s</string>
+    <string name="download_running">Wird geladen</string>
+    <string name="download_queued">In der Warteschlange</string>
+    <string name="download_waiting">Wartet auf ein passendes Netzwerk</string>
+    <string name="download_paused">Pausiert</string>
+    <string name="download_done">Gespeichert</string>
+    <string name="download_resume">Fortsetzen</string>
+    <string name="download_forget">Aus der Liste entfernen, Datei behalten</string>
+    <string name="download_delete">Download löschen</string>
 </resources>

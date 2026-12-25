@@ -58,11 +58,11 @@ final class NetworkRows extends BaseAdapter {
         LinearLayout texts = screen.box(true);
         screen.pad(texts, 12, 0);
         TextView title = screen.heading(entry.title(), 16);
-        wrap(title);
+        wrap(title, 2);
         texts.addView(title, MATCH_PARENT, WRAP_CONTENT);
         if (!entry.details().isEmpty()) {
             TextView details = screen.text(entry.details(), 13, Screen.MUTED);
-            wrap(details);
+            wrap(details, 3);
             screen.pad(details, 0, 4);
             texts.addView(details, MATCH_PARENT, WRAP_CONTENT);
         }
@@ -84,8 +84,8 @@ final class NetworkRows extends BaseAdapter {
     }
 
     /** File names are often long, and their end tells them apart. */
-    private static void wrap(TextView text) {
-        text.setMaxLines(2);
+    private static void wrap(TextView text, int lines) {
+        text.setMaxLines(lines);
         text.setEllipsize(TextUtils.TruncateAt.END);
         text.setGravity(Gravity.START);
         text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -104,7 +104,7 @@ final class NetworkRows extends BaseAdapter {
         image.setClipToOutline(true);
         image.setImageResource(entry.icon());
         image.setScaleType(ImageView.ScaleType.CENTER);
-        if (!entry.image().isEmpty()) image.post(() -> posters.show(image, server, entry.image()));
+        if (!entry.image().isEmpty()) posters.show(image, server, entry.image());
         return image;
     }
 }

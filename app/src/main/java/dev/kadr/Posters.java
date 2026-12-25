@@ -26,6 +26,11 @@ final class Posters {
             show(view, known);
             return;
         }
+        // Once it is part of the list.
+        view.post(() -> load(view, server, image, key));
+    }
+
+    private void load(ImageView view, long server, String image, String key) {
         network.start(
                 new NetworkListener<Bitmap>() {
                     public void done(Bitmap picture) {

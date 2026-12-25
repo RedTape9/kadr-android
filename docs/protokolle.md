@@ -64,3 +64,12 @@ Belege: Durchsicht der `libvlc.so` (arm64) aus `libvlc-all:3.7.8`, die auf VLC 3
 - **Direkte Wiedergabe:** Kadr fordert immer die Originaldatei an. Bietet ein DLNA-Server mehrere Fassungen, gewinnt die nicht umgewandelte. Eine Umwandlung durch Jellyfin, Emby oder Plex auf Wunsch gibt es noch nicht.
 - **Fortschritt:** `ProgressReports` meldet jede gespeicherte Position. Ist der Server nicht erreichbar, bleibt sie in `server_progress` und wird später gesendet. Beim Öffnen gilt die Position des Servers, außer es wartet noch eine eigene Meldung.
 - **Adresse gewechselt:** Einen DLNA-Server findet Kadr über seine UUID wieder.
+
+## Downloads
+
+- **Quellen:** WebDAV, FTP, DLNA, Jellyfin, Emby, Plex und Filme aus IPTV-Quellen. Für SMB, SFTP und NFS gibt LibVLC den Dateiinhalt nicht an die App weiter; dafür bräuchte es eigene Bibliotheken.
+- **Anbindung:** Eine neue Quelle braucht nur eine Form in `Origins`, die ohne Adresse und Anmeldung auskommt und zu einem `Location` mit `Content` führt. Die Warteschlange (`Downloads`) kennt nur diese Verweise.
+- **Fortsetzen:** `Transfer` fragt nach dem Rest ab der vorhandenen Länge (`Range`, bei FTP `REST`). Hat sich die Datei auf dem Server geändert (ETag, Änderungsdatum), beginnt der Download von vorn. Nach fünf vergeblichen Versuchen ohne Fortschritt bleibt er als fehlgeschlagen stehen und lässt sich von Hand fortsetzen.
+- **Im Hintergrund:** Ab Android 14 läuft ein vom Benutzer gestarteter Auftrag (`JobScheduler`, `setUserInitiated`), weil `dataSync`-Dienste ab Android 15 zeitlich begrenzt sind. Davor ist es ein Vordergrunddienst vom Typ `dataSync`.
+- **Nicht geladen werden** Abspiellisten (HLS, DASH), DTCP-Inhalte, MP4-Dateien mit Kennzeichen für Verschlüsselung am Dateianfang und Titel, deren Server das Herunterladen untersagt (`CanDownload`).
+- **Ungeprüft:** Speicherkarten, Verhalten der Aufträge und Dienste auf echten Geräten.

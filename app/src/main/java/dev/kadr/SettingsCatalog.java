@@ -125,7 +125,18 @@ final class SettingsCatalog {
                         screen ->
                                 screen.startActivity(
                                         new android.content.Intent(
-                                                screen, NetworkActivity.class))));
+                                                screen, NetworkActivity.class))),
+                action(
+                        R.string.downloads,
+                        R.string.downloads_summary,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(
+                                                screen, DownloadsActivity.class))),
+                toggle(
+                        R.string.download_wifi,
+                        R.string.download_wifi_summary,
+                        Downloads.WIFI_ONLY));
     }
 
     private static SettingsEntry about() {

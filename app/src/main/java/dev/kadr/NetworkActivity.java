@@ -29,6 +29,7 @@ public final class NetworkActivity extends Screen {
     private long server;
     private int request;
     private List<Server> servers = List.of();
+    private Set<Source.Capability> capabilities = Set.of();
     private TextView title, message;
     private Button retry;
     private ProgressBar waiting;
@@ -51,6 +52,11 @@ public final class NetworkActivity extends Screen {
         single(title);
         pad(title, 10, 0);
         flex(header, title);
+        header.addView(
+                icon(
+                        R.drawable.ic_download,
+                        R.string.downloads,
+                        () -> startActivity(new Intent(this, DownloadsActivity.class))));
         more = icon(R.drawable.ic_more, R.string.more, () -> folderMenu(path.element()));
         header.addView(more);
         root.addView(header, MATCH_PARENT, WRAP_CONTENT);
@@ -175,8 +181,9 @@ public final class NetworkActivity extends Screen {
                             server,
                             path.element().folder(),
                             new Answer<>(current) {
-                                void show(List<Entry> entries) {
-                                    showFolder(entries);
+                                void show(Network.Folder folder) {
+                                    capabilities = folder.capabilities();
+                                    showFolder(folder.entries());
                                 }
                             });
     }
@@ -319,6 +326,9 @@ public final class NetworkActivity extends Screen {
                     app().library.progress(address, 0, entry.duration());
                     play(address, videos);
                 });
+        if (capabilities.contains(Source.Capability.DOWNLOAD))
+            actions.put(
+                    R.string.download, () -> DownloadsActivity.add(this, address, entry.title()));
         actions.put(
                 R.string.network_to_library,
                 () -> {

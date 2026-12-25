@@ -47,4 +47,26 @@
     <string name="network_plex_code">Відкрийте %1$s на будь-якому пристрої, увійдіть і введіть цей код:</string>
     <string name="network_plex_expired">Термін дії коду минув. Почніть знову, щоб отримати новий.</string>
     <string name="network_plex_none">Цей обліковий запис не має сервера Plex.</string>
+    <string name="download">Завантажити</string>
+    <string name="downloads">Завантаження</string>
+    <string name="downloads_summary">Черга й тека для перегляду без мережі</string>
+    <string name="download_wifi">Завантажувати лише через Wi-Fi</string>
+    <string name="download_wifi_summary">Точніше: лише через з’єднання без обмеження трафіку</string>
+    <string name="download_added">Додано до завантажень</string>
+    <string name="download_empty">Поки що порожньо. Відео із серверів і фільми з ТВ-джерел можна завантажити через їхнє меню. Для спільних тек Windows, SFTP і NFS це поки що неможливо.</string>
+    <string name="download_folder">Місце збереження</string>
+    <string name="download_folder_none">Ще не вибрано</string>
+    <string name="download_folder_root">Коренева тека</string>
+    <string name="download_folder_hint">Виберіть теку для завантажень, наприклад на карті пам’яті. Kadr зможе записувати лише в неї.</string>
+    <string name="download_folder_choose">Вибрати теку</string>
+    <string name="download_no_chooser">На цьому пристрої немає програми для вибору тек.</string>
+    <string name="download_amount">%1$s з %2$s</string>
+    <string name="download_running">Завантажується</string>
+    <string name="download_queued">У черзі</string>
+    <string name="download_waiting">Очікування відповідної мережі</string>
+    <string name="download_paused">Призупинено</string>
+    <string name="download_done">Збережено</string>
+    <string name="download_resume">Продовжити</string>
+    <string name="download_forget">Прибрати зі списку, файл залишити</string>
+    <string name="download_delete">Видалити завантаження</string>
 </resources>

@@ -47,4 +47,26 @@
     <string name="network_plex_code">Otwórz %1$s na dowolnym urządzeniu, zaloguj się i wpisz ten kod:</string>
     <string name="network_plex_expired">Kod wygasł. Zacznij od nowa, aby otrzymać nowy.</string>
     <string name="network_plex_none">To konto nie ma serwera Plex.</string>
+    <string name="download">Pobierz</string>
+    <string name="downloads">Pobrane</string>
+    <string name="downloads_summary">Kolejka i folder do oglądania bez sieci</string>
+    <string name="download_wifi">Pobieraj tylko przez Wi-Fi</string>
+    <string name="download_wifi_summary">Dokładniej: tylko przez połączenia bez limitu danych</string>
+    <string name="download_added">Dodano do pobierania</string>
+    <string name="download_empty">Na razie pusto. Filmy z serwerów i źródeł TV można pobrać z ich menu. W przypadku udziałów Windows, SFTP i NFS nie jest to jeszcze możliwe.</string>
+    <string name="download_folder">Miejsce zapisu</string>
+    <string name="download_folder_none">Jeszcze nie wybrano</string>
+    <string name="download_folder_root">Folder główny</string>
+    <string name="download_folder_hint">Wybierz folder na pobrane pliki, na przykład na karcie pamięci. Kadr może zapisywać tylko w nim.</string>
+    <string name="download_folder_choose">Wybierz folder</string>
+    <string name="download_no_chooser">Na tym urządzeniu nie ma aplikacji do wybierania folderów.</string>
+    <string name="download_amount">%1$s z %2$s</string>
+    <string name="download_running">Pobieranie</string>
+    <string name="download_queued">W kolejce</string>
+    <string name="download_waiting">Oczekiwanie na odpowiednią sieć</string>
+    <string name="download_paused">Wstrzymano</string>
+    <string name="download_done">Zapisano</string>
+    <string name="download_resume">Wznów</string>
+    <string name="download_forget">Usuń z listy, zachowaj plik</string>
+    <string name="download_delete">Usuń pobrany plik</string>
 </resources>

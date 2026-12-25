@@ -47,4 +47,26 @@
     <string name="network_plex_code">Aprire %1$s su un dispositivo qualsiasi, accedere e inserire questo codice:</string>
     <string name="network_plex_expired">Il codice è scaduto. Ricominciare per averne uno nuovo.</string>
     <string name="network_plex_none">Questo account non ha server Plex.</string>
+    <string name="download">Scarica</string>
+    <string name="downloads">Download</string>
+    <string name="downloads_summary">Coda e cartella per guardare offline</string>
+    <string name="download_wifi">Scarica solo con Wi-Fi</string>
+    <string name="download_wifi_summary">Più precisamente: solo con connessioni senza limite di dati</string>
+    <string name="download_added">Aggiunto ai download</string>
+    <string name="download_empty">Ancora niente. I video dei server e i film delle sorgenti TV si scaricano dal loro menu. Con condivisioni Windows, SFTP e NFS non è ancora possibile.</string>
+    <string name="download_folder">Salva in</string>
+    <string name="download_folder_none">Non ancora scelta</string>
+    <string name="download_folder_root">Cartella principale</string>
+    <string name="download_folder_hint">Scegliere una cartella per i download, per esempio su una scheda di memoria. Kadr può scrivere solo lì.</string>
+    <string name="download_folder_choose">Scegli cartella</string>
+    <string name="download_no_chooser">Questo dispositivo non ha un’app per scegliere cartelle.</string>
+    <string name="download_amount">%1$s di %2$s</string>
+    <string name="download_running">In corso</string>
+    <string name="download_queued">In coda</string>
+    <string name="download_waiting">In attesa di una rete adatta</string>
+    <string name="download_paused">In pausa</string>
+    <string name="download_done">Salvato</string>
+    <string name="download_resume">Riprendi</string>
+    <string name="download_forget">Rimuovi dall’elenco, conserva il file</string>
+    <string name="download_delete">Elimina download</string>
 </resources>

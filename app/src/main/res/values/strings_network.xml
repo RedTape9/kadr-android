@@ -58,4 +58,26 @@
     <string name="network_plex_code">Open %1$s on any device, sign in and enter this code:</string>
     <string name="network_plex_expired">The code has expired. Start again to get a new one.</string>
     <string name="network_plex_none">This account has no Plex server.</string>
+    <string name="download">Download</string>
+    <string name="downloads">Downloads</string>
+    <string name="downloads_summary">Queue and folder for watching offline</string>
+    <string name="download_wifi">Download on Wi-Fi only</string>
+    <string name="download_wifi_summary">More precisely: only on connections without a data limit</string>
+    <string name="download_added">Added to downloads</string>
+    <string name="download_empty">Nothing here yet. Videos on servers and films of TV sources have a download entry in their menu. Windows shares, SFTP and NFS don’t offer this yet.</string>
+    <string name="download_folder">Save to</string>
+    <string name="download_folder_none">Not chosen yet</string>
+    <string name="download_folder_root">Top folder</string>
+    <string name="download_folder_hint">Choose a folder for downloads, for example on a memory card. Kadr can only write to this folder.</string>
+    <string name="download_folder_choose">Choose folder</string>
+    <string name="download_no_chooser">This device has no app for choosing folders.</string>
+    <string name="download_amount">%1$s of %2$s</string>
+    <string name="download_running">Downloading</string>
+    <string name="download_queued">In the queue</string>
+    <string name="download_waiting">Waiting for a suitable network</string>
+    <string name="download_paused">Paused</string>
+    <string name="download_done">Saved</string>
+    <string name="download_resume">Resume</string>
+    <string name="download_forget">Remove from list, keep file</string>
+    <string name="download_delete">Delete download</string>
 </resources>

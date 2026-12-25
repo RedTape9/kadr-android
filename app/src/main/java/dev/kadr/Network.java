@@ -131,8 +131,15 @@ final class Network {
         return source;
     }
 
-    Task list(long server, String folder, NetworkListener<List<Entry>> listener) {
-        return start(listener, task -> source(server).list(folder, task));
+    record Folder(List<Entry> entries, Set<Source.Capability> capabilities) {}
+
+    Task list(long server, String folder, NetworkListener<Folder> listener) {
+        return start(
+                listener,
+                task -> {
+                    Source source = source(server);
+                    return new Folder(source.list(folder, task), source.capabilities());
+                });
     }
 
     /** Looks for videos in a folder and those below; the result maps addresses to titles. */

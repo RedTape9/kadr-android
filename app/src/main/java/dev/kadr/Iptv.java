@@ -367,22 +367,27 @@ final class Iptv {
      * @param limit most lines of the picture, or 0
      */
     void streams(IptvEntry entry, int limit, Consumer<List<IptvPlayable>> result) {
-        query(
-                () -> {
-                    Map<Long, IptvSource> open = new HashMap<>();
-                    List<IptvPlayable> variants = new ArrayList<>();
-                    for (IptvCatalog.Stored stored : new IptvCatalog(db()).streams(entry)) {
-                        IptvSourceInfo info = sources().find(stored.source());
-                        if (!open.containsKey(info.id()))
-                            open.put(info.id(), sources().open(info.id(), null));
-                        variants.add(playable(open.get(info.id()), info, stored.stream()));
-                    }
-                    return variants.size() < 2
-                            ? variants
-                            : Qualities.order(variants, each -> each.stream().label(), limit);
-                },
-                List.of(),
-                result);
+        query(() -> variants(entry, limit), List.of(), result);
+    }
+
+    private List<IptvPlayable> variants(IptvEntry entry, int limit) throws Exception {
+        Map<Long, IptvSource> open = new HashMap<>();
+        List<IptvPlayable> variants = new ArrayList<>();
+        for (IptvCatalog.Stored stored : new IptvCatalog(db()).streams(entry)) {
+            IptvSourceInfo info = sources().find(stored.source());
+            if (!open.containsKey(info.id())) open.put(info.id(), sources().open(info.id(), null));
+            variants.add(playable(open.get(info.id()), info, stored.stream()));
+        }
+        return variants.size() < 2
+                ? variants
+                : Qualities.order(variants, each -> each.stream().label(), limit);
+    }
+
+    /** Blocks. Finds the best variant of a movie by what stays the same, or null. */
+    IptvPlayable movie(long source, String key) throws Exception {
+        IptvEntry entry = new IptvCatalog(db()).find(IptvKind.MOVIE, source, key);
+        List<IptvPlayable> variants = entry == null ? List.of() : variants(entry, 0);
+        return variants.isEmpty() ? null : variants.get(0);
     }
 
     /** The same for one episode of a series. */
