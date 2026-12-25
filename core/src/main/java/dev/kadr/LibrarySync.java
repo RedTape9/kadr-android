@@ -78,7 +78,7 @@ public final class LibrarySync implements SyncPart {
             case PROGRESS -> {
                 List<?> state = Json.list(item.data());
                 if (state.size() != 3) return;
-                library.progress(
+                library.follow(
                         item.id(),
                         Math.max(0, Json.number(state.get(0))),
                         Math.max(0, Json.number(state.get(1))));
@@ -99,7 +99,7 @@ public final class LibrarySync implements SyncPart {
     private void undo(SyncItem item) {
         switch (item.type()) {
             case PROGRESS ->
-                    library.progress(item.id(), 0, library.get(item.id()).duration());
+                    library.follow(item.id(), 0, library.get(item.id()).duration());
             case FAVORITE -> star(item.id(), false);
             case MARKS -> marks(item.id(), Set.of());
             default -> {}

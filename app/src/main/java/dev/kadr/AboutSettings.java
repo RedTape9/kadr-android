@@ -17,6 +17,7 @@ final class AboutSettings {
         return SettingsEntry.page(
                 R.string.settings_about,
                 info(R.string.version, UpdateNotice::installed),
+                info(R.string.tmdb, screen -> screen.getString(R.string.tmdb_notice)),
                 action(
                         R.string.update_releases,
                         R.string.update_releases_summary,

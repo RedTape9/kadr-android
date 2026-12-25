@@ -39,7 +39,8 @@ public final class OpenActivity extends Screen {
     }
 
     private void files(Shared shared) {
-        for (Uri uri : shared.files()) documents.keep(uri);
+        if (!app().settings.get(HistoryPreferences.INCOGNITO))
+            for (Uri uri : shared.files()) documents.keep(uri);
         Uri first = shared.files().get(0);
         if (shared.files().size() == 1) {
             String title = documents.title(first);
@@ -141,7 +142,7 @@ public final class OpenActivity extends Screen {
                     getResources()
                             .getQuantityString(
                                     R.plurals.playlist_skipped, found.skipped(), found.skipped()));
-        app().library.addAll(found.streams());
+        app().library.visit(found.streams());
         play(found.uris().get(0), found.uris());
         finish();
     }
@@ -152,7 +153,7 @@ public final class OpenActivity extends Screen {
     private void play(List<Item> items, boolean granted) {
         Map<String, String> titles = new LinkedHashMap<>();
         for (Item item : items) titles.put(item.uri(), item.title());
-        app().library.addAll(titles);
+        app().library.visit(titles);
         app().queue = new ArrayList<>(titles.keySet());
         Intent player =
                 new Intent(this, PlayerActivity.class).setData(Uri.parse(app().queue.get(0)));

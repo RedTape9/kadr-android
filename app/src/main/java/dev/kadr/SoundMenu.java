@@ -19,7 +19,7 @@ final class SoundMenu extends PlayerMenu {
         if (can(MediaEngine.Capability.EQUALIZER))
             rows.add(row(R.string.equalizer, new EqualizerMenu(screen)::show));
         rows.add(row(R.string.sound, this::sound));
-        rows.add(row(R.string.audio_delay, () -> delay.show(false)));
+        rows.add(row(R.string.audio_delay, delay::show));
         String device = service().audioDevice();
         if (device != null)
             rows.add(new Row(text(R.string.device_delay, device), () -> device(device)));

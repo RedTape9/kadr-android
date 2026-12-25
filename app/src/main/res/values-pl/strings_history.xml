@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">Historia</string>
+    <string name="history_show">Pokaż historię</string>
+    <string name="history_empty">Jeszcze nic nie obejrzano</string>
+    <string name="history_remove">Usuń z historii</string>
+    <string name="history_clear">Wyczyść historię</string>
+    <string name="history_clear_confirm">Usunąć wszystkie wpisy? Pozycje i filmy w bibliotece pozostaną.</string>
+    <string name="history_week">Ostatnie 7 dni: %1$s godz. %2$s min</string>
+    <string name="incognito">Tryb incognito</string>
+    <string name="incognito_summary">Gdy jest włączony, nie są zapisywane historia, pozycje, wybory ani nowo otwarte filmy</string>
+    <string name="incognito_on">Tryb incognito włączony · Dotknij, aby zakończyć</string>
+    <string name="trakt">Trakt</string>
+    <string name="trakt_key">Aplikacja Trakt</string>
+    <string name="trakt_client">Identyfikator klienta</string>
+    <string name="trakt_client_key">Tajny klucz klienta</string>
+    <string name="trakt_client_missing">Potrzebne są obie wartości</string>
+    <string name="trakt_key_hint">Utwórz bezpłatnie aplikację w Trakt z adresem przekierowania urn:ietf:wg:oauth:2.0:oob i wpisz tu obie wartości. Są przechowywane zaszyfrowane na tym urządzeniu. Pusty identyfikator je usuwa.</string>
+    <string name="trakt_sends">Po zalogowaniu trakt.tv otrzymuje: tytuł, rok, sezon i odcinek rozpoznanych filmów i seriali, ich numery katalogowe, kiedy zostały ukończone i do którego miejsca obejrzane, także dla wszystkiego, co już tu obejrzano, oraz, jak przy każdym połączeniu, adres IP. Nazwy plików i prywatne nagrania nie są wysyłane. W trybie incognito nic nie jest wysyłane.</string>
+    <string name="trakt_account">Konto Trakt</string>
+    <string name="trakt_connected">Zalogowano</string>
+    <string name="trakt_disconnected">Nie zalogowano</string>
+    <string name="trakt_sign_out">Wylogować z Trakt? Lokalna historia pozostanie.</string>
+    <string name="trakt_code">Otwórz %1$s, zaloguj się i wpisz powyższy kod. Potem to okno zamknie się samo.</string>
+    <string name="trakt_open">Otwórz stronę</string>
+    <string name="trakt_refused">Logowanie odrzucono lub trwało zbyt długo</string>
+    <string name="trakt_sync">Synchronizuj teraz</string>
+    <string name="trakt_sync_summary">Odbywa się też przy każdym uruchomieniu i po obejrzeniu</string>
+    <string name="trakt_never">Jeszcze nie</string>
+</resources>

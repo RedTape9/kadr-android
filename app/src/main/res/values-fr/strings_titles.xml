@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_posters">Films et séries</string>
+    <plurals name="episodes">
+        <item quantity="one">%1$d épisode</item>
+        <item quantity="many">%1$d d’épisodes</item>
+        <item quantity="other">%1$d épisodes</item>
+    </plurals>
+    <string name="season">Saison %1$d</string>
+    <string name="season_specials">Épisodes spéciaux</string>
+    <string name="episode">Épisode %1$s</string>
+    <string name="title_cast">Avec : %1$s</string>
+    <string name="title_trailer">Voir la bande-annonce</string>
+    <string name="title_continue">Reprendre à %1$s</string>
+    <string name="title_from_tmdb">Informations : TMDB</string>
+    <string name="title_from_file">Informations saisies à la main ou lues dans un fichier à côté de la vidéo</string>
+    <string name="title_correct">Corriger le titre</string>
+    <string name="title_reset">Identifier à nouveau</string>
+    <string name="title_name">Titre</string>
+    <string name="title_name_missing">Saisir un titre</string>
+    <string name="title_year">Année (facultatif)</string>
+    <string name="title_type">Type</string>
+    <string name="title_movie">Film</string>
+    <string name="title_series">Série</string>
+    <string name="title_season">Saison (séries uniquement)</string>
+    <string name="title_episode">Épisode (séries uniquement)</string>
+    <string name="title_correct_hint">Le titre est recherché sur TMDB. Le choix s’applique aussi aux autres fichiers du même nom et est conservé.</string>
+    <string name="title_correct_offline">TMDB n’est pas configuré, seul le titre saisi ici est utilisé. Les affiches et descriptions nécessitent une clé sous Paramètres → Services en ligne.</string>
+    <string name="title_plain">Utiliser seulement le nom « %1$s »</string>
+</resources>

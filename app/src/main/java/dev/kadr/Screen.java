@@ -60,6 +60,17 @@ abstract class Screen extends Activity {
         startActivity(new Intent(this, PlayerActivity.class).setData(Uri.parse(uri)));
     }
 
+    /** Shows a page in another app. */
+    void browse(String address) {
+        try {
+            startActivity(
+                    new Intent(Intent.ACTION_VIEW, Uri.parse(address))
+                            .addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (android.content.ActivityNotFoundException none) {
+            toast(address);
+        }
+    }
+
     int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }

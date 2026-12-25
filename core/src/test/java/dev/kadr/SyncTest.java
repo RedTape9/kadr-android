@@ -147,6 +147,35 @@ public class SyncTest {
         assertEquals(Sort.values()[1], tv.settings.get(Preferences.SORT));
     }
 
+    /** Otherwise the history and Trakt would count it once more on every device. */
+    @Test
+    public void watchingElsewhereIsNotWatchingHere() {
+        List<String> watched = new ArrayList<>();
+        tv.library.listen(
+                new Library.Listener() {
+                    public void added(Collection<String> uris) {}
+
+                    public void finished(String uri) {
+                        watched.add(uri);
+                    }
+
+                    public void removed(String uri) {}
+
+                    public void progressed(String uri, long time, long length, boolean finished) {
+                        watched.add(uri);
+                    }
+                });
+        tv.library.quiet(true);
+        phone.library.add(A, "A");
+        phone.library.add(B, "B");
+        phone.library.progress(A, 5 * MINUTE, 90 * MINUTE);
+        phone.library.progress(B, 90 * MINUTE, 90 * MINUTE);
+        both();
+        assertEquals(5 * MINUTE, tv.library.get(A).position());
+        assertTrue(tv.files.get(B).watched());
+        assertEquals(List.of(), watched);
+    }
+
     @Test
     public void nothingIsWrittenWithoutAChange() {
         phone.library.add(A, "A");

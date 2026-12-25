@@ -118,6 +118,20 @@ public class StabilityTest {
         return info.getTotalPss();
     }
 
+    /** Where the memory is, for finding a leak. */
+    private static void detail(String when) {
+        Debug.MemoryInfo info = new Debug.MemoryInfo();
+        Debug.getMemoryInfo(info);
+        info.getMemoryStats()
+                .forEach(
+                        (name, value) -> {
+                            if (name.startsWith("summary."))
+                                report(
+                                        "soak_" + when + "_" + name.substring(8).replace('-', '_'),
+                                        Long.parseLong(value));
+                        });
+    }
+
     private long enginesLeft() {
         return engines.stream().filter(engine -> engine.get() != null).count();
     }
@@ -188,6 +202,8 @@ public class StabilityTest {
             await("plays", 30_000, () -> decoded(player) > 0);
             SystemClock.sleep(Math.max(60_000, Math.min(600_000, minutes * 6_000L)));
             int before = memory(), after = before;
+            detail("begin");
+            int looks = 100;
             while (SystemClock.elapsedRealtime() < end) {
                 long[] position = new long[1];
                 test.runOnMainSync(() -> position[0] = player.service.engine.position());
@@ -198,7 +214,9 @@ public class StabilityTest {
                 SystemClock.sleep(30_000);
                 after = memory();
                 report("soak_memory_kb", after);
+                if (looks++ % 10 == 0) report("soak_look_" + looks + "_kb", after);
             }
+            detail("end");
             report("soak_growth_kb", after - before);
             assertTrue("Grew by " + (after - before) + " kB", after - before < SOAK_GROWTH_KB);
         } finally {

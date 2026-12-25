@@ -50,6 +50,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     VideoEngine engine;
     Session session;
     PlaybackPreferences preferences;
+    CaptionControl captions;
     Tuning tuning;
     Episodes episodes;
     final KidsMode kids = new KidsMode();
@@ -99,6 +100,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                 translate();
                 if (session == null) return;
                 session.attempts(settings.get(Preferences.RECONNECT));
+                captions.restyle(false);
                 delayFor(audioDevice());
                 boolean reload = tuning.apply() || !options().equals(opened);
                 if (reload) reload();
@@ -222,6 +224,9 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                             app().remembered,
                             new EngineTarget(engine),
                             address -> live.name(address));
+            captions =
+                    new CaptionControl(
+                            app(), engine, preferences, address -> live.name(address));
             session =
                     new Session(
                             library,
@@ -229,7 +234,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                                     engine, app().network, library, this, preferences::resumes),
                             this::requestFocus,
                             uri -> opened = options(),
-                            preferences);
+                            captions);
             live = new LiveTv(this, app().iptv, session, shifted, handler, this::changed);
             session.attempts(settings.get(Preferences.RECONNECT));
             session.allowance(kids);
@@ -261,7 +266,10 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
                     session.tick(SystemClock.elapsedRealtime());
                     episodes.tick(SystemClock.elapsedRealtime());
                     live.check(SystemClock.elapsedRealtime());
-                    if (engine.playing()) preferences.playing();
+                    if (engine.playing()) {
+                        preferences.playing();
+                        captions.playing();
+                    }
                     if (!state().equals(shown)) changed();
                     if (++ticks % 40 == 0 && engine.playing()) {
                         session.checkpoint();
@@ -498,6 +506,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         if (network != null) network.stop();
         if (route != null) route.stop();
         if (live != null) live.stop();
+        if (captions != null) captions.close();
         if (session != null) session.checkpoint();
         if (engine != null) engine.release();
         if (wake.isHeld()) wake.release();

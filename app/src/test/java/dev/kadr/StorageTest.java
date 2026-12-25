@@ -267,6 +267,13 @@ public class StorageTest {
         }
     }
 
+    /** Takes back step 8. */
+    private static void dropFilms(SQLiteDatabase raw) {
+        for (String table :
+                List.of("sides", "links", "episodes", "works", "captions", "caption_choices", "history"))
+            raw.execSQL("DROP TABLE " + table);
+    }
+
     /** What version 6 has added. */
     @Test
     public void versionSixGainsServersAndDownloads() {
@@ -278,6 +285,7 @@ public class StorageTest {
                         null,
                         SQLiteDatabase.OPEN_READWRITE)) {
             dropNetwork(raw);
+            dropFilms(raw);
             raw.setVersion(6);
         }
         assertEquals(List.of("a"), uris(restart()));
@@ -440,6 +448,20 @@ public class StorageTest {
                 List.of(new MediaFolder("content://docs/tree/primary%3AFilme", "", true)),
                 files.folders());
         assertEquals(Set.of(inside), files.in("content://docs/tree/primary%3AFilme"));
+    }
+
+    @Test
+    public void versionSevenGainsTablesForFilmsAndKeepsItsData() {
+        restart();
+        library.add("content://a/1", "A");
+        SQLiteDatabase db = context.openOrCreateDatabase("kadr.db", 0, null);
+        dropFilms(db);
+        db.setVersion(7);
+        db.close();
+        assertEquals(List.of("content://a/1"), uris(restart()));
+        assertEquals(0, count("works"));
+        assertEquals(0, count("links"));
+        assertEquals(0, count("sides"));
     }
 
     @Test

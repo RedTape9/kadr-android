@@ -56,7 +56,10 @@ jobs:
           target: ${{ matrix.target }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: ./gradlew connectedDebugAndroidTest -PgrantAll -Pandroid.testInstrumentationRunnerArguments.widevine=true --console=plain
+          # New images with Google's services are busy for a while after the first start.
+          script: |
+            sleep 90
+            ./gradlew connectedDebugAndroidTest -PgrantAll -Pandroid.testInstrumentationRunnerArguments.widevine=true --console=plain
       - name: Upload device test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6

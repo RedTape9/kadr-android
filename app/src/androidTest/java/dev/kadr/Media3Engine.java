@@ -540,6 +540,9 @@ final class Media3Engine implements VideoEngine {
     public void resized() {}
 
     @Override
+    public void captions(CaptionStyle style, String font) {}
+
+    @Override
     public void capture(int width, int height, Consumer<Bitmap> result) {
         result.accept(null);
     }
