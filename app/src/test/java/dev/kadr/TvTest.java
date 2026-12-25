@@ -134,7 +134,8 @@ public class TvTest {
 
     private HomeRow home() {
         Robolectric.buildContentProvider(Home.class).create(TvContract.AUTHORITY);
-        return new HomeRow(app, new org.robolectric.android.util.concurrent.InlineExecutorService());
+        app.home.worker = new org.robolectric.android.util.concurrent.InlineExecutorService();
+        return app.home;
     }
 
     @Test

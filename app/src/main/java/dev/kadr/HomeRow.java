@@ -22,7 +22,8 @@ final class HomeRow implements Application.ActivityLifecycleCallbacks, Library.L
         WatchNextPrograms.COLUMN_BROWSABLE
     };
     private final Kadr app;
-    private final ExecutorService worker;
+    /** Not final for tests, which want the result at once. */
+    ExecutorService worker;
 
     /**
      * @param position when it was put on the home screen
