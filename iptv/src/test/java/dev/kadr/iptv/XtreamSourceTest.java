@@ -64,6 +64,14 @@ public class XtreamSourceTest {
     }
 
     @Test
+    public void knowsTheClockOfTheServer() throws Exception {
+        answers.put("", "{\"user_info\":{\"auth\":1},\"server_info\":{\"timezone\":\"Asia/Tokyo\"}}");
+        assertEquals("Asia/Tokyo", source.zone(new Task()).getId());
+        answers.put("", "{\"server_info\":{\"timezone\":\"Nowhere\"}}");
+        assertEquals(java.time.ZoneId.systemDefault(), source.zone(new Task()));
+    }
+
+    @Test
     public void namesWhyTheLoginFails() {
         assertEquals(Reason.UNAUTHORIZED, reason(() -> source("wrong").account(new Task())));
         answers.put("", "[]");

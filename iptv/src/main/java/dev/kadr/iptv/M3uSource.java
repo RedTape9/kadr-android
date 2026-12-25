@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** A channel list, which may also contain films and episodes. */
+/** A channel list in any known format, which may also contain films and episodes. */
 public final class M3uSource implements IptvSource {
     /** Enough for lists with some hundred thousand entries. */
     public static final long LIMIT = 512L << 20;
@@ -69,7 +69,7 @@ public final class M3uSource implements IptvSource {
 
     public int load(CatalogSink sink, Task task) throws IOException {
         try (InputStream in = Unpacked.open(content, LIMIT, task)) {
-            return new M3uReader(in, address, new Interpreter(sink)).read();
+            return ListFormats.read(in, address, new Interpreter(sink));
         }
     }
 

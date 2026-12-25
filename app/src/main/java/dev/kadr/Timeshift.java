@@ -66,6 +66,7 @@ final class Timeshift implements InvocationHandler, MediaEngine.Listener {
     /** Applies as long as the address of the window is played. Null plays everything as it is. */
     void show(Window value) {
         window = value;
+        open = false;
         waiting = null;
     }
 

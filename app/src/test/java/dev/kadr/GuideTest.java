@@ -106,12 +106,15 @@ public class GuideTest extends Layouts {
 
     private static void press(View view, int... keys) {
         for (int key : keys) {
+            // What is needed may have to be read first.
+            title((GuideGrid) view);
             view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
             settle();
         }
     }
 
     private static String title(GuideGrid grid) {
+        for (int i = 0; i < 3 && grid.focused() == null; i++) settle();
         GuideGrid.Cell cell = grid.focused();
         return cell == null || !cell.known() ? null : cell.slot().programme().title();
     }
@@ -194,6 +197,7 @@ public class GuideTest extends Layouts {
                 .findViewsWithText(found, evening, View.FIND_VIEWS_WITH_TEXT);
         found.get(0).performClick();
         show(screen, 320, 568, "guide-evening");
+        title(grid);
         Slot slot = grid.focused().slot();
         long prime = Timeline.clock(NOW, 20, 15, zone);
         assertTrue(slot.start() <= prime && prime < slot.stop());
