@@ -70,6 +70,7 @@ public final class LibraryActivity extends Screen {
     private View body() {
         FrameLayout body = new FrameLayout(this);
         list = new RecyclerView(this);
+        list.setFocusable(false);
         rows = new LibraryAdapter(this, new RowActions());
         list.setLayoutManager(rows.layout(this));
         list.setItemAnimator(null);

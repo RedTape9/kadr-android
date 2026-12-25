@@ -203,6 +203,8 @@ final class Cells {
         Spoken.heading(title);
         box.addView(title, MATCH_PARENT, WRAP_CONTENT);
         RecyclerView line = new RecyclerView(screen);
+        // Only what is in it can be chosen.
+        line.setFocusable(false);
         line.setLayoutManager(
                 new LinearLayoutManager(screen, LinearLayoutManager.HORIZONTAL, false));
         line.setRecycledViewPool(pool);

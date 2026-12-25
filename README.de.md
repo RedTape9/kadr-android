@@ -37,6 +37,16 @@ Die unterstützten Protokolle stehen in [docs/protokolle.md](docs/protokolle.md)
 
 Was gegen welche Server geprüft wurde, steht in [docs/protokolle.md](docs/protokolle.md).
 
+## Fernseher, Tastatur und Barrierefreiheit
+
+Dieselbe APK läuft auf Android TV, TV-Boxen und Fire TV. Dort bleibt der Bildrand frei, die Schrift ist größer, und das Steuerkreuz genügt für alles; das gewählte Element hat einen hellen Rahmen. An einem echten Fernseher ist das noch nicht erprobt.
+
+- **Tasten:** Wiedergabe, Pause, Sender, Ziffern, Programm, Info und die vier Farbtasten funktionieren sofort, ebenso Tastaturen, Gamepads und Mäuse. Einstellungen → **Tasten und Fernbedienung** gibt jeder Taste eine andere Aufgabe; F1 oder `?` zeigt alle Kürzel.
+- **Startbildschirm:** Angefangene Videos erscheinen unter „Weiterschauen“. Übergeben werden nur Titel und Position, nie Adressen oder private Videos, und bei eingeschalteter App-Sperre gar nichts.
+- **Lange Adressen:** Formulare bieten **Am Handy eingeben** an. Ein Handy im selben Netz scannt einen QR-Code und füllt das Formular aus. Die Seite funktioniert einmal, nur solange das Fenster offen ist, und ist nicht verschlüsselt.
+- **Start:** Live-TV kann beim Öffnen von Kadr mit dem letzten Sender beginnen, bis Android 9 auch beim Einschalten des Geräts.
+- **Vorlesen und große Schrift:** Bedienelemente, Zustände und Zeitleiste haben gesprochene Namen, Text bis 200 % wird nicht abgeschnitten, und die Tests prüfen auf jedem gezeichneten Bildschirm Kontrast (WCAG AA) und Tippflächen von 48 dp.
+
 ## Privatsphäre
 
 Einstellungen → **Privatsphäre** sperrt die App mit PIN, Fingerabdruck oder Gesicht und öffnet den privaten Bereich. Dessen Videos erscheinen weder in Mediathek und Suche noch in Verlauf, Benachrichtigung oder Sicherung. **Nur ausgeblendete** Dateien bleiben an ihrem Ort und für andere Apps sichtbar. **Verschlüsselte** Kopien (AES-256-GCM, Schlüssel im Android Keystore) kann nur Kadr lesen; das Original wird erst nach geprüfter Kopie und Rückfrage gelöscht. Eine Deinstallation vernichtet verschlüsselte Kopien.

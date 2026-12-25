@@ -37,6 +37,16 @@ Kadr does not include any channels. Under **Live TV**, add your own M3U list (ad
 
 [docs/protokolle.md](docs/protokolle.md) (German) says what was tested against which servers.
 
+## Television, keyboard and accessibility
+
+The same APK installs on Android TV, TV boxes and Fire TV. It keeps clear of the edges of the picture, uses larger letters and can be used with a D-pad alone; the focused control has a light frame. None of this has been tried on a real television yet.
+
+- **Keys:** play, pause, channels, digits, guide, info and the four color keys work out of the box, as do keyboards, gamepads and mice. Settings → **Keys and remote control** gives every key another task; F1 or `?` lists all shortcuts.
+- **Home screen:** videos left halfway appear under “Continue watching”. Only title and position are handed over, never addresses or private videos, and nothing at all while the app lock is on.
+- **Long addresses:** forms offer **Enter on phone**. A phone in the same network scans a QR code and fills in the form. The page works once, only while the window is open, and is not encrypted.
+- **Start:** live TV can begin with the last channel when Kadr opens, and up to Android 9 also when the device starts.
+- **Screen readers and large text:** controls, states and the timeline have spoken names, text up to 200% is not cut off, and the tests check contrast (WCAG AA) and touch areas of 48 dp on every screen they draw.
+
 ## Privacy
 
 Settings → **Privacy** locks the app with a PIN, fingerprint or face and opens the private area. Its videos appear neither in the library nor in search, history, notifications or backups. **Only hidden** files stay where they are, visible to other apps. **Encrypted** copies (AES-256-GCM, key in the Android Keystore) can only be read by Kadr; the original goes only after the copy was checked and you agree. Uninstalling the app destroys encrypted copies.

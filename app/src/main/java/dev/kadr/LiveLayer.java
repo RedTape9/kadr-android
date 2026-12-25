@@ -263,7 +263,8 @@ final class LiveLayer {
     }
 
     private void leaveGuide() {
-        if (guide != null) guide.close();
+        if (guide == null) return;
+        guide.close();
         guide = null;
         if (!stage.isInTouchMode()) stage.requestFocus();
     }

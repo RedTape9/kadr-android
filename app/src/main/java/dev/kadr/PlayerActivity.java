@@ -488,7 +488,8 @@ public final class PlayerActivity extends Screen {
                             else menus.playback.queue();
                         }));
         header.addView(cast = new CastButton(this));
-        header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, window::enter));
+        if (!Tv.is(this) || window.supported())
+            header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, window::enter));
         header.addView(
                 tool(
                         R.drawable.ic_more,
@@ -583,7 +584,9 @@ public final class PlayerActivity extends Screen {
         flex(options, tool(R.drawable.ic_sound, R.string.audio, menus.sound::show));
         flex(options, tool(R.drawable.ic_cc, R.string.subtitles, menus.subtitles::show));
         flex(options, tool(R.drawable.ic_scale, R.string.scale, menus.picture::show));
-        flex(options, icon(R.drawable.ic_rotate, R.string.rotate, this::rotate));
+        // Nobody turns a television.
+        if (!Tv.is(this))
+            flex(options, icon(R.drawable.ic_rotate, R.string.rotate, this::rotate));
         footer.addView(options, MATCH_PARENT, WRAP_CONTENT);
         controls.addView(
                 footer, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM));

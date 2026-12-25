@@ -269,11 +269,7 @@ public class TvTest {
         shadowOf(app.getPackageManager()).addActivityIfNotPresent(listener);
         IntentFilter speech = new IntentFilter(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         speech.addCategory(Intent.CATEGORY_DEFAULT);
-        try {
-            shadowOf(app.getPackageManager()).addIntentFilterForActivity(listener, speech);
-        } catch (PackageManager.NameNotFoundException impossible) {
-            throw new AssertionError(impossible);
-        }
+        shadowOf(app.getPackageManager()).addIntentFilterForActivity(listener, speech);
         app.library.add(A, "Alpha");
         app.library.add(B, "Beta");
         LibraryActivity screen = start(LibraryActivity.class);

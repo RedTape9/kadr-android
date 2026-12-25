@@ -209,7 +209,17 @@ abstract class Screen extends Activity {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color);
         shape.setCornerRadius(dp(radius));
-        return new RippleDrawable(ColorStateList.valueOf(0x33ffffff), shape, null);
+        return new Tile(shape, dp(radius));
+    }
+
+    /** Remembers how round it is for {@link FocusRing}. */
+    static final class Tile extends RippleDrawable {
+        final int radius;
+
+        Tile(Drawable shape, int radius) {
+            super(ColorStateList.valueOf(0x33ffffff), shape, null);
+            this.radius = radius;
+        }
     }
 
     /** An action with its name; at least as high as a finger needs. */

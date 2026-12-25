@@ -1,6 +1,5 @@
 package dev.kadr;
 
-import android.graphics.Outline;
 import android.graphics.drawable.*;
 import android.view.*;
 import android.widget.AbsListView;
@@ -9,7 +8,7 @@ import android.widget.AbsListView;
  * Marks the focused view of a window, whoever built it. Dialogs get the same mark from the theme.
  */
 final class FocusRing {
-    private static final int LIGHT = 3, DARK = 1;
+    private static final int LIGHT = 3, DARK = 1, RADIUS = 12;
 
     private FocusRing() {}
 
@@ -39,9 +38,8 @@ final class FocusRing {
     }
 
     private static float radius(View view) {
-        Outline outline = new Outline();
-        if (view.getBackground() != null) view.getBackground().getOutline(outline);
-        return Math.max(0, outline.getRadius());
+        if (view.getBackground() instanceof Screen.Tile tile) return tile.radius;
+        return RADIUS * view.getResources().getDisplayMetrics().density;
     }
 
     private static Drawable ring(Screen screen, float radius) {
