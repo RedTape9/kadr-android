@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_start">Avvia con l’ultimo canale</string>
+    <string name="tv_start_summary">All’apertura di Kadr parte subito la TV</string>
+    <string name="tv_boot">Apri all’accensione del dispositivo</string>
+    <string name="tv_boot_summary">Continua con l’ultimo canale. Le versioni recenti di Android non lo permettono più.</string>
+    <string name="tv_home">«Continua a guardare» nella schermata Home</string>
+    <string name="tv_home_summary">Mostra titoli fuori da Kadr. I video privati e gli indirizzi non compaiono mai; con il blocco dell’app attivo non compare nulla.</string>
+    <string name="voice_search">Ricerca vocale</string>
+    <string name="voice_none">Questo dispositivo non ha il riconoscimento vocale.</string>
+    <string name="phone_input">Scrivi sul telefono</string>
+    <string name="phone_offline">Serve una connessione Wi-Fi o via cavo alla rete di casa.</string>
+    <string name="phone_code">Codice QR con l’indirizzo</string>
+    <string name="phone_hint">Scansionare con un telefono nella stessa rete o aprirvi questo indirizzo:</string>
+    <string name="phone_open">L’indirizzo vale una volta sola, finché questa finestra è aperta. Il testo viaggia non cifrato nella rete di casa.</string>
+    <string name="phone_page_hint">Quanto scritto qui appare sul televisore. I campi vuoti non cambiano.</string>
+    <string name="phone_page_send">Invia al televisore</string>
+    <string name="phone_page_done">Inviato. Questa pagina si può chiudere.</string>
+</resources>

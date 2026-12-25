@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys">Tuşlar ve kumanda</string>
+    <string name="keys_help">Kısayollar</string>
+    <string name="keys_help_summary">Klavye, kumanda, oyun kolu ve fare için genel bakış</string>
+    <string name="keys_reset">Tüm tuşları sıfırla</string>
+    <string name="keys_reset_confirm">Her tuş baştaki görevine döner.</string>
+    <string name="key_press">İstenen tuşa basın. Oklar, OK, Geri, rakamlar ve ses tuşları değişmez.</string>
+    <string name="key_current">Şu an: %1$s</string>
+    <string name="key_none">Tuş yok</string>
+    <string name="key_default">Varsayılan</string>
+    <string name="key_moved">Bu tuş şimdiye kadar “%1$s” içindi.</string>
+    <string name="key_toggle">Oynat veya duraklat</string>
+    <string name="key_stop">Durdur</string>
+    <string name="key_rewind">Geri atla</string>
+    <string name="key_forward">İleri atla</string>
+    <string name="key_slower">Daha yavaş</string>
+    <string name="key_faster">Daha hızlı</string>
+    <string name="key_channel_up">Sonraki kanal</string>
+    <string name="key_channel_down">Kanal geri</string>
+    <string name="key_list">Kanal listesi veya sıra</string>
+    <string name="key_menu">Menü</string>
+    <string name="key_space">Boşluk</string>
+    <string name="key_red">Kırmızı</string>
+    <string name="key_green">Yeşil</string>
+    <string name="key_yellow">Sarı</string>
+    <string name="key_blue">Mavi</string>
+    <string name="keys_arrows">Oklar: düğmeler arasında gezinir. Denetimler gizliyken sol ve sağ atlar; canlı yayında yukarı ve aşağı kanal değiştirir.</string>
+    <string name="keys_confirm">OK, Enter, A: seçer veya denetimleri gösterir. Diğer işlemler için basılı tutun.</string>
+    <string name="keys_back">Geri, Esc, B: kapatır veya geri döner</string>
+    <string name="keys_digits">0–9: kanal numarası</string>
+    <string name="keys_mouse">Fare: tekerlek sesi değiştirir, sağ tık menüyü açar</string>
+    <string name="position_of">%1$s / %2$s</string>
+    <string name="keys_all">Tüm kısayolları göster</string>
+    <string name="state_current">seçili</string>
+</resources>

@@ -21,6 +21,9 @@ public class FakeEngine implements MediaEngine {
                             new Track(Track.Kind.SUBTITLE, 3, "Text")));
     private final List<Track> added = new ArrayList<>();
     public long length = 60_000, time;
+    /** Of the video track, or 0 if the media does not say. */
+    public float frames;
+    public int pictures = 10;
     public boolean ducked;
     private boolean open, running, recording;
     private float speed = 1;
@@ -186,6 +189,10 @@ public class FakeEngine implements MediaEngine {
         List<Track> result = new ArrayList<>(tracks);
         result.addAll(added);
         result.removeIf(track -> track.kind() != kind);
+        if (kind == Track.Kind.VIDEO)
+            result.replaceAll(
+                    track ->
+                            new Track(kind, track.id(), track.name(), "", "", 0, 0, 0, 0, 0, frames));
         return result;
     }
 
@@ -336,7 +343,7 @@ public class FakeEngine implements MediaEngine {
     @Override
     public Optional<Statistics> statistics() {
         return open
-                ? Optional.of(new Statistics(1_000_000, 900_000, 10, 10, 10, 0, 0, 0, 0))
+                ? Optional.of(new Statistics(1_000_000, 900_000, pictures, 10, pictures, 0, 0, 0, 0))
                 : Optional.empty();
     }
 

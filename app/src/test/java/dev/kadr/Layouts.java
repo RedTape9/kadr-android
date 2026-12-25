@@ -22,6 +22,8 @@ import java.util.*;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public abstract class Layouts {
     final String language;
+    /** With letters twice as large, long words may continue in the next line. */
+    boolean large;
 
     Layouts(String language) {
         this.language = language;
@@ -81,6 +83,7 @@ public abstract class Layouts {
             assertTrue(bmp.compress(Bitmap.CompressFormat.PNG, 100, file));
         }
         assertTextFits(v);
+        AccessibilityCheck.check(v, bmp);
         return v;
     }
 
@@ -99,7 +102,7 @@ public abstract class Layouts {
             assertEquals(label + " is shortened", 0, lines.getEllipsisCount(i));
             assertTrue(label + " is too wide", lines.getLineMax(i) <= width + 1);
             int end = lines.getLineEnd(i);
-            assertTrue(
+            if (!large) assertTrue(
                     label + " breaks inside a word",
                     end == text.length()
                             || !Character.isLetterOrDigit(text.getText().charAt(end - 1))

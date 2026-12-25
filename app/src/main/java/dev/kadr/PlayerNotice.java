@@ -27,7 +27,7 @@ final class PlayerNotice {
         reason = screen.text("", 15, Screen.WHITE);
         reason.setMaxWidth(screen.dp(420));
         panel.addView(reason, WRAP_CONTENT, WRAP_CONTENT);
-        LinearLayout buttons = screen.box(false);
+        LinearLayout buttons = screen.box(screen.large());
         retry = button(screen, buttons, R.string.retry, () -> screen.service.toggle());
         next = button(screen, buttons, R.string.next, () -> screen.service.step(1));
         panel.addView(buttons, WRAP_CONTENT, WRAP_CONTENT);

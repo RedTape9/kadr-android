@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoder_option_hardware">Tylko sprzętowy</string>
+    <string name="decoder_switched">Sprzęt nie potrafi zdekodować tego filmu. Kadr używa dekodera programowego.</string>
+    <string name="frame_rate">Dopasuj odświeżanie ekranu</string>
+    <string name="frame_rate_summary">Prosi ekran o częstotliwość pasującą do filmu. Telewizor może na chwilę zgasnąć.</string>
+    <string name="hdr_display">Formaty HDR ekranu</string>
+    <string name="hdr_decoder">Formaty HDR dekodera sprzętowego</string>
+    <string name="hdr_none">brak zgłoszonych</string>
+</resources>

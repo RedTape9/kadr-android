@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys">Touches</string>
+    <string name="keys_help">Raccourcis</string>
+    <string name="keys_help_summary">Aperçu pour clavier, télécommande, manette et souris</string>
+    <string name="keys_reset">Réinitialiser toutes les touches</string>
+    <string name="keys_reset_confirm">Chaque touche retrouve sa fonction d’origine.</string>
+    <string name="key_press">Appuyez sur la touche voulue. Les flèches, OK, Retour, les chiffres et le volume ne changent pas.</string>
+    <string name="key_current">Actuellement : %1$s</string>
+    <string name="key_none">Aucune touche</string>
+    <string name="key_default">Par défaut</string>
+    <string name="key_moved">Cette touche servait jusqu’ici à « %1$s ».</string>
+    <string name="key_toggle">Lecture ou pause</string>
+    <string name="key_stop">Arrêter</string>
+    <string name="key_rewind">Reculer</string>
+    <string name="key_forward">Avancer</string>
+    <string name="key_slower">Plus lent</string>
+    <string name="key_faster">Plus rapide</string>
+    <string name="key_channel_up">Chaîne suivante</string>
+    <string name="key_channel_down">Chaîne en arrière</string>
+    <string name="key_list">Liste des chaînes ou file d’attente</string>
+    <string name="key_menu">Menu</string>
+    <string name="key_space">Espace</string>
+    <string name="key_red">Rouge</string>
+    <string name="key_green">Vert</string>
+    <string name="key_yellow">Jaune</string>
+    <string name="key_blue">Bleu</string>
+    <string name="keys_arrows">Flèches : passer d’un bouton à l’autre. Commandes masquées, gauche et droite avancent ou reculent ; en direct, haut et bas changent de chaîne.</string>
+    <string name="keys_confirm">OK, Entrée, A : choisir ou afficher les commandes. Maintenir pour plus d’actions.</string>
+    <string name="keys_back">Retour, Échap, B : fermer ou revenir</string>
+    <string name="keys_digits">0–9 : numéro de chaîne</string>
+    <string name="keys_mouse">Souris : la molette règle le volume, un clic droit ouvre le menu</string>
+    <string name="position_of">%1$s sur %2$s</string>
+    <string name="keys_all">Afficher tous les raccourcis</string>
+    <string name="state_current">sélectionné</string>
+</resources>

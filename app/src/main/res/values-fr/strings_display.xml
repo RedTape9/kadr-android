@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoder_option_hardware">Matériel uniquement</string>
+    <string name="decoder_switched">Le matériel ne peut pas décoder cette vidéo. Kadr utilise le décodage logiciel.</string>
+    <string name="frame_rate">Adapter la fréquence de l’écran</string>
+    <string name="frame_rate_summary">Demande à l’écran une fréquence adaptée à la vidéo. Un téléviseur peut devenir noir un instant.</string>
+    <string name="hdr_display">Formats HDR de l’écran</string>
+    <string name="hdr_decoder">Formats HDR du décodeur matériel</string>
+    <string name="hdr_none">aucun signalé</string>
+</resources>

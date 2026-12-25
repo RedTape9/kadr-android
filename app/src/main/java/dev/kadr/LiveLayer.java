@@ -121,7 +121,8 @@ final class LiveLayer {
         return screen.service.live;
     }
 
-    private void announce() {
+    /** Shows for a while what is on. */
+    void announce() {
         until = SystemClock.elapsedRealtime() + SHOWN;
     }
 
@@ -198,48 +199,31 @@ final class LiveLayer {
                 () -> screen.message(screen.getString(R.string.iptv_number_unknown, channel)));
     }
 
-    /**
-     * @return whether the key has done something
-     */
-    boolean key(int key) {
-        if (panel != null || guide != null) return false;
-        if (key >= KeyEvent.KEYCODE_0 && key <= KeyEvent.KEYCODE_9)
-            return digit(key - KeyEvent.KEYCODE_0);
-        if (key >= KeyEvent.KEYCODE_NUMPAD_0 && key <= KeyEvent.KEYCODE_NUMPAD_9)
-            return digit(key - KeyEvent.KEYCODE_NUMPAD_0);
-        switch (key) {
-            case KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP:
-                return zap(1);
-            case KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_DOWN:
-                return zap(-1);
-            case KeyEvent.KEYCODE_LAST_CHANNEL:
-                return live().last();
-            case KeyEvent.KEYCODE_MEDIA_REWIND:
-                return shift(-1);
-            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
-                return shift(1);
-            case KeyEvent.KEYCODE_INFO:
-                announce();
-                return true;
-            case KeyEvent.KEYCODE_GUIDE:
-                guide();
-                return true;
-            default:
-                return !number.text().isEmpty() || !controls.isShown() ? arrow(key) : false;
-        }
+    boolean browsing() {
+        return panel != null || guide != null;
     }
 
-    private boolean shift(int direction) {
+    /**
+     * @param controlled whether the arrows move between the buttons on the screen
+     * @return whether the key has done something
+     */
+    boolean key(int key, boolean controlled) {
+        if (browsing()) return false;
+        int digit = Keys.digit(key);
+        if (digit >= 0) return digit(digit);
+        return (!number.text().isEmpty() || !controlled) && arrow(key);
+    }
+
+    /** Goes back or forth in the buffer; false if this channel has none. */
+    boolean shift(int direction) {
         if (!live().rewindable()) return false;
         live().rewind(direction * ShiftBar.STEP);
         announce();
         return true;
     }
 
-    /** The arrows move the focus while there are buttons on the screen. */
     private boolean arrow(int key) {
-        boolean confirm = key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER;
-        if (confirm && !number.text().isEmpty()) {
+        if (Keys.confirms(key) && !number.text().isEmpty()) {
             enter(number.confirm());
             return true;
         }
@@ -281,6 +265,7 @@ final class LiveLayer {
                 new FrameLayout.LayoutParams(
                         width > 0 ? width : most, MATCH_PARENT, Gravity.START));
         panel.focus();
+        Spoken.pane(panel.view, screen.getString(R.string.iptv_channels_tab));
     }
 
     /** Shows the programme guide with the picture in its corner. */
@@ -299,14 +284,17 @@ final class LiveLayer {
     }
 
     private void leaveGuide() {
-        if (guide != null) guide.close();
+        if (guide == null) return;
+        guide.close();
         guide = null;
+        if (!stage.isInTouchMode()) stage.requestFocus();
     }
 
     private boolean close() {
         if (panel == null) return false;
         stage.removeView(panel.view);
         panel = null;
+        if (!stage.isInTouchMode()) stage.requestFocus();
         return true;
     }
 
@@ -359,14 +347,10 @@ final class LiveLayer {
                                     .set(Preferences.BACKGROUND, !screen.service.background()));
         row.accept(
                 screen.getString(
-                        screen.service.preferences.hardware()
-                                ? R.string.decoder_auto
-                                : R.string.decoder_software),
-                () -> {
-                    PlaybackPreferences preferences = screen.service.preferences;
-                    preferences.chooseHardware(!preferences.hardware());
-                    live.restart();
-                });
+                        R.string.labeled,
+                        screen.getString(R.string.decoder),
+                        Texts.decoder(screen, screen.service.preferences.decoder())),
+                menus.playback::decoder);
         row.accept(screen.getString(R.string.iptv_stream_info), this::details);
         menus.choose(
                 live.request().title(),

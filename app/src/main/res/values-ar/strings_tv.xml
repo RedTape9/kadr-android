@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_start">البدء بآخر قناة</string>
+    <string name="tv_start_summary">يعرض فتح Kadr البث المباشر فورًا</string>
+    <string name="tv_boot">الفتح عند تشغيل الجهاز</string>
+    <string name="tv_boot_summary">يتابع آخر قناة. لم تعد إصدارات Android الأحدث تسمح بذلك.</string>
+    <string name="tv_home">«متابعة المشاهدة» على الشاشة الرئيسية</string>
+    <string name="tv_home_summary">يعرض العناوين خارج Kadr. لا تظهر الفيديوهات الخاصة والعناوين الشبكية هناك أبدًا، ولا يظهر شيء عند تفعيل قفل التطبيق.</string>
+    <string name="voice_search">البحث الصوتي</string>
+    <string name="voice_none">لا يدعم هذا الجهاز التعرف على الكلام.</string>
+    <string name="phone_input">الإدخال من الهاتف</string>
+    <string name="phone_offline">يلزم اتصال الجهاز بالشبكة المنزلية عبر Wi-Fi أو الكابل.</string>
+    <string name="phone_code">رمز QR يحتوي على العنوان</string>
+    <string name="phone_hint">امسح الرمز بهاتف على الشبكة نفسها أو افتح عليه هذا العنوان:</string>
+    <string name="phone_open">يعمل العنوان مرة واحدة وطالما بقيت هذه النافذة مفتوحة فقط. يُنقل النص عبر الشبكة المنزلية دون تشفير.</string>
+    <string name="phone_page_hint">ما يُكتب هنا يظهر على التلفاز. تبقى الحقول الفارغة كما هي.</string>
+    <string name="phone_page_send">إرسال إلى التلفاز</string>
+    <string name="phone_page_done">تم الإرسال. يمكن إغلاق هذه الصفحة.</string>
+</resources>

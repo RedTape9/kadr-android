@@ -49,6 +49,7 @@ final class ScreenCheck {
             assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, file));
         }
         check(view);
+        AccessibilityCheck.check(view, image);
         return view;
     }
 
@@ -56,15 +57,7 @@ final class ScreenCheck {
         if (view.getVisibility() != View.VISIBLE) return;
         if (view instanceof ViewGroup group)
             for (int i = 0; i < group.getChildCount(); i++) check(group.getChildAt(i));
-        if (view.isClickable() && view.isFocusable() && view.getWidth() > 0)
-            assertTouchable(view);
         if (view instanceof TextView text) checkText(text);
-    }
-
-    private static void assertTouchable(View view) {
-        if (view.getRootView() == view || view instanceof EditText) return;
-        String name = view.getClass().getSimpleName() + " " + view.getContentDescription();
-        assertTrue(name + " is only " + view.getHeight() + " high", view.getHeight() >= 48);
     }
 
     private static void checkText(TextView text) {

@@ -23,10 +23,12 @@ final class Form {
     private final Screen screen;
     private final String title;
     private final LinearLayout fields;
+    private final PhoneInput phone;
 
     Form(Screen screen, String title) {
         this.screen = screen;
         this.title = title;
+        phone = new PhoneInput(screen, title);
         fields = screen.box(true);
         fields.setGravity(Gravity.START);
         screen.pad(fields, 22, 8);
@@ -51,6 +53,7 @@ final class Form {
         // Secrets and addresses are nothing for the system to learn or fill in.
         field.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         fields.addView(field, MATCH_PARENT, WRAP_CONTENT);
+        phone.add(field, screen.getString(label));
         return field;
     }
 
@@ -108,15 +111,17 @@ final class Form {
      * @param submit returns whether the input was valid; otherwise it marks the field
      */
     AlertDialog show(int button, BooleanSupplier submit) {
-        ScrollView scroll = new ScrollView(screen);
+        ScrollView scroll = new Scroller(screen);
         scroll.addView(fields);
-        AlertDialog dialog =
+        AlertDialog.Builder builder =
                 new AlertDialog.Builder(screen)
                         .setTitle(title)
                         .setView(scroll)
                         .setNegativeButton(R.string.cancel, null)
-                        .setPositiveButton(button, null)
-                        .show();
+                        .setPositiveButton(button, null);
+        phone.offer(builder);
+        AlertDialog dialog = builder.show();
+        phone.connect(dialog);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(
                         v -> {

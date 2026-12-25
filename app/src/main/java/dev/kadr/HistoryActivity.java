@@ -41,6 +41,8 @@ public final class HistoryActivity extends Screen {
         ListView list = new ListView(this);
         list.setDivider(null);
         list.setItemsCanFocus(true);
+        // Only what is in it can be chosen.
+        list.setFocusable(false);
         list.setAdapter(adapter);
         body.addView(list, MATCH_PARENT, MATCH_PARENT);
         empty = text(getString(R.string.history_empty), 15, MUTED);
@@ -73,6 +75,7 @@ public final class HistoryActivity extends Screen {
         incognito = new Switch(this);
         incognito.setClickable(false);
         incognito.setFocusable(false);
+        Spoken.toggle(row, incognito);
         row.addView(incognito);
         row.setOnClickListener(
                 v -> {
@@ -200,6 +203,7 @@ public final class HistoryActivity extends Screen {
             if (!(rows.get(index) instanceof History.Entry entry)) {
                 TextView day = reused instanceof TextView known ? known : heading("", 14);
                 day.setTextColor(MINT);
+                Spoken.heading(day);
                 single(day);
                 pad(day, 18, 10);
                 day.setText(rows.get(index).toString());

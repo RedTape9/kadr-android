@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoder_option_hardware">Yalnızca donanım</string>
+    <string name="decoder_switched">Donanım bu videonun kodunu çözemiyor. Kadr bunun için yazılım kullanıyor.</string>
+    <string name="frame_rate">Yenileme hızını uyarla</string>
+    <string name="frame_rate_summary">Ekrandan videoya uygun bir hız ister. Televizyon kısa süre kararabilir.</string>
+    <string name="hdr_display">Ekranın HDR biçimleri</string>
+    <string name="hdr_decoder">Donanım kod çözücüsünün HDR biçimleri</string>
+    <string name="hdr_none">bildirilmedi</string>
+</resources>

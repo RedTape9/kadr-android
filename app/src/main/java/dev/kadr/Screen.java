@@ -11,10 +11,11 @@ import android.graphics.drawable.*;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.*;
 import android.view.*;
 import android.widget.*;
 
-import java.util.List;
+import java.util.*;
 
 abstract class Screen extends Activity {
     static final int MINT = 0xffacf7c5,
@@ -23,21 +24,40 @@ abstract class Screen extends Activity {
             WHITE = 0xfff4f6f5,
             MUTED = 0xffa0abaa;
 
+    private final List<Runnable> stopping = new ArrayList<>();
     private String language;
 
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
         Settings settings = Language.settings(base);
         language = settings.get(Preferences.LANGUAGE);
-        Configuration override = Language.override(base, settings);
+        Configuration override = Tv.enlarge(base, Language.override(base, settings));
         if (override != null) applyOverrideConfiguration(override);
     }
 
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        FocusRing.install(this);
         getWindow()
                 .getDecorView()
                 .setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
+    }
+
+    /** Does something once when this screen goes out of sight. */
+    void whenStopped(Runnable action) {
+        stopping.add(action);
+    }
+
+    protected void onStop() {
+        super.onStop();
+        List<Runnable> actions = new ArrayList<>(stopping);
+        stopping.clear();
+        actions.forEach(Runnable::run);
+    }
+
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == VoiceField.REQUEST && result == RESULT_OK) VoiceField.result(this, data);
     }
 
     protected void onStart() {
@@ -49,6 +69,57 @@ abstract class Screen extends Activity {
     /** Builds the screen again if another language was chosen. */
     void adoptLanguage() {
         if (!language.equals(app().settings.get(Preferences.LANGUAGE))) recreate();
+    }
+
+    /** Also asked for the layouts of dialogs. */
+    @Override
+    public View onCreateView(View parent, String name, Context context, AttributeSet attributes) {
+        return switch (name) {
+            case "ScrollView" -> new Scroller(context, attributes);
+            case "com.android.internal.widget.DialogTitle" -> new DialogTitle(context, attributes);
+            default -> super.onCreateView(parent, name, context, attributes);
+        };
+    }
+
+    /** Opens the search of this screen; false if it has none. */
+    boolean search() {
+        return false;
+    }
+
+    @Override
+    public boolean onKeyDown(int key, KeyEvent event) {
+        Command command = app().bindings.command(key);
+        if (command == Command.HELP) {
+            KeyDialogs.help(this);
+            return true;
+        }
+        boolean once = event == null || event.getRepeatCount() == 0;
+        if (command == Command.MENU && once && Held.press(getWindow().getCurrentFocus()))
+            return true;
+        if (RowFocus.move(getWindow().getCurrentFocus(), key)) return true;
+        return command == Command.SEARCH && search() || super.onKeyDown(key, event);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public boolean onKeyUp(int key, KeyEvent event) {
+        if (key == KeyEvent.KEYCODE_ESCAPE) {
+            onBackPressed();
+            return true;
+        }
+        return super.onKeyUp(key, event);
+    }
+
+    @Override
+    public boolean onKeyShortcut(int key, KeyEvent event) {
+        boolean find = key == KeyEvent.KEYCODE_F && event.isCtrlPressed();
+        return find && search() || super.onKeyShortcut(key, event);
+    }
+
+    /** A right click does the same as a long press. Lists already see to that themselves. */
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent event) {
+        return Held.click(getWindow().getDecorView(), event) || super.onGenericMotionEvent(event);
     }
 
     Kadr app() {
@@ -119,8 +190,15 @@ abstract class Screen extends Activity {
         return t;
     }
 
+    /** Whether the user has asked for much larger text than usual. */
+    boolean large() {
+        return getResources().getConfiguration().fontScale >= 1.3f;
+    }
+
+    /** One line, or more of them where large letters leave no room for the words. */
     void single(TextView t) {
-        t.setSingleLine();
+        if (large()) t.setMaxLines(4);
+        else t.setSingleLine();
         // Otherwise right-to-left text is laid out far wider than the view and has to scroll.
         t.setHorizontallyScrolling(false);
         t.setEllipsize(TextUtils.TruncateAt.END);
@@ -129,11 +207,30 @@ abstract class Screen extends Activity {
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
     }
 
+    /** Makes text smaller until its longest word fits into the width. */
+    void fit(TextView text, int width) {
+        float longest = 0;
+        for (String word : text.getText().toString().split("\\s+"))
+            longest = Math.max(longest, text.getPaint().measureText(word));
+        if (longest > width)
+            text.setTextSize(TypedValue.COMPLEX_UNIT_PX, text.getTextSize() * width / longest);
+    }
+
     Drawable tile(int color, int radius) {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color);
         shape.setCornerRadius(dp(radius));
-        return new RippleDrawable(ColorStateList.valueOf(0x33ffffff), shape, null);
+        return new Tile(shape, dp(radius));
+    }
+
+    /** Remembers how round it is for {@link FocusRing}. */
+    static final class Tile extends RippleDrawable {
+        final int radius;
+
+        Tile(Drawable shape, int radius) {
+            super(ColorStateList.valueOf(0x33ffffff), shape, null);
+            this.radius = radius;
+        }
     }
 
     /** An action with its name; at least as high as a finger needs. */
@@ -157,6 +254,8 @@ abstract class Screen extends Activity {
     }
 
     void safeArea(View view) {
+        boolean tv = Tv.is(this);
+        if (tv) Tv.pad(view, 0, 0, 0, 0);
         if (android.os.Build.VERSION.SDK_INT >= 35) {
             view.setOnApplyWindowInsetsListener(
                     (v, insets) -> {
@@ -164,7 +263,8 @@ abstract class Screen extends Activity {
                                 insets.getInsets(
                                         WindowInsets.Type.systemBars()
                                                 | WindowInsets.Type.displayCutout());
-                        v.setPadding(area.left, area.top, area.right, area.bottom);
+                        if (tv) Tv.pad(v, area.left, area.top, area.right, area.bottom);
+                        else v.setPadding(area.left, area.top, area.right, area.bottom);
                         return insets;
                     });
         }

@@ -37,7 +37,7 @@ public final class WorkActivity extends Screen {
         content = box(true);
         content.setGravity(Gravity.TOP);
         content.setPaddingRelative(dp(18), 0, dp(18), dp(24));
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = new Scroller(this);
         scroll.addView(content);
         flex(root, scroll);
         safeArea(root);
@@ -64,6 +64,7 @@ public final class WorkActivity extends Screen {
         Titles titles = app().metadata.titles();
         title = titles.find(titles.key(known), app().library.list("", false));
         content.removeAllViews();
+        setTitle(TitleTexts.name(this, title));
         head();
         MediaWork work = title.work();
         if (work != null) {
@@ -160,6 +161,7 @@ public final class WorkActivity extends Screen {
 
     private void season(int number, List<Titles.Part> parts) {
         TextView heading = heading(TitleTexts.season(this, number), 17);
+        Spoken.heading(heading);
         heading.setGravity(Gravity.START);
         heading.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         heading.setPadding(0, dp(20), 0, dp(6));

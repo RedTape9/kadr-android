@@ -77,7 +77,7 @@ final class PlexDialog {
         code.setVisibility(View.GONE);
         screen.pad(code, 0, 16);
         view.addView(code);
-        ScrollView scroll = new ScrollView(screen);
+        ScrollView scroll = new Scroller(screen);
         scroll.addView(view);
         dialog =
                 new AlertDialog.Builder(screen)

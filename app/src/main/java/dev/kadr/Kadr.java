@@ -15,6 +15,7 @@ public final class Kadr extends Application {
     Library library;
     Playlists playlists;
     Settings settings;
+    KeyBindings bindings;
     Remembered remembered;
     SeriesMarks seriesMarks;
     MediaFiles files;
@@ -56,6 +57,7 @@ public final class Kadr extends Application {
     List<IptvEntry> multi = List.of();
     GuideActivity.GuideView guide;
     Planner planner;
+    HomeRow home;
     Reminders reminders;
     Recordings recordings;
     /** What the channel that is on is read from, or null. */
@@ -66,6 +68,7 @@ public final class Kadr extends Application {
 
     protected void attachBaseContext(Context base) {
         settings = new Settings(new PreferenceStore(base));
+        bindings = new KeyBindings(settings, Keys.defaults());
         super.attachBaseContext(new LocalizedContext(base, () -> settings));
     }
 
@@ -78,6 +81,8 @@ public final class Kadr extends Application {
         registerActivityLifecycleCallbacks(lock);
         registerActivityLifecycleCallbacks(new MiniPlayerHost(this));
         details.execute(() -> LiveBuffer.clean(this));
+        home = new HomeRow(this, Workers.single());
+        registerActivityLifecycleCallbacks(home);
         open(Executors.newSingleThreadExecutor());
     }
 
@@ -155,6 +160,7 @@ public final class Kadr extends Application {
         remembered = new Remembered(storage);
         files = new MediaFiles(storage, System::currentTimeMillis);
         library.listen(files);
+        library.listen(home);
         smart = new SmartPlaylists(storage);
         sync = new FolderSync(this, scans, details);
         thumbnails = new Thumbnails(this);

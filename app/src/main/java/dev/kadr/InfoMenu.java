@@ -7,6 +7,7 @@ import java.util.StringJoiner;
 /** What the current media consists of. */
 final class InfoMenu extends PlayerMenu {
     private VideoDetails details = VideoDetails.UNKNOWN;
+    private String support = "";
 
     InfoMenu(PlayerActivity screen) {
         super(screen);
@@ -16,6 +17,12 @@ final class InfoMenu extends PlayerMenu {
         String uri = session().current();
         details = VideoDetails.UNKNOWN;
         screen.panel.show(text(R.string.info), this::rows);
+        screen.work(
+                () -> HdrSupport.decoder(screen),
+                found -> {
+                    support = found;
+                    screen.panel.refresh(text(R.string.info));
+                });
         screen.work(
                 () -> VideoDetails.read(screen.getApplicationContext(), uri),
                 found -> {
@@ -46,6 +53,10 @@ final class InfoMenu extends PlayerMenu {
             panel.info(text(R.string.info_bitrate), Texts.bitrate(screen, details.bitrate()));
         if (!details.colour().isEmpty())
             panel.info(text(R.string.info_color), Texts.ltr(screen, details.colour()));
+        if (!support.isEmpty()) {
+            panel.info(text(R.string.hdr_display), HdrSupport.display(screen));
+            panel.info(text(R.string.hdr_decoder), support);
+        }
         int[] count = new int[Track.Kind.values().length];
         for (Track track : info.tracks()) {
             int number = ++count[track.kind().ordinal()];

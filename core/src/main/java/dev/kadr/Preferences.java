@@ -36,7 +36,11 @@ public final class Preferences {
     public static final Setting.Range RECONNECT =
             Setting.range("reconnect", 1, 20, 1, Reconnect.ATTEMPTS);
 
+    /** Read both through {@link Decoder}. */
     public static final Setting<Boolean> HARDWARE = Setting.toggle("hardware", true);
+
+    public static final Setting<Boolean> HARDWARE_FALLBACK =
+            Setting.toggle("hardware.fallback", true);
     public static final Setting<Boolean> BACKGROUND = Setting.toggle("background", false);
     /** Leaving the app shrinks the player instead of stopping it. */
     public static final Setting<Boolean> AUTO_PIP = Setting.toggle("auto_pip", true);

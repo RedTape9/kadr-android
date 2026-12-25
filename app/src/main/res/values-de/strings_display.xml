@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoder_option_hardware">Nur Hardware</string>
+    <string name="decoder_switched">Die Hardware kann dieses Video nicht dekodieren. Kadr verwendet dafür Software.</string>
+    <string name="frame_rate">Bildwiederholrate anpassen</string>
+    <string name="frame_rate_summary">Bittet den Bildschirm um eine Rate, die zum Video passt. Ein Fernseher kann dabei kurz schwarz werden.</string>
+    <string name="hdr_display">HDR-Formate des Bildschirms</string>
+    <string name="hdr_decoder">HDR-Formate des Hardware-Decoders</string>
+    <string name="hdr_none">keine gemeldet</string>
+</resources>

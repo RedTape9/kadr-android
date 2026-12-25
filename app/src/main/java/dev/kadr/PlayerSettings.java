@@ -5,6 +5,8 @@ import static dev.kadr.SettingsEntry.*;
 import android.content.Context;
 import android.content.Intent;
 
+import java.util.*;
+
 /** The player's own areas of the {@link SettingsCatalog}. */
 final class PlayerSettings {
     private PlayerSettings() {}
@@ -36,6 +38,34 @@ final class PlayerSettings {
                                 speed == 0
                                         ? context.getString(R.string.setting_off)
                                         : Texts.speed(context, speed)));
+    }
+
+    static SettingsEntry keys() {
+        List<SettingsEntry> entries = new ArrayList<>();
+        entries.add(action(R.string.keys_all, R.string.keys_help_summary, KeyDialogs::help));
+        for (Command command : Command.values())
+            entries.add(
+                    detail(
+                            Keys.title(command),
+                            0,
+                            screen -> names(screen, command),
+                            screen -> KeyDialogs.assign(screen, command)));
+        entries.add(
+                action(
+                        R.string.keys_reset,
+                        0,
+                        screen ->
+                                SettingsDialogs.confirm(
+                                        screen,
+                                        R.string.keys_reset,
+                                        R.string.keys_reset_confirm,
+                                        screen.app().bindings::reset)));
+        return page(R.string.keys, entries.toArray(new SettingsEntry[0]));
+    }
+
+    private static String names(Screen screen, Command command) {
+        List<Integer> keys = screen.app().bindings.keys(command);
+        return keys.isEmpty() ? screen.getString(R.string.key_none) : Keys.names(screen, keys);
     }
 
     static SettingsEntry kids() {

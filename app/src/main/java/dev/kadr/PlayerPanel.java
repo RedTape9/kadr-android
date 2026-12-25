@@ -14,7 +14,7 @@ import java.util.function.*;
  */
 @SuppressLint("ViewConstructor")
 final class PlayerPanel extends FrameLayout {
-    private static final int COLOR = 0xd9202527;
+    static final int COLOR = 0xe6202527;
     private final PlayerActivity screen;
     private final LinearLayout card, rows;
     private final ScrollView scroll;
@@ -34,14 +34,14 @@ final class PlayerPanel extends FrameLayout {
         title = screen.heading("", 17);
         screen.single(title);
         title.setSingleLine(false);
-        title.setMaxLines(2);
+        title.setMaxLines(4);
         screen.flex(header, title);
         header.addView(screen.icon(R.drawable.ic_close, R.string.close, this::close));
         card.addView(header, MATCH_PARENT, WRAP_CONTENT);
         rows = screen.box(true);
         rows.setGravity(Gravity.TOP);
         screen.pad(rows, 8, 4);
-        scroll = new ScrollView(screen);
+        scroll = new Scroller(screen);
         scroll.addView(rows);
         card.addView(scroll, new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, 1));
         addView(card);
@@ -77,12 +77,15 @@ final class PlayerPanel extends FrameLayout {
     void show(String name, Consumer<PlayerPanel> content) {
         this.content = content;
         title.setText(name);
+        Spoken.pane(this, name);
         rows.removeAllViews();
         content.accept(this);
         scroll.scrollTo(0, 0);
         setVisibility(VISIBLE);
         screen.panelChanged();
-        if (!isInTouchMode() && rows.getChildCount() > 0) rows.getChildAt(0).requestFocus();
+        if (isInTouchMode()) return;
+        boolean found = rows.getChildCount() > 0 && rows.getChildAt(0).requestFocus();
+        if (!found) requestFocus();
     }
 
     void refresh() {
@@ -144,7 +147,7 @@ final class PlayerPanel extends FrameLayout {
         line.addView(number);
         row.addView(line, MATCH_PARENT, WRAP_CONTENT);
         SeekBar bar = new SeekBar(screen);
-        bar.setContentDescription(label);
+        Spoken.value(bar, label, () -> text.apply(min + bar.getProgress() * step));
         bar.setMax((max - min) / step);
         bar.setProgress((value - min) / step);
         bar.setOnSeekBarChangeListener(
@@ -183,6 +186,7 @@ final class PlayerPanel extends FrameLayout {
         mark.setClickable(false);
         mark.setFocusable(false);
         row.addView(mark);
+        Spoken.toggle(row, mark);
         row.setOnClickListener(
                 v -> {
                     mark.toggle();

@@ -45,14 +45,18 @@ final class LibraryDialogs {
         url.setHint(R.string.link_hint);
         url.setSingleLine();
         url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        AlertDialog dialog =
+        AlertDialog.Builder builder =
                 new AlertDialog.Builder(screen)
                         .setTitle(R.string.open_link)
                         .setMessage(R.string.link_privacy)
                         .setView(url)
                         .setNegativeButton(R.string.cancel, null)
-                        .setPositiveButton(R.string.open, null)
-                        .show();
+                        .setPositiveButton(R.string.open, null);
+        PhoneInput phone = new PhoneInput(screen, screen.getString(R.string.open_link));
+        phone.add(url, screen.getString(R.string.link_hint));
+        phone.offer(builder);
+        AlertDialog dialog = builder.show();
+        phone.connect(dialog);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(
                         v -> {

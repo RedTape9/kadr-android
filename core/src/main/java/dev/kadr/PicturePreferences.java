@@ -36,6 +36,9 @@ public final class PicturePreferences {
                             MediaOptions.Deinterlace.YADIF2X),
                     MediaOptions.Deinterlace.AUTO);
 
+    /** Whether the display follows the pictures per second of the video. */
+    public static final Setting<Boolean> FRAME_RATE = Setting.toggle("frame_rate", true);
+
     private static Setting.Range colour(String key, int most) {
         return Setting.range(key, -most, most, 5, 0);
     }
