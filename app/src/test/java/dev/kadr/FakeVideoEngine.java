@@ -5,8 +5,17 @@ import android.view.ViewGroup;
 final class FakeVideoEngine extends FakeEngine implements VideoEngine {
     boolean released;
 
+    CaptionStyle captions = CaptionStyle.DEFAULT;
+    String encoding = "";
+
     FakeVideoEngine(Listener listener) {
         super(listener);
+    }
+
+    @Override
+    public void captions(CaptionStyle style, String encoding) {
+        captions = style;
+        this.encoding = encoding;
     }
 
     @Override

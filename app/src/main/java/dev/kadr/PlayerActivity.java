@@ -23,7 +23,7 @@ public final class PlayerActivity extends Screen {
     private boolean locked, bound, started, dragging, restored, pending = true;
     private PlayerMenus menus;
     private CaptionMenu captions;
-    private CaptionView subtitles;
+    CaptionView subtitles;
     PlayerPanel panel;
     private LiveLayer layer;
     PlaybackService service;
@@ -237,6 +237,7 @@ public final class PlayerActivity extends Screen {
     /** The controls make room for a panel. */
     void panelChanged() {
         controls.setVisibility(panel.open() || locked ? View.GONE : View.VISIBLE);
+        if (!panel.open()) captions.closed();
         hideLater();
     }
 
@@ -395,7 +396,8 @@ public final class PlayerActivity extends Screen {
 
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (panel != null && panel.open()) panel.close();
+        if (subtitles != null && subtitles.moving()) subtitles.endMoving();
+        else if (panel != null && panel.open()) panel.close();
         else if (!layer.back()) super.onBackPressed();
     }
 
@@ -422,6 +424,9 @@ public final class PlayerActivity extends Screen {
         play.setContentDescription(getString(playing ? R.string.pause : R.string.play));
         speed.setText(Texts.speed(this, engine.speed()));
         subtitles.ratio(ratio(engine));
+        // The controls and panels must not lie above the text.
+        subtitles.free(
+                panel.open() ? panel.getChildAt(0) : controls.isShown() && !locked ? footer : null);
         long length = engine.duration(), time = Math.max(0, engine.position());
         if (!dragging) {
             position.setText(Playback.time(time));

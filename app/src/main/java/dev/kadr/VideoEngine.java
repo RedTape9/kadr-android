@@ -18,5 +18,13 @@ interface VideoEngine extends MediaEngine {
     /** The container has a new size or orientation. */
     void resized();
 
+    /**
+     * The look of text tracks inside the video, as far as the engine can do it. Takes effect when
+     * media is loaded the next time.
+     *
+     * @param encoding of tracks that do not name one, or empty
+     */
+    void captions(CaptionStyle style, String encoding);
+
     void release();
 }

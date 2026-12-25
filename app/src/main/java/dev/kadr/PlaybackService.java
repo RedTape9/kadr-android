@@ -67,7 +67,9 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     private final Runnable settingsChanged =
             () -> {
                 translate();
-                if (session != null) session.attempts(settings.get(Preferences.RECONNECT));
+                if (session == null) return;
+                session.attempts(settings.get(Preferences.RECONNECT));
+                captions.restyle(false);
             };
 
     /** The service may outlive a change of language. */

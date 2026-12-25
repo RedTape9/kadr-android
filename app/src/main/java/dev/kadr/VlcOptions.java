@@ -20,6 +20,38 @@ final class VlcOptions {
         return result;
     }
 
+    /**
+     * The look of text tracks inside a video. LibVLC 3 reads these options when an instance is
+     * made. It has none for a second track, a free place or fonts from a file.
+     */
+    static List<String> captions(CaptionStyle style, String encoding) {
+        List<String> result = new ArrayList<>();
+        if (!encoding.isEmpty()) result.add("--subsdec-encoding=" + encoding);
+        CaptionStyle plain = CaptionStyle.DEFAULT;
+        if (style.size() != plain.size()) result.add("--sub-text-scale=" + style.size());
+        if (style.color() != plain.color()) result.add("--freetype-color=" + style.color());
+        if (style.opacity() != plain.opacity())
+            result.add("--freetype-opacity=" + level(style.opacity()));
+        if (style.bold()) result.add("--freetype-bold");
+        if (style.outline() != plain.outline())
+            result.add("--freetype-outline-thickness=" + style.outline());
+        if (style.outlineColor() != plain.outlineColor())
+            result.add("--freetype-outline-color=" + style.outlineColor());
+        if (style.shadow() != plain.shadow())
+            result.add("--freetype-shadow-opacity=" + (style.shadow() == 0 ? 0 : 128));
+        if (style.backgroundOpacity() > 0) {
+            result.add("--freetype-background-opacity=" + level(style.backgroundOpacity()));
+            result.add("--freetype-background-color=" + style.backgroundColor());
+        }
+        if (!style.font().isEmpty() && !style.font().startsWith(CaptionStyle.OWN_FONT))
+            result.add("--freetype-font=" + style.font());
+        return result;
+    }
+
+    private static int level(int percent) {
+        return Math.round(percent * 2.55f);
+    }
+
     static List<String> media(MediaOptions options) {
         List<String> result = new ArrayList<>();
         if (!options.userAgent().isEmpty())

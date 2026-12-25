@@ -69,7 +69,8 @@ final class CaptionSync extends PlayerMenu {
                         });
         coarse.setKeyProgressIncrement(1);
         fine.setKeyProgressIncrement(1);
-        if (control().deck.source(slot) != null)
+        if (control().deck.source(slot) != null
+                && !(slot == CaptionDeck.FIRST && control().drawn()))
             panel.action(
                     text(R.string.captions_rate),
                     rate(control().timing(slot).rate()),

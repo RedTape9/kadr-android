@@ -393,6 +393,14 @@ public class LayoutTest extends Layouts {
         ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null, 0, 0);
         layout(player, 320, 568, "captions-sync");
         layout(player, 600, 270, "captions-sync-landscape");
+        app.settings.set(CaptionStyle.BACKGROUND, 60);
+        app.settings.set(CaptionStyle.COLOR, 0xffff00);
+        new CaptionStyles(player, null).show();
+        for (int[] size : new int[][] {{320, 568}, {600, 270}}) {
+            layout(player, size[0], size[1], "captions-style-" + size[0]);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+            layout(player, size[0], size[1], "captions-style-" + size[0]);
+        }
     }
 
     private PlayerActivity player() {

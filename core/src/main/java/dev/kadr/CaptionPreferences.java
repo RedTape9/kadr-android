@@ -14,5 +14,12 @@ public final class CaptionPreferences {
             Setting.choice(
                     "subtitle_mode", Arrays.asList(TrackRule.Mode.values()), TrackRule.Mode.FOREIGN);
 
+    /** One of {@link TextEncoding#NAMES}. */
+    public static final Setting.Choice<String> ENCODING =
+            Setting.choice("subtitle_encoding", TextEncoding.NAMES, "");
+
+    /** Whether files with a look of their own keep it. */
+    public static final Setting<Boolean> ORIGINAL = Setting.toggle("subtitle_original", true);
+
     private CaptionPreferences() {}
 }

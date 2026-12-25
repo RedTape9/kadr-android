@@ -32,6 +32,7 @@ final class VlcEngine implements VideoEngine {
     private int volume = 100;
     private Equalizer equalizer;
     private Aspect aspect = Aspect.FIT;
+    private List<String> captions = List.of(), used = List.of();
 
     VlcEngine(Context context, Listener listener) {
         this.context = context;
@@ -41,11 +42,14 @@ final class VlcEngine implements VideoEngine {
 
     private void create(MediaOptions.Deinterlace deinterlace) {
         this.deinterlace = deinterlace;
-        vlc = new LibVLC(context, VlcOptions.instance(deinterlace));
+        used = captions;
+        List<String> options = VlcOptions.instance(deinterlace);
+        options.addAll(captions);
+        vlc = new LibVLC(context, options);
         player = new MediaPlayer(vlc);
     }
 
-    /** Deinterlacing can only be chosen for a whole instance. */
+    /** Deinterlacing and the look of subtitles can only be chosen for a whole instance. */
     private void recreate(MediaOptions.Deinterlace deinterlace) {
         ViewGroup target = container;
         detach();
@@ -98,7 +102,8 @@ final class VlcEngine implements VideoEngine {
             fail(Failure.PROTOCOL);
             return;
         }
-        if (options.deinterlace() != deinterlace) recreate(options.deinterlace());
+        if (options.deinterlace() != deinterlace || !captions.equals(used))
+            recreate(options.deinterlace());
         try {
             Media media = media(Uri.parse(source));
             try {
@@ -298,6 +303,11 @@ final class VlcEngine implements VideoEngine {
     @Override
     public boolean addSubtitles(String uri) {
         return open && player.addSlave(IMedia.Slave.Type.Subtitle, Uri.parse(uri), true);
+    }
+
+    @Override
+    public void captions(CaptionStyle style, String encoding) {
+        captions = VlcOptions.captions(style, encoding);
     }
 
     @Override

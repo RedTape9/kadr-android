@@ -31,7 +31,21 @@ final class CaptionSettings {
                         R.string.captions_language_summary,
                         CaptionPreferences.LANGUAGES,
                         R.string.captions_language_app),
-                choice(R.string.captions_mode, 0, CaptionPreferences.MODE, CaptionSettings::mode));
+                choice(R.string.captions_mode, 0, CaptionPreferences.MODE, CaptionSettings::mode),
+                range(
+                        R.string.captions_size,
+                        R.string.captions_style_summary,
+                        CaptionStyle.SIZE,
+                        CaptionStyles::percent),
+                toggle(
+                        R.string.captions_original,
+                        R.string.captions_original_summary,
+                        CaptionPreferences.ORIGINAL),
+                choice(
+                        R.string.captions_encoding,
+                        R.string.captions_encoding_summary,
+                        CaptionPreferences.ENCODING,
+                        CaptionStyles::encoding));
     }
 
     private static String mode(Context context, TrackRule.Mode mode) {

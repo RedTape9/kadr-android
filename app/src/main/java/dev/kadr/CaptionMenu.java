@@ -11,14 +11,21 @@ import java.util.concurrent.ExecutorService;
 final class CaptionMenu extends PlayerMenu {
     static final int FILE = 76;
     private final ExecutorService worker = Workers.single();
+    private final CaptionStyles styles;
     private String wanted;
 
     CaptionMenu(PlayerActivity screen) {
         super(screen);
+        styles = new CaptionStyles(screen, worker);
     }
 
     void close() {
         worker.shutdownNow();
+    }
+
+    /** A panel is gone. */
+    void closed() {
+        styles.closed();
     }
 
     private CaptionControl control() {
@@ -41,6 +48,7 @@ final class CaptionMenu extends PlayerMenu {
                                     second == null ? text(R.string.captions_off) : second.name()),
                             this::second));
         rows.add(row(R.string.captions_sync, () -> new CaptionSync(screen).show()));
+        rows.add(row(R.string.captions_style, styles::show));
         rows.addAll(first());
         choose(text(R.string.subtitles), rows);
     }
@@ -98,6 +106,7 @@ final class CaptionMenu extends PlayerMenu {
     }
 
     void result(int request, Intent data) {
+        if (request == CaptionStyles.FONT && data != null) styles.font(data.getData());
         if (request != FILE || data == null || data.getData() == null || !screen.ready()) return;
         String video = wanted;
         boolean keep = control().remembers();

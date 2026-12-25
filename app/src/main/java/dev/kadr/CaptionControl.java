@@ -21,12 +21,14 @@ final class CaptionControl implements Session.Rules {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Workers.single();
     private final Kadr app;
-    private final MediaEngine engine;
+    private final VideoEngine engine;
     private final PlaybackPreferences preferences;
     private final UnaryOperator<String> names;
     private final CaptionClock clock = new CaptionClock();
     private final Set<CaptionDeck.Source> reading = new HashSet<>(), unreadable = new HashSet<>();
     final CaptionDeck deck;
+    /** Files with a look of their own that the engine draws. */
+    private CaptionDeck.Source drawn;
     private String current;
     private boolean decided;
     private int waited, seen;
@@ -36,7 +38,7 @@ final class CaptionControl implements Session.Rules {
      */
     CaptionControl(
             Kadr app,
-            MediaEngine engine,
+            VideoEngine engine,
             PlaybackPreferences preferences,
             UnaryOperator<String> names) {
         this.app = app;
@@ -60,6 +62,8 @@ final class CaptionControl implements Session.Rules {
         decided = false;
         waited = seen = 0;
         unreadable.clear();
+        drawn = null;
+        style();
         deck.open(current, beside(uri), remembers());
         read();
     }
@@ -100,6 +104,7 @@ final class CaptionControl implements Session.Rules {
     private void decide() {
         if (deck.decided() && deck.source(CaptionDeck.FIRST) != null) {
             engine.select(Track.Kind.SUBTITLE, Track.NONE);
+            read();
             return;
         }
         List<TrackRule.Option> sounds = options(Track.Kind.AUDIO);
@@ -158,6 +163,7 @@ final class CaptionControl implements Session.Rules {
 
     /** A track inside the video, or {@link Track#NONE}. */
     void choose(int track) {
+        drawn = null;
         deck.choose(CaptionDeck.FIRST, null);
         preferences.chooseSubtitleTrack(track);
     }
@@ -167,7 +173,10 @@ final class CaptionControl implements Session.Rules {
      */
     void choose(int slot, CaptionDeck.Source source) {
         deck.choose(slot, source);
-        if (slot == CaptionDeck.FIRST) engine.select(Track.Kind.SUBTITLE, Track.NONE);
+        if (slot == CaptionDeck.FIRST) {
+            drawn = null;
+            engine.select(Track.Kind.SUBTITLE, Track.NONE);
+        }
         unreadable.remove(source);
         read();
     }
@@ -178,8 +187,80 @@ final class CaptionControl implements Session.Rules {
         if (video.equals(current)) choose(CaptionDeck.FIRST, source);
     }
 
+    private void style() {
+        engine.captions(
+                CaptionStyle.of(app.settings), app.settings.get(CaptionPreferences.ENCODING));
+    }
+
+    /** The settings may have changed. Files follow at once, the rest when a video is opened. */
+    void restyle(boolean encoding) {
+        style();
+        if (encoding) {
+            deck.reload();
+            unreadable.clear();
+        }
+        if (current != null) read();
+    }
+
+    /** Whether the engine draws the first subtitles, so that a new look needs a fresh start. */
+    boolean needsReload() {
+        return deck.source(CaptionDeck.FIRST) == null
+                && engine.selected(Track.Kind.SUBTITLE) != Track.NONE;
+    }
+
+    /** Whether a file is drawn by the engine, which knows every effect of such files. */
+    private boolean original(CaptionDeck.Source source) {
+        return Captions.styled(source.name())
+                && app.settings.get(CaptionPreferences.ORIGINAL)
+                && source.equals(deck.source(CaptionDeck.FIRST));
+    }
+
+    /** Hands files over that keep their look, and takes them back. */
+    private void divide() {
+        CaptionDeck.Source first = deck.source(CaptionDeck.FIRST);
+        boolean wanted = first != null && original(first);
+        if (!decided || wanted == (drawn != null)) return;
+        if (!wanted) {
+            drawn = null;
+            engine.select(Track.Kind.SUBTITLE, Track.NONE);
+            return;
+        }
+        drawn = first;
+        String video = current;
+        worker.execute(
+                () -> {
+                    String address = null;
+                    try {
+                        // The engine cannot open files of other apps by their address.
+                        address =
+                                first.uri().startsWith("file:")
+                                        ? first.uri()
+                                        : CaptionFiles.borrow(
+                                                        app,
+                                                        first.name(),
+                                                        "",
+                                                        CaptionFiles.read(app, first.uri()))
+                                                .uri();
+                    } catch (IOException gone) {
+                        /* Then the app shows that it cannot be read. */
+                    }
+                    String file = address;
+                    main.post(() -> draw(video, first, file));
+                });
+    }
+
+    private void draw(String video, CaptionDeck.Source source, String file) {
+        if (!video.equals(current) || !source.equals(drawn)) return;
+        if (file == null) unreadable.add(source);
+        else if (!engine.addSubtitles(file)) drawn = null;
+        else if (deck.timing(CaptionDeck.FIRST).delay() != 0)
+            engine.subtitleDelay(deck.timing(CaptionDeck.FIRST).delay());
+    }
+
     /** Loads what is to be shown. */
     private void read() {
+        divide();
+        String encoding = app.settings.get(CaptionPreferences.ENCODING);
         for (CaptionDeck.Source source : deck.missing()) {
             if (unreadable.contains(source) || !reading.add(source)) continue;
             String language = source.language().isEmpty() ? language() : source.language();
@@ -188,7 +269,7 @@ final class CaptionControl implements Session.Rules {
                         Captions captions = null;
                         try {
                             byte[] data = CaptionFiles.read(app, source.uri());
-                            captions = Captions.parse(TextEncoding.decode(data, "", language));
+                            captions = Captions.parse(TextEncoding.decode(data, encoding, language));
                         } catch (IOException | RuntimeException gone) {
                             /* Reported by its absence. */
                         }
@@ -211,6 +292,7 @@ final class CaptionControl implements Session.Rules {
 
     /** What is to be seen right now. */
     List<Cue> now(int slot) {
+        if (slot == CaptionDeck.FIRST && drawn != null) return List.of();
         if (!deck.active() || engine.position() < 0) return List.of();
         long time =
                 clock.time(
@@ -219,6 +301,11 @@ final class CaptionControl implements Session.Rules {
                         engine.speed(),
                         SystemClock.uptimeMillis());
         return deck.at(slot, time);
+    }
+
+    /** Whether the engine draws the first file, which leaves its frame rate alone. */
+    boolean drawn() {
+        return drawn != null;
     }
 
     Timing timing(int slot) {
@@ -230,6 +317,9 @@ final class CaptionControl implements Session.Rules {
     void timing(int slot, Timing timing) {
         if (slot == CaptionDeck.FIRST && deck.source(slot) == null)
             preferences.chooseSubtitleDelay(timing.delay());
-        else deck.timing(slot, timing);
+        else {
+            deck.timing(slot, timing);
+            if (slot == CaptionDeck.FIRST && drawn != null) engine.subtitleDelay(timing.delay());
+        }
     }
 }

@@ -245,4 +245,110 @@ public class CaptionTest {
         assertFalse(screen.panel.open());
         assertFalse(screen.isFinishing());
     }
+
+    private void style() {
+        menu();
+        pick(screen.getString(R.string.captions_style));
+    }
+
+    @Test
+    public void theLookIsSeenAtOnceWithoutOpeningTheVideoAgain() {
+        play();
+        service.captions.choose(CaptionDeck.FIRST, service.captions.deck.sources().get(0));
+        Views.until(() -> !text(CaptionDeck.FIRST).isEmpty());
+        int loads = engine.loaded.size();
+        style();
+        View root = screen.getWindow().getDecorView();
+        Views.row(root, screen.getString(R.string.captions_color)).performClick();
+        Views.choose(1);
+        Views.row(root, screen.getString(R.string.captions_bold)).performClick();
+        screen.onBackPressed();
+        CaptionStyle now = CaptionStyle.of(app.settings);
+        assertEquals(0xffff00, now.color());
+        assertTrue(now.bold());
+        assertEquals("The engine learns it for the next video", now, engine.captions);
+        assertEquals(loads, engine.loaded.size());
+    }
+
+    @Test
+    public void tracksInsideTheVideoAreOpenedAgainAtTheirPosition() {
+        inside = List.of(track(Track.Kind.SUBTITLE, 5, "ger"));
+        play();
+        service.captions.choose(5);
+        engine.time = 30_000;
+        pass(400);
+        int loads = engine.loaded.size();
+        style();
+        assertEquals("A sample stands in", screen.getString(R.string.captions_sample), screen.subtitles.text());
+        app.settings.set(CaptionStyle.SIZE, 150);
+        screen.onBackPressed();
+        assertEquals(loads + 1, engine.loaded.size());
+        assertEquals(30_400, engine.offsets.get(loads), 400);
+        assertEquals(150, engine.captions.size());
+        assertEquals("", screen.subtitles.text());
+    }
+
+    private void touch(int action, float y) {
+        MotionEvent event = MotionEvent.obtain(0, 0, action, 100, y, 0);
+        screen.subtitles.dispatchTouchEvent(event);
+        event.recycle();
+    }
+
+    @Test
+    public void textIsDraggedAnywhereOnTheScreen() {
+        play();
+        View view = screen.subtitles;
+        view.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, 400, 1000);
+        style();
+        Views.row(screen.getWindow().getDecorView(), screen.getString(R.string.captions_drag)).performClick();
+        assertTrue(screen.subtitles.moving());
+        assertFalse(screen.panel.open());
+        touch(MotionEvent.ACTION_DOWN, 500);
+        touch(MotionEvent.ACTION_MOVE, 990);
+        touch(MotionEvent.ACTION_UP, 990);
+        assertTrue("Into the black bar", app.settings.get(CaptionStyle.HEIGHT) >= 99);
+        assertTrue(screen.subtitles.moving());
+        touch(MotionEvent.ACTION_DOWN, 300);
+        touch(MotionEvent.ACTION_UP, 300);
+        assertFalse(screen.subtitles.moving());
+        assertFalse("Touches reach the video again", screen.subtitles.onTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 1, 1, 0)));
+    }
+
+    @Test
+    public void styledFilesAreDrawnByTheEngineOrTakeTheOwnLook() throws Exception {
+        play();
+        byte[] data = "[Events]\nFormat: Start, End, Text\nDialogue: 0:00:00.00,0:00:50.00,{\\i1}Ja".getBytes(StandardCharsets.UTF_8);
+        CaptionDeck.Source file = CaptionFiles.keep(app, "x.ass", "", data);
+        service.captions.add(service.captions.video(), file);
+        Views.until(() -> engine.selected(Track.Kind.SUBTITLE) != Track.NONE);
+        assertTrue(service.captions.drawn());
+        assertEquals("", text(CaptionDeck.FIRST));
+        app.settings.set(CaptionPreferences.ORIGINAL, false);
+        Views.until(() -> text(CaptionDeck.FIRST).equals("Ja"));
+        assertEquals(Track.NONE, engine.selected(Track.Kind.SUBTITLE));
+        app.settings.set(CaptionPreferences.ORIGINAL, true);
+        Views.until(() -> service.captions.drawn());
+    }
+
+    @Test
+    public void theEncodingCanBeForced() {
+        play();
+        service.captions.choose(CaptionDeck.FIRST, service.captions.deck.sources().get(0));
+        Views.until(() -> text(CaptionDeck.FIRST).equals("Größe"));
+        app.settings.set(CaptionPreferences.ENCODING, "windows-1251");
+        service.captions.restyle(true);
+        Views.until(() -> !text(CaptionDeck.FIRST).isEmpty() && !text(CaptionDeck.FIRST).equals("Größe"));
+        assertEquals("windows-1251", engine.encoding);
+    }
+
+    @Test
+    public void damagedFontsAreRefused() {
+        assertNull(CaptionStyles.own(app, "file:../../x"));
+        assertNull(CaptionStyles.own(app, "file:none"));
+        app.settings.set(CaptionStyle.FONT, "file:none");
+        play();
+        screen.subtitles.sample("a");
+        assertEquals("a", screen.subtitles.text());
+    }
 }
