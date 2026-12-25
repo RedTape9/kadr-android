@@ -12,6 +12,11 @@ if [ "${3:-}" = trace ]; then
     adb shell getprop wrap.$app
 fi
 adb logcat -c
+adb shell am instrument -w -e class dev.kadr.LeakStudyTest#driver -e variant "$1" \
+    $app.test/androidx.test.runner.AndroidJUnitRunner | tee out/driver.txt
+for lib in lib64/libEGL.so vendor/lib64/egl/libEGL_emulation.so; do
+    adb pull /system/$lib out/ || adb pull /$lib out/
+done
 (
     for at in early late; do
         [ $at = early ] && sleep 180 || sleep $(($2 * 60 - 230))
@@ -26,7 +31,7 @@ adb logcat -c
         fi
     done
 ) > out/dump.log 2>&1 &
-adb shell am instrument -w -e class dev.kadr.LeakStudyTest -e variant "$1" -e minutes "$2" \
+adb shell am instrument -w -e class dev.kadr.LeakStudyTest#study -e variant "$1" -e minutes "$2" \
     $app.test/androidx.test.runner.AndroidJUnitRunner | tee out/instrument.txt
 wait
 adb logcat -d > out/logcat.txt

@@ -6,6 +6,7 @@ import static org.junit.Assume.assumeTrue;
 import android.app.*;
 import android.content.*;
 import android.net.Uri;
+import android.opengl.*;
 import android.os.*;
 import android.util.Log;
 import android.widget.FrameLayout;
@@ -173,6 +174,7 @@ public class LeakStudyTest {
                 test.runOnMainSync(() -> engine.select(Track.Kind.VIDEO, Track.NONE));
             }
             case "raw" -> raw(relay(), List.of(), true);
+            case "display" -> raw(relay(), List.of("--vout=android_display,none"), true);
             // Decodes, but nothing reaches Android's graphics.
             case "dummy" -> raw(relay(), List.of("--vout=dummy"), false);
             case "sound" -> raw(file("tracks.mkv"), List.of(), true, ":input-repeat=65535");
@@ -205,6 +207,56 @@ public class LeakStudyTest {
                     if (player != null) engine = null;
                     IMediaState.log(player, engine, raw);
                 });
+    }
+
+    /** The graphics driver alone: no player, no LibVLC. */
+    @Test
+    public void driver() {
+        assumeTrue("Only on request", !argument("variant").isEmpty());
+        EGLDisplay display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
+        assertTrue(EGL14.eglInitialize(display, new int[2], 0, new int[2], 1));
+        EGLConfig[] configs = new EGLConfig[1];
+        int[] wanted = {
+            EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+            EGL14.EGL_SURFACE_TYPE, EGL14.EGL_PBUFFER_BIT, EGL14.EGL_NONE
+        };
+        assertTrue(
+                EGL14.eglChooseConfig(display, wanted, 0, configs, 0, 1, new int[1], 0));
+        EGLContext gl =
+                EGL14.eglCreateContext(
+                        display,
+                        configs[0],
+                        EGL14.EGL_NO_CONTEXT,
+                        new int[] {EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE},
+                        0);
+        EGLSurface surface =
+                EGL14.eglCreatePbufferSurface(
+                        display,
+                        configs[0],
+                        new int[] {EGL14.EGL_WIDTH, 16, EGL14.EGL_HEIGHT, 16, EGL14.EGL_NONE},
+                        0);
+        for (int round = 0; round < 4; round++) {
+            long before = Debug.getNativeHeapAllocatedSize();
+            for (int i = 0; i < 5000; i++) {
+                assertTrue(EGL14.eglMakeCurrent(display, surface, surface, gl));
+                assertTrue(
+                        EGL14.eglMakeCurrent(
+                                display,
+                                EGL14.EGL_NO_SURFACE,
+                                EGL14.EGL_NO_SURFACE,
+                                EGL14.EGL_NO_CONTEXT));
+            }
+            Log.i(
+                    "KadrLeak",
+                    "DRIVER bytes per eglMakeCurrent: "
+                            + (Debug.getNativeHeapAllocatedSize() - before) / 5000.0);
+        }
+        EGL14.eglMakeCurrent(display, surface, surface, gl);
+        Log.i("KadrLeak", "DRIVER " + android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_RENDERER)
+                + " | " + EGL14.eglQueryString(display, EGL14.EGL_VENDOR)
+                + " | extensions " + android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_EXTENSIONS).length());
+        EGL14.eglMakeCurrent(
+                display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
     }
 
     /** One look at the end, so that asking does not disturb the measurement. */
