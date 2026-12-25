@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">Live-TV anhalten und zurückspulen</string>
+    <string name="shift_mode">Sendung zwischenspeichern</string>
+    <string name="shift_mode_summary">Bewahrt der Anbieter Sendungen selbst auf, wird stattdessen sein Archiv genutzt.</string>
+    <string name="shift_off">Nie</string>
+    <string name="shift_pause">Ab der ersten Pause</string>
+    <string name="shift_always">Immer, schreibt viel auf den Speicher</string>
+    <string name="shift_length">Höchstens</string>
+    <string name="shift_size">Platz dafür</string>
+    <string name="shift_place">Speicherort des Puffers</string>
+    <string name="shift_device">Auf dem Gerät</string>
+    <string name="shift_card">Auf der Speicherkarte</string>
+    <string name="shift_card_none">Keine Speicherkarte vorhanden</string>
+    <string name="shift_live">Zurück zu live</string>
+    <string name="shift_live_short">Live</string>
+    <string name="shift_back">10 Sekunden zurück</string>
+    <string name="shift_forward">10 Sekunden vor</string>
+    <string name="shift_position">Stelle in den letzten Minuten</string>
+    <string name="shift_occupied">Aufnahmen belegen alle Verbindungen dieser Quelle</string>
+</resources>

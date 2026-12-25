@@ -192,6 +192,7 @@ final class SettingsCatalog {
                         R.string.replay_after_summary,
                         IptvPreferences.AFTER,
                         GuideTexts::minutes),
+                RecordingSettings.shift(),
                 RecordingSettings.page(),
                 page(
                         R.string.iptv_names,

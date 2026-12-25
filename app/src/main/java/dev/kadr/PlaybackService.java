@@ -74,6 +74,11 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         return live.options(general);
     }
 
+    /** What the current video would be opened with now. */
+    MediaOptions opening() {
+        return opened = options();
+    }
+
     MediaOptions opened() {
         return opened;
     }
@@ -292,7 +297,13 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
     void toggle() {
         if (idle()) return;
         boolean start = !session.active();
+        if (start && live.continueFromArchive()) return;
+        if (start && live.occupied()) {
+            live.restart();
+            return;
+        }
         session.toggle();
+        if (!start) live.held();
         if (start && !session.active() && session.failure() == null)
             Toast.makeText(this, R.string.failure_audio_busy, Toast.LENGTH_LONG).show();
     }

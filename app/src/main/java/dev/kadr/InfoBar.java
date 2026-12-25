@@ -16,6 +16,7 @@ final class InfoBar {
     private final ImageView logo;
     private final TextView channel, now, next, technology;
     private final ProgressBar progress;
+    private final ShiftBar shift;
 
     InfoBar(Screen screen) {
         this.screen = screen;
@@ -31,6 +32,8 @@ final class InfoBar {
         progress = new ProgressBar(screen, null, android.R.attr.progressBarStyleHorizontal);
         texts.addView(progress, MATCH_PARENT, screen.dp(6));
         next = line(texts, screen.text("", 13, Screen.MUTED));
+        shift = new ShiftBar(screen);
+        texts.addView(shift.view, MATCH_PARENT, WRAP_CONTENT);
         technology = line(texts, screen.text("", 12, Screen.MUTED));
         screen.flex(view, texts);
     }
@@ -66,11 +69,18 @@ final class InfoBar {
                 programmes.size() > following
                         ? IptvTexts.line(screen, programmes.get(following))
                         : "");
+        shift.render(live);
         text(
                 technology,
-                live.missing()
-                        ? screen.getString(R.string.iptv_gone)
+                live.missing() || live.occupied()
+                        ? screen.getString(
+                                live.occupied() ? R.string.shift_occupied : R.string.iptv_gone)
                         : IptvTexts.technology(screen, service.engine));
+    }
+
+    /** Whether the user is moving through the buffer. */
+    boolean busy() {
+        return shift.busy();
     }
 
     private static void text(TextView view, String text) {

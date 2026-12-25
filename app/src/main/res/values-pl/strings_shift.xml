@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">Pauza i cofanie telewizji</string>
+    <string name="shift_mode">Zachowuj transmisję</string>
+    <string name="shift_mode_summary">Jeśli dostawca sam przechowuje programy, używane jest jego archiwum.</string>
+    <string name="shift_off">Nigdy</string>
+    <string name="shift_pause">Od pierwszej pauzy</string>
+    <string name="shift_always">Zawsze, dużo zapisuje w pamięci</string>
+    <string name="shift_length">Najwyżej</string>
+    <string name="shift_size">Miejsce na to</string>
+    <string name="shift_place">Gdzie przechowywać</string>
+    <string name="shift_device">W urządzeniu</string>
+    <string name="shift_card">Na karcie pamięci</string>
+    <string name="shift_card_none">Brak karty pamięci</string>
+    <string name="shift_live">Wróć na żywo</string>
+    <string name="shift_live_short">Na żywo</string>
+    <string name="shift_back">Wstecz o 10 sekund</string>
+    <string name="shift_forward">Naprzód o 10 sekund</string>
+    <string name="shift_position">Pozycja w ostatnich minutach</string>
+    <string name="shift_occupied">Nagrania zajmują wszystkie połączenia tego źródła</string>
+</resources>

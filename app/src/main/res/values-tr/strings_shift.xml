@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">Canlı TV’yi duraklat ve geri sar</string>
+    <string name="shift_mode">Yayını sakla</string>
+    <string name="shift_mode_summary">Sağlayıcı programları kendisi saklıyorsa onun arşivi kullanılır.</string>
+    <string name="shift_off">Hiçbir zaman</string>
+    <string name="shift_pause">İlk duraklatmadan itibaren</string>
+    <string name="shift_always">Her zaman, depolamaya çok yazar</string>
+    <string name="shift_length">En fazla</string>
+    <string name="shift_size">Bunun için alan</string>
+    <string name="shift_place">Nerede saklansın</string>
+    <string name="shift_device">Cihazda</string>
+    <string name="shift_card">Bellek kartında</string>
+    <string name="shift_card_none">Bellek kartı yok</string>
+    <string name="shift_live">Canlı yayına dön</string>
+    <string name="shift_live_short">Canlı</string>
+    <string name="shift_back">10 saniye geri</string>
+    <string name="shift_forward">10 saniye ileri</string>
+    <string name="shift_position">Son dakikalardaki konum</string>
+    <string name="shift_occupied">Kayıtlar bu kaynağın tüm bağlantılarını kullanıyor</string>
+</resources>

@@ -1,7 +1,8 @@
 package dev.kadr;
 
 import android.app.*;
-import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 
 import dev.kadr.iptv.*;
 
@@ -15,6 +16,7 @@ final class Recordings implements Planner.Handler {
     private static final String CHANNEL = "recorded";
     private static final int RESULTS = 1 << 21, OVERLAP = 1 << 22;
     private static final long MINUTE = 60_000;
+    private final Handler main = new Handler(Looper.getMainLooper());
     private final Kadr app;
     private final Planner planner;
 
@@ -23,12 +25,14 @@ final class Recordings implements Planner.Handler {
      */
     record Progress(boolean receiving, long bytes) {}
 
-    private record Running(Recording recording, Task task) {}
+    private record Running(Recording recording, RecordingRun run, Task task) {}
 
     private final Map<Long, Running> tasks = new ConcurrentHashMap<>();
     private final Map<Long, Progress> progress = new ConcurrentHashMap<>();
     /** Sources of the connected recordings. */
     private final Map<Long, Long> connected = new HashMap<>();
+    /** The source the player is connected to, or 0. */
+    private long watched;
 
     Recordings(Kadr app, Planner planner) {
         this.app = app;
@@ -235,8 +239,8 @@ final class Recordings implements Planner.Handler {
 
     // The rest is for the service.
 
-    void running(Recording recording, Task task) {
-        tasks.put(recording.id(), new Running(recording, task));
+    void running(Recording recording, RecordingRun run, Task task) {
+        tasks.put(recording.id(), new Running(recording, run, task));
     }
 
     /** The service ends, but the recording is not over. */
@@ -263,8 +267,41 @@ final class Recordings implements Planner.Handler {
         connected.remove(recording);
         int used = Collections.frequency(connected.values(), source);
         if (limit > 0 && used >= limit) return false;
+        if (limit > 0 && used + (watched == source ? 1 : 0) >= limit) {
+            Running wanting = tasks.get(recording);
+            if (wanting != null) main.post(() -> takeOver(wanting.recording()));
+            return false;
+        }
         connected.put(recording, source);
         return true;
+    }
+
+    private void takeOver(Recording recording) {
+        if (app.player != null && app.player.live != null) app.player.live.yieldTo(recording);
+    }
+
+    // The rest is for the player.
+
+    /**
+     * Tells which connection the player uses.
+     *
+     * @param entry null if it uses none
+     */
+    synchronized void watching(IptvEntry entry, long source) {
+        watched = entry == null ? 0 : source;
+    }
+
+    /** Whether recordings need all connections of a source. */
+    boolean full(long source, int limit) {
+        int needed = 0;
+        for (Running each : tasks.values()) if (each.recording().source() == source) needed++;
+        return limit > 0 && needed >= limit;
+    }
+
+    /** Lets a recording look for a connection again, because it can share that of the player. */
+    void reconnect(long recording) {
+        Running running = tasks.get(recording);
+        if (running != null) running.run().reconnect();
     }
 
     private synchronized void leave(long recording) {

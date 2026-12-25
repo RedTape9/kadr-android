@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">Пауза и перемотка эфира</string>
+    <string name="shift_mode">Сохранять эфир</string>
+    <string name="shift_mode_summary">Если провайдер сам хранит передачи, используется его архив.</string>
+    <string name="shift_off">Никогда</string>
+    <string name="shift_pause">С первой паузы</string>
+    <string name="shift_always">Всегда, много пишет в память</string>
+    <string name="shift_length">Не более</string>
+    <string name="shift_size">Место для этого</string>
+    <string name="shift_place">Где хранить</string>
+    <string name="shift_device">На устройстве</string>
+    <string name="shift_card">На карте памяти</string>
+    <string name="shift_card_none">Карты памяти нет</string>
+    <string name="shift_live">Вернуться в эфир</string>
+    <string name="shift_live_short">Эфир</string>
+    <string name="shift_back">Назад на 10 секунд</string>
+    <string name="shift_forward">Вперёд на 10 секунд</string>
+    <string name="shift_position">Место в последних минутах</string>
+    <string name="shift_occupied">Все подключения этого источника заняты записями</string>
+</resources>

@@ -25,16 +25,22 @@ final class LiveTv {
     private static final long RENEW = 3000;
     private static final long GREETING = 120_000;
     private static final long DAY = 24 * 3_600_000L;
+
+    /** Shorter pauses are not worth another connection. */
+    private static final long PAUSED = 5000;
+
     private final Context context;
     private final Iptv iptv;
     private final Session session;
     private final MediaEngine engine;
     private final Timeshift timeshift;
     private final Runnable changed;
+    private final Kadr app;
+    private final LiveShift shift;
     private KidsMode allowance;
     private final Handler handler;
     private final WifiManager.MulticastLock multicast;
-    private LiveRequest request, previous, recorded;
+    private LiveRequest request, previous, recorded, returning;
     private long recordedSince;
     private List<IptvPlayable> variants = List.of();
     private List<Replay> replays = List.of();
@@ -44,6 +50,9 @@ final class LiveTv {
     private int renewals;
     private long programmesAt, asked, saved, reached, renewed, greeted, switchTime = -1;
     private boolean missing, notified, opened, advancing, over;
+    // Whether recordings need every connection, or the buffer cannot hold this channel.
+    private boolean occupied, unbuffered;
+    private long heldAt, archiveFrom = -1;
 
     /**
      * @param changed something to show is different
@@ -58,6 +67,8 @@ final class LiveTv {
         engine = shifted.engine();
         timeshift = shifted.timeshift();
         this.context = context;
+        app = (Kadr) context.getApplicationContext();
+        shift = new LiveShift(app, engine);
         this.iptv = iptv;
         this.session = session;
         this.changed = changed;
@@ -121,6 +132,7 @@ final class LiveTv {
         handler.removeCallbacks(resolve);
         if (channel()) previous = request;
         request = null;
+        direct();
         timeshift.show(null);
         variants = List.of();
         missing = false;
@@ -135,6 +147,9 @@ final class LiveTv {
         variants = List.of();
         programmes = List.of();
         missing = notified = opened = advancing = over = false;
+        occupied = unbuffered = false;
+        heldAt = 0;
+        archiveFrom = -1;
         reached = 0;
         asked = SystemClock.elapsedRealtime();
         switchTime = -1;
@@ -202,7 +217,11 @@ final class LiveTv {
             changed.run();
             return;
         }
-        if (wanted.live() || wanted.fresh() || !iptv.settings.get(Preferences.RESUME)) open(0);
+        if (archiveFrom >= 0) {
+            long from = archiveFrom - (wanted.programme() == null ? 0 : from(wanted));
+            archiveFrom = -1;
+            open(Math.max(0, from));
+        } else if (wanted.live() || wanted.fresh() || !iptv.settings.get(Preferences.RESUME)) open(0);
         else resume(wanted);
         iptv.lists(
                 lists -> {
@@ -256,12 +275,192 @@ final class LiveTv {
         if (Protocols.multicast(address)) multicast.acquire();
         else if (multicast.isHeld()) multicast.release();
         options = options(chosen);
+        if (!connect(chosen, address)) return;
         timeshift.show(request.programme() == null ? null : window(address));
         timeshift.startAt(address, position);
         opened = true;
         saved = SystemClock.elapsedRealtime();
         session.start(List.of(address), address);
         changed.run();
+    }
+
+    /**
+     * Makes sure that the source has a connection left.
+     *
+     * @return false if recordings need all of them
+     */
+    private boolean connect(IptvPlayable chosen, String address) {
+        IptvEntry entry = request.entry();
+        Recording same = channel() ? app.recordings.of(entry) : null;
+        boolean full = app.recordings.full(chosen.source(), chosen.connections());
+        if (full && same == null) {
+            occupied = true;
+            direct();
+            session.pause();
+            changed.run();
+            return false;
+        }
+        occupied = false;
+        boolean always = iptv.settings.get(LiveShift.MODE) == LiveShift.Mode.ALWAYS;
+        // One connection for both, if there is no second one.
+        boolean needed = same != null && (full || shift.on());
+        if (channel() && !unbuffered && (needed || always && !archived())) {
+            if (needed) app.recordings.reconnect(same.id());
+            buffer(chosen, address, needed);
+        } else direct();
+        app.recordings.watching(entry, chosen.source());
+        return true;
+    }
+
+    private void direct() {
+        shift.end();
+        timeshift.relay(null, null);
+        app.recordings.watching(null, 0);
+    }
+
+    /**
+     * @param patient whether another connection has to end first
+     */
+    private boolean buffer(IptvPlayable chosen, String address, boolean patient) {
+        IptvPlayable original = variants.get(fallback.current());
+        int limit = limit();
+        RecordingRun.Origin origin =
+                (attempt, task) -> {
+                    boolean renewed = attempt > 0 && original.temporary();
+                    Stream stream =
+                            renewed
+                                    ? iptv.renew(original, task).stream()
+                                    : chosen.stream().withAddress(address);
+                    return new StreamCopy.Access(iptv.http(chosen), stream, limit);
+                };
+        if (!fetchable() || !shift.begin(request.entry(), origin, patient ? 15_000 : 0)) {
+            timeshift.relay(null, null);
+            return false;
+        }
+        // The address on this device needs no proxy.
+        options = options.withProxy("");
+        timeshift.relay(address, shift::address);
+        return true;
+    }
+
+    /** Whether the provider keeps what is running now, which is better than keeping it here. */
+    private boolean archived() {
+        return !programmes.isEmpty()
+                && new Broadcast(request.entry(), programmes.get(0))
+                        .replayable(System.currentTimeMillis());
+    }
+
+    /** The user has paused. */
+    void held() {
+        if (!channel() || !opened) return;
+        heldAt = System.currentTimeMillis();
+        if (shift.on()) {
+            shift.hold();
+            return;
+        }
+        if (iptv.settings.get(LiveShift.MODE) == LiveShift.Mode.OFF || archived()) return;
+        IptvPlayable chosen = variants.get(fallback.current());
+        // An address that is only valid once has to be asked for first; the feed does so.
+        String address = session.current();
+        if (unbuffered || !buffer(chosen.at(new Stream(address)), address, false)) return;
+        shift.hold();
+        // The engine closes the connection of its own and waits at the start of the buffer.
+        engine.load(address, 0, app.player.opening());
+    }
+
+    /**
+     * Continues where the user has paused, if the provider keeps it.
+     *
+     * @return false if playback simply goes on
+     */
+    boolean continueFromArchive() {
+        boolean lasting = heldAt > 0 && System.currentTimeMillis() - heldAt > PAUSED;
+        if (!channel() || shift.on() || !lasting || !archived()) return false;
+        if (iptv.settings.get(LiveShift.MODE) == LiveShift.Mode.OFF) return false;
+        archive(heldAt);
+        return true;
+    }
+
+    private void archive(long time) {
+        LiveRequest from = request;
+        Broadcast running = new Broadcast(from.entry(), programmes.get(0));
+        play(LiveRequest.replay(running, false));
+        returning = from;
+        archiveFrom = time;
+    }
+
+    /** What the buffer holds, or null. */
+    LiveShift.State shifted() {
+        return channel() ? shift.state() : null;
+    }
+
+    /** Whether it is possible to go back from what is broadcast now. */
+    boolean rewindable() {
+        return channel() && (shift.state() != null || archived() && !radio());
+    }
+
+    /**
+     * Moves within the buffer, or into the provider's archive.
+     *
+     * @param milliseconds negative to go back
+     */
+    void rewind(long milliseconds) {
+        LiveShift.State state = shifted();
+        if (state != null) moveTo(state.played() + milliseconds);
+        else if (channel() && archived() && milliseconds < 0)
+            archive(System.currentTimeMillis() + milliseconds);
+    }
+
+    /**
+     * @param time see {@link LiveShift.State}
+     */
+    void moveTo(long time) {
+        shift.aim(time);
+        session.reload();
+    }
+
+    /** Whether something other than the running broadcast of this channel is on. */
+    boolean behind() {
+        if (shifted() != null) return shifted().behind() > 0;
+        return active() && request.programme() != null;
+    }
+
+    void backToLive() {
+        if (shifted() != null) {
+            moveTo(Long.MAX_VALUE);
+            return;
+        }
+        if (!active() || request.programme() == null) return;
+        LiveRequest known = returning;
+        boolean same = known != null && known.entry().key().equals(request.entry().key());
+        play(same ? known : ScreenHost.live(request.entry()));
+    }
+
+    /** Whether recordings need every connection of this source. */
+    boolean occupied() {
+        return occupied;
+    }
+
+    /**
+     * Recording is what the user has planned, so it comes first: the player shows the same
+     * channel, reading along.
+     */
+    void yieldTo(Recording recording) {
+        if (!active()) return;
+        boolean same =
+                channel()
+                        && request.entry().source() == recording.source()
+                        && request.entry().key().equals(recording.key());
+        if (same) {
+            restart();
+            return;
+        }
+        iptv.read(
+                catalog -> catalog.find(IptvKind.CHANNEL, recording.source(), recording.key()),
+                null,
+                found -> {
+                    if (found != null && active()) play(ScreenHost.live(found));
+                });
     }
 
     /** The programme as if it was a file; the address of the channel stands for it. */
@@ -375,9 +574,7 @@ final class LiveTv {
     void recorded(String file) {
         if (file == null || recorded == null) return;
         String title = programmes.isEmpty() ? recorded.title() : programmes.get(0).title();
-        ((Kadr) context.getApplicationContext())
-                .recordings
-                .adopt(title, recorded.entry().name(), recordedSince, file);
+        app.recordings.adopt(title, recorded.entry().name(), recordedSince, file);
         recorded = null;
     }
 
@@ -402,13 +599,17 @@ final class LiveTv {
     void check(long now) {
         if (!active()) return;
         if (engine.playing()) reached = Math.max(0, engine.position());
+        shift.check();
         if (engine.playing() && now - saved >= SAVED) save();
         if (engine.playing()) greet(now);
         if (session.ended() && opened && !over) end();
         boolean lost = session.failure() != null || session.reconnect().waiting();
         boolean worthIt = session.failure() != Failure.AUDIO_BUSY;
         if (lost && worthIt && !variants.isEmpty()) {
-            if (fallback.next(now)) open();
+            if (shift.unsuitable()) {
+                unbuffered = true;
+                open();
+            } else if (fallback.next(now)) open();
             else renew(now);
         }
         if (channel() && now - programmesAt >= PROGRAMMES) loadProgrammes();

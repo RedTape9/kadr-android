@@ -157,7 +157,7 @@ final class LiveLayer {
         digits.setText(number.text());
         digits.setVisibility(number.text().isEmpty() ? View.GONE : View.VISIBLE);
         boolean controlled = controls.getVisibility() == View.VISIBLE;
-        boolean visible = live.channel() && !screen.locked() && (controlled || now < until);
+        boolean visible = live.channel() && !screen.locked() && (controlled || now < until || info.busy());
         info.view.setVisibility(visible && panel == null && guide == null ? View.VISIBLE : View.GONE);
         info.view.setTranslationY(controlled ? -footer : 0);
         if (visible) info.show(live, screen.service);
@@ -201,6 +201,10 @@ final class LiveLayer {
                 return zap(-1);
             case KeyEvent.KEYCODE_LAST_CHANNEL:
                 return live().last();
+            case KeyEvent.KEYCODE_MEDIA_REWIND:
+                return shift(-1);
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
+                return shift(1);
             case KeyEvent.KEYCODE_INFO:
                 announce();
                 return true;
@@ -210,6 +214,13 @@ final class LiveLayer {
             default:
                 return !number.text().isEmpty() || !controls.isShown() ? arrow(key) : false;
         }
+    }
+
+    private boolean shift(int direction) {
+        if (!live().rewindable()) return false;
+        live().rewind(direction * ShiftBar.STEP);
+        announce();
+        return true;
     }
 
     /** The arrows move the focus while there are buttons on the screen. */
@@ -301,6 +312,7 @@ final class LiveLayer {
                     () -> {
                         if (!live.last()) screen.toast(R.string.iptv_last_none);
                     });
+        if (live.behind()) row.accept(screen.getString(R.string.shift_live), live::backToLive);
         List<Programme> programmes = live.programmes();
         if (live.channel() && !programmes.isEmpty()) {
             Broadcast running = new Broadcast(live.request().entry(), programmes.get(0));

@@ -80,28 +80,27 @@ public final class RecordingService extends Service {
 
     private void record(Recording recording) {
         Task task = new Task();
+        Kadr app = app();
+        String folder = app.settings.get(IptvPreferences.RECORD_FOLDER);
+        int limit = app.settings.get(IptvPreferences.LIMIT);
+        RecordingRun run =
+                new RecordingRun(
+                        (attempt, current) -> open(recording, attempt, limit, current),
+                        new RecordingShelf(app, recording, folder),
+                        (running, bytes) ->
+                                app.recordings.progress(recording.id(), running, bytes),
+                        System::currentTimeMillis,
+                        recording::until);
         jobs.put(recording.id(), new Job(recording, task));
-        app().recordings.running(recording, task);
-        String folder = app().settings.get(IptvPreferences.RECORD_FOLDER);
-        int limit = app().settings.get(IptvPreferences.LIMIT);
-        new Thread(() -> run(recording, task, folder, limit), "recording-" + recording.id())
-                .start();
+        app.recordings.running(recording, run, task);
+        new Thread(() -> run(recording, run, task), "recording-" + recording.id()).start();
     }
 
-    private void run(Recording recording, Task task, String folder, int limit) {
+    private void run(Recording recording, RecordingRun run, Task task) {
         IptvException.Reason failure;
         Kadr app = app();
         try {
-            failure =
-                    new RecordingRun(
-                                    (attempt, current) -> open(recording, attempt, limit, current),
-                                    new RecordingShelf(app, recording, folder),
-                                    (running, bytes) ->
-                                            app.recordings.progress(
-                                                    recording.id(), running, bytes),
-                                    System::currentTimeMillis,
-                                    recording::until)
-                            .run(task);
+            failure = run.run(task);
         } catch (RuntimeException unexpected) {
             // Its message could contain an address.
             android.util.Log.w("Kadr", "Recording: " + unexpected.getClass().getSimpleName());
@@ -124,6 +123,11 @@ public final class RecordingService extends Service {
     private StreamCopy.Access open(Recording recording, int attempt, int limit, Task task)
             throws IptvException {
         Kadr app = app();
+        LiveBuffer shared = app.buffer;
+        if (shared != null && shared.of(recording.source(), recording.key())) {
+            String address = shared.address(shared.at(Long.MAX_VALUE));
+            return new StreamCopy.Access(new Http(), new Stream(address), 0);
+        }
         IptvPlayable found =
                 app.iptv.reach(recording.source(), recording.key(), attempt, limit, task);
         // Somebody else has to stop first. The next attempt follows by itself.

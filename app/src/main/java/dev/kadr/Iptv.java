@@ -579,9 +579,14 @@ final class Iptv {
         List<IptvPlayable> variants = channel == null ? List.of() : variants(channel, limit);
         if (variants.isEmpty()) throw new IptvException(Reason.EMPTY);
         IptvPlayable chosen = variants.get(attempt % variants.size());
-        if (!chosen.temporary()) return chosen;
+        return chosen.temporary() ? renew(chosen, task) : chosen;
+    }
+
+    /** The same address as {@link #fresh}. Blocks. */
+    IptvPlayable renew(IptvPlayable playable, Task task) throws IptvException {
         try {
-            return chosen.at(sources().open(chosen.source(), null).open(chosen.stream(), task));
+            return playable.at(
+                    sources().open(playable.source(), null).open(playable.stream(), task));
         } catch (IptvException known) {
             throw known;
         } catch (IOException lost) {

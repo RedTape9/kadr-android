@@ -45,6 +45,8 @@ public final class Kadr extends Application {
     Planner planner;
     Reminders reminders;
     Recordings recordings;
+    /** What the channel that is on is read from, or null. */
+    volatile LiveBuffer buffer;
     private final FrontScreen front = new FrontScreen();
     private final Executor scans = Workers.single();
     private final Executor details = Workers.single();
@@ -62,6 +64,7 @@ public final class Kadr extends Application {
         lock = new AppLock(this);
         registerActivityLifecycleCallbacks(lock);
         registerActivityLifecycleCallbacks(new MiniPlayerHost(this));
+        details.execute(() -> LiveBuffer.clean(this));
         open(Executors.newSingleThreadExecutor());
     }
 

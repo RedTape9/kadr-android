@@ -58,6 +58,7 @@ public final class RecordingRun {
     private final LongSupplier clock;
     private final LongSupplier until;
     private final StreamCopy copy = new StreamCopy();
+    private volatile boolean moving;
     private long total;
     private long told;
 
@@ -78,6 +79,11 @@ public final class RecordingRun {
         this.until = until;
     }
 
+    /** Gives up the connection and asks the origin for another one. */
+    public void reconnect() {
+        moving = true;
+    }
+
     private boolean over() {
         return clock.getAsLong() >= until.getAsLong();
     }
@@ -92,6 +98,7 @@ public final class RecordingRun {
         int failures = 0;
         for (int attempt = 0; !over(); attempt++) {
             long before = total;
+            moving = false;
             try (Part part = new Part()) {
                 try {
                     if (copy.run(origin.open(attempt, task), part, task)) return null;
@@ -141,6 +148,7 @@ public final class RecordingRun {
 
         public void write(byte[] data, int from, int count) throws IOException {
             if (over()) throw new IptvException(Reason.CANCELLED);
+            if (moving) throw new IptvException(Reason.UNREACHABLE);
             out.write(data, from, count);
             total += count;
             unchecked += count;

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shift_title">Пауза та перемотка ефіру</string>
+    <string name="shift_mode">Зберігати ефір</string>
+    <string name="shift_mode_summary">Якщо провайдер сам зберігає передачі, використовується його архів.</string>
+    <string name="shift_off">Ніколи</string>
+    <string name="shift_pause">Від першої паузи</string>
+    <string name="shift_always">Завжди, багато пише в пам’ять</string>
+    <string name="shift_length">Не більше</string>
+    <string name="shift_size">Місце для цього</string>
+    <string name="shift_place">Де зберігати</string>
+    <string name="shift_device">На пристрої</string>
+    <string name="shift_card">На картці пам’яті</string>
+    <string name="shift_card_none">Картки пам’яті немає</string>
+    <string name="shift_live">Повернутися до ефіру</string>
+    <string name="shift_live_short">Ефір</string>
+    <string name="shift_back">Назад на 10 секунд</string>
+    <string name="shift_forward">Вперед на 10 секунд</string>
+    <string name="shift_position">Місце в останніх хвилинах</string>
+    <string name="shift_occupied">Усі підключення цього джерела зайняті записами</string>
+</resources>

@@ -6,6 +6,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Local server for tests that sends bytes, also endlessly and to several clients at once. */
 public final class StreamServer implements AutoCloseable {
@@ -20,6 +21,11 @@ public final class StreamServer implements AutoCloseable {
     public final List<String> asked = new CopyOnWriteArrayList<>();
 
     public final Map<String, Map<String, List<String>>> sent = new ConcurrentHashMap<>();
+    public final AtomicInteger connections = new AtomicInteger();
+
+    /** Broadcasts that were sent at the same time. */
+    public final AtomicInteger most = new AtomicInteger();
+
     public final String root;
     private final HttpServer server;
     private final ExecutorService threads = Executors.newCachedThreadPool();
@@ -68,6 +74,37 @@ public final class StreamServer implements AutoCloseable {
                         to.write(packets(10, i));
                         to.flush();
                         Thread.sleep(5);
+                    }
+                });
+    }
+
+    /** One packet with the clock at that time, followed by others with the same number inside. */
+    public static byte[] second(int time, int packets) {
+        byte[] data = packets(packets, time);
+        long ticks = time * 1000L * 90;
+        data[3] = 0x30;
+        data[4] = 7;
+        data[5] = 0x10;
+        for (int i = 0; i < 4; i++) data[6 + i] = (byte) (ticks >> 25 - 8 * i);
+        data[10] = (byte) ((ticks & 1) << 7);
+        return data;
+    }
+
+    /** A broadcast with a clock that runs fifty times as fast as it should. */
+    public void broadcast(String path) {
+        pages.put(
+                path,
+                (request, to) -> {
+                    int open = connections.incrementAndGet();
+                    most.accumulateAndGet(open, Math::max);
+                    try {
+                        for (int i = 0; ; i++) {
+                            to.write(second(i, 20));
+                            to.flush();
+                            Thread.sleep(20);
+                        }
+                    } finally {
+                        connections.decrementAndGet();
                     }
                 });
     }
