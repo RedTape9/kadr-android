@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy">Gizlilik</string>
+    <string name="private_area">Özel alan</string>
+    <string name="private_area_summary">Kitaplıkta, aramada, geçmişte, bildirimlerde ve yedeklerde görünmeyen videolar</string>
+    <string name="private_empty">Henüz bir şey yok</string>
+    <string name="private_add">Video ekle</string>
+    <string name="private_from_library">Kitaplıktan</string>
+    <string name="private_from_files">Dosya seç</string>
+    <string name="private_hide">Yalnızca gizle</string>
+    <string name="private_hide_hint">Dosya korumasız olarak yerinde kalır. Yalnızca Kadr göstermez; galeri, dosya yöneticileri ve depolamaya erişen herkes görmeye devam eder.</string>
+    <string name="private_seal">Şifreleyerek kopyala</string>
+    <string name="private_seal_hint">Kadr, diğer uygulamaların okuyamadığı şifreli bir kopya saklar. Özgün dosya ancak onaydan sonra silinir. Uygulama kaldırılırsa veya verileri silinirse kopya kalıcı olarak yok olur.</string>
+    <string name="private_hidden">yalnızca gizli</string>
+    <string name="private_sealed">şifreli</string>
+    <string name="private_working">Şifreleniyor ve denetleniyor: %1$s</string>
+    <string name="private_exporting">Şifre çözülüyor: %1$s</string>
+    <plurals name="private_delete_originals">
+        <item quantity="one">%1$d şifreli kopya denetlendi. Korumasız özgün dosya silinsin mi?</item>
+        <item quantity="other">%1$d şifreli kopya denetlendi. Korumasız özgün dosyalar silinsin mi?</item>
+    </plurals>
+    <string name="private_keep_original">Sakla</string>
+    <string name="private_delete">Sil</string>
+    <string name="private_original_kept">Kadr silemediği için özgün dosya hâlâ duruyor. Lütfen bir dosya yöneticisiyle kaldırın.</string>
+    <string name="private_failed">“%1$s” eklenmedi. Özgün dosya değişmedi.</string>
+    <string name="private_no_space">“%1$s” için şifreli kopyaya yetecek alan yok</string>
+    <string name="private_unreadable">Android anahtarı artık vermediği için özel alan açılamıyor. Hiçbir şey silinmedi; cihazı yeniden başlatmak yardımcı olabilir.</string>
+    <string name="private_return">Kitaplıkta yeniden göster</string>
+    <string name="private_export">Şifresini çözüp %1$s klasörüne kaydet</string>
+    <string name="private_delete_copy">Şifreli kopyayı sil</string>
+    <string name="private_delete_copy_confirm">Özgün dosya veya başka bir kopya yoksa “%1$s” sonradan geri getirilemez.</string>
+    <string name="lock_app">Uygulamayı kilitle</string>
+    <string name="lock_app_summary">Kadr açılırken PIN veya parmak izi sorar</string>
+    <string name="lock_delay">Kilitleme süresi</string>
+    <string name="lock_at_once">Hemen</string>
+    <string name="lock_biometric">Parmak izi veya yüz</string>
+    <string name="lock_biometric_summary">Cihazda ayarlıysa PIN yerine</string>
+    <string name="lock_recents">Son uygulamalarda önizlemeyi gizle</string>
+    <string name="lock_recents_summary">Android 13 öncesinde uygulamanın ekran görüntülerini de engeller</string>
+    <string name="lock_use_pin">PIN kullan</string>
+    <string name="lock_locked">Kadr kilitli</string>
+    <string name="pin_needed">PIN, uygulama kilidi veya özel alan için hâlâ gerekli</string>
+</resources>

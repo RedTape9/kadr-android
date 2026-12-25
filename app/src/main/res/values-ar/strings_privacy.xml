@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy">الخصوصية</string>
+    <string name="private_area">المساحة الخاصة</string>
+    <string name="private_area_summary">فيديوهات لا تظهر في المكتبة أو البحث أو السجل أو الإشعارات أو النسخ الاحتياطية</string>
+    <string name="private_empty">لا شيء هنا بعد</string>
+    <string name="private_add">إضافة فيديوهات</string>
+    <string name="private_from_library">من المكتبة</string>
+    <string name="private_from_files">اختيار ملفات</string>
+    <string name="private_hide">إخفاء فقط</string>
+    <string name="private_hide_hint">يبقى الملف في مكانه دون حماية. لا يعرضه Kadr فقط، بينما يظل مرئيًا في المعرض ومديري الملفات ولكل من يصل إلى التخزين.</string>
+    <string name="private_seal">نسخ مع التشفير</string>
+    <string name="private_seal_hint">يحتفظ Kadr بنسخة مشفّرة لا تستطيع التطبيقات الأخرى قراءتها. لا يُحذف الأصل إلا بعد التأكيد. إلغاء تثبيت التطبيق أو حذف بياناته يُفقد النسخة نهائيًا.</string>
+    <string name="private_hidden">مخفي فقط</string>
+    <string name="private_sealed">مشفّر</string>
+    <string name="private_working">التشفير والتحقق: %1$s</string>
+    <string name="private_exporting">فك التشفير: %1$s</string>
+    <plurals name="private_delete_originals">
+        <item quantity="zero">تم التحقق من %1$d نسخة مشفّرة. هل تُحذف الأصول غير المحمية؟</item>
+        <item quantity="one">تم التحقق من نسخة مشفّرة واحدة (%1$d). هل يُحذف الأصل غير المحمي؟</item>
+        <item quantity="two">تم التحقق من نسختين مشفّرتين (%1$d). هل يُحذف الأصلان غير المحميين؟</item>
+        <item quantity="few">تم التحقق من %1$d نسخ مشفّرة. هل تُحذف الأصول غير المحمية؟</item>
+        <item quantity="many">تم التحقق من %1$d نسخة مشفّرة. هل تُحذف الأصول غير المحمية؟</item>
+        <item quantity="other">تم التحقق من %1$d نسخة مشفّرة. هل تُحذف الأصول غير المحمية؟</item>
+    </plurals>
+    <string name="private_keep_original">الاحتفاظ</string>
+    <string name="private_delete">حذف</string>
+    <string name="private_original_kept">لا يزال الأصل موجودًا لأن Kadr لا يستطيع حذفه. يُرجى إزالته بمدير الملفات.</string>
+    <string name="private_failed">لم يُضف «%1$s». الأصل لم يتغير.</string>
+    <string name="private_no_space">لا توجد مساحة كافية لنسخة مشفّرة من «%1$s»</string>
+    <string name="private_unreadable">تعذّر فتح المساحة الخاصة لأن أندرويد لم يعد يوفّر المفتاح. لم يُحذف شيء، وقد تفيد إعادة تشغيل الجهاز.</string>
+    <string name="private_return">إظهاره في المكتبة مجددًا</string>
+    <string name="private_export">حفظ دون تشفير في %1$s</string>
+    <string name="private_delete_copy">حذف النسخة المشفّرة</string>
+    <string name="private_delete_copy_confirm">لن يمكن استعادة «%1$s» بعد ذلك إلا إذا وُجد الأصل أو نسخة أخرى في مكان آخر.</string>
+    <string name="lock_app">قفل التطبيق</string>
+    <string name="lock_app_summary">يطلب رمز PIN أو البصمة عند فتح Kadr</string>
+    <string name="lock_delay">القفل بعد</string>
+    <string name="lock_at_once">فورًا</string>
+    <string name="lock_biometric">البصمة أو الوجه</string>
+    <string name="lock_biometric_summary">بدلًا من رمز PIN إذا كانت مُعدّة على الجهاز</string>
+    <string name="lock_recents">إخفاء المعاينة في التطبيقات الأخيرة</string>
+    <string name="lock_recents_summary">قبل أندرويد 13 يمنع ذلك أيضًا لقطات شاشة التطبيق</string>
+    <string name="lock_use_pin">استخدام رمز PIN</string>
+    <string name="lock_locked">Kadr مقفل</string>
+    <string name="pin_needed">لا يزال رمز PIN مطلوبًا لقفل التطبيق أو المساحة الخاصة</string>
+</resources>

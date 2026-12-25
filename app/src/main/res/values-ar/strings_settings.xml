@@ -35,8 +35,6 @@
         <item quantity="many">%1$d محاولة</item>
         <item quantity="other">%1$d محاولة</item>
     </plurals>
-    <string name="resume">استئناف التشغيل</string>
-    <string name="resume_summary">متابعة الفيديوهات من موضع التوقف</string>
     <string name="remember">التذكر لكل فيديو</string>
     <string name="remember_summary">المسارات والترجمة والمزامنة والأبعاد والسرعة</string>
     <string name="remember_clear">نسيان الخيارات المحفوظة</string>

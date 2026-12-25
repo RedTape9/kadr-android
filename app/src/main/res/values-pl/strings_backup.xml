@@ -10,8 +10,8 @@
     <string name="backup_merge">Scal</string>
     <string name="backup_replace">Zastąp</string>
     <string name="backup_replace_confirm">Obecna zawartość wybranych obszarów zostanie najpierw usunięta.</string>
-    <string name="backup_secrets">Dołączyć dane logowania?</string>
-    <string name="backup_secrets_hint">Niektóre adresy zawierają dane logowania lub klucze. Są zapisywane tylko w postaci zaszyfrowanej hasłem i bez niego nie można ich przywrócić.</string>
+    <string name="backup_access">Dołączyć dane logowania?</string>
+    <string name="backup_access_hint">Niektóre adresy zawierają dane logowania lub klucze. Są zapisywane tylko w postaci zaszyfrowanej hasłem i bez niego nie można ich przywrócić.</string>
     <string name="backup_lock">Hasło</string>
     <string name="backup_repeat">Powtórz hasło</string>
     <string name="backup_lock_short">Minimalna długość: %1$d</string>

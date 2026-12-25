@@ -29,8 +29,6 @@
         <item quantity="many">%1$d di tentativi</item>
         <item quantity="other">%1$d tentativi</item>
     </plurals>
-    <string name="resume">Riprendi</string>
-    <string name="resume_summary">Continuare i video da dove erano stati interrotti</string>
     <string name="remember">Ricorda per ogni video</string>
     <string name="remember_summary">Tracce, sottotitoli, sincronizzazione, formato e velocità</string>
     <string name="remember_clear">Dimentica le scelte salvate</string>

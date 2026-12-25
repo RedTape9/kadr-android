@@ -27,6 +27,17 @@ public final class Controls {
         return Playback.clamp(time + Math.round(delta * 120000), duration);
     }
 
+    /** Whether a touch keeps clear of the edges, where swipes belong to the system. */
+    public static boolean inside(
+            float x, float y, int width, int height, int left, int top, int right, int bottom) {
+        return x >= left && y >= top && x < width - right && y < height - bottom;
+    }
+
+    /** -1 for the left part of the screen, 1 for the right and 0 for the middle. */
+    public static int side(float x, int width) {
+        return x < width * .35f ? -1 : x > width * .65f ? 1 : 0;
+    }
+
     public static float level(float start, float delta) {
         return Math.max(0, Math.min(1, start + delta));
     }

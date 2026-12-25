@@ -9,8 +9,8 @@
     <string name="backup_merge">Merge</string>
     <string name="backup_replace">Replace</string>
     <string name="backup_replace_confirm">The present content of the chosen areas is deleted first.</string>
-    <string name="backup_secrets">Include login data?</string>
-    <string name="backup_secrets_hint">Some entries contain login data or private addresses. They are only saved encrypted with a password, and cannot be restored without it.</string>
+    <string name="backup_access">Include login data?</string>
+    <string name="backup_access_hint">Some entries contain login data or private addresses. They are only saved encrypted with a password, and cannot be restored without it.</string>
     <string name="backup_lock">Password</string>
     <string name="backup_repeat">Repeat password</string>
     <string name="backup_lock_short">At least %1$d characters</string>

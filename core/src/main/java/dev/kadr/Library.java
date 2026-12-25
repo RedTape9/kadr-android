@@ -2,6 +2,7 @@ package dev.kadr;
 
 import java.net.URI;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -46,8 +47,15 @@ public final class Library {
     private boolean ready;
     private long seen;
 
+    private Predicate<String> excluded = uri -> false;
+
     public Library(Store store) {
         this.store = store;
+    }
+
+    /** Addresses that are never taken in, whether imported, found in a folder or restored. */
+    public void exclude(Predicate<String> value) {
+        excluded = value;
     }
 
     public void listen(Listener listener) {
@@ -85,7 +93,7 @@ public final class Library {
                     List<Video> added = new ArrayList<>();
                     titles.forEach(
                             (uri, title) -> {
-                                if (items.containsKey(uri)) return;
+                                if (items.containsKey(uri) || excluded.test(uri)) return;
                                 Video video =
                                         new Video(
                                                 uri,
@@ -187,6 +195,7 @@ public final class Library {
                     Map<String, Video> changed = new LinkedHashMap<>();
                     List<String> added = new ArrayList<>();
                     for (Video video : videos) {
+                        if (excluded.test(video.uri())) continue;
                         Entry entry = items.get(video.uri());
                         Video result =
                                 entry == null

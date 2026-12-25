@@ -27,8 +27,6 @@
         <item quantity="one">%1$d deneme</item>
         <item quantity="other">%1$d deneme</item>
     </plurals>
-    <string name="resume">Kaldığı yerden devam</string>
-    <string name="resume_summary">Videolar bırakıldığı yerden sürer</string>
     <string name="remember">Video başına hatırla</string>
     <string name="remember_summary">Parçalar, altyazılar, eşitleme, görüntü biçimi ve hız</string>
     <string name="remember_clear">Hatırlananları unut</string>

@@ -10,8 +10,8 @@
     <string name="backup_merge">Fusionner</string>
     <string name="backup_replace">Remplacer</string>
     <string name="backup_replace_confirm">Le contenu actuel des zones choisies est d’abord supprimé.</string>
-    <string name="backup_secrets">Inclure les identifiants ?</string>
-    <string name="backup_secrets_hint">Certaines adresses contiennent des identifiants ou des clés. Elles ne sont enregistrées que chiffrées par un mot de passe et ne peuvent être restaurées sans lui.</string>
+    <string name="backup_access">Inclure les identifiants ?</string>
+    <string name="backup_access_hint">Certaines adresses contiennent des identifiants ou des clés. Elles ne sont enregistrées que chiffrées par un mot de passe et ne peuvent être restaurées sans lui.</string>
     <string name="backup_lock">Mot de passe</string>
     <string name="backup_repeat">Répéter le mot de passe</string>
     <string name="backup_lock_short">Au moins %1$d caractères</string>

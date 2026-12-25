@@ -108,6 +108,8 @@ public abstract class MediaEngineContract {
                     assertEquals(-1, engine.chapter());
                     assertEquals(Optional.empty(), engine.statistics());
                     assertEquals(List.of(), engine.info().tracks());
+                    assertEquals(PictureSize.UNKNOWN, engine.size());
+                    assertEquals(0, engine.buffered());
                     assertFalse(engine.startRecording(recordings()));
                     assertFalse(engine.recording());
                     for (Track.Kind kind : Track.Kind.values()) {
@@ -127,6 +129,12 @@ public abstract class MediaEngineContract {
         await("plays", () -> events.playing > 0 && engine.playing());
         await("moves on", () -> engine.position() > 0);
         await("knows its length", () -> engine.duration() >= 10_000);
+    }
+
+    @Test
+    public void knowsTheSizeOfThePicture() {
+        load();
+        await("knows the size", () -> engine.size().known());
     }
 
     @Test
@@ -181,8 +189,11 @@ public abstract class MediaEngineContract {
                     engine.speed(1.5f);
                     engine.volume(150);
                     engine.equalizer(loud);
+                    engine.sound(new Sound(true, -40));
                     engine.aspect(Aspect.CROP);
-                    engine.zoom(2);
+                    engine.zoom(new Zoom(2, .1f, 0));
+                    engine.look(new Look(90, true, 10, 0, -20, 0));
+                    engine.ratio(1.5f);
                 });
         load();
         run(
@@ -190,8 +201,11 @@ public abstract class MediaEngineContract {
                     assertEquals(1.5f, engine.speed(), 0);
                     assertEquals(150, engine.volume());
                     assertEquals(loud, engine.equalizer());
+                    assertEquals(new Sound(true, -40), engine.sound());
                     assertEquals(Aspect.CROP, engine.aspect());
-                    assertEquals(2, engine.zoom(), 0);
+                    assertEquals(new Zoom(2, .1f, 0), engine.zoom());
+                    assertEquals(new Look(90, true, 10, 0, -20, 0), engine.look());
+                    assertEquals(1.5f, engine.ratio(), 0);
                     engine.equalizer(null);
                     assertNull(engine.equalizer());
                 });
@@ -207,10 +221,6 @@ public abstract class MediaEngineContract {
                     assertEquals(0, engine.volume());
                     engine.speed(90);
                     assertEquals(4, engine.speed(), 0);
-                    engine.zoom(90);
-                    assertEquals(MediaEngine.MAX_ZOOM, engine.zoom(), 0);
-                    engine.zoom(.1f);
-                    assertEquals(1, engine.zoom(), 0);
                 });
     }
 
@@ -268,6 +278,18 @@ public abstract class MediaEngineContract {
     }
 
     @Test
+    public void processesPictureAndSoundAfterReloading() {
+        needs(PROCESSING);
+        load();
+        Processing all = new Processing(150, true, true);
+        run(() -> engine.processing(all));
+        events.playing = 0;
+        load();
+        await("goes on", () -> engine.position() > 500);
+        run(() -> assertEquals(all, engine.processing()));
+    }
+
+    @Test
     public void jumpsToChapters() {
         needs(CHAPTERS);
         load();
@@ -287,6 +309,7 @@ public abstract class MediaEngineContract {
                         engine.statistics()
                                 .filter(s -> s.decodedAudio() + s.decodedVideo() > 0)
                                 .isPresent());
+        await("fills its buffer", () -> engine.buffered() == 100);
     }
 
     @Test

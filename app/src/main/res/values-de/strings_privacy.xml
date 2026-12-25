@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy">Privatsphäre</string>
+    <string name="private_area">Privater Bereich</string>
+    <string name="private_area_summary">Videos, die weder in Mediathek und Suche noch in Verlauf, Benachrichtigung oder Sicherung erscheinen</string>
+    <string name="private_empty">Noch nichts hier</string>
+    <string name="private_add">Videos hinzufügen</string>
+    <string name="private_from_library">Aus der Mediathek</string>
+    <string name="private_from_files">Dateien auswählen</string>
+    <string name="private_hide">Nur ausblenden</string>
+    <string name="private_hide_hint">Die Datei bleibt ungeschützt an ihrem Ort. Nur Kadr zeigt sie nicht mehr; Galerie, Dateimanager und alle mit Zugriff auf den Speicher sehen sie weiterhin.</string>
+    <string name="private_seal">Verschlüsselt kopieren</string>
+    <string name="private_seal_hint">Kadr bewahrt eine verschlüsselte Kopie auf, die andere Apps nicht lesen können. Das Original wird erst nach Rückfrage gelöscht. Wird die App deinstalliert oder werden ihre Daten gelöscht, ist die Kopie endgültig verloren.</string>
+    <string name="private_hidden">nur ausgeblendet</string>
+    <string name="private_sealed">verschlüsselt</string>
+    <string name="private_working">Wird verschlüsselt und geprüft: %1$s</string>
+    <string name="private_exporting">Wird entschlüsselt: %1$s</string>
+    <plurals name="private_delete_originals">
+        <item quantity="one">%1$d verschlüsselte Kopie wurde geprüft. Das ungeschützte Original löschen?</item>
+        <item quantity="other">%1$d verschlüsselte Kopien wurden geprüft. Die ungeschützten Originale löschen?</item>
+    </plurals>
+    <string name="private_keep_original">Behalten</string>
+    <string name="private_delete">Löschen</string>
+    <string name="private_original_kept">Das Original ist noch da, weil Kadr es nicht löschen darf. Bitte mit einem Dateimanager entfernen.</string>
+    <string name="private_failed">„%1$s“ wurde nicht aufgenommen. Das Original ist unverändert.</string>
+    <string name="private_no_space">Zu wenig Speicherplatz für eine verschlüsselte Kopie von „%1$s“</string>
+    <string name="private_unreadable">Der private Bereich lässt sich nicht öffnen, weil Android den Schlüssel nicht mehr liefert. Es wurde nichts gelöscht; ein Neustart des Geräts kann helfen.</string>
+    <string name="private_return">Wieder in der Mediathek zeigen</string>
+    <string name="private_export">Entschlüsselt in %1$s speichern</string>
+    <string name="private_delete_copy">Verschlüsselte Kopie löschen</string>
+    <string name="private_delete_copy_confirm">„%1$s“ lässt sich danach nicht wiederherstellen, außer das Original oder eine gespeicherte Kopie liegt noch an anderer Stelle.</string>
+    <string name="lock_app">App sperren</string>
+    <string name="lock_app_summary">Fragt beim Öffnen von Kadr nach PIN oder Fingerabdruck</string>
+    <string name="lock_delay">Sperren nach</string>
+    <string name="lock_at_once">Sofort</string>
+    <string name="lock_biometric">Fingerabdruck oder Gesicht</string>
+    <string name="lock_biometric_summary">Anstelle der PIN, sofern auf dem Gerät eingerichtet</string>
+    <string name="lock_recents">Vorschau in der App-Übersicht verbergen</string>
+    <string name="lock_recents_summary">Vor Android 13 sind damit auch Bildschirmfotos der App gesperrt</string>
+    <string name="lock_use_pin">PIN verwenden</string>
+    <string name="lock_locked">Kadr ist gesperrt</string>
+    <string name="pin_needed">Die PIN wird noch für die App-Sperre oder den privaten Bereich gebraucht</string>
+</resources>

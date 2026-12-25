@@ -7,7 +7,7 @@ import android.util.Log;
 
 import java.util.*;
 import java.util.concurrent.Executor;
-import java.util.function.Consumer;
+import java.util.function.*;
 
 /** Keeps database access off the main thread and in call order. */
 final class Storage
@@ -15,7 +15,8 @@ final class Storage
                 Playlists.Store,
                 Remembered.Store,
                 MediaFiles.Store,
-                SmartPlaylists.Store {
+                SmartPlaylists.Store,
+                SeriesMarks.Store {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Executor io;
     private final LegacyData legacy;
@@ -47,15 +48,25 @@ final class Storage
 
     /** Delivers the choices per video; without a readable database there are none. */
     void loadChoices(Consumer<Map<String, VideoChoices>> loaded) {
+        load(ChoicesTable::read, loaded);
+    }
+
+    /** Delivers the marks per series; without a readable database there are none. */
+    void loadMarks(Consumer<Map<String, SeriesMarks.Marks>> loaded) {
+        load(SeriesTable::read, loaded);
+    }
+
+    private <T> void load(
+            Function<SQLiteDatabase, Map<String, T>> reader, Consumer<Map<String, T>> loaded) {
         io.execute(
                 () -> {
-                    Map<String, VideoChoices> choices = Map.of();
+                    Map<String, T> saved = Map.of();
                     try {
-                        choices = ChoicesTable.read(database.getWritableDatabase());
+                        saved = reader.apply(database.getWritableDatabase());
                     } catch (RuntimeException failure) {
                         report("read", failure);
                     }
-                    Map<String, VideoChoices> result = choices;
+                    Map<String, T> result = saved;
                     main.post(() -> loaded.accept(result));
                 });
     }
@@ -133,6 +144,10 @@ final class Storage
 
     public void forgetChoices() {
         write(ChoicesTable::clear);
+    }
+
+    public void marks(String series, SeriesMarks.Marks marks) {
+        write(db -> SeriesTable.save(db, series, marks));
     }
 
     public void saveFiles(Map<String, MediaFile> files) {

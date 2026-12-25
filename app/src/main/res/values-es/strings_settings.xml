@@ -29,8 +29,6 @@
         <item quantity="many">%1$d de intentos</item>
         <item quantity="other">%1$d intentos</item>
     </plurals>
-    <string name="resume">Reanudar</string>
-    <string name="resume_summary">Continuar los vídeos donde se dejaron</string>
     <string name="remember">Recordar por vídeo</string>
     <string name="remember_summary">Pistas, subtítulos, sincronización, formato y velocidad</string>
     <string name="remember_clear">Olvidar lo recordado</string>

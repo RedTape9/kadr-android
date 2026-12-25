@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy">Приватность</string>
+    <string name="private_area">Личный раздел</string>
+    <string name="private_area_summary">Видео, которых нет в медиатеке, поиске, истории, уведомлениях и копиях</string>
+    <string name="private_empty">Здесь пока ничего нет</string>
+    <string name="private_add">Добавить видео</string>
+    <string name="private_from_library">Из медиатеки</string>
+    <string name="private_from_files">Выбрать файлы</string>
+    <string name="private_hide">Только скрыть</string>
+    <string name="private_hide_hint">Файл остаётся на месте без защиты. Его не показывает только Kadr; галерея, файловые менеджеры и все, у кого есть доступ к памяти, видят его по-прежнему.</string>
+    <string name="private_seal">Скопировать с шифрованием</string>
+    <string name="private_seal_hint">Kadr хранит зашифрованную копию, которую другие приложения не прочитают. Оригинал удаляется только после подтверждения. При удалении приложения или его данных копия теряется навсегда.</string>
+    <string name="private_hidden">только скрыто</string>
+    <string name="private_sealed">зашифровано</string>
+    <string name="private_working">Шифрование и проверка: %1$s</string>
+    <string name="private_exporting">Расшифровка: %1$s</string>
+    <plurals name="private_delete_originals">
+        <item quantity="one">Проверена %1$d зашифрованная копия. Удалить незащищённые оригиналы?</item>
+        <item quantity="few">Проверены %1$d зашифрованные копии. Удалить незащищённые оригиналы?</item>
+        <item quantity="many">Проверено %1$d зашифрованных копий. Удалить незащищённые оригиналы?</item>
+        <item quantity="other">Проверено %1$d зашифрованной копии. Удалить незащищённые оригиналы?</item>
+    </plurals>
+    <string name="private_keep_original">Оставить</string>
+    <string name="private_delete">Удалить</string>
+    <string name="private_original_kept">Оригинал остался, потому что Kadr не может его удалить. Удалите его в файловом менеджере.</string>
+    <string name="private_failed">«%1$s» не добавлено. Оригинал не изменён.</string>
+    <string name="private_no_space">Недостаточно места для зашифрованной копии «%1$s»</string>
+    <string name="private_unreadable">Личный раздел не открывается: Android больше не выдаёт ключ. Ничего не удалено; может помочь перезагрузка устройства.</string>
+    <string name="private_return">Снова показывать в медиатеке</string>
+    <string name="private_export">Сохранить расшифрованным в %1$s</string>
+    <string name="private_delete_copy">Удалить зашифрованную копию</string>
+    <string name="private_delete_copy_confirm">«%1$s» потом нельзя будет восстановить, если оригинала или другой копии нет в другом месте.</string>
+    <string name="lock_app">Блокировать приложение</string>
+    <string name="lock_app_summary">Запрашивает PIN-код или отпечаток при открытии Kadr</string>
+    <string name="lock_delay">Блокировать через</string>
+    <string name="lock_at_once">Сразу</string>
+    <string name="lock_biometric">Отпечаток или лицо</string>
+    <string name="lock_biometric_summary">Вместо PIN-кода, если настроено на устройстве</string>
+    <string name="lock_recents">Скрывать содержимое в списке приложений</string>
+    <string name="lock_recents_summary">До Android 13 блокирует и снимки экрана приложения</string>
+    <string name="lock_use_pin">Ввести PIN-код</string>
+    <string name="lock_locked">Kadr заблокирован</string>
+    <string name="pin_needed">PIN-код ещё нужен для блокировки или личного раздела</string>
+</resources>
