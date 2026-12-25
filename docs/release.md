@@ -39,13 +39,15 @@ Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert is
 
 5. `kadr-release.txt` löschen.
 
-**Achtung:** Sobald alle vier Secrets vorhanden sind, veröffentlicht der nächste Push auf `main` die dort eingetragene Version. Vorher [docs/lizenzen.md](lizenzen.md) lesen.
+**Achtung:** Sobald alle vier Secrets vorhanden sind, veröffentlicht der nächste Push auf `main` die dort eingetragene Version. Das ist zurzeit 0.1.0. Vorher [docs/lizenzen.md](lizenzen.md) lesen.
+
+**Schutz des Schlüssels:** Der Workflow läuft nur auf `main`, nie für Pull Requests. Die Secrets bekommt allein der Schritt, der signiert; die Schlüsseldatei liegt außerhalb des Projekts und wird danach gelöscht. Schreibrechte hat nur ein eigener Job, der weder den Schlüssel kennt noch Code des Projekts ausführt. Wer nach `main` schreiben darf, könnte den Workflow ändern; ein Schutz des Zweigs `main` ist deshalb sinnvoll.
 
 ## Jede Version
 
 1. In `app/build.gradle` `versionCode` um eins erhöhen und `versionName` setzen (nur Zahlen und Punkte, zum Beispiel `0.3.0`).
 2. In `CHANGELOG.md`, `CHANGELOG.de.md` und `CHANGELOG.ru.md` einen Abschnitt `## 0.3.0` mit Stichpunkten ergänzen. `scripts/changelog.sh` zeigt das Ergebnis und meldet fehlende Sprachen; die CI prüft es ebenfalls.
-3. Nach `main` übernehmen. Der Workflow testet, baut, prüft die Signatur und legt das Release `v0.3.0` an.
+3. Nach `main` übernehmen. Der Workflow testet, baut, prüft die Signatur und legt das Release `v0.3.0` an. Ist `versionCode` nicht höher als beim letzten Release, bricht er ab, weil Android das Update ablehnen würde.
 
 Von Hand starten: **Actions → Release → Run workflow** auf `main`. Schlägt das Veröffentlichen fehl, darf der Lauf wiederholt werden, solange es kein Release zu der Version gibt.
 

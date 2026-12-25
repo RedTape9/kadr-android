@@ -34,11 +34,15 @@ Jeder Eintrag zählt für sich: Ein Favorit auf dem Handy und der Fortschritt de
 6. Was ein Gerät nicht übernehmen kann oder will, etwa ein Video, das dort im privaten Bereich liegt, bleibt für die anderen erhalten.
 7. Lässt sich etwas nicht lesen, zum Beispiel eine Anmeldung nach einem Verlust des Android-Schlüssels, gilt es nicht als entfernt.
 
+**Bricht das Hochladen ab**, kann auf einfachen Speichern eine halbe Datei zurückbleiben, die kein Gerät mehr lesen kann. Kadr behält deshalb die (verschlüsselte) Fassung, bis sie angekommen ist, erkennt den Rest beim nächsten Mal und schreibt sie fertig (`MendingStore`). Bis dahin melden die anderen Geräte eine beschädigte Datei und ändern nichts.
+
+Schlägt die Einrichtung eines neuen Speicherorts fehl, bleiben der alte und sein Protokoll bestehen.
+
 Schreiben zwei Geräte gleichzeitig, verhindert das die Versionsprüfung des Servers (`ETag`, `If-Match`); Kadr liest dann neu und führt erneut zusammen. Kennt ein Server keine Versionen, wird direkt vor dem Schreiben verglichen. Geht in der kurzen Lücke doch ein Stand verloren, sendet das betroffene Gerät seine Änderungen beim nächsten Mal wieder.
 
 ## Verschlüsselung
 
-Dasselbe Verfahren wie bei der Sicherung: Der Schlüssel entsteht mit PBKDF2 (HMAC-SHA-256, 310 000 Runden, neues Salz bei jedem Schreiben) aus dem Passwort, AES-256-GCM verschlüsselt und erkennt Veränderungen. Der Betreiber des Speicherorts sieht Größe und Zeitpunkte, aber keinen Inhalt. Er könnte eine ältere Fassung der Datei zurücklegen; das führt höchstens dazu, dass die Geräte ihre Änderungen erneut senden.
+Dasselbe Verfahren wie bei der Sicherung: Der Schlüssel entsteht mit PBKDF2 (HMAC-SHA-256, 310 000 Runden, neues Salz bei jedem Schreiben) aus dem Passwort, AES-256-GCM verschlüsselt mit einem neuen Zufallswert (Nonce) je Schreibvorgang und erkennt Veränderungen. Art und Version der Datei gehen in die Prüfung ein, eine Sicherung lässt sich also nicht als Abgleichdatei unterschieben. Der Betreiber des Speicherorts sieht Größe und Zeitpunkte, aber keinen Inhalt. Er könnte eine ältere Fassung der Datei zurücklegen; das führt höchstens dazu, dass die Geräte ihre Änderungen erneut senden.
 
 Auf dem Gerät liegt das Passwort verschlüsselt mit dem Android Keystore. Ohne Passwort ist die Datei nicht lesbar; dann auf allen Geräten beenden, die Datei löschen und neu einrichten.
 

@@ -11,7 +11,25 @@ Stand der Prüfung, ob Google Drive, OneDrive und Dropbox eine eigene Anbindung 
 
 Der Dateidialog zeigt jede App, die einen Dokumentanbieter mitbringt. Entscheidend für das Spulen ist, ob sie eine Datei liefert, in der sich springen lässt. Manche Apps laden die Datei zuerst ganz oder liefern nur einen Datenstrom von vorn nach hinten; dann startet das Video spät oder lässt sich nicht spulen. Ganze Ordner bieten einige Cloud-Apps im Dialog nicht an, dann bleiben einzelne Dateien.
 
+**Geprüft mit einer nachgebauten Cloud-App** (`CloudFileTest`, eigene App mit eigenem Prozess, im Emulator):
+
+- Liefert die App eine Datei mit wahlfreiem Zugriff (`openProxyFileDescriptor`, seit Android 8 der vorgesehene Weg), spielt Kadr sie sofort, spult vor und zurück und liest dabei nur die nötigen Teile. Von 200 MB wurde weniger als ein Viertel abgerufen.
+- Liefert sie nur einen Datenstrom (`openPipe…`), läuft das Video von vorn nach hinten und Kadr bietet kein Spulen an.
+
+Kadr öffnet jede Datei aus dem Dialog über `openFileDescriptor` und kopiert sie vorher nicht (`VlcEngine`). Ob gestreamt und gespult werden kann, entscheidet damit allein die App des Anbieters.
+
 **Nicht geprüft:** Das Verhalten der heutigen Apps von Google Drive, OneDrive und Dropbox. Dafür braucht es ein echtes Gerät mit angemeldeten Konten. Kurzer Test: Video öffnen → in der Seitenleiste des Dialogs die Cloud wählen → große MKV-Datei öffnen → in die Mitte spulen.
+
+## Abgleich mit den Kriterien aus Issue 30
+
+| Kriterium | Stand |
+| --- | --- |
+| Anmeldung über die offizielle Seite des Anbieters | über dessen eigene App; Kadr sieht die Zugangsdaten nie |
+| Streamen mit Spulen | bei WebDAV ja; im Dateidialog, wenn die App des Anbieters es kann |
+| Nur Leserechte | ja |
+| Abmelden löscht alle Zugangsschlüssel | Kadr hat keine; bei WebDAV löscht „Server entfernen“ den Zugang |
+
+Ob der Dateidialog für Google Drive, OneDrive und Dropbox **genügt**, ist damit begründet, aber nicht bewiesen: Es hängt am Kurztest oben.
 
 ## Warum es keine eigene Anmeldung gibt
 
