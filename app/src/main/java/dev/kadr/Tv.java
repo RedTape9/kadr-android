@@ -20,7 +20,7 @@ final class Tv {
         int type = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_TYPE_MASK;
         PackageManager device = context.getPackageManager();
         return type == Configuration.UI_MODE_TYPE_TELEVISION
-                || context.getSystemService(UiModeManager.class).getCurrentModeType()
+                || SystemServices.lasting(context, UiModeManager.class).getCurrentModeType()
                         == Configuration.UI_MODE_TYPE_TELEVISION
                 || device.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
                 || device.hasSystemFeature("amazon.hardware.fire_tv");
