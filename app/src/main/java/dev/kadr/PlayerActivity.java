@@ -40,6 +40,7 @@ public final class PlayerActivity extends Screen {
     SeekPreview preview;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LiveLayer layer;
+    private CastButton cast;
     PlaybackService service;
 
     private final ServiceConnection connection =
@@ -123,6 +124,7 @@ public final class PlayerActivity extends Screen {
         if (app().lock.locked()) return;
         service.engine.attach(surface);
         subtitles.follow(service.captions);
+        service.engine.findRenderers(true);
         if (!pending) return;
         pending = false;
         String uri = getIntent().getDataString();
@@ -201,6 +203,7 @@ public final class PlayerActivity extends Screen {
                 finish();
             }
             if (!service.continues() && !service.mini) service.pause();
+            service.engine.findRenderers(false);
             service.engine.detach(surface);
             boolean goesOn =
                     service.mini || service.continues() && service.session.needsAudio();
@@ -430,6 +433,7 @@ public final class PlayerActivity extends Screen {
                             if (live() != null) layer.browse();
                             else menus.playback.queue();
                         }));
+        header.addView(cast = new CastButton(this));
         header.addView(icon(R.drawable.ic_pip, R.string.picture_in_picture, window::enter));
         header.addView(
                 tool(
@@ -571,6 +575,7 @@ public final class PlayerActivity extends Screen {
         // The controls and panels must not lie above the text.
         subtitles.free(
                 panel.open() ? panel.getChildAt(0) : controls.isShown() && !locked ? footer : null);
+        cast.update();
         long length = engine.duration(), time = Math.max(0, engine.position());
         if (!dragging) {
             position.setText(Playback.time(time));

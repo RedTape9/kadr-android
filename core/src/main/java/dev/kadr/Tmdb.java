@@ -14,13 +14,13 @@ public final class Tmdb implements WorkSource {
     private static final String ROOT = "https://api.themoviedb.org/3";
     private static final String PICTURES = "https://image.tmdb.org/t/p/w342";
     private static final int CAST = 8, RESULTS = 20;
-    private final Web web;
+    private final WebService web;
     private final Supplier<String> key;
 
     /**
      * @param key null or empty if there is none
      */
-    public Tmdb(Web web, Supplier<String> key) {
+    public Tmdb(WebService web, Supplier<String> key) {
         this.web = web;
         this.key = key;
     }
@@ -112,9 +112,9 @@ public final class Tmdb implements WorkSource {
         StringJoiner address = new StringJoiner("&", ROOT + path + "?", "");
         query.forEach((name, value) -> address.add(name + "=" + HttpWeb.escape(value)));
         if (!token) address.add("api_key=" + HttpWeb.escape(secret));
-        Web.Reply reply =
+        WebService.Reply reply =
                 web.send(
-                        new Web.Request(
+                        new WebService.Request(
                                 "GET",
                                 address.toString(),
                                 token ? Map.of("Authorization", "Bearer " + secret) : Map.of(),

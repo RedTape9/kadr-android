@@ -67,10 +67,10 @@ public final class Trakt {
      */
     public record Paused(Item item, double percent, long time) {}
 
-    private final Web web;
+    private final WebService web;
     private final Client client;
 
-    public Trakt(Web web, Client client) {
+    public Trakt(WebService web, Client client) {
         this.web = web;
         this.client = client;
     }
@@ -104,7 +104,7 @@ public final class Trakt {
         body.put("code", code.device());
         body.put("client_id", client.id());
         body.put("client_secret", client.secret());
-        Web.Reply reply = send("POST", "/oauth/device/token", null, write(body));
+        WebService.Reply reply = send("POST", "/oauth/device/token", null, write(body));
         return switch (reply.status()) {
             case 400 -> null;
             case 404, 409, 410, 418 -> throw new ServiceException(ServiceException.Reason.LOGIN);
@@ -119,7 +119,7 @@ public final class Trakt {
         body.put("client_secret", client.secret());
         body.put("redirect_uri", REDIRECT);
         body.put("grant_type", "refresh_token");
-        Web.Reply reply = send("POST", "/oauth/token", null, write(body));
+        WebService.Reply reply = send("POST", "/oauth/token", null, write(body));
         if (reply.status() == 400) throw new ServiceException(ServiceException.Reason.LOGIN);
         return access(checked(reply), now);
     }
@@ -276,7 +276,7 @@ public final class Trakt {
         return checked(send("POST", path, access, write(body)));
     }
 
-    private Web.Reply send(String method, String path, Access access, String body)
+    private WebService.Reply send(String method, String path, Access access, String body)
             throws IOException {
         if (client.id().isEmpty()) throw new ServiceException(ServiceException.Reason.KEY);
         Map<String, String> headers = new LinkedHashMap<>();
@@ -284,10 +284,10 @@ public final class Trakt {
         headers.put("trakt-api-key", client.id());
         headers.put("User-Agent", "Kadr/0.1");
         if (access != null) headers.put("Authorization", "Bearer " + access.token());
-        return web.send(new Web.Request(method, ROOT + path, headers, body));
+        return web.send(new WebService.Request(method, ROOT + path, headers, body));
     }
 
-    private static String checked(Web.Reply reply) throws ServiceException {
+    private static String checked(WebService.Reply reply) throws ServiceException {
         if (!reply.ok())
             throw new ServiceException(
                     switch (reply.status()) {

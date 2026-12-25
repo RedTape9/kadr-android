@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.*;
 
 /** Answers requests with prepared replies and remembers what was asked. */
-public final class FakeWeb implements Web {
+public final class FakeWeb implements WebService {
     public final List<Request> requests = new ArrayList<>();
     private final Map<String, Reply> replies = new LinkedHashMap<>();
     public boolean offline;

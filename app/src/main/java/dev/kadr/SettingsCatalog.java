@@ -23,6 +23,7 @@ final class SettingsCatalog {
                 history(),
                 tv(),
                 OnlineSettings.page(),
+                downloads(),
                 PlayerSettings.kids(),
                 PlayerSettings.privacy(),
                 backup(),
@@ -225,6 +226,22 @@ final class SettingsCatalog {
                                 R.string.iptv_names_words,
                                 R.string.iptv_names_words_summary,
                                 IptvPreferences.WORDS)));
+    }
+
+    private static SettingsEntry downloads() {
+        return page(
+                R.string.downloads,
+                toggle(
+                        R.string.download_wifi,
+                        R.string.download_wifi_summary,
+                        Downloads.WIFI_ONLY),
+                action(
+                        R.string.download_folder,
+                        0,
+                        screen ->
+                                screen.startActivity(
+                                        new android.content.Intent(
+                                                screen, DownloadsActivity.class))));
     }
 
     private static SettingsEntry about() {

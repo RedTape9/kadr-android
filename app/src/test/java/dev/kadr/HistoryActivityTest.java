@@ -146,7 +146,7 @@ public class HistoryActivityTest {
     }
 
     /** Without the comparison that may still follow the start of the app. */
-    private List<Web.Request> reports() {
+    private List<WebService.Request> reports() {
         synchronized (web) {
             return web.requests.stream().filter(r -> r.method().equals("POST")).toList();
         }

@@ -43,10 +43,13 @@ final class VlcEngine implements VideoEngine {
     private Look look = Look.PLAIN;
     private float ratio;
     private boolean texture;
+    private Access access = Access.NONE;
+    private final VlcRenderers renderers;
 
     VlcEngine(Context context, Listener listener) {
         this.context = context;
         this.listener = listener;
+        renderers = new VlcRenderers(context);
         int session = context.getSystemService(AudioManager.class).generateAudioSessionId();
         audioSession = Math.max(0, session);
         effects = new SoundEffects(audioSession);
@@ -62,10 +65,11 @@ final class VlcEngine implements VideoEngine {
 
     private void create(List<String> options) {
         instance = options;
-        vlc = new LibVLC(context, options);
+        vlc = new LibVLC(context, VlcOptions.withRenderers(options));
         player = new MediaPlayer(vlc);
         // The orientation of the screen says nothing about a small or turned picture.
         player.setUseOrientationFromBounds(true);
+        renderers.use(player);
     }
 
     /** Filters and the look of subtitles can only be chosen for a whole instance. */
@@ -103,7 +107,8 @@ final class VlcEngine implements VideoEngine {
     @Override
     public void detach() {
         if (container == null) return;
-        if (player.hasMedia()) player.setVideoTrackEnabled(false);
+        // Another device goes on showing it.
+        if (player.hasMedia() && renderer() == null) player.setVideoTrackEnabled(false);
         player.detachViews();
         container.removeView(picture);
         container = null;
@@ -153,8 +158,16 @@ final class VlcEngine implements VideoEngine {
     }
 
     @Override
+    public void access(Access access) {
+        this.access = access;
+    }
+
+    @Override
     public void load(String source, long start, MediaOptions options) {
         close();
+        Access access = this.access;
+        this.access = Access.NONE;
+        renderers.use(player);
         offset = start;
         stream = Protocols.network(source);
         if (stream && !Protocols.playable(source)) {
@@ -167,6 +180,8 @@ final class VlcEngine implements VideoEngine {
             Media media = media(Uri.parse(source));
             try {
                 VlcOptions.media(options).forEach(media::addOption);
+                VlcOptions.login(source, access.login()).forEach(media::addOption);
+                VlcMedia.subtitles(access.subtitles()).forEach(media::addSlave);
                 media.setHWDecoderEnabled(VlcOptions.hardware(options) && !processing.needsSoftware(), false);
                 player.setMedia(media);
             } finally {
@@ -254,6 +269,7 @@ final class VlcEngine implements VideoEngine {
     public void release() {
         close();
         detach();
+        renderers.release();
         effects.release();
         player.release();
         vlc.release();
@@ -296,9 +312,30 @@ final class VlcEngine implements VideoEngine {
 
     @Override
     public Set<Capability> capabilities() {
-        Set<Capability> all = EnumSet.complementOf(EnumSet.of(Capability.RENDERER));
+        Set<Capability> all = EnumSet.allOf(Capability.class);
         if (!effects.available()) all.remove(Capability.SOUND);
         return all;
+    }
+
+    @Override
+    public void findRenderers(boolean wanted) {
+        if (wanted) renderers.start();
+        else renderers.stop();
+    }
+
+    @Override
+    public List<Renderer> renderers() {
+        return renderers.found();
+    }
+
+    @Override
+    public Renderer renderer() {
+        return renderers.chosen();
+    }
+
+    @Override
+    public void renderer(Renderer value) {
+        renderers.choose(value);
     }
 
     @Override

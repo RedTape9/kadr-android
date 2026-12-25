@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.Map;
 
 /** Exchanges small texts with a web service. */
-public interface Web {
+public interface WebService {
     /**
      * @param body null for none
      */

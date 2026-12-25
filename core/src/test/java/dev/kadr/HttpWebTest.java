@@ -53,16 +53,16 @@ public class HttpWebTest {
         exchange.close();
     }
 
-    private Web.Reply send(String method, String path, String body) throws IOException {
+    private WebService.Reply send(String method, String path, String body) throws IOException {
         return new HttpWeb(true)
-                .send(new Web.Request(method, root + path, Map.of("X-Key", "a\r\nb"), body));
+                .send(new WebService.Request(method, root + path, Map.of("X-Key", "a\r\nb"), body));
     }
 
     @Test
     public void sendsTextAndReadsRepliesAndErrors() throws IOException {
-        assertEquals(new Web.Reply(200, "Grüße"), send("POST", "/ok", "{\"ü\":1}"));
+        assertEquals(new WebService.Reply(200, "Grüße"), send("POST", "/ok", "{\"ü\":1}"));
         assertEquals("POST /ok ab {\"ü\":1}", seen.get(0));
-        assertEquals(new Web.Reply(422, "Grüße"), send("GET", "/bad", null));
+        assertEquals(new WebService.Reply(422, "Grüße"), send("GET", "/bad", null));
         assertEquals(200, send("GET", "/near", null).status());
     }
 
@@ -70,13 +70,13 @@ public class HttpWebTest {
     public void keysNeverReachAnotherServerOrAnOpenConnection() throws IOException {
         for (String address : List.of(root + "/away", "ftp://a/b", "file:///etc/passwd", "nonsense"))
             try {
-                new HttpWeb(true).send(new Web.Request("GET", address, Map.of(), null));
+                new HttpWeb(true).send(new WebService.Request("GET", address, Map.of(), null));
                 fail(address);
             } catch (ServiceException expected) {
                 assertEquals(ServiceException.Reason.SERVER, expected.reason);
             }
         try {
-            new HttpWeb().send(new Web.Request("GET", root + "/ok", Map.of(), null));
+            new HttpWeb().send(new WebService.Request("GET", root + "/ok", Map.of(), null));
             fail();
         } catch (ServiceException expected) {
             assertEquals(1, seen.size());

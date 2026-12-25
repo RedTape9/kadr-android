@@ -66,10 +66,10 @@ public final class OpenSubtitles {
         }
     }
 
-    private final Web web;
+    private final WebService web;
     private final String key;
 
-    public OpenSubtitles(Web web, String key) {
+    public OpenSubtitles(WebService web, String key) {
         this.web = web;
         this.key = key;
     }
@@ -196,7 +196,7 @@ public final class OpenSubtitles {
         headers.put("Api-Key", key);
         headers.put("User-Agent", "Kadr v0.1");
         if (login != null) headers.put("Authorization", "Bearer " + login.token());
-        Web.Reply reply = web.send(new Web.Request(method, address, headers, body));
+        WebService.Reply reply = web.send(new WebService.Request(method, address, headers, body));
         if (!reply.ok())
             throw new ServiceException(
                     switch (reply.status()) {

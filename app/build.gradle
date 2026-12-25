@@ -38,6 +38,7 @@ androidComponents {
 dependencies {
     implementation project(':core')
     implementation project(':iptv')
+    implementation project(':sources')
     implementation 'androidx.recyclerview:recyclerview:1.2.1'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'org.videolan.android:libvlc-all:3.7.8'
@@ -46,6 +47,7 @@ dependencies {
     androidTestImplementation testFixtures(project(':core'))
     testImplementation testFixtures(project(':core'))
     testImplementation testFixtures(project(':iptv'))
+    testImplementation testFixtures(project(':sources'))
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
 }

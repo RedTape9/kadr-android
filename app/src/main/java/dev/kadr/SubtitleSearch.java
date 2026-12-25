@@ -195,9 +195,9 @@ final class SubtitleSearch {
                     }
                     if (download.remaining() >= 0) remaining = download.remaining();
                     reset = download.reset();
-                    Web.Reply file =
+                    WebService.Reply file =
                             app.web.send(
-                                    new Web.Request(
+                                    new WebService.Request(
                                             "GET", download.address(), Map.of("Accept", "*/*"), null));
                     if (!file.ok() || Captions.parse(file.body()).cues().isEmpty())
                         throw new ServiceException(ServiceException.Reason.SERVER);

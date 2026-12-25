@@ -100,7 +100,7 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
 
     /** Opens the current video again at its position, because the engine needs a fresh start. */
     void reload() {
-        if (session.current() != null && !session.ended()) session.select(session.current());
+        session.reload();
     }
 
     /** The connected Bluetooth device or null. */
@@ -222,7 +222,8 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
             session =
                     new Session(
                             library,
-                            engine,
+                            new SourceEngine(
+                                    engine, app().network, library, this, preferences::resumes),
                             this::requestFocus,
                             uri -> opened = options(),
                             captions);
@@ -275,14 +276,15 @@ public final class PlaybackService extends Service implements MediaEngine.Listen
         return session == null ? null : library.get(session.current());
     }
 
-    /** Whether playback goes on when the screen is left; nobody watches a radio channel. */
     /** Whether the current video belongs to the private area. */
     boolean secret() {
         return session != null && app().privacy.secret(session.current());
     }
 
+    /** Whether playback goes on when the screen is left, as on a TV or with a radio channel. */
     boolean continues() {
-        return !secret() && background() || live != null && live.radio();
+        return !secret() && (background() || engine != null && engine.renderer() != null)
+                || live != null && live.radio();
     }
 
     private boolean idle() {

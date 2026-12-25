@@ -71,9 +71,7 @@ final class Database extends SQLiteOpenHelper {
             case 4 -> MediaTables.create(db);
             case 5 -> SeriesTable.create(db);
             case 6 -> TvSchema.create(db);
-            // Reserved for the network, which is developed at the same time. It has nothing to do
-            // in this version.
-            case 7 -> {}
+            case 7 -> NetworkTables.create(db);
             case 8 -> MetaTables.create(db);
             default -> throw new IllegalArgumentException("No migration to version " + version);
         }

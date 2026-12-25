@@ -333,8 +333,11 @@ final class TraktSync implements Library.Listener {
                         (uri, percent) -> {
                             Video video = app.library.get(uri);
                             if (video != null && video.duration() > 0)
-                                app.library.resume(
-                                        uri, Math.round(video.duration() * percent / 100));
+                                app.reports.quietly(
+                                        () ->
+                                                app.library.resume(
+                                                        uri,
+                                                        Math.round(video.duration() * percent / 100)));
                         });
     }
 

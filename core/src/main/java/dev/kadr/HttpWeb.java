@@ -9,7 +9,7 @@ import java.util.Map;
  * Sends requests to web services, only encrypted and without following redirects to other servers,
  * which would learn the keys.
  */
-public final class HttpWeb implements Web {
+public final class HttpWeb implements WebService {
     private static final int TIMEOUT = 15_000, REDIRECTS = 3, MOST = 8 << 20;
     private final boolean plain;
 

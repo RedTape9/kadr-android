@@ -127,7 +127,31 @@ public class FakeEngine implements MediaEngine {
 
     @Override
     public Set<Capability> capabilities() {
-        return EnumSet.complementOf(EnumSet.of(Capability.RENDERER));
+        return EnumSet.allOf(Capability.class);
+    }
+
+    public final List<Renderer> renderers = new ArrayList<>();
+    public boolean searching;
+    private Renderer renderer;
+
+    @Override
+    public void findRenderers(boolean wanted) {
+        searching = wanted;
+    }
+
+    @Override
+    public List<Renderer> renderers() {
+        return List.copyOf(renderers);
+    }
+
+    @Override
+    public Renderer renderer() {
+        return renderer;
+    }
+
+    @Override
+    public void renderer(Renderer value) {
+        renderer = value;
     }
 
     @Override
