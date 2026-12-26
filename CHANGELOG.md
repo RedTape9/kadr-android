@@ -4,6 +4,11 @@
 
 Every version has a section named exactly like `versionName` in `app/build.gradle`, in all three files.
 
+## 0.1.1
+
+- Fixed a crash when opening “Films and series”
+- Choosing a file no longer crashes on devices without a file chooser
+
 ## 0.1.0
 
 - Live TV: M3U lists, Xtream, Stalker portals, FRITZ!Box, HDHomeRun, Enigma2 and TVHeadend, with programme guide, catch-up and reminders

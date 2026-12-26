@@ -39,7 +39,7 @@ Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert is
 
 5. `kadr-release.txt` löschen.
 
-**Achtung:** Sobald alle vier Secrets vorhanden sind, veröffentlicht der nächste Push auf `main` die dort eingetragene Version. Das ist zurzeit 0.1.0. Vorher [docs/lizenzen.md](lizenzen.md) lesen.
+**Achtung:** Sobald alle vier Secrets vorhanden sind, veröffentlicht der nächste Push auf `main` die dort eingetragene Version. Das ist zurzeit 0.1.1. Vorher [docs/lizenzen.md](lizenzen.md) lesen.
 
 **Schutz des Schlüssels:** Der Workflow läuft nur auf `main`, nie für Pull Requests. Die Secrets bekommt allein der Schritt, der signiert; die Schlüsseldatei liegt außerhalb des Projekts und wird danach gelöscht. Schreibrechte hat nur ein eigener Job, der weder den Schlüssel kennt noch Code des Projekts ausführt. Wer nach `main` schreiben darf, könnte den Workflow ändern; ein Schutz des Zweigs `main` ist deshalb sinnvoll.
 
