@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.*;
 
 import java.util.function.BooleanSupplier;
@@ -73,12 +74,32 @@ final class Form {
         Spinner spinner = new Spinner(screen);
         spinner.setAdapter(
                 new ArrayAdapter<>(
-                        screen, android.R.layout.simple_spinner_dropdown_item, options));
+                        screen, android.R.layout.simple_spinner_dropdown_item, options) {
+                    @Override
+                    public View getView(int position, View old, ViewGroup parent) {
+                        return whole(super.getView(position, old, parent));
+                    }
+
+                    @Override
+                    public View getDropDownView(int position, View old, ViewGroup parent) {
+                        return whole(super.getDropDownView(position, old, parent));
+                    }
+                });
         spinner.setSelection(selected);
         spinner.setContentDescription(screen.getString(label));
         spinner.setMinimumHeight(screen.dp(48));
         fields.addView(spinner, MATCH_PARENT, WRAP_CONTENT);
         return spinner;
+    }
+
+    /** The row of the system cuts off what does not fit in one line, such as long dates. */
+    private View whole(View row) {
+        TextView text = (TextView) row;
+        text.setSingleLine(false);
+        text.setEllipsize(null);
+        text.setMinHeight(screen.dp(48));
+        text.getLayoutParams().height = WRAP_CONTENT;
+        return text;
     }
 
     TextView note(int text) {
