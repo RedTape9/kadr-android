@@ -358,6 +358,19 @@ public class RecordingsTest extends Layouts {
         assertEquals("Past midnight", 45 * MINUTE, made.stop() - made.start());
     }
 
+    /** Whether the date of today needs two lines depends on the day the tests run. */
+    @Test
+    public void longDatesAreNotCutOff() throws Exception {
+        RecordingsActivity screen =
+                Robolectric.buildActivity(RecordingsActivity.class).setup().get();
+        settle();
+        Form form = new Form(screen, "ZDF");
+        form.choice(
+                R.string.guide_day, new String[] {"Aujourd’hui  ·  mercredi 30 septembre 2026"}, 0);
+        form.show(R.string.record, () -> true);
+        layout(Views.dialog(), "dialog-long-date");
+    }
+
     private static void collect(View view, List<EditText> to) {
         if (view instanceof EditText field) to.add(field);
         if (view instanceof android.view.ViewGroup group)
