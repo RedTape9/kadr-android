@@ -4,6 +4,11 @@
 
 Jede Version hat in allen drei Dateien einen Abschnitt, der genau wie `versionName` in `app/build.gradle` heißt.
 
+## 0.1.1
+
+- Absturz beim Öffnen von „Filme und Serien“ behoben
+- Dateiauswahl stürzt auf Geräten ohne Dateidialog nicht mehr ab
+
 ## 0.1.0
 
 - Live-TV: M3U-Listen, Xtream, Stalker-Portale, FRITZ!Box, HDHomeRun, Enigma2 und TVHeadend mit Programmübersicht, Archiv und Erinnerungen
